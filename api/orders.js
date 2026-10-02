@@ -1,0 +1,23 @@
+const {json,requireUser,supa}=require('./_supabase');const {FREE_SHIPPING_FROM,SHIPPING_FEE}=require('./_catalog');
+async function getProducts(ids){
+ const q=ids.map(x=>`"${String(x).replace(/"/g,'')}"`).join(',');
+ const r=await supa(`/rest/v1/products?id=in.(${encodeURIComponent(q)})&active=eq.true&select=id,title,price,stock`,{},true);
+ if(!r.ok)throw new Error('Could not load products');return await r.json();
+}
+module.exports=async function(req,res){
+ const session=await requireUser(req,res);if(!session)return;
+ try{
+  if(req.method==='GET'){const r=await supa(`/rest/v1/orders?user_id=eq.${encodeURIComponent(session.user.id)}&select=*,order_items(*)&order=created_at.desc`,{},true);if(!r.ok)throw new Error('Could not load orders');return json(res,200,{orders:await r.json()});}
+  if(req.method!=='POST')return json(res,405,{error:'Method not allowed'});
+  const body=typeof req.body==='string'?JSON.parse(req.body):(req.body||{}),items=Array.isArray(body.items)?body.items:[];
+  if(!items.length||items.length>50)return json(res,400,{error:'Cart is empty'});
+  const products=await getProducts([...new Set(items.map(x=>x.id))]),map=new Map(products.map(p=>[p.id,p]));
+  const lines=items.map(i=>{const p=map.get(i.id),qty=Number(i.qty);if(!p||!Number.isInteger(qty)||qty<1||qty>20)throw new Error('Invalid cart item');if(Number.isFinite(Number(p.stock))&&qty>Number(p.stock))throw new Error(`${p.title} has only ${p.stock} left in stock`);return{product_id:p.id,title:p.title,price:Number(p.price),quantity:qty,size:String(i.size||'').slice(0,40),color:String(i.color||'').slice(0,40)};});
+  const subtotal=lines.reduce((s,x)=>s+x.price*x.quantity,0),shipping=subtotal>=FREE_SHIPPING_FROM?0:SHIPPING_FEE,total=subtotal+shipping,c=body.customer||{};
+  for(const k of ['firstName','lastName','phone','email','address','city','state'])if(!String(c[k]||'').trim())throw new Error(`Missing customer field: ${k}`);
+  const paymentMethod=body.paymentMethod==='cod'?'cod':'opay',payload={user_id:session.user.id,status:'pending',payment_method:paymentMethod,payment_status:'pending',first_name:String(c.firstName).slice(0,80),last_name:String(c.lastName).slice(0,80),phone:String(c.phone).slice(0,40),email:String(c.email).slice(0,200),address:String(c.address).slice(0,500),city:String(c.city).slice(0,100),state:String(c.state).slice(0,100),subtotal,shipping,total,currency:'NGN'};
+  const or=await supa('/rest/v1/orders',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(payload)},true);if(!or.ok)throw new Error(`Could not create order (${or.status})`);
+  const [order]=await or.json(),ir=await supa('/rest/v1/order_items',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(lines.map(x=>({...x,order_id:order.id})))},true);if(!ir.ok)throw new Error(`Could not create order items (${ir.status})`);
+  return json(res,201,{order:{...order,items:lines}});
+ }catch(e){return json(res,400,{error:e.message||'Order failed'});}
+};
