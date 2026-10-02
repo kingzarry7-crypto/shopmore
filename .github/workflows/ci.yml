@@ -1,0 +1,28 @@
+name: Shop More CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        shell: bash
+        run: |
+          set -e
+          find api -name '*.js' -print0 | xargs -0 -n1 node --check
+          node --check <(cat index.html | sed -n '/<script>/,/<\/script>/p' | sed '1d;$d')
+          node --check <(cat admin.html | sed -n '/<script>/,/<\/script>/p' | sed '1d;$d')
