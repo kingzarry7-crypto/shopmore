@@ -6,9 +6,12 @@ module.exports=async function handler(req,res){
   try{
     const email=String(session.user.email||'').toLowerCase(),configuredAdmin=adminEmails().includes(email);
     if(configuredAdmin&&session.profile?.role!=='admin'){
-      const r=await supa(`/rest/v1/profiles?id=eq.${encodeURIComponent(session.user.id)}`,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({role:'admin'})},true);
+      const r=await supa('/rest/v1/profiles?id=eq.'+encodeURIComponent(session.user.id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({role:'admin'})},true);
       if(r.ok)session.profile={...(session.profile||{}),role:'admin'};
     }
-    return json(res,200,{user:session.user,profile:session.profile,isAdmin:session.profile?.role==='admin'||configuredAdmin});
+    const mr=await supa('/rest/v1/messages?user_id=eq.'+encodeURIComponent(session.user.id)+'&select=id,title,body,read_at,created_at&order=created_at.desc&limit=30',{},true);
+    const messages=mr.ok?await mr.json():[];
+    const isAdmin=session.profile?.role==='admin'||configuredAdmin;
+    return json(res,200,{user:session.user,profile:session.profile,isAdmin,messages});
   }catch(e){return json(res,500,{error:e.message||'Account lookup failed'});}
 };
