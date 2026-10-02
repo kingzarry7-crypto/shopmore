@@ -1,28 +1,102 @@
-# Shop More
+# Shop More — Real Store Starter
 
-Shop More is a responsive single-page ecommerce storefront for Nigeria. It includes a product catalog, search, category filters, sorting, product details, wishlist, cart, checkout, order confirmation and order history.
+Shop More is a production-oriented ecommerce starter for Nigeria. It contains the customer storefront, customer authentication, secure server-side order creation, OPay checkout hooks, an admin dashboard, product image uploads, in-app customer messaging, and email broadcasting hooks.
 
 ## Included
 
-- Responsive storefront layout
-- Eight sample products across Fashion, Electronics, Home, Beauty and Grocery
-- Search, category filtering and sorting
-- Product details with option, color and quantity controls
-- Wishlist
-- Cart with quantity controls and free-delivery threshold
-- Checkout form with online-payment or pay-on-delivery selection
-- Order confirmation and browser-based order history
-- No external fonts, image hosts or frontend package dependencies
-- Vercel SPA rewrite configuration
+- Responsive storefront: home, shop, categories, search, product details, wishlist, cart and checkout.
+- Customer login/create-account with email OTP or phone SMS OTP using Supabase Auth.
+- Customer account page with messages, marketing preference and secure order history.
+- Server-side order pricing so the browser cannot choose its own price.
+- OPay payment creation, status polling and callback verification.
+- Pay on delivery option.
+- Admin OTP login with server-side admin authorization.
+- Admin dashboard for orders, product publishing/editing/hiding, product image upload, customer messages and email broadcasts.
+- Supabase Storage bucket for product images.
+- Resend batch email broadcast endpoint.
+- Vercel serverless API routes and SPA routing.
+- Local SVG fallbacks so the storefront still renders when external product images are unavailable.
+
+## Required services
+
+### Supabase
+
+Create a Supabase project and run `supabase/schema.sql` in the SQL editor.
+
+Then enable:
+
+1. Email OTP authentication. The email template should contain `{{ .Token }}` so customers receive the six-digit code.
+2. Phone/SMS authentication with an SMS provider configured in Supabase Auth.
+3. Storage access for the `product-images` bucket created by the schema.
+
+Supabase Auth supports email/phone OTP and JWT-backed sessions. The application uses the public anon key in the browser and keeps the service-role key server-side.
+
+After your first admin account signs in, add it to `ADMIN_EMAILS`. A configured admin email is automatically promoted to the admin role by the server so Storage admin policies also work.
+
+### OPay
+
+Add the OPay merchant credentials supplied for your checkout product. The code uses the OPay International Payment Create endpoint, status endpoint and callback endpoint.
+
+The OPay public documentation currently describes the e-wallet request as `MWALLET`, with amounts in minor/cent units, and documents production and sandbox create endpoints. The exact supported country, currency and payment method must match what OPay has enabled for your merchant account.
+
+Set:
+
+- `OPAY_MERCHANT_ID`
+- `OPAY_PRIVATE_KEY`
+- `OPAY_COUNTRY`
+- `OPAY_PAY_METHOD`
+- `OPAY_MINOR_UNIT`
+- `OPAY_EXPIRE_MINUTES`
+- `OPAY_CREATE_URL`
+- `OPAY_STATUS_URL`
+- `OPAY_RETURN_URL`
+- `SITE_URL`
+
+Callback URL:
+
+`https://YOUR-DOMAIN/api/opay/callback`
+
+Configure that same callback URL in your OPay merchant dashboard when required.
+
+The OPay callback handler validates the callback signature and compares the callback amount/currency with the server-stored order before marking the order as paid.
+
+### Email broadcasts
+
+The admin email broadcast endpoint uses Resend's batch email API.
+
+Set:
+
+- `RESEND_API_KEY`
+- `EMAIL_FROM`
+
+Use a verified sender/domain in your email provider. The admin dashboard defaults to marketing-opt-in subscribers; use an all-customer audience only when you have a lawful basis to email those recipients.
+
+## Vercel environment variables
+
+Copy `.env.example` into Vercel environment variables. Never commit the service-role key, OPay private key or Resend API key.
 
 ## Run locally
 
-Use any static server, for example: python3 -m http.server 3000
+This project is dependency-light. Serve the directory with any static server for the storefront pages. API routes require a Vercel/Node server runtime with the environment variables configured.
 
-Then open http://localhost:3000.
+Example static server:
 
-## Production boundary
+```bash
+python3 -m http.server 4173
+```
 
-The storefront flow works in the browser, but this repository does not yet process live card payments or persist orders on a server. Before accepting real money, connect a server-side database, inventory, customer authentication, and a payment provider such as Paystack or Flutterwave. Payment confirmation and order creation must be verified server-side.
+## Production checklist
 
-The storefront CSS and JavaScript are embedded in index.html so deployment stays portable and dependency-light.
+- Connect a real Supabase project and run the schema.
+- Configure email OTP and an SMS provider.
+- Create the first admin and set its email in `ADMIN_EMAILS`.
+- Put all secrets in Vercel.
+- Confirm OPay has enabled the intended country/currency/payment method for the merchant account and run sandbox tests before production.
+- Configure the OPay callback URL.
+- Verify the Resend sender/domain.
+- Replace sample catalog data and product images through the admin dashboard.
+- Review privacy, refund, shipping, terms, tax and consumer-protection requirements before taking live orders.
+
+## Security notes
+
+Customer profile writes are server-managed so customers cannot change their own role. Order totals are recalculated on the server from the current product catalog. OPay payment state is only changed after the payment reference and amount are verified.
