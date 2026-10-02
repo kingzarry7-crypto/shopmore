@@ -162,3 +162,79 @@ values
 ('p7','desk-lamp-focus','Focus Desk Lamp','Home',27500,34000,4.5,41,'-21%','Minimal desk lighting with three brightness levels and a warm-to-cool tone range for work, reading and study.','["Standard"]','["Black","White"]','/products/p7.svg',28),
 ('p8','daily-grocery-box','Daily Grocery Box','Grocery',28000,31000,4.7,66,'Value pack','A practical mix of pantry and home essentials selected for everyday shopping. Ideal for a quick restock.','["Starter","Family"]','["Standard"]','/products/p8.svg',35)
 on conflict (id) do nothing;
+
+
+-- Inventory hardening: reserve and release stock inside PostgreSQL.
+alter table public.orders add column if not exists stock_reserved boolean not null default false;
+
+create or replace function public.reserve_order_stock(p_order_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path=public
+as $$
+declare item record;
+begin
+  if not exists(select 1 from public.orders where id=p_order_id) then
+    raise exception 'Order not found';
+  end if;
+  if exists(select 1 from public.orders where id=p_order_id and stock_reserved=true) then
+    return;
+  end if;
+
+  for item in
+    select product_id, quantity
+    from public.order_items
+    where order_id=p_order_id
+  loop
+    update public.products
+      set stock=stock-item.quantity, updated_at=now()
+      where id=item.product_id
+        and active=true
+        and stock >= item.quantity;
+    if not found then
+      raise exception 'Insufficient stock for product %', item.product_id;
+    end if;
+  end loop;
+
+  update public.orders
+    set stock_reserved=true, updated_at=now()
+    where id=p_order_id;
+end;
+$$;
+
+create or replace function public.release_order_stock(p_order_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path=public
+as $$
+declare item record;
+begin
+  if not exists(
+    select 1 from public.orders
+    where id=p_order_id and stock_reserved=true and payment_status <> 'paid'
+  ) then
+    return;
+  end if;
+
+  for item in
+    select product_id, quantity
+    from public.order_items
+    where order_id=p_order_id
+  loop
+    update public.products
+      set stock=stock+item.quantity, updated_at=now()
+      where id=item.product_id;
+  end loop;
+
+  update public.orders
+    set stock_reserved=false, updated_at=now()
+    where id=p_order_id;
+end;
+$$;
+
+revoke all on function public.reserve_order_stock(uuid) from public;
+revoke all on function public.release_order_stock(uuid) from public;
+grant execute on function public.reserve_order_stock(uuid) to service_role;
+grant execute on function public.release_order_stock(uuid) to service_role;
