@@ -1,4 +1,4 @@
-const {json,requireUser,supa}=require('./_supabase');const {FREE_SHIPPING_FROM,SHIPPING_FEE}=require('./_catalog');
+const {json,requireUser,supa}=require('./_supabase');const {cleanupExpiredOrders}=require('./_cleanup');const {FREE_SHIPPING_FROM,SHIPPING_FEE}=require('./_catalog');
 async function getProducts(ids){
  const q=ids.map(x=>\`"\${String(x).replace(/"/g,'')}"\`).join(',');
  const r=await supa(\`/rest/v1/products?id=in.(\${encodeURIComponent(q)})&active=eq.true&select=id,title,price,stock\`,{},true);
