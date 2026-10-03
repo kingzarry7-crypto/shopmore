@@ -8,6 +8,7 @@ async function deleteOrder(id){await supa(\`/rest/v1/orders?id=eq.\${encodeURICo
 module.exports=async function(req,res){
  const session=await requireUser(req,res);if(!session)return;
  try{
+  await cleanupExpiredOrders().catch(()=>{});
   if(req.method==='GET'){const r=await supa(\`/rest/v1/orders?user_id=eq.\${encodeURIComponent(session.user.id)}&select=*,order_items(*)&order=created_at.desc\`,{},true);if(!r.ok)throw new Error('Could not load orders');return json(res,200,{orders:await r.json()});}
   if(req.method!=='POST')return json(res,405,{error:'Method not allowed'});
   const body=typeof req.body==='string'?JSON.parse(req.body):(req.body||{}),items=Array.isArray(body.items)?body.items:[];
