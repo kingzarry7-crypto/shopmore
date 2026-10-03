@@ -5,7 +5,7 @@ Shop More is a production-oriented ecommerce starter for Nigeria. It contains th
 ## Included
 
 - Responsive storefront: home, shop, categories, search, product details, wishlist, cart and checkout.
-- Customer login/create-account with email OTP or phone SMS OTP using Supabase Auth.
+- Customer login with email/password or phone SMS verification, plus email signup and password reset using Supabase Auth.
 - Customer account page with messages, marketing preference and secure order history.
 - Server-side order pricing so the browser cannot choose its own price.
 - OPay payment creation, status polling and callback verification.
@@ -25,8 +25,8 @@ Create a Supabase project and run `supabase/schema.sql` in the SQL editor.
 
 Then enable:
 
-1. Email OTP authentication. The email template should contain `{{ .Token }}` so customers receive the six-digit code.
-2. Phone/SMS authentication with an SMS provider configured in Supabase Auth.
+1. Email/password authentication for customer login and signup, plus the password-reset email flow.
+2. Phone/SMS authentication with an SMS provider configured in Supabase Auth for phone verification.
 3. Storage access for the `product-images` bucket created by the schema.
 
 Supabase Auth supports email/phone OTP and JWT-backed sessions. The application uses the public anon key in the browser and keeps the service-role key server-side.
