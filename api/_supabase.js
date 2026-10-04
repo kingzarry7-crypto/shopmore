@@ -8,7 +8,7 @@ async function supa(path, options = {}, useService = true) {
   if (!SUPABASE_URL) throw new Error('SUPABASE_URL is not configured');
   const key = useService ? SERVICE_KEY : ANON_KEY;
   if (!key) throw new Error(useService ? 'SUPABASE_SERVICE_ROLE_KEY is not configured' : 'SUPABASE_ANON_KEY is not configured');
-  const headers = { ...(options.headers || {}), apikey: key, Authorization: `Bearer ${key}` };
+  const headers = { ...(options.headers || {}), apikey: key, Authorization: (options.headers && options.headers.Authorization) || `Bearer ${key}` };
   if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
   return fetch(`${SUPABASE_URL}${path}`, { ...options, headers });
 }
