@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 640" role="img" aria-label="Shop More weekend shopping banner">
+<defs>
+ <linearGradient id="bg" x1="0" x2="1"><stop stop-color="#111827"/><stop offset=".58" stop-color="#202833"/><stop offset="1" stop-color="#f4f5f3"/></linearGradient>
+ <linearGradient id="sofa" x1="0" x2="1"><stop stop-color="#172b2d"/><stop offset="1" stop-color="#2d5550"/></linearGradient>
+ <linearGradient id="orange" x1="0" x2="1"><stop stop-color="#ff5b24"/><stop offset="1" stop-color="#ff7a32"/></linearGradient>
+ <filter id="shadow"><feDropShadow dx="0" dy="16" stdDeviation="18" flood-opacity=".24"/></filter>
+</defs>
+<rect width="1600" height="640" rx="28" fill="url(#bg)"/>
+<circle cx="1390" cy="80" r="190" fill="#fff" opacity=".08"/>
+<rect x="0" y="0" width="830" height="640" fill="#111827" opacity=".78"/>
+<g transform="translate(64 48)">
+ <rect width="52" height="52" rx="13" fill="#ff5b24"/>
+ <path d="M14 20h24l-2 22H16z" fill="none" stroke="#fff" stroke-width="4"/>
+ <path d="M18 20c0-9 16-9 16 0" fill="none" stroke="#fff" stroke-width="4"/>
+ <text x="68" y="37" font-family="Arial,sans-serif" font-weight="700" font-size="31" fill="#fff">Shop <tspan fill="#ff6428">More</tspan></text>
+</g>
+<text x="64" y="170" font-family="Arial,sans-serif" font-size="68" font-weight="800" fill="#fff">Your weekends</text>
+<text x="64" y="240" font-family="Arial,sans-serif" font-size="68" font-weight="800" fill="#fff">are made for <tspan fill="#ff6428">shopping.</tspan></text>
+<text x="68" y="290" font-family="Arial,sans-serif" font-size="25" fill="#d7dde5">Discover great finds from the comfort</text>
+<text x="68" y="324" font-family="Arial,sans-serif" font-size="25" fill="#d7dde5">of your home.</text>
+<g transform="translate(64 360)" filter="url(#shadow)">
+ <rect width="250" height="66" rx="33" fill="url(#orange)"/>
+ <path d="M35 24h28l-2 24H39zM40 24c0-8 14-8 14 0" fill="none" stroke="#fff" stroke-width="4"/>
+ <text x="77" y="42" font-family="Arial,sans-serif" font-size="23" font-weight="700" fill="#fff">Shop Now</text>
+ <path d="M205 33h22m-8-8 8 8-8 8" fill="none" stroke="#fff" stroke-width="3"/>
+</g>
+<g transform="translate(64 474)">
+ <g><text y="0" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#fff">Fast Delivery</text><text y="25" font-family="Arial,sans-serif" font-size="13" fill="#aeb8c6">Across Nigeria</text></g>
+ <path d="M180 -18v52" stroke="#596273"/>
+ <g transform="translate(215)"><text y="0" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#fff">Secure Checkout</text><text y="25" font-family="Arial,sans-serif" font-size="13" fill="#aeb8c6">With OPay</text></g>
+ <path d="M405 -18v52" stroke="#596273"/>
+ <g transform="translate(440)"><text y="0" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#fff">Quality Products</text><text y="25" font-family="Arial,sans-serif" font-size="13" fill="#aeb8c6">You can trust</text></g>
+</g>
+<g transform="translate(720 105)">
+ <rect x="90" y="285" width="690" height="210" rx="70" fill="url(#sofa)" filter="url(#shadow)"/>
+ <rect x="105" y="355" width="660" height="130" rx="50" fill="#204442"/>
+ <rect x="145" y="315" width="170" height="110" rx="28" fill="#e7e1d4" transform="rotate(-8 145 315)"/>
+ <rect x="635" y="315" width="135" height="100" rx="28" fill="#e7e1d4" transform="rotate(8 635 315)"/>
+ <ellipse cx="425" cy="340" rx="175" ry="210" fill="#ff8a3c"/>
+ <circle cx="425" cy="125" r="92" fill="#7a4a35"/>
+ <path d="M340 116c20-90 145-110 178-3-35-26-75-30-178 3z" fill="#181719"/>
+ <circle cx="390" cy="132" r="7" fill="#202020"/><circle cx="458" cy="132" r="7" fill="#202020"/>
+ <path d="M407 166c15 12 31 12 45 0" fill="none" stroke="#4b2922" stroke-width="6" stroke-linecap="round"/>
+ <rect x="390" y="208" width="72" height="110" rx="12" fill="#202733" transform="rotate(8 390 208)"/>
+ <rect x="397" y="216" width="58" height="90" rx="8" fill="#8da4b7" transform="rotate(8 397 216)"/>
+ <path d="M350 220l-100 120M505 215l115 120" stroke="#ff8a3c" stroke-width="35" stroke-linecap="round"/>
+ <circle cx="250" cy="340" r="25" fill="#7a4a35"/><circle cx="620" cy="340" r="25" fill="#7a4a35"/>
+ <rect x="220" y="395" width="130" height="28" rx="14" fill="#243b4c" transform="rotate(18 220 395)"/>
+ <rect x="520" y="395" width="130" height="28" rx="14" fill="#243b4c" transform="rotate(-18 520 395)"/>
+ <path d="M275 490l-45 105M580 490l55 105" stroke="#243b4c" stroke-width="38" stroke-linecap="round"/>
+ <path d="M195 595h125M570 595h130" stroke="#202733" stroke-width="28" stroke-linecap="round"/>
+</g>
+<g transform="translate(1250 48)" filter="url(#shadow)">
+ <rect width="285" height="132" rx="26" fill="#ff6428"/>
+ <text x="22" y="38" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#fff">FREE DELIVERY</text>
+ <text x="22" y="70" font-family="Arial,sans-serif" font-size="25" font-weight="800" fill="#fff">Orders over</text>
+ <text x="22" y="101" font-family="Arial,sans-serif" font-size="25" font-weight="800" fill="#fff">₦75,000</text>
+</g>
+<g transform="translate(1280 204)">
+ <rect width="255" height="64" rx="32" fill="#fff"/>
+ <rect x="16" y="12" width="40" height="40" rx="10" fill="#6a34ff"/>
+ <text x="68" y="40" font-family="Arial,sans-serif" font-size="21" font-weight="700" fill="#202733">Pay with OPay</text>
+</g>
+</svg>
