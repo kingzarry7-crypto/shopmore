@@ -22,16 +22,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
-var FALLBACK=[
-{id:"p1",slug:"airflex-runner-sneakers",title:"AirFlex Runner Sneakers",category:"Fashion",price:48500,oldPrice:62000,rating:4.8,reviews:126,badge:"Hot deal",emoji:"👟",image:"/products/p1.svg",description:"Cushioned everyday sneakers built for long walks and daily movement.",options:["38","39","40","41","42","43","44"],colors:["Graphite","Cream"]},
-{id:"p2",slug:"smartwatch-active-pro",title:"Smartwatch Active Pro",category:"Electronics",price:72500,oldPrice:89000,rating:4.7,reviews:89,badge:"-19%",emoji:"⌚",image:"/products/p2.svg",description:"Everyday smartwatch with activity tracking, notifications and long battery life.",options:["42mm","46mm"],colors:["Midnight","Silver"]},
-{id:"p3",slug:"everyday-leather-tote",title:"Everyday Leather Tote",category:"Fashion",price:56000,oldPrice:72000,rating:4.9,reviews:74,badge:"Best seller",emoji:"👜",image:"/products/p3.svg",description:"Structured tote with room for essentials, a tablet and daily extras.",options:["Small","Medium"],colors:["Mocha","Black"]},
-{id:"p4",slug:"wireless-noise-cancelling-headphones",title:"Wireless NC Headphones",category:"Electronics",price:98500,oldPrice:120000,rating:4.8,reviews:203,badge:"Top rated",emoji:"🎧",image:"/products/p4.svg",description:"Immersive wireless audio with noise cancellation and all-day battery life.",options:["Standard"],colors:["Black","Sand"]},
-{id:"p5",slug:"ceramic-home-set",title:"Ceramic Home Set",category:"Home",price:31500,oldPrice:41000,rating:4.6,reviews:52,badge:"New",emoji:"🍽️",image:"/products/p5.svg",description:"Durable ceramic dining set for everyday meals.",options:["4 piece","8 piece"],colors:["Ivory","Stone"]},
-{id:"p6",slug:"silk-glow-skincare-kit",title:"Silk Glow Skincare Kit",category:"Beauty",price:22500,oldPrice:30000,rating:4.9,reviews:118,badge:"Bundle",emoji:"✨",image:"/products/p6.svg",description:"Simple three-step cleanser, serum and moisturizer routine.",options:["3 piece"],colors:["Original"]},
-{id:"p7",slug:"desk-lamp-focus",title:"Focus Desk Lamp",category:"Home",price:27500,oldPrice:34000,rating:4.5,reviews:41,badge:"-21%",emoji:"💡",image:"/products/p7.svg",description:"Minimal desk light with adjustable brightness and tone.",options:["Standard"],colors:["Black","White"]},
-{id:"p8",slug:"daily-grocery-box",title:"Daily Grocery Box",category:"Grocery",price:28000,oldPrice:31000,rating:4.7,reviews:66,badge:"Value pack",emoji:"🛒",image:"/products/p8.svg",description:"Practical pantry and home essentials for a quick restock.",options:["Starter","Family"],colors:["Standard"]}
-];
 var CATS=[["Fashion","👕","Style for every day"],["Electronics","📱","Smart picks"],["Home","🏠","Make home yours"],["Beauty","🧴","Care & glow"],["Grocery","🥫","Everyday essentials"]];
 var products=[],cart=read("shopmore_cart",[]),wishIds=read("shopmore_wishlist",[]),profile=null,sb=null,pending="",picked={},route={};var authMode="login",authMethod="email",authCountry="+234";
 function read(k,f){try{var x=JSON.parse(localStorage.getItem(k)||"null");return x==null?f:x}catch(e){return f}}
