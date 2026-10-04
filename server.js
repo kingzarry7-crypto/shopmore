@@ -13,6 +13,8 @@ const API_ROUTES = {
   '/api/me': './api/me.js',
   '/api/profile': './api/profile.js',
   '/api/messages': './api/messages.js',
+  '/api/contact': './api/contact.js',
+  '/api/newsletter': './api/newsletter.js',
   '/api/orders': './api/orders.js',
   '/api/products': './api/products.js',
   '/api/opay/create': './api/opay/create.js',
