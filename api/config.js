@@ -4,12 +4,12 @@ module.exports=async function handler(req,res){
   const candidate=String(
     process.env.SUPABASE_PUBLISHABLE_KEY||
     process.env.SUPABASE_ANON_KEY||
-    'sb_publishable_N2g7zcq-2TMHXS0BAmEQzw_3hddZwFt'
+    ''
   ).trim();
   const isPublishable=/^sb_publishable_/.test(candidate);
   const isLegacyAnon=/^eyJ/.test(candidate);
   res.status(200).json({
-    supabaseUrl:process.env.SUPABASE_URL||'https://rsywqilmggkbnjektivp.supabase.co',
+    supabaseUrl:process.env.SUPABASE_URL||'',
     supabaseAnonKey:(isPublishable||isLegacyAnon)?candidate:'',
     siteUrl:(process.env.SITE_URL||('https://'+(req.headers.host||''))).replace(/\/$/,'')
   });
