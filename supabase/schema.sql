@@ -151,18 +151,6 @@ create policy product_images_admin_update on storage.objects for update to authe
 drop policy if exists product_images_admin_delete on storage.objects;
 create policy product_images_admin_delete on storage.objects for delete to authenticated using (bucket_id='product-images' and public.is_admin());
 
-insert into public.products (id,slug,title,category,price,old_price,rating,reviews,badge,description,options,colors,image_url,stock)
-values
-('p1','airflex-runner-sneakers','AirFlex Runner Sneakers','Fashion',48500,62000,4.8,126,'Hot deal','Cushioned everyday sneakers built for long walks, quick errands and weekend runs. Lightweight mesh upper with a supportive foam sole.','["38","39","40","41","42","43","44"]','["Graphite","Cream"]','/products/p1.svg',25),
-('p2','smartwatch-active-pro','Smartwatch Active Pro','Electronics',72500,89000,4.7,89,'-19%','A clean everyday smartwatch with health tracking, notifications, activity modes and up to seven days of typical use.','["42mm","46mm"]','["Midnight","Silver"]','/products/p2.svg',18),
-('p3','everyday-leather-tote','Everyday Leather Tote','Fashion',56000,72000,4.9,74,'Best seller','A structured tote that fits your essentials, tablet and daily extras. Soft-touch finish, inner zip pocket and magnetic closure.','["Small","Medium"]','["Mocha","Black"]','/products/p3.svg',22),
-('p4','wireless-noise-cancelling-headphones','Wireless NC Headphones','Electronics',98500,120000,4.8,203,'Top rated','Immersive wireless audio with active noise cancellation, comfortable ear cushions and all-day battery life.','["Standard"]','["Black","Sand"]','/products/p4.svg',16),
-('p5','ceramic-home-set','Ceramic Home Set','Home',31500,41000,4.6,52,'New','A four-piece ceramic dining set designed for everyday breakfasts, lunches and dinners. Durable, stackable and easy to clean.','["4 piece","8 piece"]','["Ivory","Stone"]','/products/p5.svg',30),
-('p6','silk-glow-skincare-kit','Silk Glow Skincare Kit','Beauty',22500,30000,4.9,118,'Bundle','A simple three-step care routine with cleanser, hydrating serum and daily moisturizer for a fresh finish.','["3 piece"]','["Original"]','/products/p6.svg',40),
-('p7','desk-lamp-focus','Focus Desk Lamp','Home',27500,34000,4.5,41,'-21%','Minimal desk lighting with three brightness levels and a warm-to-cool tone range for work, reading and study.','["Standard"]','["Black","White"]','/products/p7.svg',28),
-('p8','daily-grocery-box','Daily Grocery Box','Grocery',28000,31000,4.7,66,'Value pack','A practical mix of pantry and home essentials selected for everyday shopping. Ideal for a quick restock.','["Starter","Family"]','["Standard"]','/products/p8.svg',35)
-on conflict (id) do nothing;
-
 
 -- Inventory hardening: reserve and release stock inside PostgreSQL.
 alter table public.orders add column if not exists stock_reserved boolean not null default false;
