@@ -14,7 +14,7 @@ Shop More is a production-oriented ecommerce starter for Nigeria. It contains th
 - Admin dashboard for orders, product publishing/editing/hiding, product image upload, customer messages and email broadcasts.
 - Supabase Storage bucket for product images.
 - Resend batch email broadcast endpoint.
-- Vercel serverless API routes and SPA routing.
+- Node HTTP server with Railway-compatible API routing and SPA routing. The original `/api/*.js` handlers are preserved and mounted by `server.js`.
 - Local SVG fallbacks so the storefront still renders when external product images are unavailable.
 
 ## Required services
@@ -71,13 +71,24 @@ Set:
 
 Use a verified sender/domain in your email provider. The admin dashboard defaults to marketing-opt-in subscribers; use an all-customer audience only when you have a lawful basis to email those recipients.
 
-## Vercel environment variables
+## Railway deployment
 
-Copy `.env.example` into Vercel environment variables. Never commit the service-role key, OPay private key or Resend API key.
+1. Create a Railway project and choose **Deploy from GitHub repo**.
+2. Select `kingzarry7-crypto/shopmore` and the `main` branch.
+3. Railway will detect Node from `package.json` and run `npm start`, which starts `server.js`.
+4. Add the production variables from `.env.example` in the Railway service Variables tab. Keep secrets out of GitHub.
+5. Set the Railway healthcheck path to `/api/health`. Railway waits for a `2xx` response before activating the new deployment.
+6. Generate a Railway public domain after the first healthy deployment.
+7. Set `SITE_URL` to that public HTTPS URL and set `OPAY_RETURN_URL` to `https://YOUR-DOMAIN/#/orders`.
+8. Configure the OPay callback URL as `https://YOUR-DOMAIN/api/opay/callback`.
+
+Railway provides the `PORT` variable automatically; `server.js` listens on `0.0.0.0:$PORT`.
+
+Never commit the service-role key, OPay private key or Resend API key.
 
 ## Run locally
 
-This project is dependency-light. Serve the directory with any static server for the storefront pages. API routes require a Vercel/Node server runtime with the environment variables configured.
+This project is dependency-light. Serve the directory with any static server for the storefront pages. The production server is `server.js`; Railway runs it with the configured environment variables.
 
 Example static server:
 
@@ -90,7 +101,7 @@ python3 -m http.server 4173
 - Connect a real Supabase project and run the schema.
 - Configure email OTP and an SMS provider.
 - Create the first admin and set its email in `ADMIN_EMAILS`.
-- Put all secrets in Vercel.
+- Put all secrets in Railway service Variables.
 - Confirm OPay has enabled the intended country/currency/payment method for the merchant account and run sandbox tests before production.
 - Configure the OPay callback URL.
 - Verify the Resend sender/domain.
