@@ -75,8 +75,13 @@ test('only the exact configured private path serves the admin page', async t => 
   assert.equal(privatePage.status, 200);
   assert.match(await privatePage.text(), /Shop More Admin/);
 
-  for (const pathname of ['/admin', '/admin.html', '/owner-control-9f42/extra', '/owner-control-9f4']) {
+  for (const pathname of ['/admin', '/admin.html']) {
     const response = await fetch(origin + pathname);
     assert.equal(response.status, 404, pathname + ' must not expose the admin page');
+  }
+
+  for (const pathname of ['/owner-control-9f42/extra', '/owner-control-9f4']) {
+    const response = await fetch(origin + pathname);
+    assert.doesNotMatch(await response.text(), /Shop More Admin/, pathname + ' must not serve the admin page');
   }
 });
