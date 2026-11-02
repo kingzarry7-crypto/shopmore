@@ -1,0 +1,89 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+
+const root = path.resolve(__dirname, '..');
+
+test('Cloudflare build contains public storefront assets but no admin files', () => {
+  const result = spawnSync(process.execPath, [path.join(root, 'scripts/build-cloudflare.js')], {
+    cwd: root,
+    encoding: 'utf8'
+  });
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+
+  const dist = path.join(root, 'dist');
+  assert.equal(fs.existsSync(path.join(dist, 'index.html')), true);
+  assert.equal(fs.existsSync(path.join(dist, 'assets/shop-more-logo.svg')), true);
+  assert.equal(fs.existsSync(path.join(dist, 'assets/premium.css')), true);
+  assert.equal(fs.existsSync(path.join(dist, 'admin.html')), false);
+  assert.equal(fs.existsSync(path.join(dist, '.env.example')), false);
+  assert.equal(fs.existsSync(path.join(dist, 'server.js')), false);
+});
+
+test('Cloudflare Worker proxies API calls to the configured HTTPS backend', async () => {
+  const { default: worker } = await import('../cloudflare/worker.mjs');
+  const originalFetch = globalThis.fetch;
+  let forwarded;
+  globalThis.fetch = async request => {
+    forwarded = new Request(request);
+    return new Response('backend response', { status: 201 });
+  };
+
+  try {
+    const request = new Request('https://shop.example/api/orders?status=pending', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ total: 1200 })
+    });
+    const response = await worker.fetch(request, {
+      API_ORIGIN: 'https://shopmore-api.example',
+      ADMIN_PATH: '/owner-control-secret-2026',
+      ASSETS: { fetch: async () => new Response('static') }
+    });
+
+    assert.equal(response.status, 201);
+    assert.equal(await response.text(), 'backend response');
+    assert.equal(forwarded.url, 'https://shopmore-api.example/api/orders?status=pending');
+    assert.equal(forwarded.method, 'POST');
+    assert.equal(await forwarded.text(), JSON.stringify({ total: 1200 }));
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('only the exact configured private admin path is proxied to Railway', async () => {
+  const { default: worker } = await import('../cloudflare/worker.mjs');
+  const originalFetch = globalThis.fetch;
+  const forwarded = [];
+  globalThis.fetch = async request => {
+    forwarded.push(new URL(request.url).pathname);
+    return new Response('private admin origin');
+  };
+
+  try {
+    const env = {
+      API_ORIGIN: 'https://shopmore-api.example',
+      ADMIN_PATH: '/owner-control-secret-2026',
+      ASSETS: { fetch: async () => new Response('public storefront') }
+    };
+    const privateResponse = await worker.fetch(new Request('https://shop.example/owner-control-secret-2026'), env);
+    assert.equal(await privateResponse.text(), 'private admin origin');
+
+    const publicResponse = await worker.fetch(new Request('https://shop.example/admin.html'), env);
+    assert.equal(await publicResponse.text(), 'public storefront');
+    assert.deepEqual(forwarded, ['/owner-control-secret-2026']);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('API requests fail closed when the backend origin is missing', async () => {
+  const { default: worker } = await import('../cloudflare/worker.mjs');
+  const response = await worker.fetch(new Request('https://shop.example/api/me'), {
+    ADMIN_PATH: '/owner-control-secret-2026',
+    ASSETS: { fetch: async () => new Response('static') }
+  });
+  assert.equal(response.status, 503);
+});
