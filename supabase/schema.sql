@@ -12,6 +12,15 @@ create table if not exists public.profiles (
   updated_at timestamptz not null default now()
 );
 
+-- Only server-allowlisted owner accounts are administrators. No client role can grant access.
+create table if not exists public.admin_allowlist (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  email text not null unique,
+  created_at timestamptz not null default now()
+);
+alter table public.admin_allowlist enable row level security;
+revoke all on public.admin_allowlist from public, anon, authenticated;
+
 create table if not exists public.products (
   id text primary key,
   slug text not null unique,
@@ -107,9 +116,9 @@ end; $$;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users for each row execute function public.handle_new_user();
 
-create or replace function public.is_admin() returns boolean language sql stable security definer set search_path=public as $$
-  select exists(select 1 from public.profiles where id=auth.uid() and role='admin');
-$$;
+create or replace function public.is_admin() returns boolean language sql stable security definer set search_path=public as $
+  select exists(select 1 from public.admin_allowlist where user_id=auth.uid());
+$;
 
 alter table public.profiles enable row level security;
 alter table public.products enable row level security;
