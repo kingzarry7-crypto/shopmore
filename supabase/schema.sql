@@ -20,6 +20,7 @@ create table if not exists public.admin_allowlist (
 );
 alter table public.admin_allowlist enable row level security;
 revoke all on public.admin_allowlist from public, anon, authenticated;
+grant all on public.admin_allowlist to service_role;
 
 create table if not exists public.products (
   id text primary key,
