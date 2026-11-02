@@ -51,9 +51,9 @@ async function requireAdmin(req, res) {
   if (!session) return null;
   const email = String(session.user.email || '').toLowerCase();
   const configuredAdmin = adminEmails().includes(email);
-  const isAdmin = session.profile?.role === 'admin' || configuredAdmin;
-  if (!isAdmin) { json(res, 403, { error: 'Admin access required' }); return null; }
-  if (configuredAdmin && session.profile?.role !== 'admin') {
+  // Admin access is an explicit server-side email allowlist; a stale profile role is never enough.
+  if (!configuredAdmin) { json(res, 403, { error: 'Admin access required' }); return null; }
+  if (session.profile?.role !== 'admin') {
     try {
       const r = await supa(`/rest/v1/profiles?id=eq.${encodeURIComponent(session.user.id)}`, {
         method: 'PATCH',
