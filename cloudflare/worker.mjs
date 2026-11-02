@@ -3,7 +3,7 @@ function isValidAdminPath(value) {
   if (!value.startsWith('/') || value.endsWith('/')) return false;
   if (value === '/admin' || value === '/admin.html' || value === '/api') return false;
   if (value.startsWith('/api/') || value.startsWith('/assets/')) return false;
-  if (value.includes('..') || /[?#\\\\]/.test(value)) return false;
+  if (value.includes('..') || value.includes('?') || value.includes('#') || value.includes('\\\\')) return false;
   return true;
 }
 
