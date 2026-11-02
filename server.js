@@ -13,7 +13,7 @@ function isPrivateAdminPath(pathname) {
   if (!ADMIN_PATH.startsWith('/') || ADMIN_PATH.endsWith('/')) return false;
   if (ADMIN_PATH === '/admin' || ADMIN_PATH === '/admin.html' || ADMIN_PATH === '/api') return false;
   if (ADMIN_PATH.startsWith('/api/') || ADMIN_PATH.startsWith('/assets/')) return false;
-  if (/[?#\\\\]/.test(ADMIN_PATH) || ADMIN_PATH.includes('..')) return false;
+  if (ADMIN_PATH.includes('?') || ADMIN_PATH.includes('#') || ADMIN_PATH.includes('\\\\') || ADMIN_PATH.includes('..')) return false;
   return pathname === ADMIN_PATH;
 }
 
