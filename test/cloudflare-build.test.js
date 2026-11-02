@@ -71,8 +71,12 @@ test('only the exact configured private admin path is proxied to Railway', async
     const privateResponse = await worker.fetch(new Request('https://shop.example/owner-control-secret-2026'), env);
     assert.equal(await privateResponse.text(), 'private admin origin');
 
-    const publicResponse = await worker.fetch(new Request('https://shop.example/admin.html'), env);
+    const publicResponse = await worker.fetch(new Request('https://shop.example/'), env);
     assert.equal(await publicResponse.text(), 'public storefront');
+
+    const blockedAdminResponse = await worker.fetch(new Request('https://shop.example/admin.html'), env);
+    assert.equal(blockedAdminResponse.status, 404);
+    assert.equal(await blockedAdminResponse.text(), 'Not found');
     assert.deepEqual(forwarded, ['/owner-control-secret-2026']);
   } finally {
     globalThis.fetch = originalFetch;
