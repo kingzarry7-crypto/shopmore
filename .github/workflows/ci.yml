@@ -28,7 +28,7 @@ jobs:
           node --check scripts/build-cloudflare.js
           tmpdir=$(mktemp -d)
           trap 'rm -rf "$tmpdir"' EXIT
-          sed -n '/<script>/,/<\\/script>/p' index.html | sed '1d;$d' > "$tmpdir/index.js"
-          sed -n '/<script>/,/<\\/script>/p' admin.html | sed '1d;$d' > "$tmpdir/admin.js"
+          awk 'index($0,"<script>"){inside=1;next} index($0,"</script>"){inside=0} inside' index.html > "$tmpdir/index.js"
+          awk 'index($0,"<script>"){inside=1;next} index($0,"</script>"){inside=0} inside' admin.html > "$tmpdir/admin.js"
           node --check "$tmpdir/index.js"
           node --check "$tmpdir/admin.js"
