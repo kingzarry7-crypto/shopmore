@@ -106,7 +106,7 @@ The public frontend is built into `dist/`; the build deliberately copies only `i
 
 1. Keep the existing Node.js API service on Railway. Set Railway `ADMIN_PATH` and `ADMIN_EMAILS` as described above.
 2. Build the public site with `npm run build:cloudflare`.
-3. Configure the Worker secrets `API_ORIGIN` (the Railway service's HTTPS origin, without a path) and `ADMIN_PATH` (the exact same value as Railway).
+3. Configure the Worker variable `API_ORIGIN` as `https://shopmore-production-a2df.up.railway.app` (the current Shop More Railway service origin). Configure the Worker secret `ADMIN_PATH` to the exact same private path as Railway.
 4. Deploy with `npm run deploy:cloudflare`, then attach the desired public hostname to the Worker in Cloudflare.
 5. Set Railway `SITE_URL` and `OPAY_RETURN_URL` to the public Cloudflare hostname. Keep the OPay callback routed to `https://YOUR-CLOUDFLARE-DOMAIN/api/opay/callback`.
 
