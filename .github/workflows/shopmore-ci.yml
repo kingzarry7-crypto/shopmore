@@ -1,0 +1,28 @@
+name: Shop More CI
+
+on:
+  push:
+    branches:
+      - main
+      - feature/premium-storefront-private-admin
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run tests
+        run: npm test
+      - name: Check server syntax
+        run: npm run check
