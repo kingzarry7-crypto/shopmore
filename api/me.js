@@ -1,8 +1,4 @@
-const { json, requireUser, supa } = require('./_supabase');
-
-function adminEmails() {
-  return String(process.env.ADMIN_EMAILS || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
-}
+const { json, requireUser, supa, adminEmails, isConfiguredAdmin } = require('./_supabase');
 
 async function patchProfileRole(userId, role) {
   const r = await supa('/rest/v1/profiles?id=eq.' + encodeURIComponent(userId), {
@@ -55,7 +51,7 @@ module.exports = async function handler(req, res) {
   try {
     const allowedEmails = adminEmails();
     const email = String(session.user.email || '').trim().toLowerCase();
-    const configuredAdmin = allowedEmails.includes(email);
+    const configuredAdmin = isConfiguredAdmin(email);
     await syncAdminAllowlist(session, allowedEmails, configuredAdmin);
 
     const mr = await supa('/rest/v1/messages?user_id=eq.' + encodeURIComponent(session.user.id) + '&select=id,title,body,read_at,created_at&order=created_at.desc&limit=30', {}, true);
