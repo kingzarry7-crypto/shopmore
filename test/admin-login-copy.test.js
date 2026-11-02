@@ -10,3 +10,9 @@ test('owner admin page accurately describes its email magic-link login', () => {
   assert.doesNotMatch(html, /phone verification code/i);
   assert.doesNotMatch(html, /admin-code-wrap/);
 });
+
+test('admin login errors have a visible live region and a safe fallback', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  assert.match(html, /id="auth-error"[^>]*role="alert"[^>]*aria-live="polite"/);
+  assert.match(html, /function err\(t\)\{const e=\$\('#auth-error'\);if\(e\)/);
+});
