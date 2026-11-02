@@ -86,6 +86,32 @@ Railway provides the `PORT` variable automatically; `server.js` listens on `0.0.
 
 Never commit the service-role key, OPay private key or Resend API key.
 
+## Private administrator access
+
+The administrator page is not part of the public Cloudflare storefront and is not linked from customer pages. The Railway backend serves `admin.html` only at the exact `ADMIN_PATH` environment value. The predictable `/admin`, `/admin/`, and `/admin.html` paths return 404.
+
+For owner-only access:
+
+1. Set `ADMIN_EMAILS` in Railway to **one email address only**: the email on your owner Supabase account.
+2. Set `ADMIN_PATH` in Railway to a long, randomly generated private path (at least 12 characters). Do not put the real value in GitHub or share it publicly.
+3. Apply `supabase/admin-allowlist.sql` in the existing Supabase SQL Editor before deploying this version. The main `supabase/schema.sql` also includes the allowlist table for new installations.
+4. The backend synchronizes only the configured email into `admin_allowlist`. Supabase Storage and admin RLS policies use that server-managed table; a stale `profiles.role='admin'` value alone does not grant access.
+5. Sign in at the private path using the configured owner email. Customers cannot discover an admin link in the storefront and receive 403 from administrator APIs.
+
+If `ADMIN_PATH` is unset, the administrator page is disabled.
+
+## Cloudflare storefront
+
+The public frontend is built into `dist/`; the build deliberately copies only `index.html` and `assets/`, never `admin.html`, server code, or environment files. A Cloudflare Worker serves those static assets and proxies `/api/*` plus the exact private admin path to the existing Railway backend.
+
+1. Keep the existing Node.js API service on Railway. Set Railway `ADMIN_PATH` and `ADMIN_EMAILS` as described above.
+2. Build the public site with `npm run build:cloudflare`.
+3. Configure the Worker variable `API_ORIGIN` as `https://shopmore-production-a2df.up.railway.app` (the current Shop More Railway service origin). Configure the Worker secret `ADMIN_PATH` to the exact same private path as Railway.
+4. Deploy with `npm run deploy:cloudflare`, then attach the desired public hostname to the Worker in Cloudflare.
+5. Set Railway `SITE_URL` and `OPAY_RETURN_URL` to the public Cloudflare hostname. Keep the OPay callback routed to `https://YOUR-CLOUDFLARE-DOMAIN/api/opay/callback`.
+
+The Worker returns 503 for API calls until `API_ORIGIN` is configured. Do not switch production traffic or DNS until the branch tests, Cloudflare build, Supabase migration, and OPay sandbox flow have all been verified.
+
 ## Run locally
 
 This project is dependency-light. Serve the directory with any static server for the storefront pages. The production server is `server.js`; Railway runs it with the configured environment variables.
@@ -100,12 +126,12 @@ python3 -m http.server 4173
 
 - Connect a real Supabase project and run the schema.
 - Configure email OTP and an SMS provider.
-- Create the first admin and set its email in `ADMIN_EMAILS`.
+- Set exactly one owner email in `ADMIN_EMAILS`, configure a private `ADMIN_PATH`, and apply `supabase/admin-allowlist.sql` to existing projects.
 - Put all secrets in Railway service Variables.
 - Confirm OPay has enabled the intended country/currency/payment method for the merchant account and run sandbox tests before production.
 - Configure the OPay callback URL.
 - Verify the Resend sender/domain.
-- Replace sample catalog data and product images through the admin dashboard.
+- Replace sample catalog data and product images through the private administrator page.
 - Review privacy, refund, shipping, terms, tax and consumer-protection requirements before taking live orders.
 
 ## Security notes

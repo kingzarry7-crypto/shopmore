@@ -24,5 +24,11 @@ jobs:
         run: |
           set -e
           find api -name '*.js' -print0 | xargs -0 -n1 node --check
-          node --check <(cat index.html | sed -n '/<script>/,/<\/script>/p' | sed '1d;$d')
-          node --check <(cat admin.html | sed -n '/<script>/,/<\/script>/p' | sed '1d;$d')
+          node --check cloudflare/worker.mjs
+          node --check scripts/build-cloudflare.js
+          tmpdir=$(mktemp -d)
+          trap 'rm -rf "$tmpdir"' EXIT
+          awk 'index($0,"<script>"){inside=1;next} index($0,"</script>"){inside=0} inside' index.html > "$tmpdir/index.js"
+          awk 'index($0,"<script>"){inside=1;next} index($0,"</script>"){inside=0} inside' admin.html > "$tmpdir/admin.js"
+          node --check "$tmpdir/index.js"
+          node --check "$tmpdir/admin.js"

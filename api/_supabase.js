@@ -37,6 +37,10 @@ function adminEmails() {
   return String(process.env.ADMIN_EMAILS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
 }
 
+function isConfiguredAdmin(email) {
+  return adminEmails().includes(String(email || '').trim().toLowerCase());
+}
+
 async function requireUser(req, res) {
   try {
     const auth = await currentUser(req);
@@ -50,10 +54,10 @@ async function requireAdmin(req, res) {
   const session = await requireUser(req, res);
   if (!session) return null;
   const email = String(session.user.email || '').toLowerCase();
-  const configuredAdmin = adminEmails().includes(email);
-  const isAdmin = session.profile?.role === 'admin' || configuredAdmin;
-  if (!isAdmin) { json(res, 403, { error: 'Admin access required' }); return null; }
-  if (configuredAdmin && session.profile?.role !== 'admin') {
+  const configuredAdmin = isConfiguredAdmin(email);
+  // Admin access is an explicit server-side email allowlist; a stale profile role is never enough.
+  if (!configuredAdmin) { json(res, 403, { error: 'Admin access required' }); return null; }
+  if (session.profile?.role !== 'admin') {
     try {
       const r = await supa(`/rest/v1/profiles?id=eq.${encodeURIComponent(session.user.id)}`, {
         method: 'PATCH',
@@ -66,4 +70,4 @@ async function requireAdmin(req, res) {
   return session;
 }
 
-module.exports = { SUPABASE_URL, SERVICE_KEY, ANON_KEY, json, supa, currentUser, profileFor, requireUser, requireAdmin, tokenFrom };
+module.exports = { SUPABASE_URL, SERVICE_KEY, ANON_KEY, json, supa, currentUser, profileFor, adminEmails, isConfiguredAdmin, requireUser, requireAdmin, tokenFrom };
