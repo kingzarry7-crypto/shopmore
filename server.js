@@ -6,6 +6,16 @@ const { URL } = require('url');
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 3000);
 const MAX_BODY = 2 * 1024 * 1024;
+const ADMIN_PATH = String(process.env.ADMIN_PATH || '').trim();
+
+function isPrivateAdminPath(pathname) {
+  if (!ADMIN_PATH || ADMIN_PATH.length < 12) return false;
+  if (!ADMIN_PATH.startsWith('/') || ADMIN_PATH.endsWith('/')) return false;
+  if (ADMIN_PATH === '/admin' || ADMIN_PATH === '/admin.html' || ADMIN_PATH === '/api') return false;
+  if (ADMIN_PATH.startsWith('/api/') || ADMIN_PATH.startsWith('/assets/')) return false;
+  if (/[?#\\\\]/.test(ADMIN_PATH) || ADMIN_PATH.includes('..')) return false;
+  return pathname === ADMIN_PATH;
+}
 
 const API_ROUTES = {
   '/api/config': './api/config.js',
@@ -182,9 +192,26 @@ async function handle(req, res) {
     return sendJson(res, 405, { error: 'Method not allowed' });
   }
 
-  let requested = pathname;
-  if (requested === '/admin' || requested === '/admin/') requested = '/admin.html';
-  const candidate = path.join(ROOT, requested.replace(/^\/+/, ''));
+  // Administrator HTML is never served from a public filename or predictable alias.
+  if (pathname === '/admin' || pathname === '/admin/' || pathname === '/admin.html') {
+    return sendText(res, 404, 'Not found');
+  }
+
+  // ADMIN_PATH is configured only in the trusted backend environment.
+  if (isPrivateAdminPath(pathname)) {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      return sendText(res, 405, 'Method not allowed');
+    }
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'no-store');
+    if (staticFile(res, path.join(ROOT, 'admin.html'))) return;
+    return sendText(res, 404, 'Not found');
+  }
+
+  const requested = pathname;
+  const candidate = path.join(ROOT, requested.replace(/^\\/+/, ''));
   if (candidate.startsWith(ROOT) && staticFile(res, candidate)) return;
 
   // Hash-routed storefront: unknown browser routes should receive index.html.
