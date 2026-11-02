@@ -211,7 +211,7 @@ async function handle(req, res) {
   }
 
   const requested = pathname;
-  const candidate = path.join(ROOT, requested.replace(/^\\/+/, ''));
+  const candidate = path.join(ROOT, requested.replace(/^\/+/, ''));
   if (candidate.startsWith(ROOT) && staticFile(res, candidate)) return;
 
   // Hash-routed storefront: unknown browser routes should receive index.html.
