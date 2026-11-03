@@ -14,6 +14,18 @@ function getBackendOrigin(value) {
   return url.origin;
 }
 
+async function proxyToBackend(request, url, env) {
+  let origin;
+  try { origin = getBackendOrigin(env.API_ORIGIN); }
+  catch { return Response.json({ error: 'Shop More backend is not configured' }, { status: 503 }); }
+  try {
+    const target = new URL(url.pathname + url.search, origin);
+    return await fetch(new Request(target, request));
+  } catch {
+    return Response.json({ error: 'Shop More backend is temporarily unavailable' }, { status: 502 });
+  }
+}
+
 function injectProductDetailStyles(response) {
   const contentType = response.headers.get('content-type') || '';
   if (!contentType.includes('text/html')) return response;
@@ -56,20 +68,17 @@ export default {
       return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' } });
     }
 
-    if (isApi || isPrivateAdmin) {
-      let origin;
-      try { origin = getBackendOrigin(env.API_ORIGIN); }
-      catch { return Response.json({ error: 'Shop More backend is not configured' }, { status: 503 }); }
-      try {
-        const target = new URL(url.pathname + url.search, origin);
-        return await fetch(new Request(target, request));
-      } catch {
-        return Response.json({ error: 'Shop More backend is temporarily unavailable' }, { status: 502 });
-      }
-    }
+    // API and the explicitly configured private admin route always go to the backend.
+    if (isApi || isPrivateAdmin) return proxyToBackend(request, url, env);
 
-    // If deployed with Workers Static Assets, serve the local asset binding.
-    if (env.ASSETS) return injectProductDetailStyles(await env.ASSETS.fetch(request));
+    // The private admin HTML and its helper script are deliberately excluded from
+    // the public asset bundle. On an asset miss, ask the backend, which alone knows
+    // ADMIN_PATH and serves the dashboard only for that exact private URL.
+    if (env.ASSETS) {
+      const assetResponse = await env.ASSETS.fetch(request);
+      if (assetResponse.status !== 404) return injectProductDetailStyles(assetResponse);
+      return proxyToBackend(request, url, env);
+    }
 
     // Safe fallback for direct API deployments: serve only public files from this repository.
     // Cloudflare caches these responses so GitHub is not fetched on every visit.
