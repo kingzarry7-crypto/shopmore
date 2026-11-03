@@ -102,4 +102,6 @@ test('owner dashboard exposes refund history and a confirm-before-record form fo
   assert.match(html, /I have already sent this money to the customer outside ShopMore/);
   assert.match(html, /outgoing transfer is visible in your account/);
   assert.match(html, /\/api\/admin\/refund-order/);
-  assert.match(dashboard, /rest\\/v1\\/order_refunds\\?select=\\*/);\n  assert.match(dashboard, /isMissingRefundTable/);\n});\n
+  assert.match(dashboard, /rest\\/v1\\/order_refunds\\?select=\\*/);
+  assert.match(dashboard, /isMissingRefundTable/);
+});
