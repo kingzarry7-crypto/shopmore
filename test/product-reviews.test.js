@@ -31,7 +31,7 @@ test('review database migration enforces one review per buyer and product and ma
   assert.ok(sql.includes('unique (product_id, user_id)'));
   assert.ok(sql.includes('verified_purchase'));
   assert.ok(sql.includes("default 'pending'"));
-  assert.ok(sql.includes('security definer'));
+  assert.ok(sql.includes('security invoker'));
   assert.ok(sql.includes('avg(rating)'));
   assert.ok(sql.includes('count(*)'));
   assert.ok(sql.includes('enable row level security'));
