@@ -48,3 +48,11 @@ test('owner OTP resend is throttled and code verification stays bound to the req
   assert.match(html, /Please wait before requesting another sign-in code/);
   assert.match(html, /The owner email changed\. Send a new code to the current email first/);
 });
+
+test('owner code delivery uses a private server-side Resend endpoint instead of Supabase email templates', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  const server = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
+  assert.match(server, /'\/api\/admin\/auth\/send-code': '\.\/api\/admin\/auth\/send-code\.js'/);
+  assert.match(html, /fetch\('\/api\/admin\/auth\/send-code'/);
+  assert.doesNotMatch(html, /sb\.auth\.signInWithOtp/);
+});
