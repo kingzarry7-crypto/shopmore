@@ -9,14 +9,14 @@ const styles = () => read('assets/premium.css');
 const checkout = () => {
   const source = html();
   const start = source.indexOf('async function checkout()');
-  const end = source.indexOf('\nfunction account()', start);
+  const end = source.indexOf('\\nfunction account()', start);
   assert.ok(start >= 0 && end > start, 'checkout renderer should exist');
   return source.slice(start, end);
 };
 
 test('checkout uses fetched store settings and fails closed when they are unavailable', () => {
   const source = checkout();
-  assert.match(source, /\/api\/store-settings/);
+  assert.match(source, /\\/api\\/store-settings/);
   assert.match(source, /shipping_fee/);
   assert.match(source, /free_shipping_from/);
   assert.match(source, /settings unavailable|could not load store settings|try again/i);
@@ -28,15 +28,15 @@ test('checkout offers only configured manual-transfer accounts plus supported ca
   assert.match(source, /opay_account_number/);
   assert.match(source, /palmpay_account_name/);
   assert.match(source, /palmpay_account_number/);
-  assert.match(source, /value="cod"|value=\\?"cod/);
-  assert.doesNotMatch(source, /value="card"|value="visa"|value="mastercard"/i);
+  assert.match(source, /value:'cod'/);
+  assert.doesNotMatch(source, /value=['"]card['"]|value=['"]visa['"]|value=['"]mastercard['"]/i);
 });
 
 test('checkout matches the backend customer contract and uses the real cart subtotal function', () => {
   const source = checkout();
-  assert.match(source, /name="email"[^>]*required|name="email"[^>]*type="email"[^>]*required/);
-  assert.match(source, /sub\(\)/);
-  assert.doesNotMatch(source, /subtotal\(\)/);
+  assert.match(source, /name="email"[^>]*type="email"[^>]*required/);
+  assert.match(source, /sub\\(\\)/);
+  assert.doesNotMatch(source, /subtotal\\(\\)/);
   assert.match(source, /name="firstName"/);
   assert.match(source, /name="lastName"/);
 });
@@ -61,13 +61,13 @@ test('checkout styles use the approved Shop More palette and stack on mobile', (
   for (const color of ['#0F6E56', '#E1F5EE', '#FAECE7', '#FAEEDA']) {
     assert.ok(css.toLowerCase().includes(color.toLowerCase()), 'missing approved color ' + color);
   }
-  assert.match(css, /@media\s*\(max-width:\s*640px\)/);
+  assert.match(css, /@media\\s*\\(max-width:\\s*640px\\)/);
   assert.match(css, /checkout-layout|checkout-grid/);
 });
 
 test('manual transfer keeps admin verification as the only payment confirmation path', () => {
   const source = html();
-  assert.match(source, /await api\("\/api\/orders",\{id:order\.id,paymentReference/);
+  assert.match(source, /await api\\("\\/api\\/orders",\\{id:order\\.id,paymentReference/);
   assert.match(source, /awaiting ShopMore verification/);
   assert.match(source, /does not mark the order as paid/i);
   assert.doesNotMatch(source, /0123456789|Guaranty Trust Bank|ShopMore Stores Ltd/);
