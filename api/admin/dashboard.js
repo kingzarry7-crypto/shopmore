@@ -46,7 +46,7 @@ module.exports=async function(req,res){
   const orderIds=orders.map(order=>order.id).filter(Boolean);
   if(orderIds.length){
    try{
-    const ids=orderIds.map(id=>'"'+String(id).replace(/"/g,'')+'"').join(',');
+    const ids=orderIds.filter(id=>/^[0-9a-f-]{36}$/i.test(String(id))).join(',');
     const refunds=await readList('/rest/v1/order_refunds?select=*&order_id=in.('+ids+')','refunds');
     const byOrder=new Map();
     for(const refund of refunds){
