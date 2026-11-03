@@ -49,6 +49,10 @@ create table if not exists public.orders (
   status text not null default 'pending' check (status in ('pending','paid','processing','shipped','delivered','cancelled')),
   payment_method text not null check (payment_method in ('opay','cod')),
   payment_status text not null default 'pending' check (payment_status in ('pending','paid','failed','refunded')),
+  payment_provider text check (payment_provider is null or payment_provider in ('opay','palmpay')),
+  payment_expires_at timestamptz,
+  payment_reference text,
+  payment_submitted_at timestamptz,
   opay_reference text unique,
   opay_order_no text,
   first_name text not null,
@@ -165,6 +169,7 @@ create policy product_images_admin_delete on storage.objects for delete to authe
 
 -- Inventory hardening: reserve and release stock inside PostgreSQL.
 alter table public.orders add column if not exists stock_reserved boolean not null default false;
+create index if not exists orders_manual_transfer_expiry_idx on public.orders(payment_expires_at) where payment_status='pending' and payment_method='opay';
 
 create or replace function public.reserve_order_stock(p_order_id uuid)
 returns void

@@ -1,11 +1,12 @@
 const {supa}=require('./_supabase');
 
 async function cleanupExpiredOrders(){
-  const minutes=Math.max(1,Number(process.env.OPAY_EXPIRE_MINUTES||30));
-  const cutoff=new Date(Date.now()-minutes*60*1000).toISOString();
+  const now=new Date().toISOString();
+  const legacyMinutes=Math.max(1,Number(process.env.OPAY_EXPIRE_MINUTES||30));
+  const cutoff=new Date(Date.now()-legacyMinutes*60*1000).toISOString();
   const r=await supa(
-    '/rest/v1/orders?status=eq.pending&payment_method=eq.opay&payment_status=eq.pending&stock_reserved=eq.true&created_at=lt.'+
-    encodeURIComponent(cutoff)+'&select=id&limit=50',
+    '/rest/v1/orders?status=eq.pending&payment_method=eq.opay&payment_status=eq.pending&stock_reserved=eq.true&or='+
+    encodeURIComponent('(payment_expires_at.lt.'+now+',and(payment_expires_at.is.null,created_at.lt.'+cutoff+'))')+'&payment_reference=is.null&select=id&limit=50',
     {},
     true
   );
