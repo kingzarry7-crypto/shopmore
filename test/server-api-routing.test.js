@@ -45,6 +45,7 @@ test('Railway server mounts the protected admin APIs used by the current dashboa
   assert.equal(ready, true, 'server should start');
 
   const paths = [
+    '/api/track-order',
     '/api/admin/abandoned-carts',
     '/api/admin/coupons',
     '/api/admin/customers',
@@ -59,6 +60,6 @@ test('Railway server mounts the protected admin APIs used by the current dashboa
   for (const pathname of paths) {
     const response = await fetch(origin + pathname);
     assert.notEqual(response.status, 404, pathname + ' must be mounted by Railway');
-    assert.equal(response.status, 401, pathname + ' should remain owner-authenticated');
+    assert.equal(response.status, pathname === '/api/track-order' ? 405 : 401, pathname + ' should enforce its intended access policy');
   }
 });
