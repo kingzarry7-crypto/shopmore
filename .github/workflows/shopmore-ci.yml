@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feature/premium-storefront-private-admin
+      - feature/shopmore-messaging-inbox-broadcast
   pull_request:
     branches:
       - main

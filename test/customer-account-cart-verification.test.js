@@ -68,3 +68,21 @@ test('saved addresses can be selected to prefill checkout delivery details', () 
   assert.match(html, /data-saved-address/);
   assert.match(html, /option\.dataset\[key\]/);
 });
+
+
+test('customer account loads, displays, and marks in-app messages as read', () => {
+  const html = read('index.html');
+  const account = html.slice(html.indexOf('function account()'), html.indexOf('function settingsPage()'));
+  assert.match(account, /api\("\/api\/messages",undefined,"GET"\)/);
+  assert.match(account, /id="customer-messages"/);
+  assert.match(account, /data-read=/);
+  assert.match(html, /document\.querySelectorAll\("\[data-read\]"\)/);
+  assert.match(html, /api\("\/api\/messages",\{id:id\},"PATCH"\)/);
+});
+
+test('messaging migration gives customers read-only access to their own messages', () => {
+  const sql = read('supabase/migrations/20261103200000_shopmore_customer_messaging.sql');
+  assert.match(sql, /user_id = auth\.uid\(\)/i);
+  assert.match(sql, /grant update \(read_at\) on public\.messages to authenticated/i);
+  assert.match(sql, /grant all on public\.messages to service_role/i);
+});
