@@ -26,3 +26,11 @@ test('storefront loads product galleries and changes the selected main image', (
   assert.match(html, /thumbsForCurrentProduct/);
   assert.match(html, /data-thumb/);
 });
+
+
+test('phone signup does not display an example number beneath the phone field', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /<label>Phone number<\\/label>/);
+  assert.match(html, /id="auth-phone" inputmode="tel" autocomplete="tel"/);
+  assert.doesNotMatch(html, /Use your phone number without the leading 0, for example/);
+});
