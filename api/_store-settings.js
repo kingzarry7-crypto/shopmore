@@ -2,7 +2,7 @@ const DEFAULT_STORE_SETTINGS = Object.freeze({
   store_name: 'ShopMore',
   support_email: '',
   support_phone: '',
-  announcement: 'Free delivery on orders over ₦75,000 · Pay with OPay',
+  announcement: 'Shop More · Quality products and clear prices',
   shipping_fee: 1500,
   free_shipping_from: 75000,
   delivery_areas: [],
@@ -31,6 +31,13 @@ async function loadStoreSettings(supa) {
   if (!response.ok) throw new Error('Store settings are unavailable (' + response.status + ')');
   const rows = await response.json();
   return normalizeStoreSettings(rows[0]);
+}
+
+function isPaymentMethodConfigured(settings, provider) {
+  const value = settings || {};
+  if (provider === 'opay') return Boolean(String(value.opay_account_name || '').trim() && String(value.opay_account_number || '').trim());
+  if (provider === 'palmpay') return Boolean(String(value.palmpay_account_name || '').trim() && String(value.palmpay_account_number || '').trim());
+  return false;
 }
 
 function normalizeDeliveryArea(value) {
@@ -62,5 +69,6 @@ function isDeliveryAreaSupported(city, state) {
 
 module.exports = {
   DEFAULT_STORE_SETTINGS, PUBLIC_FIELDS, normalizeStoreSettings, loadStoreSettings,
-  normalizeDeliveryArea, normalizeNigerianState, NIGERIAN_STATES, isDeliveryAreaSupported
+  normalizeDeliveryArea, normalizeNigerianState, NIGERIAN_STATES, isDeliveryAreaSupported,
+  isPaymentMethodConfigured
 };
