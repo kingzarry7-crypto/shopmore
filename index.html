@@ -278,8 +278,8 @@ document.addEventListener("submit",function(e){
   if(e.target&&e.target.id==="track-form"){
     e.preventDefault();
     var fd=new FormData(e.target);
-    var o=(fd.get("order")||"").trim();
-    location.hash="#/track?order="+encodeURIComponent(o);
+    var o=(fd.get("order")||"").trim(),p=(fd.get("phone")||"").trim();
+    location.hash="#/track?order="+encodeURIComponent(o)+"&phone="+encodeURIComponent(p);
   }
 });
 
