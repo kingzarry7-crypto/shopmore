@@ -12,7 +12,7 @@ Module._load = function (request, parent, isMain) {
       async requireAdmin() { return { user: { id: '11111111-1111-4111-8111-111111111111' } }; },
       async supa(path, options = {}) {
         writes.push({ path, options });
-        return { ok: true, async json() { return [{ id: 'p1', ...JSON.parse(options.body || '{}') }]; } };
+        return { ok: true, async json() { return path.includes('select=price,old_price') ? [{ price: 10000, old_price: 0 }] : [{ id: 'p1', ...JSON.parse(options.body || '{}') }]; } };
       }
     };
   }
