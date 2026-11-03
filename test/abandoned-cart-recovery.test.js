@@ -35,7 +35,8 @@ test('checkout page records a cart snapshot only after customer opens checkout',
   const html = read('index.html');
   assert.match(html, /\/api\/abandoned-cart/);
   assert.match(html, /checkout_started_at/);
-  assert.match(html, /marketing_opt_in/);
+  const adminApi = read('api/admin/abandoned-carts.js');
+  assert.match(adminApi, /marketing_opt_in/);
 });
 
 test('admin navigation includes a private abandoned-cart recovery view', () => {
