@@ -33,7 +33,7 @@
 - [ ] **Step 1: Add focused assertions**
 
 Add a test that asserts:
-- The header menu trigger is a button with `class="lux-menu"`, `aria-controls="shopmore-navigation-drawer"`, `aria-expanded="false"`, and `href="#/shop"` fallback is not retained as an interactive anchor.
+- The header menu trigger is a button with `class="lux-menu"`, `aria-controls="shopmore-navigation-drawer"`, and `aria-expanded="false"`; a matching `noscript` link to `#/shop` preserves the browse fallback when JavaScript is unavailable.
 - The drawer has `id="shopmore-navigation-drawer"`, `role="dialog"`, `aria-modal="true"`, and an accessible label.
 - A separate backdrop has a stable data attribute and a close button has an accessible name.
 - Drawer destinations include Home, Shop All, Fashion, Electronics, Home category, Beauty, Grocery, My Account, My Orders, Shopping Bag, About Shop More, Contact, and Why Shop More.
