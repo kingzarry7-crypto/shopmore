@@ -20,6 +20,9 @@ test('delivery RPC locks orders, validates transitions, and preserves manual-pay
   assert.match(sql, /v_order\.delivery_status = 'return_requested' and p_delivery_status = 'returned'/i);
   assert.match(sql, /v_order\.payment_provider in \('opay', 'palmpay'\)/i);
   assert.match(sql, /v_order\.payment_status <> 'paid'/i);
+  assert.match(sql, /coalesce\(nullif\(trim\(p_failure_reason\), ''\), delivery_failure_reason\)/i);
+  assert.match(sql, /v_order\.delivery_status <> 'delivered' then now\(\)/i);
+  assert.match(sql, /v_order\.delivery_status <> 'returned' then now\(\)/i);
 });
 
 test('delivery history is private and the delivery RPC is service-role-only', () => {
