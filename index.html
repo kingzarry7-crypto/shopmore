@@ -388,7 +388,7 @@ button,a,input,select{ -webkit-tap-highlight-color:transparent }
 html,body{background:#0e0e10!important;color:#f2efe8!important;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:400}
 body{padding-bottom:70px}a{color:inherit}button,input,select,textarea{font-family:inherit}
 .container{width:min(1180px,calc(100% - 32px))}
-.promo{display:none!important}
+.promo{display:none!important}.promo.has-promotion{display:block!important;background:#d4af6a;color:#0e0e10;text-align:center;padding:10px 16px;font-size:11px;font-weight:700;letter-spacing:.08em;line-height:1.45;border-bottom:1px solid rgba(0,0,0,.16)}
 .lux-header{position:sticky;top:0;z-index:60;background:rgba(14,14,16,.96);backdrop-filter:blur(16px);border-bottom:1px solid #2e2e33}
 .lux-topbar{min-height:66px;display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;position:relative}
 .lux-menu{font-size:22px;color:#d4af6a;min-width:44px;min-height:44px;display:grid;place-items:center}
@@ -548,9 +548,10 @@ body.lux-menu-open{overflow:hidden}
     var bar=document.querySelector('.promo');if(!bar)return false;
     fetch('/api/promotions',{cache:'no-store'}).then(function(r){return r.ok?r.json():{promotions:[]}}).then(function(data){
       var promotions=Array.isArray(data.promotions)?data.promotions:[];
-      if(!promotions.length)return;
+      if(!promotions.length){bar.classList.remove('has-promotion');bar.removeAttribute('aria-label');bar.textContent='';return;}
       var p=promotions[0],offer=p.discount_type==='percentage'?Number(p.discount_value)+'% off':'₦'+Number(p.discount_value).toLocaleString('en-NG')+' off';
       var label='LIMITED-TIME OFFER · '+p.name+' · '+offer+' · DISCOUNT APPLIED AUTOMATICALLY AT CHECKOUT';
+      bar.classList.add('has-promotion');
       if(bar.textContent!==label){bar.textContent=label;bar.setAttribute('aria-label',label);}
     }).catch(function(){});
     return true;
