@@ -38,3 +38,36 @@ test('homepage restores the original realistic shopping-photo hero only', () => 
   assert.equal((home.match(/class="hero-slide(?: active)?"/g) || []).length, 3);
   assert.doesNotMatch(home, /class="lux-hero"/);
 });
+
+
+test('header browse control opens an accessible drawer with real storefront destinations', () => {
+  assert.match(html, /<button[^>]*class="lux-menu"[^>]*aria-controls="shopmore-navigation-drawer"[^>]*aria-expanded="false"/);
+  assert.match(html, /id="shopmore-navigation-drawer"[^>]*role="dialog"[^>]*aria-modal="true"/);
+  assert.match(html, /aria-label="ShopMore navigation"/);
+  assert.match(html, /data-shopmore-menu-backdrop/);
+  assert.match(html, /data-shopmore-menu-close[^>]*aria-label="Close navigation"/);
+  for (const href of [
+    '#/',
+    '#/shop',
+    '#/shop?category=Fashion',
+    '#/shop?category=Electronics',
+    '#/shop?category=Home',
+    '#/shop?category=Beauty',
+    '#/shop?category=Grocery',
+    '#/account',
+    '#/orders',
+    '#/cart',
+    '#/about',
+    '#/contact',
+    '#/why',
+  ]) {
+    assert.ok(html.includes(href), `menu route exists: ${href}`);
+  }
+  assert.match(html, /data-shopmore-menu-wishlist/);
+  assert.match(html, /function openShopMoreMenu\(/);
+  assert.match(html, /function closeShopMoreMenu\(/);
+  assert.match(html, /data-shopmore-menu-wishlist[\s\S]*?showWishlist\(\)/);
+  assert.match(html, /shopmore-navigation-drawer[\s\S]*?e\.key===["']Escape["']/);
+  assert.match(html, /body\.style\.overflow/);
+  assert.match(html, /prefers-reduced-motion:\s*reduce/);
+});
