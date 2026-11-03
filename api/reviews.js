@@ -33,7 +33,7 @@ module.exports = async function handler(req, res) {
     if (!orders.ok) throw new Error('Could not verify your completed order');
     const deliveredOrders = await orders.json();
     const eligible = deliveredOrders.some(order =>
-      order.payment_method === 'cod' || ['paid','succeeded','verified'].includes(String(order.payment_status || '').toLowerCase())
+      (order.payment_method === 'cod' && order.payment_status !== 'refunded') || ['paid','succeeded','verified'].includes(String(order.payment_status || '').toLowerCase())
     );
     if (!eligible) return json(res, 403, { error: 'Reviews are available after your order is delivered and payment is confirmed' });
 
