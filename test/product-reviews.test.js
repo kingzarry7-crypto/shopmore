@@ -1,0 +1,64 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+
+test('reviews API only publishes approved reviews and requires a delivered customer purchase to submit', () => {
+  const api = read('api/reviews.js');
+  assert.ok(api.includes('status=eq.approved'));
+  assert.ok(api.includes('requireUser(req, res)'));
+  assert.ok(api.includes('order_items'));
+  assert.ok(api.includes('delivery_status=eq.delivered'));
+  assert.ok(api.includes('payment_status'));
+  assert.ok(api.includes('rating'));
+  assert.ok(api.includes('already reviewed'));
+});
+
+test('review moderation is restricted to admins and only changes review moderation status', () => {
+  const api = read('api/admin/reviews.js');
+  assert.ok(api.includes('requireAdmin(req, res)'));
+  assert.ok(api.includes('approved'));
+  assert.ok(api.includes('rejected'));
+  assert.ok(api.includes('pending'));
+  assert.ok(api.includes("req.method === 'PATCH'"));
+});
+
+test('review database migration enforces one review per buyer and product and maintains approved aggregate ratings', () => {
+  const sql = read('supabase/migrations/20261103230000_product_reviews.sql');
+  assert.ok(sql.includes('create table if not exists public.product_reviews'));
+  assert.ok(sql.includes('unique (product_id, user_id)'));
+  assert.ok(sql.includes('verified_purchase'));
+  assert.ok(sql.includes("default 'pending'"));
+  assert.ok(sql.includes('security invoker'));
+  assert.ok(sql.includes('avg(rating)'));
+  assert.ok(sql.includes('count(*)'));
+  assert.ok(sql.includes('enable row level security'));
+});
+
+test('storefront shows star summaries and a verified-purchase review form on product pages', () => {
+  const html = read('index.html');
+  assert.ok(html.includes('data-review-form'));
+  assert.ok(html.includes('data-review-rating'));
+  assert.ok(html.includes('Verified purchase'));
+  assert.ok(html.includes('loadProductReviews'));
+  assert.ok(html.includes('fetch("/api/reviews"'));
+  assert.ok(html.includes('★'));
+});
+
+test('server and Cloudflare route product review endpoints', () => {
+  const server = read('server.js');
+  const worker = read('cloudflare/worker.mjs');
+  assert.ok(server.includes("'/api/reviews': './api/reviews.js'"));
+  assert.ok(server.includes("'/api/admin/reviews': './api/admin/reviews.js'"));
+  assert.ok(worker.includes("url.pathname.startsWith('/api/')"));
+});
+
+test('admin dashboard exposes a review moderation queue', () => {
+  const admin = read('admin.html');
+  assert.ok(admin.includes('data-tab="reviews"'));
+  assert.ok(admin.includes('loadReviews'));
+  assert.ok(admin.includes('data-review-approve'));
+  assert.ok(admin.includes('data-review-reject'));
+});

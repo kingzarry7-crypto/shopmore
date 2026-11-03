@@ -31,6 +31,8 @@ const API_ROUTES = {
   '/api/orders': './api/orders.js',
   '/api/track-order': './api/track-order.js',
   '/api/products': './api/products.js',
+  '/api/reviews': './api/reviews.js',
+  '/api/admin/reviews': './api/admin/reviews.js',
   '/api/opay/create': './api/opay/create.js',
   '/api/opay/status': './api/opay/status.js',
   '/api/opay/callback': './api/opay/callback.js',
