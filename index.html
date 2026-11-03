@@ -310,7 +310,7 @@ document.addEventListener("change",function(e){
   }
   if(t.getAttribute("data-qty-input")!==null){
     var n=+t.getAttribute("data-qty-input");
-    var v=Math.max(1,parseInt(t.value,10)||1);
+    var v=Math.min(20,Math.max(1,parseInt(t.value,10)||1));
     if(cart[n]){cart[n].qty=v;save();render(false)}
   }
 });
