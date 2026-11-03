@@ -1,0 +1,11 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.resolve(__dirname,'..');
+const server=fs.readFileSync(path.join(root,'server.js'),'utf8');
+const submit=fs.readFileSync(path.join(root,'api/reviews.js'),'utf8');
+const migration=fs.readFileSync(path.join(root,'supabase/migrations/20261103190000_product_reviews.sql'),'utf8');
+test('review APIs are mounted on the Railway server',()=>{for(const route of ['/api/reviews','/api/reviews/helpful','/api/admin/reviews'])assert.match(server,new RegExp(route.replaceAll('/','\\/')))});
+test('review submission requires login, delivered delivery status and purchased product',()=>{assert.match(submit,/currentUser\(req\)/);assert.match(submit,/delivery_status=eq\.delivered/);assert.match(submit,/order_items/);assert.match(submit,/status:'pending'/);assert.match(submit,/rating<1\|\|rating>5/)});
+test('review schema enforces one review per user, order and product and private tables',()=>{assert.match(migration,/unique\(order_id,product_id,user_id\)/);assert.match(migration,/enable row level security/);assert.match(migration,/revoke all/);assert.match(migration,/status='approved'/)});
