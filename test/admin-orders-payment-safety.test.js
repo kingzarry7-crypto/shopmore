@@ -41,7 +41,7 @@ async function updateOrder(paymentMethod, status) {
     id: 'order-1',
     status: 'pending',
     payment_status: 'pending',
-    payment_method: paymentMethod,
+    payment_method: 'opay',
     payment_provider: paymentMethod === 'opay' || paymentMethod === 'palmpay' ? paymentMethod : null,
     payment_reference: 'customer-submitted-reference',
     stock_reserved: false
