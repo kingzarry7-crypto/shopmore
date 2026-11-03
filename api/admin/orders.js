@@ -12,17 +12,8 @@ module.exports=async function(req,res){
     if(!rel.ok)throw new Error((await rel.text()).slice(0,300)||'Could not release stock');
   }
   if(['processing','shipped','delivered'].includes(status)&&before.payment_method==='opay'&&before.payment_provider&&before.payment_status!=='paid'){if(!before.payment_reference)throw new Error('A submitted transfer reference is required; verify the funds before processing');throw new Error('Verify the manual transfer in the receiving account before processing or dispatching this order');}
-  const r=await supa('/rest/v1/rpc/update_order_fulfilment_with_history',{
-   method:'POST',
-   headers:{Prefer:'return=representation'},
-   body:JSON.stringify({
-    p_order_id:id,
-    p_status:status,
-    p_changed_by:admin.user.id,
-    p_changed_by_email:String(admin.user.email||'').toLowerCase()
-   })
-  },true);
-  if(!r.ok)throw new Error((await r.text()).slice(0,300)||'Order update failed');
-  return json(res,200,{result:await r.json()});
+  const patch={status};
+  const r=await supa('/rest/v1/orders?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(patch)},true);
+  if(!r.ok)throw new Error(await r.text());return json(res,200,{order:(await r.json())[0]});
  }catch(e){return json(res,400,{error:e.message||'Order update failed'});}
 };
