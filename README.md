@@ -69,7 +69,7 @@ Set:
 - `RESEND_API_KEY`
 - `EMAIL_FROM`
 
-Use a verified sender/domain in your email provider. The admin dashboard defaults to marketing-opt-in subscribers; use an all-customer audience only when you have a lawful basis to email those recipients.
+Use a verified sender/domain in your email provider. The admin dashboard is restricted by the API to customers with recorded `marketing_opt_in=true`; the dashboard cannot send promotional broadcasts to customers who have not opted in.
 
 ## Railway deployment
 
