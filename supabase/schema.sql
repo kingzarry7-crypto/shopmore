@@ -36,6 +36,7 @@ create table if not exists public.products (
   options jsonb not null default '[]'::jsonb,
   colors jsonb not null default '[]'::jsonb,
   image_url text not null default '',
+  images jsonb not null default '[]'::jsonb,
   active boolean not null default true,
   stock integer not null default 0 check (stock >= 0),
   created_at timestamptz not null default now(),
