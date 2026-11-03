@@ -50,6 +50,7 @@ const API_ROUTES = {
   '/api/admin/inventory-history': './api/admin/inventory-history.js',
   '/api/admin/order-activity': './api/admin/order-activity.js',
   '/api/admin/refund-order': './api/admin/refund-order.js',
+  '/api/admin/reject-payment': './api/admin/reject-payment.js',
   '/api/admin/store-settings': './api/admin/store-settings.js',
   '/api/admin/verify-payment': './api/admin/verify-payment.js',
   '/api/admin/auth/send-code': './api/admin/auth/send-code.js',
