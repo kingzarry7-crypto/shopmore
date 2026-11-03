@@ -27,6 +27,25 @@ function injectProductDetailStyles(response) {
 }
 
 export default {
+  async scheduled(_controller, env, context) {
+    const task = async () => {
+      const secret = String(env.CRON_SECRET || '').trim();
+      if (!secret) throw new Error('CRON_SECRET is not configured for scheduled payment cleanup');
+      const origin = getBackendOrigin(env.API_ORIGIN);
+      const response = await fetch(new URL('/api/cron/release-expired', origin).toString(), {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + secret, Accept: 'application/json' }
+      });
+      if (!response.ok) {
+        const detail = (await response.text()).slice(0, 200);
+        throw new Error('Scheduled payment cleanup failed (HTTP ' + response.status + '): ' + detail);
+      }
+      return response.json();
+    };
+    const pending = task();
+    if (context && typeof context.waitUntil === 'function') context.waitUntil(pending);
+    else await pending;
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     const adminPath = String(env.ADMIN_PATH || '');

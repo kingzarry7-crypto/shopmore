@@ -106,11 +106,11 @@ The public frontend is built into `dist/`; the build deliberately copies only `i
 
 1. Keep the existing Node.js API service on Railway. Set Railway `ADMIN_PATH` and `ADMIN_EMAILS` as described above.
 2. Build the public site with `npm run build:cloudflare`.
-3. Configure the Worker variable `API_ORIGIN` as `https://shopmore-production-a2df.up.railway.app` (the current Shop More Railway service origin). Configure the Worker secret `ADMIN_PATH` to the exact same private path as Railway.
+3. Configure the Worker variable `API_ORIGIN` as `https://shopmore-production-a2df.up.railway.app` (the current Shop More Railway service origin). Configure the Worker secret `ADMIN_PATH` to the exact same private path as Railway. Configure the same strong `CRON_SECRET` value as a Railway service variable and a Cloudflare Worker secret (`npx wrangler secret put CRON_SECRET`).
 4. Deploy with `npm run deploy:cloudflare`, then attach the desired public hostname to the Worker in Cloudflare.
 5. Set Railway `SITE_URL` and `OPAY_RETURN_URL` to the public Cloudflare hostname. Keep the OPay callback routed to `https://YOUR-CLOUDFLARE-DOMAIN/api/opay/callback`.
 
-The Worker returns 503 for API calls until `API_ORIGIN` is configured. Do not switch production traffic or DNS until the branch tests, Cloudflare build, Supabase migration, and OPay sandbox flow have all been verified.
+The Worker returns 503 for API calls until `API_ORIGIN` is configured. It also runs the protected payment-expiry cleanup every five minutes; this scheduled task fails closed if the same strong `CRON_SECRET` is not set in both Railway and Cloudflare. Do not switch production traffic or DNS until the branch tests, Cloudflare build, Supabase migration, and OPay sandbox flow have all been verified.
 
 ## Run locally
 

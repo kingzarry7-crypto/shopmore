@@ -123,3 +123,11 @@ test('Cloudflare scheduled cleanup fails closed when its cron secret is missing'
   });
   await assert.rejects(scheduledPromise, /CRON_SECRET/i);
 });
+
+test('Cloudflare config schedules cleanup every five minutes and documents the shared secret requirement', () => {
+  const config = fs.readFileSync(path.join(root, 'wrangler.jsonc'), 'utf8');
+  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  assert.match(config, /"crons":\s*\[\s*"\*\/5 \* \* \* \*"\s*\]/);
+  assert.match(readme, /CRON_SECRET/);
+  assert.match(readme, /same strong secret/i);
+});
