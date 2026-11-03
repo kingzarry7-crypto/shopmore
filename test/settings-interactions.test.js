@@ -23,7 +23,8 @@ test('customer preferences are served by an authenticated API route', () => {
   assert.match(api, /requireUser/);
   assert.match(api, /marketing_opt_in/);
   assert.match(api, /preferences/);
-  assert.match(api, /req\.method !== 'GET'/);\n  assert.match(api, /req\.method !== 'PATCH'/);
+  assert.match(api, /req\.method !== 'GET'/);
+  assert.match(api, /req\.method !== 'PATCH'/);
 });
 
 test('notification preferences persist through the account API, not browser-only storage', () => {
