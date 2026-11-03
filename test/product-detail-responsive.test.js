@@ -21,7 +21,7 @@ test('mobile product detail stacks content and wraps long titles cleanly', () =>
 test('Cloudflare injects the product detail stylesheet into storefront HTML responses', () => {
   assert.match(worker, /new HTMLRewriter\(\)/);
   assert.match(worker, /href="\/assets\/product-detail\.css"/);
-  assert.match(worker, /injectProductDetailStyles\(await env\.ASSETS\.fetch\(request\)\)/);
+  assert.match(worker, /if \(assetResponse\.status !== 404\) return injectProductDetailStyles\(assetResponse\)/);
 });
 
 test('Cloudflare injects the responsive stylesheet into storefront HTML', async () => {
@@ -47,6 +47,7 @@ test('Cloudflare injects the responsive stylesheet into storefront HTML', async 
   try {
     const { default: worker } = await import('../cloudflare/worker.mjs');
     const response = await worker.fetch(new Request('https://shop.example/'), {
+      API_ORIGIN: 'https://backend.example',
       ASSETS: {
         fetch: async () => new Response('<html><head></head><body>Store</body></html>', {
           headers: { 'content-type': 'text/html' }
