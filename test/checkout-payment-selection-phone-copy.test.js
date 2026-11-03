@@ -10,7 +10,7 @@ test('checkout payment radio changes the visible selected provider when tapped',
   const end = html.indexOf('\nfunction ', start + 10);
   assert.ok(start >= 0 && end > start, 'storefront bind function should exist');
   const bind = html.slice(start, end);
-  assert.match(bind, /\.checkout-payment input[^\n]*onchange/);
+  assert.match(bind, /checkoutPaymentList\.addEventListener\("change"/);
   assert.match(bind, /\.checkout-payment[^\n]*classList\.toggle\("active"/);
 });
 
