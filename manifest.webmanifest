@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "ShopMore",
+  "short_name": "ShopMore",
+  "description": "Shop quality products with clear prices and simple checkout.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8f6f1",
+  "theme_color": "#0f2e1f",
+  "orientation": "portrait-primary",
+  "categories": [
+    "shopping"
+  ],
+  "icons": [
+    {
+      "src": "/assets/shop-more-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
