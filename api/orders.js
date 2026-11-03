@@ -1,6 +1,6 @@
 const { json, requireUser, supa } = require('./_supabase');
 const { cleanupExpiredOrders } = require('./_cleanup');
-const { FREE_SHIPPING_FROM, SHIPPING_FEE } = require('./_catalog');
+const { loadStoreSettings, isDeliveryAreaSupported } = require('./_store-settings');
 
 async function getProducts(ids) {
   const cleaned = ids.map(function (x) {
@@ -104,8 +104,11 @@ module.exports = async function (req, res) {
     const subtotal = lines.reduce(function (s, x) {
       return s + x.price * x.quantity;
     }, 0);
-    const shipping = subtotal >= FREE_SHIPPING_FROM ? 0 : SHIPPING_FEE;
+    const storeSettings = await loadStoreSettings(supa);
+    const shipping = subtotal >= Number(storeSettings.free_shipping_from) ? 0 : Number(storeSettings.shipping_fee);
     const total = subtotal + shipping;
+    const couponCode = String(body.couponCode || '').trim().toUpperCase();
+    if (couponCode && !/^[A-Z0-9_-]{3,32}$/.test(couponCode)) throw new Error('Enter a valid coupon code');
     const c = body.customer || {};
 
     const required = ['firstName', 'lastName', 'phone', 'email', 'address', 'city', 'state'];
@@ -114,6 +117,10 @@ module.exports = async function (req, res) {
       if (!String(c[k] || '').trim()) {
         throw new Error('Missing customer field: ' + k);
       }
+    }
+
+    if (!isDeliveryAreaSupported(c.city, c.state, storeSettings.delivery_areas)) {
+      throw new Error('Sorry, we do not deliver to this city and state yet. Please contact support for assistance.');
     }
 
     const paymentMethod = body.paymentMethod === 'cod' ? 'cod' : 'opay';
@@ -152,6 +159,31 @@ module.exports = async function (req, res) {
     const orderRows = await or.json();
     const order = orderRows[0];
 
+    if (couponCode) {
+      const discountResponse = await supa('/rest/v1/rpc/apply_discount_code', {
+        method: 'POST',
+        headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({
+          p_order_id: order.id,
+          p_user_id: session.user.id,
+          p_code: couponCode,
+          p_subtotal: subtotal,
+          p_currency: 'NGN'
+        })
+      }, true);
+      if (!discountResponse.ok) {
+        await deleteOrder(order.id);
+        const detail = await discountResponse.text();
+        let reason = 'Coupon could not be applied';
+        try { reason = JSON.parse(detail).message || reason; } catch {}
+        throw new Error(reason);
+      }
+      const discount = await discountResponse.json();
+      order.coupon_code = discount.coupon_code;
+      order.discount_amount = Number(discount.discount_amount || 0);
+      order.total = Number(discount.total);
+    }
+
     const ir = await supa(
       '/rest/v1/order_items',
       {
@@ -186,6 +218,16 @@ module.exports = async function (req, res) {
     }
 
     order.stock_reserved = true;
+    const cartConversion = await supa('/rest/v1/abandoned_carts?user_id=eq.' + encodeURIComponent(session.user.id) + '&status=eq.active', {
+      method: 'PATCH',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({
+        status: 'converted',
+        converted_order_id: order.id,
+        updated_at: new Date().toISOString()
+      })
+    }, true);
+    if (!cartConversion.ok) console.warn('Could not mark abandoned cart as converted for order', order.id);
     return json(res, 201, { order: Object.assign({}, order, { items: lines }) });
   } catch (e) {
     return json(res, 400, { error: e.message || 'Order failed' });

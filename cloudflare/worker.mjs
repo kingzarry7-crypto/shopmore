@@ -14,7 +14,38 @@ function getBackendOrigin(value) {
   return url.origin;
 }
 
+function injectProductDetailStyles(response) {
+  const contentType = response.headers.get('content-type') || '';
+  if (!contentType.includes('text/html')) return response;
+  return new HTMLRewriter()
+    .on('head', {
+      element(element) {
+        element.append('<link rel="stylesheet" href="/assets/product-detail.css">', { html: true });
+      }
+    })
+    .transform(response);
+}
+
 export default {
+  async scheduled(_controller, env, context) {
+    const task = async () => {
+      const secret = String(env.CRON_SECRET || '').trim();
+      if (!secret) throw new Error('CRON_SECRET is not configured for scheduled payment cleanup');
+      const origin = getBackendOrigin(env.API_ORIGIN);
+      const response = await fetch(new URL('/api/cron/release-expired', origin).toString(), {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + secret, Accept: 'application/json' }
+      });
+      if (!response.ok) {
+        const detail = (await response.text()).slice(0, 200);
+        throw new Error('Scheduled payment cleanup failed (HTTP ' + response.status + '): ' + detail);
+      }
+      return response.json();
+    };
+    const pending = task();
+    if (context && typeof context.waitUntil === 'function') context.waitUntil(pending);
+    else await pending;
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     const adminPath = String(env.ADMIN_PATH || '');
@@ -38,7 +69,7 @@ export default {
     }
 
     // If deployed with Workers Static Assets, serve the local asset binding.
-    if (env.ASSETS) return env.ASSETS.fetch(request);
+    if (env.ASSETS) return injectProductDetailStyles(await env.ASSETS.fetch(request));
 
     // Safe fallback for direct API deployments: serve only public files from this repository.
     // Cloudflare caches these responses so GitHub is not fetched on every visit.
@@ -56,7 +87,7 @@ export default {
       const headers = new Headers(response.headers);
       headers.set('Cache-Control', 'public, max-age=300, s-maxage=3600');
       headers.set('X-Content-Type-Options', 'nosniff');
-      return new Response(response.body, { status: 200, headers });
+      return injectProductDetailStyles(new Response(response.body, { status: 200, headers }));
     } catch {
       return new Response('Storefront temporarily unavailable', { status: 502 });
     }

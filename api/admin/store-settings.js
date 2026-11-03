@@ -1,0 +1,76 @@
+const { json, requireAdmin, supa } = require('../_supabase');
+const { normalizeStoreSettings, PUBLIC_FIELDS } = require('../_store-settings');
+
+function cleanSettings(body) {
+  const source = body && typeof body === 'object' ? body : {};
+  const result = {};
+  for (const key of PUBLIC_FIELDS) {
+    if (Object.prototype.hasOwnProperty.call(source, key)) result[key] = source[key];
+  }
+  if ('store_name' in result) result.store_name = String(result.store_name).trim().slice(0, 100);
+  if ('support_email' in result) result.support_email = String(result.support_email).trim().slice(0, 200);
+  if ('support_phone' in result) result.support_phone = String(result.support_phone).trim().slice(0, 40);
+  if ('announcement' in result) result.announcement = String(result.announcement).trim().slice(0, 240);
+  for (const key of ['shipping_fee', 'free_shipping_from']) {
+    if (key in result) {
+      const value = Number(result[key]);
+      if (!Number.isSafeInteger(value) || value < 0 || value > 100000000) throw new Error(key + ' must be a valid NGN amount');
+      result[key] = value;
+    }
+  }
+  for (const key of ['opay_account_name', 'palmpay_account_name']) {
+    if (key in result) result[key] = String(result[key]).trim().slice(0, 120);
+  }
+  for (const key of ['opay_account_number', 'palmpay_account_number']) {
+    if (key in result) {
+      result[key] = String(result[key]).replace(/\s/g, '');
+      if (result[key] && !/^\d{10,20}$/.test(result[key])) throw new Error(key + ' must contain 10–20 digits');
+    }
+  }
+  if ('delivery_areas' in result) {
+    if (!Array.isArray(result.delivery_areas) || result.delivery_areas.length > 100) throw new Error('delivery_areas must be a list of up to 100 areas');
+    const normalized = result.delivery_areas.map(area => {
+      const value = String(area).trim().replace(/\s+/g, ' ');
+      const parts = value.split(',');
+      if (parts.length !== 2 || !parts[0].trim() || !parts[1].trim() || parts[0].trim().length > 60 || parts[1].trim().length > 60) {
+        throw new Error('Each delivery area must use City, State format (for example, Ikeja, Lagos)');
+      }
+      return parts[0].trim() + ', ' + parts[1].trim();
+    });
+    const unique = new Map();
+    normalized.forEach(area => {
+      const key = area.toLocaleLowerCase('en-NG');
+      if (!unique.has(key)) unique.set(key, area);
+    });
+    result.delivery_areas = Array.from(unique.values());
+  }
+  return result;
+}
+
+module.exports = async function (req, res) {
+  const admin = await requireAdmin(req, res);
+  if (!admin) return;
+  if (req.method === 'GET') {
+    try {
+      const response = await supa('/rest/v1/store_settings?id=eq.1&select=*', {}, true);
+      if (!response.ok) throw new Error('Could not load store settings');
+      const rows = await response.json();
+      return json(res, 200, { settings: normalizeStoreSettings(rows[0]) });
+    } catch (error) { return json(res, 500, { error: error.message || 'Store settings unavailable' }); }
+  }
+  if (req.method !== 'PUT' && req.method !== 'PATCH') return json(res, 405, { error: 'Method not allowed' });
+  try {
+    const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+    const updates = cleanSettings(body);
+    if (!Object.keys(updates).length) return json(res, 400, { error: 'No valid settings supplied' });
+    const response = await supa('/rest/v1/store_settings?id=eq.1', {
+      method: 'PATCH',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify(Object.assign({}, updates, { updated_by: admin.user.id, updated_at: new Date().toISOString() }))
+    }, true);
+    if (!response.ok) throw new Error('Could not save store settings');
+    const rows = await response.json();
+    if (!rows.length) throw new Error('Store settings row is missing; apply the store settings migration first');
+    return json(res, 200, { settings: normalizeStoreSettings(rows[0]) });
+  } catch (error) { return json(res, 400, { error: error.message || 'Invalid store settings' }); }
+};

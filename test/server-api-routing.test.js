@@ -1,0 +1,64 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { spawn } = require('node:child_process');
+const net = require('node:net');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+
+async function freePort() {
+  return new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      const port = server.address().port;
+      server.close(error => error ? reject(error) : resolve(port));
+    });
+  });
+}
+
+test('Railway server mounts the protected admin APIs used by the current dashboard', async t => {
+  const port = await freePort();
+  const child = spawn(process.execPath, [path.join(root, 'server.js')], {
+    cwd: root,
+    env: { ...process.env, PORT: String(port) },
+    stdio: 'ignore'
+  });
+  const origin = 'http://127.0.0.1:' + port;
+  t.after(async () => {
+    if (child.exitCode !== null) return;
+    child.kill('SIGTERM');
+    await new Promise(resolve => {
+      const timeout = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 1500);
+      child.once('exit', () => { clearTimeout(timeout); resolve(); });
+    });
+  });
+
+  let ready = false;
+  for (let i = 0; i < 60; i += 1) {
+    try {
+      const response = await fetch(origin + '/api/health');
+      if (response.ok) { ready = true; break; }
+    } catch {}
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  assert.equal(ready, true, 'server should start');
+
+  const paths = [
+    '/api/admin/abandoned-carts',
+    '/api/admin/coupons',
+    '/api/admin/customers',
+    '/api/admin/delivery',
+    '/api/admin/inventory',
+    '/api/admin/inventory-history',
+    '/api/admin/order-activity?orderId=invalid',
+    '/api/admin/refund-order',
+    '/api/admin/store-settings',
+    '/api/admin/verify-payment'
+  ];
+  for (const pathname of paths) {
+    const response = await fetch(origin + pathname);
+    assert.notEqual(response.status, 404, pathname + ' must be mounted by Railway');
+    assert.equal(response.status, 401, pathname + ' should remain owner-authenticated');
+  }
+});

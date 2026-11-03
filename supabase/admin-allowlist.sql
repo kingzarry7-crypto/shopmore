@@ -15,10 +15,21 @@ language sql
 stable
 security definer
 set search_path = public
-as $$
+as $
   select exists (
     select 1
     from public.admin_allowlist
     where user_id = auth.uid()
   );
 $$;
+
+revoke all on function public.is_admin() from public, anon;
+grant execute on function public.is_admin() to authenticated;
+grant execute on function public.is_admin() to service_role;
+
+-- Keep the public catalog readable without granting anon access to the admin helper.
+drop policy if exists products_public_read on public.products;
+drop policy if exists products_anon_read on public.products;
+drop policy if exists products_authenticated_read on public.products;
+create policy products_anon_read on public.products for select to anon using (active = true);
+create policy products_authenticated_read on public.products for select to authenticated using (active = true or public.is_admin());

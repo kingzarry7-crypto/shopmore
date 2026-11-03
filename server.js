@@ -35,6 +35,18 @@ const API_ROUTES = {
   '/api/admin/orders': './api/admin/orders.js',
   '/api/admin/messages': './api/admin/messages.js',
   '/api/admin/broadcast': './api/admin/broadcast.js',
+  '/api/admin/abandoned-carts': './api/admin/abandoned-carts.js',
+  '/api/admin/coupons': './api/admin/coupons.js',
+  '/api/admin/customers': './api/admin/customers.js',
+  '/api/admin/delivery': './api/admin/delivery.js',
+  '/api/admin/inventory': './api/admin/inventory.js',
+  '/api/admin/inventory-history': './api/admin/inventory-history.js',
+  '/api/admin/order-activity': './api/admin/order-activity.js',
+  '/api/admin/refund-order': './api/admin/refund-order.js',
+  '/api/admin/store-settings': './api/admin/store-settings.js',
+  '/api/admin/verify-payment': './api/admin/verify-payment.js',
+  '/api/abandoned-cart': './api/abandoned-cart.js',
+  '/api/store-settings': './api/store-settings.js',
   '/api/cron/release-expired': './api/cron/release-expired.js'
 };
 

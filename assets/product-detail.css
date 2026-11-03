@@ -1,0 +1,9 @@
+/* Product detail layout: balanced gallery and readable purchase information. */
+.detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:start;gap:36px!important;padding:10px 0}
+.detail-gallery,.detail-buybox{min-width:0}
+.detail-media{aspect-ratio:1/1;min-height:0!important;border-radius:18px!important;overflow:hidden}
+.detail-media img{width:100%;height:100%;object-fit:contain!important;padding:12px}
+.detail h1{margin:0 0 12px!important;font-size:clamp(28px,3vw,36px)!important;line-height:1.15!important;letter-spacing:-.035em!important;overflow-wrap:anywhere;word-break:normal}
+.detail-buybox,.detail-buybox>*{max-width:100%}
+@media(max-width:980px){.detail{grid-template-columns:minmax(0,1fr)!important;gap:24px!important}.detail-buybox{position:static!important}}
+@media(max-width:720px){.detail{grid-template-columns:minmax(0,1fr)!important;gap:20px!important;padding:8px 0 24px}.detail-media{aspect-ratio:1/1;min-height:0!important;max-height:520px}.detail h1{font-size:clamp(26px,6vw,32px)!important;line-height:1.15!important;overflow-wrap:anywhere}.detail-thumbs{gap:8px}.detail-thumbs button{width:64px;height:64px}.detail-buybox{position:static!important;min-width:0}}
