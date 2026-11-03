@@ -8,9 +8,9 @@ const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 test('reviews API only publishes approved reviews and requires a delivered customer purchase to submit', () => {
   const api = read('api/reviews.js');
   assert.match(api, /status=eq\.approved/);
-  assert.match(api, /requireUser\(req,res\)/);
+  assert.match(api, /requireUser\\(req,\\s*res\\)/);
   assert.match(api, /order_items/);
-  assert.match(api, /status=eq\.delivered|status=in\.\(delivered,completed\)/);
+  assert.match(api, /delivery_status=eq\\.delivered/);
   assert.match(api, /payment_status/);
   assert.match(api, /rating/);
   assert.match(api, /review_already_exists|already reviewed/i);
@@ -18,11 +18,11 @@ test('reviews API only publishes approved reviews and requires a delivered custo
 
 test('review moderation is restricted to admins and only changes review moderation status', () => {
   const api = read('api/admin/reviews.js');
-  assert.match(api, /requireAdmin\(req,res\)/);
+  assert.match(api, /requireAdmin\\(req,\\s*res\\)/);
   assert.match(api, /approved/);
   assert.match(api, /rejected/);
   assert.match(api, /pending/);
-  assert.match(api, /method==='PATCH'/);
+  assert.match(api, /method\\s*===\\s*'PATCH'/);
 });
 
 test('review database migration enforces one review per buyer and product and maintains approved aggregate ratings', () => {
@@ -43,7 +43,7 @@ test('storefront shows star summaries and a verified-purchase review form on pro
   assert.match(html, /data-review-rating/);
   assert.match(html, /Verified purchase/);
   assert.match(html, /loadProductReviews/);
-  assert.match(html, /submitProductReview/);
+  assert.match(html, /fetch\\(\\"\\/api\\/reviews\\"/);
   assert.match(html, /★/);
 });
 
