@@ -68,9 +68,9 @@ module.exports = async function (req, res) {
       const ids = coupons.map(coupon => coupon.id).filter(id => UUID.test(String(id)));
       const counts = new Map(ids.map(id => [id, 0]));
       if (ids.length) {
-        const redemptions = await supa('/rest/v1/discount_redemptions?select=coupon_id&coupon_id=in.(' + ids.join(',') + ')', {}, true);
+        const redemptions = await supa('/rest/v1/discount_redemptions?select=coupon_id,orders(payment_status,status)&coupon_id=in.(' + ids.join(',') + ')', {}, true);
         if (!redemptions.ok) throw new Error('Could not load coupon usage');
-        for (const row of await redemptions.json()) if (counts.has(row.coupon_id)) counts.set(row.coupon_id, counts.get(row.coupon_id) + 1);
+        for (const row of await redemptions.json()) if (counts.has(row.coupon_id) && row.orders && !['failed', 'refunded'].includes(row.orders.payment_status) && row.orders.status !== 'cancelled') counts.set(row.coupon_id, counts.get(row.coupon_id) + 1);
       }
       return json(res, 200, { coupons: coupons.map(coupon => ({ ...coupon, redemption_count: counts.get(coupon.id) || 0 })) });
     }
@@ -90,12 +90,22 @@ module.exports = async function (req, res) {
       const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
       const id = String(body.id || '');
       if (!UUID.test(id)) throw new Error('A valid coupon identifier is required');
+      const currentResponse = await supa('/rest/v1/discount_codes?id=eq.' + encodeURIComponent(id) + '&select=id,discount_type,discount_value,starts_at,ends_at', {}, true);
+      if (!currentResponse.ok) throw new Error('Could not load coupon');
+      const current = (await currentResponse.json())[0];
+      if (!current) return json(res, 404, { error: 'Coupon not found' });
       const payload = parseCoupon(body, true);
       if (!Object.keys(payload).length) throw new Error('No coupon changes supplied');
+      const nextType = payload.discount_type || current.discount_type;
+      const nextValue = payload.discount_value === undefined ? Number(current.discount_value) : payload.discount_value;
+      if (nextType === 'percentage' && nextValue > 100) throw new Error('Percentage discount cannot exceed 100');
+      const nextStart = Object.prototype.hasOwnProperty.call(payload, 'starts_at') ? payload.starts_at : current.starts_at;
+      const nextEnd = Object.prototype.hasOwnProperty.call(payload, 'ends_at') ? payload.ends_at : current.ends_at;
+      if (nextStart && nextEnd && Date.parse(nextStart) >= Date.parse(nextEnd)) throw new Error('End date must be later than start date');
       const response = await supa('/rest/v1/discount_codes?id=eq.' + encodeURIComponent(id), {
         method: 'PATCH',
         headers: { Prefer: 'return=representation' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify({ ...payload, updated_at: new Date().toISOString() })
       }, true);
       if (!response.ok) throw new Error('Could not update coupon: ' + (await response.text()).slice(0, 200));
       const rows = await response.json();
