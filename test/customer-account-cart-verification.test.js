@@ -1,0 +1,41 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const read = p => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
+
+test('cart page uses the existing subtotal calculator and responds to quantity edits', () => {
+  const html = read('index.html');
+  const cartPage = html.slice(html.indexOf('function cartPage()'), html.indexOf('function account()'));
+  assert.match(html, /function sub\(\)/);
+  assert.doesNotMatch(cartPage, /subtotal\(\)/);
+  assert.match(html, /data-qty-input/);
+  assert.match(html, /if\(t\.getAttribute\("data-qty-input"\)!==null\)/);
+});
+
+test('customer account includes functional profile and reusable address controls', () => {
+  const html = read('index.html');
+  assert.match(html, /id="account-details-form"/);
+  assert.match(html, /id="customer-address-form"/);
+  assert.match(html, /data-delete-address/);
+  assert.match(html, /api\("\/api\/addresses"/);
+});
+
+test('email verification continues with the verified Supabase session without a second login', () => {
+  const html = read('index.html');
+  const verify = html.slice(html.indexOf('async function verifyEmailOtp'), html.indexOf('async function sendPhoneOtp'));
+  assert.match(verify, /verifyOtp\(\{email:pendingEmailSignup\.email,token:code,type:"signup"\}\)/);
+  assert.match(verify, /hydrate\(vr\.data\.session\.access_token\)/);
+  assert.match(verify, /closeModal\(\)/);
+  assert.doesNotMatch(verify, /signInWithPassword/);
+});
+
+test('saved addresses are scoped to the authenticated user and RLS owner', () => {
+  const api = read('api/addresses.js');
+  const sql = read('supabase/migrations/202611030001_customer_addresses.sql');
+  assert.match(api, /user_id=eq\.['"]?\s*['"]?\s*\+/);
+  assert.match(api, /const userId = session\.user\.id/);
+  assert.match(sql, /using \(user_id = auth\.uid\(\)\)/i);
+  assert.match(sql, /with check \(user_id = auth\.uid\(\)\)/i);
+});
