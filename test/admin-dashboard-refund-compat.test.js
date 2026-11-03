@@ -45,7 +45,7 @@ async function call(queue) {
 
 test('orders load when the optional order_refunds table is not installed yet', async () => {
   const result = await call([
-    response(200, [{ id: 'order-1', order_items: [{ title: 'Bag' }] }]),
+    response(200, [{ id: '22222222-2222-4222-8222-222222222222', order_items: [{ title: 'Bag' }] }]),
     response(404, { code: 'PGRST205', message: "Could not find the table 'public.order_refunds' in the schema cache" }),
     response(200, []),
     response(200, []),
@@ -57,9 +57,9 @@ test('orders load when the optional order_refunds table is not installed yet', a
 });
 
 test('orders receive refund history when the refund table exists', async () => {
-  const refund = { id: 'refund-1', order_id: 'order-1', amount: 25 };
+  const refund = { id: 'refund-1', order_id: '22222222-2222-4222-8222-222222222222', amount: 25 };
   const result = await call([
-    response(200, [{ id: 'order-1', order_items: [] }]),
+    response(200, [{ id: '22222222-2222-4222-8222-222222222222', order_items: [] }]),
     response(200, [refund]),
     response(200, []),
     response(200, []),
@@ -71,7 +71,7 @@ test('orders receive refund history when the refund table exists', async () => {
 
 test('non-schema refund query failures still fail the dashboard rather than hiding operational errors', async () => {
   const result = await call([
-    response(200, [{ id: 'order-1', order_items: [] }]),
+    response(200, [{ id: '22222222-2222-4222-8222-222222222222', order_items: [] }]),
     response(500, { message: 'database unavailable' })
   ]);
   assert.equal(result.statusCode, 500);
