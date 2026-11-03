@@ -57,8 +57,8 @@ begin
   if p_quantity_delta is null or abs(p_quantity_delta) > 100000 then
     raise exception 'Stock change must be a whole number within the allowed range';
   end if;
-  if p_low_stock_threshold is not null and p_low_stock_threshold < 0 then
-    raise exception 'Low-stock threshold cannot be negative';
+  if p_low_stock_threshold is not null and (p_low_stock_threshold < 0 or p_low_stock_threshold > 1000000) then
+    raise exception 'Low-stock threshold must be between 0 and 1,000,000';
   end if;
   if p_quantity_delta = 0 and p_low_stock_threshold is null then
     raise exception 'No inventory change was supplied';
