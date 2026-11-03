@@ -27,13 +27,14 @@ Module._load = function (request, parent, isMain) {
 const handler = require(routePath);
 Module._load = originalLoad;
 
-async function update(body, method = 'PATCH') {
+async function update(body, method = 'PATCH', overrides = {}) {
   order = {
     id: '22222222-2222-4222-8222-222222222222',
     payment_method: 'cod',
     payment_provider: null,
     payment_status: 'pending',
-    delivery_status: 'not_started'
+    delivery_status: 'not_started',
+    ...overrides
   };
   rpcCall = null;
   rpcPath = null;
@@ -68,8 +69,10 @@ test('failed delivery requires a reason', async () => {
 test('unpaid manual transfer cannot be dispatched', async () => {
   order.payment_method = 'opay';
   order.payment_provider = 'palmpay';
-  const result = await update({ deliveryStatus: 'dispatched', courier: 'Local courier' });
-  assert.equal(result.statusCode, 400);
+  const result = await update({ deliveryStatus: 'dispatched', courier: 'Local courier' }, 'PATCH', {
+    payment_method: 'opay', payment_provider: 'palmpay', payment_status: 'pending'
+  });
+  assert.equal(result.statusCode, 409);
   assert.match(result.payload.error, /verify.*payment/i);
   assert.equal(result.rpc, null);
 });
