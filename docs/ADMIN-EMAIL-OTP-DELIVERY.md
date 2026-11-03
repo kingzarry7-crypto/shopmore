@@ -8,7 +8,7 @@ The owner sign-in code is now delivered through the ShopMore server:
 2. The server checks both the configured `ADMIN_EMAILS` allowlist and a pre-existing `admin_allowlist` database record. Unknown addresses receive the same generic success response and no email.
 3. The server uses the Supabase service-role key to generate a magic-link OTP, but never sends or returns the generated link.
 4. The server sends only the numeric OTP through the existing Resend integration using `RESEND_API_KEY` and `EMAIL_FROM`.
-5. The browser verifies the code with `supabase.auth.verifyOtp({ email, token, type: 'email' })`.
+5. The browser verifies the code with `supabase.auth.verifyOtp({ email, token, type: 'magiclink' })`.
 6. The existing `/api/me` owner authorization check still gates dashboard access.
 
 No Supabase email-template change, custom SMTP setup, database migration, or service-role key exposure in the browser is required.
