@@ -8,7 +8,7 @@ test('owner dashboard exposes store settings without changing the existing priva
   const admin = read('admin.html');
   const script = read('admin-store-settings.js');
   assert.match(admin, /admin-store-settings\.js/);
-  assert.match(script, /dataset\\.tab = 'settings'/);
+  assert.ok(script.includes("button.dataset.tab = 'settings'"));
   assert.match(script, /\/api\/admin\/store-settings/);
   assert.match(script, /delivery_areas/);
 });

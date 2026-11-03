@@ -14,6 +14,7 @@ Module._load = function (request, parent, isMain) {
       async requireUser() { return { user: { id: '11111111-1111-4111-8111-111111111111' } }; },
       async supa(path, options = {}) {
         calls.push({ path, options });
+        if (path === '/rest/v1/store_settings?id=eq.1&select=*') return { ok: true, async json() { return [{ shipping_fee: 1500, free_shipping_from: 75000 }]; } };
         if (path.startsWith('/rest/v1/products?')) return { ok: true, async json() { return [{ id: 'p1', title: 'Bag', price: 1000, stock: 5 }]; } };
         if (path === '/rest/v1/orders' && options.method === 'POST') return { ok: true, async json() { return [{ id: '22222222-2222-4222-8222-222222222222', total: 2500 }]; } };
         if (path === '/rest/v1/rpc/apply_discount_code') return couponResponse;
