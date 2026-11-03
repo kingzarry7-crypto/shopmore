@@ -40,9 +40,11 @@ module.exports = async function (req, res) {
       if (!found) return json(res, 404, { error: 'Order not found' });
       if (found.payment_status !== 'pending' || found.status !== 'pending') return json(res, 409, { error: 'This order is no longer awaiting payment' });
       if (!found.payment_expires_at || Date.parse(found.payment_expires_at) <= Date.now()) { await cleanupExpiredOrders().catch(function () {}); return json(res, 409, { error: 'The 20-minute payment window has expired. Please place a new order.' }); }
-      const update = await supa('/rest/v1/orders?id=eq.' + encodeURIComponent(id) + '&user_id=eq.' + encodeURIComponent(session.user.id) + '&payment_status=eq.pending', { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ payment_reference: reference, payment_submitted_at: new Date().toISOString() }) }, true);
+      const update = await supa('/rest/v1/orders?id=eq.' + encodeURIComponent(id) + '&user_id=eq.' + encodeURIComponent(session.user.id) + '&status=eq.pending&payment_status=eq.pending&payment_expires_at=gt.' + encodeURIComponent(new Date().toISOString()), { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ payment_reference: reference, payment_submitted_at: new Date().toISOString() }) }, true);
       if (!update.ok) throw new Error('Could not submit payment reference');
-      return json(res, 200, { order: (await update.json())[0], message: 'Payment submitted for admin verification' });
+      const updatedRows = await update.json();
+      if (!updatedRows.length) return json(res, 409, { error: 'This order is no longer awaiting payment' });
+      return json(res, 200, { order: updatedRows[0], message: 'Payment submitted for admin verification' });
     }
 
     if (req.method === 'GET') {
