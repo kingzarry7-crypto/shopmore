@@ -10,6 +10,6 @@ test('customer login and signup controls share one consistent ShopMore brand col
   assert.match(styles, /\.auth-tab\.active[^}]*background:var\(--auth-brand\)[^}]*color:#fff/);
   assert.match(styles, /\.auth-method button\.active[^}]*background:var\(--auth-brand\)[^}]*border-color:var\(--auth-brand\)[^}]*color:#fff/);
   assert.match(styles, /\.link-btn[^}]*color:var\(--auth-brand\)/);
-  assert.match(styles, /\.auth-note[^}]*background:#f0fdf4[^}]*border:1px solid #bbf7d0/);
+  assert.match(styles, /\.auth-note[^}]*background:var\(--auth-brand-soft\)[^}]*border:1px solid var\(--auth-brand-border\)/);
   assert.match(styles, /#auth-marketing\s*\{[^}]*accent-color:var\(--auth-brand\)/);
 });
