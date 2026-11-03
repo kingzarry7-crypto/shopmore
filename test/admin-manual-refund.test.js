@@ -92,3 +92,15 @@ test('refund migration keeps immutable owner-only refund records and caps cumula
   assert.match(migration, /grant execute on function public\.record_manual_refund[\s\S]*to service_role/i);
   assert.match(migration, /revoke all on function public\.record_manual_refund[\s\S]*from authenticated/i);
 });
+
+test('owner dashboard exposes refund history and a confirm-before-record form for paid orders', () => {
+  const fs = require('node:fs');
+  const html = fs.readFileSync(require.resolve('../admin.html'), 'utf8');
+  const dashboard = fs.readFileSync(require.resolve('../api/admin/dashboard'), 'utf8');
+  assert.match(html, /Refund history/);
+  assert.match(html, /data-record-refund/);
+  assert.match(html, /I have already sent this money to the customer outside ShopMore/);
+  assert.match(html, /outgoing transfer is visible in your account/);
+  assert.match(html, /\/api\/admin\/refund-order/);
+  assert.match(dashboard, /order_refunds\(\*\)/);
+});

@@ -11,7 +11,7 @@ module.exports=async function(req,res){
   const out={};
   const orders=[];
   for(let offset=0;offset<100000;offset+=1000){
-   const r=await supa('/rest/v1/orders?select=*,order_items(*)&order=created_at.desc',{headers:{Range:offset+'-'+(offset+999)}},true);
+   const r=await supa('/rest/v1/orders?select=*,order_items(*),order_refunds(*)&order=created_at.desc',{headers:{Range:offset+'-'+(offset+999)}},true);
    const raw=await r.text();
    if(!r.ok) throw new Error('orders query failed ('+r.status+'): '+raw.slice(0,300));
    let page=[];try{page=raw?JSON.parse(raw):[];}catch(e){throw new Error('orders response was not valid JSON: '+raw.slice(0,300));}
