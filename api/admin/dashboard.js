@@ -1,5 +1,5 @@
 const {json,requireAdmin,supa}=require('../_supabase');
-const {summarizeAdminData}=require('../../lib/admin-analytics');
+const {summarizeAdminData,buildProductSalesReport}=require('../../lib/admin-analytics');
 module.exports=async function(req,res){
  const admin=await requireAdmin(req,res);if(!admin)return;if(req.method!=='GET')return json(res,405,{error:'Method not allowed'});
  try{
@@ -27,6 +27,10 @@ module.exports=async function(req,res){
    try{out[name]=raw?JSON.parse(raw):[];}catch(e){throw new Error(name+' response was not valid JSON: '+raw.slice(0,300));}
   }
   out.analytics=summarizeAdminData(out.orders,out.products);
+  const reportUrl=new URL(req.url,'https://shopmore.invalid');
+  const reportFilters={};
+  for(const key of ['from','to','category','search','sort','offset','limit']){if(reportUrl.searchParams.has(key))reportFilters[key]=reportUrl.searchParams.get(key);}
+  out.productSalesReport=buildProductSalesReport(out.orders,out.products,reportFilters);
   return json(res,200,out);
  }catch(e){return json(res,500,{error:e.message||'Admin data unavailable'});}
 };
