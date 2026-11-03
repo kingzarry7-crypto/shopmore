@@ -42,14 +42,25 @@ function normalizeDeliveryArea(value) {
   return city.toLocaleLowerCase('en-NG') + ', ' + state.toLocaleLowerCase('en-NG');
 }
 
-function isDeliveryAreaSupported(city, state, deliveryAreas) {
-  if (!Array.isArray(deliveryAreas) || deliveryAreas.length === 0) return true;
-  const destination = normalizeDeliveryArea(String(city || '') + ', ' + String(state || ''));
-  if (!destination) return false;
-  return deliveryAreas.some(area => normalizeDeliveryArea(area) === destination);
+const NIGERIAN_STATES = Object.freeze([
+  'Abia', 'Adamawa', 'Akwa Ibom', 'Anambra', 'Bauchi', 'Bayelsa', 'Benue',
+  'Borno', 'Cross River', 'Delta', 'Ebonyi', 'Edo', 'Ekiti', 'Enugu', 'FCT',
+  'Gombe', 'Imo', 'Jigawa', 'Kaduna', 'Kano', 'Katsina', 'Kebbi', 'Kogi',
+  'Kwara', 'Lagos', 'Nasarawa', 'Niger', 'Ogun', 'Ondo', 'Osun', 'Oyo',
+  'Plateau', 'Rivers', 'Sokoto', 'Taraba', 'Yobe', 'Zamfara'
+]);
+
+function normalizeNigerianState(value) {
+  const state = String(value || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-NG');
+  if (state === 'abuja' || state === 'abuja (fct)' || state === 'federal capital territory' || state === 'federal capital territory (abuja)') return 'fct';
+  return NIGERIAN_STATES.find(item => item.toLocaleLowerCase('en-NG') === state)?.toLocaleLowerCase('en-NG') || '';
+}
+
+function isDeliveryAreaSupported(city, state) {
+  return Boolean(String(city || '').trim() && normalizeNigerianState(state));
 }
 
 module.exports = {
   DEFAULT_STORE_SETTINGS, PUBLIC_FIELDS, normalizeStoreSettings, loadStoreSettings,
-  normalizeDeliveryArea, isDeliveryAreaSupported
+  normalizeDeliveryArea, normalizeNigerianState, NIGERIAN_STATES, isDeliveryAreaSupported
 };
