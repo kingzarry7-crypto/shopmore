@@ -26,3 +26,24 @@ test('storefront loads product galleries and changes the selected main image', (
   assert.match(html, /thumbsForCurrentProduct/);
   assert.match(html, /data-thumb/);
 });
+
+
+test('tapping a product image opens a swipeable full-gallery viewer with navigation', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /data-gallery-open/);
+  assert.match(html, /product-gallery-viewer/);
+  assert.match(html, /data-gallery-prev/);
+  assert.match(html, /data-gallery-next/);
+  assert.match(html, /data-gallery-index/);
+  assert.match(html, /touchstart/);
+  assert.match(html, /touchend/);
+  assert.match(html, /function openProductGallery/);
+  assert.match(html, /function moveProductGallery/);
+});
+
+test('product gallery viewer keeps all available product images and wraps navigation safely', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /images:thumbsForCurrentProduct/);
+  assert.match(html, /Math\.max\(0,Math\.min\(images\.length-1/);
+  assert.match(html, /Photo \+ \(galleryIndex\+1\)/);
+});
