@@ -106,6 +106,8 @@ module.exports = async function (req, res) {
     }, 0);
     const shipping = subtotal >= FREE_SHIPPING_FROM ? 0 : SHIPPING_FEE;
     const total = subtotal + shipping;
+    const couponCode = String(body.couponCode || '').trim().toUpperCase();
+    if (couponCode && !/^[A-Z0-9_-]{3,32}$/.test(couponCode)) throw new Error('Enter a valid coupon code');
     const c = body.customer || {};
 
     const required = ['firstName', 'lastName', 'phone', 'email', 'address', 'city', 'state'];
@@ -151,6 +153,31 @@ module.exports = async function (req, res) {
     if (!or.ok) throw new Error('Could not create order (' + or.status + ')');
     const orderRows = await or.json();
     const order = orderRows[0];
+
+    if (couponCode) {
+      const discountResponse = await supa('/rest/v1/rpc/apply_discount_code', {
+        method: 'POST',
+        headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({
+          p_order_id: order.id,
+          p_user_id: session.user.id,
+          p_code: couponCode,
+          p_subtotal: subtotal,
+          p_currency: 'NGN'
+        })
+      }, true);
+      if (!discountResponse.ok) {
+        await deleteOrder(order.id);
+        const detail = await discountResponse.text();
+        let reason = 'Coupon could not be applied';
+        try { reason = JSON.parse(detail).message || reason; } catch {}
+        throw new Error(reason);
+      }
+      const discount = await discountResponse.json();
+      order.coupon_code = discount.coupon_code;
+      order.discount_amount = Number(discount.discount_amount || 0);
+      order.total = Number(discount.total);
+    }
 
     const ir = await supa(
       '/rest/v1/order_items',
