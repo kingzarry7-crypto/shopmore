@@ -32,7 +32,7 @@ module.exports = async function handler(req, res) {
     const orderIds = [...new Set((await items.json()).map(row => row.order_id).filter(Boolean))];
     if (!orderIds.length) return json(res, 403, { error: 'Only customers who received this product can review it' });
     const idFilter = '(' + orderIds.map(id => '"' + String(id).replace(/"/g, '') + '"').join(',') + ')';
-    const orders = await supa('/rest/v1/orders?user_id=eq.' + encodeURIComponent(session.user.id) + '&id=in.' + encodeURIComponent(idFilter) + '&status=in.(delivered,completed)&select=id,payment_method,payment_status', {}, true);
+    const orders = await supa('/rest/v1/orders?user_id=eq.' + encodeURIComponent(session.user.id) + '&id=in.' + encodeURIComponent(idFilter) + '&delivery_status=eq.delivered&select=id,payment_method,payment_status', {}, true);
     if (!orders.ok) throw new Error('Could not verify your completed order');
     const eligible = (await orders.json()).some(order =>
       order.payment_method === 'cod' || ['paid','succeeded','verified'].includes(String(order.payment_status || '').toLowerCase())
