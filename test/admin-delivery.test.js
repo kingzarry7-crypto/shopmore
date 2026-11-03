@@ -73,7 +73,7 @@ test('unpaid manual transfer cannot be dispatched', async () => {
     payment_method: 'opay', payment_provider: 'palmpay', payment_status: 'pending'
   });
   assert.equal(result.statusCode, 409);
-  assert.match(result.payload.error, /verify.*payment/i);
+  assert.match(result.payload.error, /verify.*transfer/i);
   assert.equal(result.rpc, null);
 });
 
