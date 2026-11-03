@@ -91,3 +91,35 @@ test('API requests fail closed when the backend origin is missing', async () => 
   });
   assert.equal(response.status, 503);
 });
+
+test('Cloudflare scheduled cleanup calls the protected Railway expiry endpoint', async () => {
+  const { default: worker } = await import('../cloudflare/worker.mjs');
+  const originalFetch = globalThis.fetch;
+  let forwarded;
+  globalThis.fetch = async (url, options) => {
+    forwarded = { url: String(url), options };
+    return Response.json({ ok: true, released: 2, scanned: 2 });
+  };
+  try {
+    let scheduledPromise;
+    worker.scheduled({}, {
+      API_ORIGIN: 'https://shopmore-api.example',
+      CRON_SECRET: 'test-cron-secret'
+    }, { waitUntil(promise) { scheduledPromise = promise; } });
+    await scheduledPromise;
+    assert.equal(forwarded.url, 'https://shopmore-api.example/api/cron/release-expired');
+    assert.equal(forwarded.options.method, 'POST');
+    assert.equal(forwarded.options.headers.Authorization, 'Bearer test-cron-secret');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('Cloudflare scheduled cleanup fails closed when its cron secret is missing', async () => {
+  const { default: worker } = await import('../cloudflare/worker.mjs');
+  let scheduledPromise;
+  worker.scheduled({}, { API_ORIGIN: 'https://shopmore-api.example' }, {
+    waitUntil(promise) { scheduledPromise = promise; }
+  });
+  await assert.rejects(scheduledPromise, /CRON_SECRET/i);
+});
