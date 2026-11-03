@@ -17,11 +17,10 @@ module.exports = async function (req, res) {
   const admin = await requireAdmin(req, res);
   if (!admin) return;
 
-  const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
-  const orderId = String(req.query?.orderId || body.orderId || '').trim();
-  if (!UUID.test(orderId)) return json(res, 400, { error: 'A valid order ID is required' });
-
   try {
+    const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+    const orderId = String(req.query?.orderId || body.orderId || '').trim();
+    if (!UUID.test(orderId)) return json(res, 400, { error: 'A valid order ID is required' });
     if (req.method === 'GET') {
       const response = await supa(
         '/rest/v1/order_delivery_history?order_id=eq.' + encodeURIComponent(orderId) +
