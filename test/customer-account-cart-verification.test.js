@@ -47,3 +47,8 @@ test('responsive repair defines mobile, tablet and desktop-safe layout rules', (
   assert.match(html, /grid-template-columns:minmax\(0,1fr\)/);
   assert.match(html, /overflow-x:hidden/);
 });
+
+test('Node server exposes the authenticated saved-address API route', () => {
+  const server = read('server.js');
+  assert.match(server, /'\/api\/addresses': '\.\/api\/addresses\.js'/);
+});
