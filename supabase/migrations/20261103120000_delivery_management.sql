@@ -170,8 +170,8 @@ begin
       delivery_failed_at = case when p_delivery_status = 'failed_delivery' then now()
                                 when p_delivery_status = 'dispatched' then null
                                 else delivery_failed_at end,
-      delivered_at = case when p_delivery_status = 'delivered' then now() else delivered_at end,
-      returned_at = case when p_delivery_status = 'returned' then now() else returned_at end
+      delivered_at = case when p_delivery_status = 'delivered' and v_order.delivery_status <> 'delivered' then now() else delivered_at end,
+      returned_at = case when p_delivery_status = 'returned' and v_order.delivery_status <> 'returned' then now() else returned_at end
   where id = v_order.id;
 
   insert into public.order_delivery_history (
