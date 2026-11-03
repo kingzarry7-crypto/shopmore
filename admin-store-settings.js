@@ -27,7 +27,7 @@
     if (!view) return;
     view.innerHTML = '<section class="panel"><h2>Store settings</h2><p class="muted small">Changes affect new checkouts. Existing orders keep their original shipping totals. Account details are displayed to customers as payment instructions; never enter passwords, PINs or API keys here.</p><div id="store-settings-error" class="notice hidden" role="alert"></div><form id="store-settings-form" class="grid2">' +
       fields.map(([key,label,type]) => '<div class="field"><label for="store-setting-'+key+'">'+label+'</label><input id="store-setting-'+key+'" name="'+key+'" type="'+type+'" '+(type==='number'?'min="0" step="1"':'')+' value="'+esc(current ? current[key] : '')+'"></div>').join('') +
-      '<div class="field full"><label for="store-setting-delivery_areas">Delivery areas (one per line)</label><textarea id="store-setting-delivery_areas" name="delivery_areas" rows="4">'+esc((current && current.delivery_areas || []).join('\n'))+'</textarea></div>' +
+      '<div class="field full"><label for="store-setting-delivery_areas">Delivery areas (City, State — one per line, e.g. Ikeja, Lagos)</label><textarea id="store-setting-delivery_areas" name="delivery_areas" rows="4">'+esc((current && current.delivery_areas || []).join('\n'))+'</textarea></div>' +
       '<div class="row field full"><button class="btn primary" type="submit">Save store settings</button><button class="btn light" type="button" id="reload-store-settings">Reload</button></div></form></section>';
     document.querySelector('#store-settings-form').addEventListener('submit', save);
     document.querySelector('#reload-store-settings').addEventListener('click', load);

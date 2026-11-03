@@ -29,7 +29,20 @@ function cleanSettings(body) {
   }
   if ('delivery_areas' in result) {
     if (!Array.isArray(result.delivery_areas) || result.delivery_areas.length > 100) throw new Error('delivery_areas must be a list of up to 100 areas');
-    result.delivery_areas = result.delivery_areas.map(area => String(area).trim().slice(0, 100)).filter(Boolean);
+    const normalized = result.delivery_areas.map(area => {
+      const value = String(area).trim().replace(/\s+/g, ' ');
+      const parts = value.split(',');
+      if (parts.length !== 2 || !parts[0].trim() || !parts[1].trim() || parts[0].trim().length > 60 || parts[1].trim().length > 60) {
+        throw new Error('Each delivery area must use City, State format (for example, Ikeja, Lagos)');
+      }
+      return parts[0].trim() + ', ' + parts[1].trim();
+    });
+    const unique = new Map();
+    normalized.forEach(area => {
+      const key = area.toLocaleLowerCase('en-NG');
+      if (!unique.has(key)) unique.set(key, area);
+    });
+    result.delivery_areas = Array.from(unique.values());
   }
   return result;
 }

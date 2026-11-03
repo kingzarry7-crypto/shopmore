@@ -33,4 +33,23 @@ async function loadStoreSettings(supa) {
   return normalizeStoreSettings(rows[0]);
 }
 
-module.exports = { DEFAULT_STORE_SETTINGS, PUBLIC_FIELDS, normalizeStoreSettings, loadStoreSettings };
+function normalizeDeliveryArea(value) {
+  const parts = String(value == null ? '' : value).split(',');
+  if (parts.length !== 2) return '';
+  const city = parts[0].trim().replace(/\s+/g, ' ');
+  const state = parts[1].trim().replace(/\s+/g, ' ');
+  if (!city || !state || city.length > 60 || state.length > 60) return '';
+  return city.toLocaleLowerCase('en-NG') + ', ' + state.toLocaleLowerCase('en-NG');
+}
+
+function isDeliveryAreaSupported(city, state, deliveryAreas) {
+  if (!Array.isArray(deliveryAreas) || deliveryAreas.length === 0) return true;
+  const destination = normalizeDeliveryArea(String(city || '') + ', ' + String(state || ''));
+  if (!destination) return false;
+  return deliveryAreas.some(area => normalizeDeliveryArea(area) === destination);
+}
+
+module.exports = {
+  DEFAULT_STORE_SETTINGS, PUBLIC_FIELDS, normalizeStoreSettings, loadStoreSettings,
+  normalizeDeliveryArea, isDeliveryAreaSupported
+};

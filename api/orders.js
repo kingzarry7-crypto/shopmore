@@ -1,6 +1,6 @@
 const { json, requireUser, supa } = require('./_supabase');
 const { cleanupExpiredOrders } = require('./_cleanup');
-const { loadStoreSettings } = require('./_store-settings');
+const { loadStoreSettings, isDeliveryAreaSupported } = require('./_store-settings');
 
 async function getProducts(ids) {
   const cleaned = ids.map(function (x) {
@@ -117,6 +117,10 @@ module.exports = async function (req, res) {
       if (!String(c[k] || '').trim()) {
         throw new Error('Missing customer field: ' + k);
       }
+    }
+
+    if (!isDeliveryAreaSupported(c.city, c.state, storeSettings.delivery_areas)) {
+      throw new Error('Sorry, we do not deliver to this city and state yet. Please contact support for assistance.');
     }
 
     const paymentMethod = body.paymentMethod === 'cod' ? 'cod' : 'opay';

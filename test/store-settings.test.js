@@ -41,3 +41,22 @@ test('checkout fails closed rather than silently charging stale shipping when se
     /Store settings are unavailable/
   );
 });
+
+
+const { normalizeDeliveryArea, isDeliveryAreaSupported } = require('../api/_store-settings');
+
+test('delivery area matching is case-insensitive and ignores surrounding whitespace', () => {
+  assert.equal(isDeliveryAreaSupported('  ikeja ', ' LAGOS ', ['Ikeja, Lagos']), true);
+  assert.equal(isDeliveryAreaSupported('Surulere', 'Lagos', ['Ikeja, Lagos']), false);
+});
+
+test('an empty delivery-area list preserves unrestricted checkout', () => {
+  assert.equal(isDeliveryAreaSupported('Abuja', 'FCT', []), true);
+  assert.equal(isDeliveryAreaSupported('Abuja', 'FCT', null), true);
+});
+
+test('delivery area normalization rejects incomplete or ambiguous entries', () => {
+  assert.equal(normalizeDeliveryArea('Lagos'), '');
+  assert.equal(normalizeDeliveryArea('Ikeja, Lagos, Nigeria'), '');
+  assert.equal(normalizeDeliveryArea(', Lagos'), '');
+});
