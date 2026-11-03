@@ -86,3 +86,6 @@ test('messaging migration gives customers read-only access to their own messages
   assert.match(sql, /grant update \(read_at\) on public\.messages to authenticated/i);
   assert.match(sql, /grant all on public\.messages to service_role/i);
 });
+
+
+test('saved items use customer ownership and display product actions',()=>{const sql=read('supabase/migrations/20261103170000_shopmore_saved_items.sql'),api=read('api/wishlist.js'),html=read('index.html');assert.match(sql,/user_id=auth\\.uid\\(\\)/i);assert.match(sql,/unique \\(user_id,product_id\\)/i);assert.match(api,/requireUser/);assert.match(api,/active=eq\\.true/);assert.match(html,/syncWishlistToAccount/);assert.match(html,/data-saved-remove/);assert.match(html,/data-saved-add/)})
