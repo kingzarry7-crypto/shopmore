@@ -10,7 +10,8 @@ test('email signup and password recovery accept six-to-ten-digit OTPs', () => {
   assert.ok(html.includes('id="forgot-code" inputmode="numeric" pattern="[0-9]{6,10}" maxlength="10"'));
   assert.ok(html.includes('Enter the email code (6–10 digits).'));
   assert.ok(html.includes('Enter the password reset code (6–10 digits).'));
-  assert.match(html, /!\(\?\)/);
+  assert.ok(html.includes('if(!/^\\d{6,10}$/.test(code))return authError("Enter the email code (6–10 digits).")'));
+  assert.ok(html.includes('if(!/^\\d{6,10}$/.test(code))return authError("Enter the password reset code (6–10 digits).")'));
 });
 
 test('phone OTP remains six digits', () => {
