@@ -1,6 +1,6 @@
 const { json, requireUser, supa } = require('./_supabase');
 const { cleanupExpiredOrders } = require('./_cleanup');
-const { FREE_SHIPPING_FROM, SHIPPING_FEE } = require('./_catalog');
+const { loadStoreSettings } = require('./_store-settings');
 
 async function getProducts(ids) {
   const cleaned = ids.map(function (x) {
@@ -104,7 +104,8 @@ module.exports = async function (req, res) {
     const subtotal = lines.reduce(function (s, x) {
       return s + x.price * x.quantity;
     }, 0);
-    const shipping = subtotal >= FREE_SHIPPING_FROM ? 0 : SHIPPING_FEE;
+    const storeSettings = await loadStoreSettings(supa);
+    const shipping = subtotal >= Number(storeSettings.free_shipping_from) ? 0 : Number(storeSettings.shipping_fee);
     const total = subtotal + shipping;
     const couponCode = String(body.couponCode || '').trim().toUpperCase();
     if (couponCode && !/^[A-Z0-9_-]{3,32}$/.test(couponCode)) throw new Error('Enter a valid coupon code');
