@@ -44,7 +44,7 @@ module.exports = async function sendOwnerCode(req, res) {
   }
 
   const email = String(body.email || '').trim().toLowerCase();
-  if (!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email)) {
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
     return json(res, 400, { error: 'Enter a valid owner email address.' });
   }
 
@@ -75,7 +75,7 @@ module.exports = async function sendOwnerCode(req, res) {
     const generatedBody = await generated.json().catch(() => ({}));
     if (!generated.ok) throw new Error('Supabase could not generate the owner OTP');
     const otp = String(generatedBody.properties?.email_otp || generatedBody.email_otp || '');
-    if (!/^\\d{8}$/.test(otp)) throw new Error('Supabase returned an unexpected owner OTP format');
+    if (!/^\d{8}$/.test(otp)) throw new Error('Supabase returned an unexpected owner OTP format');
 
     const html = '<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#111827">' +
       '<h2>Shop More owner sign-in code</h2>' +
