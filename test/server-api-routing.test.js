@@ -54,6 +54,7 @@ test('Railway server mounts the protected admin APIs used by the current dashboa
     '/api/admin/inventory-history',
     '/api/admin/order-activity?orderId=invalid',
     '/api/admin/refund-order',
+    '/api/admin/reject-payment',
     '/api/admin/store-settings',
     '/api/admin/verify-payment'
   ];
