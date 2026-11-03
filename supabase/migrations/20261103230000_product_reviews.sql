@@ -52,7 +52,8 @@ begin
       where product_id = old.product_id and status = 'approved';
     update public.products set rating = avg_rating, reviews = review_count where id = old.product_id;
   end if;
-  return coalesce(new, old);
+  if tg_op = 'DELETE' then return old; end if;
+  return new;
 end;
 $$;
 
