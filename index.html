@@ -33,7 +33,7 @@ function money(n){return new Intl.NumberFormat("en-NG",{style:"currency",currenc
 function esc(s){return String(s==null?"":s).replace(/[&<>'"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;","\"":"&quot;"}[c]})}
 function count(){return cart.reduce(function(s,x){return s+Number(x.qty||0)},0)}
 function sub(){return cart.reduce(function(s,x){return s+Number(x.price||0)*Number(x.qty||0)},0)}
-function ship(){return sub()===0?0:(sub()>=75000?0:1500)}
+function ship(){var settings=window.__shopMoreSettings||{};var threshold=Number(settings.free_shipping_from??75000),fee=Number(settings.shipping_fee??1500);return sub()===0?0:(sub()>=threshold?0:fee)}
 function total(){return sub()+ship()}
 function parse(){var raw=location.hash||"#/",a=raw.split("?"),parts=a[0].replace(/^#\/?/,"").split("/").filter(Boolean),q=new URLSearchParams(a[1]||"");if(!parts.length)return{route:"home"};if(parts[0]==="shop")return{route:"shop",category:q.get("category")||"All",query:q.get("q")||"",sort:q.get("sort")||"featured"};if(parts[0]==="product")return{route:"product",slug:decodeURIComponent(parts[1]||"")};if(parts[0]==="cart")return{route:"cart"};if(parts[0]==="checkout")return{route:"checkout"};if(parts[0]==="account")return{route:"account"};if(parts[0]==="about")return{route:"about"};if(parts[0]==="contact")return{route:"contact"};if(parts[0]==="why")return{route:"why"};if(parts[0]==="orders")return{route:"orders"};if(parts[0]==="success")return{route:"success",order:q.get("order")||parts[1]||""};if(parts[0]==="track")return{route:"track",order:q.get("order")||parts[1]||""};return{route:"404"}}
 function token(){return sb?sb.auth.getSession().then(function(x){return x.data.session?x.data.session.access_token:""}):Promise.resolve("")}
@@ -92,7 +92,7 @@ return '<div class="container page" style="max-width:1000px"><div style="display
 +cart.map(function(i){var p=P(i.id);var img=p.image_url?'<img src="'+esc(p.image_url)+'" style="width:48px;height:48px;object-fit:cover;border-radius:8px">':'<div style="width:48px;height:48px;background:var(--soft);border-radius:8px;display:grid;place-items:center">'+(p.emoji||"🛍")+'</div>';return '<div style="display:flex;gap:10px;align-items:center;margin-bottom:12px">'+img+'<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13px">'+esc(p.title)+'</div><div class="muted" style="font-size:11px">Qty: '+i.qty+'</div></div><strong style="font-size:13px">'+money(i.price*i.qty)+'</strong></div>'}).join("")
 +'<div style="border-top:1px solid var(--line);padding-top:12px;margin-top:4px">'
 +'<div class="sum"><span>Subtotal</span><strong>'+money(subtotal())+'</strong></div>'
-+'<div class="sum"><span>Delivery</span><strong>'+(shipping()?"₦1,500":"Free")+'</strong></div>'
++'<div class="sum"><span>Delivery</span><strong>'+(ship()?money(ship()):"Free")+'</strong></div>'
 +'<div class="total" style="color:var(--brand)"><span>Total</span><span>'+money(total())+'</span></div>'
 +'<div style="margin:12px 0"><label for="checkout-coupon" style="display:block;font-size:12px;font-weight:800;margin-bottom:6px">Discount code</label><input id="checkout-coupon" name="couponCode" maxlength="32" pattern="[A-Za-z0-9_-]{3,32}" autocomplete="off" autocapitalize="characters" placeholder="Enter coupon code" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px"><p class="muted" style="font-size:11px;margin:6px 0 0">Your discount is calculated securely when you place the order.</p></div>'
 +'<button class="btn primary" type="submit" style="width:100%;padding:14px;font-size:15px">Place order</button>'
@@ -237,5 +237,5 @@ document.addEventListener("submit",function(e){
 window.addEventListener("hashchange",function(){closeModal();render()});
 Promise.all([config(),loadProducts()]).then(function(){render(false)});
 </script>
-</body>
+<script src="/storefront-settings.js"></script></body>
 </html>
