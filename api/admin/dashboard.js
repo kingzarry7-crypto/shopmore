@@ -1,5 +1,30 @@
 const {json,requireAdmin,supa}=require('../_supabase');
 const {summarizeAdminData,buildProductSalesReport}=require('../../lib/admin-analytics');
+
+async function readList(path, label, options = {}) {
+ const r=await supa(path,options,true);
+ const raw=await r.text();
+ if(!r.ok) {
+  const error=new Error(label+' query failed ('+r.status+'): '+raw.slice(0,300));
+  error.status=r.status;
+  error.body=raw;
+  throw error;
+ }
+ let rows=[];try{rows=raw?JSON.parse(raw):[];}catch(e){throw new Error(label+' response was not valid JSON: '+raw.slice(0,300));}
+ if(!Array.isArray(rows))throw new Error(label+' response was not a list');
+ return rows;
+}
+
+function isMissingRefundTable(error) {
+ if(error.status!==404) return false;
+ try {
+  const payload=JSON.parse(error.body||'{}');
+  return payload.code==='PGRST205' || payload.code==='42P01';
+ } catch(e) {
+  return false;
+ }
+}
+
 module.exports=async function(req,res){
  const admin=await requireAdmin(req,res);if(!admin)return;if(req.method!=='GET')return json(res,405,{error:'Method not allowed'});
  try{
@@ -11,21 +36,31 @@ module.exports=async function(req,res){
   const out={};
   const orders=[];
   for(let offset=0;offset<100000;offset+=1000){
-   const r=await supa('/rest/v1/orders?select=*,order_items(*),order_refunds(*)&order=created_at.desc',{headers:{Range:offset+'-'+(offset+999)}},true);
-   const raw=await r.text();
-   if(!r.ok) throw new Error('orders query failed ('+r.status+'): '+raw.slice(0,300));
-   let page=[];try{page=raw?JSON.parse(raw):[];}catch(e){throw new Error('orders response was not valid JSON: '+raw.slice(0,300));}
-   if(!Array.isArray(page))throw new Error('orders response was not a list');
+   const page=await readList('/rest/v1/orders?select=*,order_items(*)&order=created_at.desc','orders',{headers:{Range:offset+'-'+(offset+999)}});
    orders.push(...page);
    if(page.length<1000)break;
   }
-  out.orders=orders;
-  for(const [name,path] of specs){
-   const r=await supa(path,{},true);
-   const raw=await r.text();
-   if(!r.ok) throw new Error(name+' query failed ('+r.status+'): '+raw.slice(0,300));
-   try{out[name]=raw?JSON.parse(raw):[];}catch(e){throw new Error(name+' response was not valid JSON: '+raw.slice(0,300));}
+  // Refund history is optional until the manual-refund migration is installed.
+  // Keep it out of the orders embedding so a missing FK cannot break all admin data.
+  for(const order of orders)order.order_refunds=[];
+  const orderIds=orders.map(order=>order.id).filter(Boolean);
+  if(orderIds.length){
+   try{
+    const ids=orderIds.map(id=>'"'+String(id).replace(/"/g,'')+'"').join(',');
+    const refunds=await readList('/rest/v1/order_refunds?select=*&order_id=in.('+ids+')','refunds');
+    const byOrder=new Map();
+    for(const refund of refunds){
+     const list=byOrder.get(refund.order_id)||[];
+     list.push(refund);
+     byOrder.set(refund.order_id,list);
+    }
+    for(const order of orders)order.order_refunds=byOrder.get(order.id)||[];
+   }catch(error){
+    if(!isMissingRefundTable(error))throw error;
+   }
   }
+  out.orders=orders;
+  for(const [name,path] of specs)out[name]=await readList(path,name);
   out.analytics=summarizeAdminData(out.orders,out.products);
   const reportUrl=new URL(req.url,'https://shopmore.invalid');
   const reportFilters={};
