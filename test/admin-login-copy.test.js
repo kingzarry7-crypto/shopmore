@@ -40,3 +40,11 @@ test('admin login errors have a visible live region and a safe fallback', () => 
   assert.match(html, /id="auth-error"[^>]*role="alert"[^>]*aria-live="polite"/);
   assert.match(html, /function err\(t\)\{const e=\$\('#auth-error'\);if\(e\)/);
 });
+
+test('owner OTP resend is throttled and code verification stays bound to the requested email', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  assert.match(html, /function startAdminOtpCooldown\(\)/);
+  assert.match(html, /adminOtpCooldownUntil=Date\.now\(\)\+60000/);
+  assert.match(html, /Please wait before requesting another sign-in code/);
+  assert.match(html, /The owner email changed\. Send a new code to the current email first/);
+});
