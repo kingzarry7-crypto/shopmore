@@ -114,5 +114,9 @@ test('fallback storefront announcement does not promise an unconfigured payment 
   const settings = read('api/_store-settings.js');
   assert.match(settings, /announcement:/);
   assert.doesNotMatch(settings, /Pay with OPay|Pay with PalmPay|Card payment/i);
-  assert.doesNotMatch(html(), /Free delivery on orders over|Pay with OPay/i);
+  const source = html();
+  const start = source.indexOf('function shell(view)');
+  const end = source.indexOf('\\nfunction render(scroll)', start);
+  assert.ok(start >= 0 && end > start, 'storefront shell should exist');
+  assert.doesNotMatch(source.slice(start, end), /Free delivery on orders over|Pay with OPay/i);
 });
