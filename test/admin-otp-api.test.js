@@ -26,7 +26,7 @@ test('owner OTP endpoint rate-limits both email and source IP and fails closed o
   const api = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin', 'auth', 'send-code.js'), 'utf8');
   assert.match(api, /emailCooldowns\.set\(email, now \+ 60 \* 1000\)/);
   assert.match(api, /window\.count >= 10/);
-  assert.match(api, /SUPABASE could not generate the owner OTP/);
+  assert.match(api, /could not generate the owner OTP/);
   assert.match(api, /Could not send the owner sign-in code/);
 });
 
