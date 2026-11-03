@@ -70,4 +70,5 @@ test('manual transfer keeps admin verification as the only payment confirmation 
   assert.match(source, /await api\("\/api\/orders",\{id:order\.id,paymentReference/);
   assert.match(source, /awaiting ShopMore verification/);
   assert.match(source, /does not mark the order as paid/i);
+  assert.doesNotMatch(source, /0123456789|Guaranty Trust Bank|ShopMore Stores Ltd/);
 });
