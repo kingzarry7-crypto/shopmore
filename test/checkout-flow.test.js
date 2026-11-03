@@ -105,6 +105,6 @@ test('product cards hide rating and review counts when the product has no verifi
   assert.ok(start >= 0 && end > start, 'product card renderer should exist');
   const card = source.slice(start, end);
   assert.match(card, /ratingCount|showRating|hasRating/);
-  assert.match(card, /p\\.rating/);
-  assert.match(card, /p\\.reviews/);
+  assert.match(card, /p\.rating/);
+  assert.match(card, /p\.reviews/);
 });
