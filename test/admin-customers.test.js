@@ -22,7 +22,7 @@ Module._load = function (request, parent, isMain) {
       async supa(path, options = {}) {
         calls.push({ path, options });
         if (path.startsWith('/rest/v1/profiles?')) {
-          const rows = profiles.filter(p => p.role === 'customer').filter(p => path.includes('marketing_opt_in.eq.true') ? p.marketing_opt_in : path.includes('marketing_opt_in.eq.false') ? !p.marketing_opt_in : true);
+          const rows = profiles.filter(p => p.role === 'customer').filter(p => path.includes('marketing_opt_in=eq.true') ? p.marketing_opt_in : path.includes('marketing_opt_in.eq.false') ? !p.marketing_opt_in : true);
           const range = String(options.headers?.Range || '0-24').split('-').map(Number);
           return { ok: true, headers: { get() { return '0-1/2'; } }, async json() { return rows.slice(range[0], range[1] + 1); } };
         }
@@ -58,7 +58,7 @@ test('customer list is paginated, supports marketing segmentation, and returns p
   assert.equal(result.payload.customers[0].pendingOrderCount, 1);
   assert.equal(result.payload.customers[0].paidSpend, 2500);
   assert.equal(result.payload.total, 2);
-  assert.ok(result.calls.some(c => c.path.includes('marketing_opt_in.eq.true')));
+  assert.ok(result.calls.some(c => c.path.includes('marketing_opt_in=eq.true')));
   assert.ok(result.calls.some(c => c.options.headers?.Range === '0-24'));
 });
 
