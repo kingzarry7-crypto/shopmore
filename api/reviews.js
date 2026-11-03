@@ -27,14 +27,12 @@ module.exports = async function handler(req, res) {
     if (title.length < 3 || title.length > 100) return json(res, 400, { error: 'Review title must be 3–100 characters' });
     if (reviewBody.length < 10 || reviewBody.length > 1200) return json(res, 400, { error: 'Review must be 10–1,200 characters' });
 
-    const items = await supa('/rest/v1/order_items?product_id=eq.' + encodeURIComponent(productId) + '&select=order_id', {}, true);
-    if (!items.ok) throw new Error('Could not verify your purchase');
-    const orderIds = [...new Set((await items.json()).map(row => row.order_id).filter(Boolean))];
-    if (!orderIds.length) return json(res, 403, { error: 'Only customers who received this product can review it' });
-    const idFilter = '(' + orderIds.map(id => '"' + String(id).replace(/"/g, '') + '"').join(',') + ')';
-    const orders = await supa('/rest/v1/orders?user_id=eq.' + encodeURIComponent(session.user.id) + '&id=in.' + encodeURIComponent(idFilter) + '&delivery_status=eq.delivered&select=id,payment_method,payment_status', {}, true);
+    const orders = await supa('/rest/v1/orders?user_id=eq.' + encodeURIComponent(session.user.id) +
+      '&delivery_status=eq.delivered&select=id,payment_method,payment_status,order_items!inner(product_id)' +
+      '&order_items.product_id=eq.' + encodeURIComponent(productId), {}, true);
     if (!orders.ok) throw new Error('Could not verify your completed order');
-    const eligible = (await orders.json()).some(order =>
+    const deliveredOrders = await orders.json();
+    const eligible = deliveredOrders.some(order =>
       order.payment_method === 'cod' || ['paid','succeeded','verified'].includes(String(order.payment_status || '').toLowerCase())
     );
     if (!eligible) return json(res, 403, { error: 'Reviews are available after your order is delivered and payment is confirmed' });
