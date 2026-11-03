@@ -29,7 +29,7 @@ test('homepage restores the original realistic shopping-photo hero only', () => 
   assert.notEqual(start, -1, 'homepage renderer exists');
   const home = html.slice(start, end === -1 ? html.length : end);
   assert.match(home, /class="hero hero-banner"/);
-  assert.match(home, /class="hero-slider"/);
+  assert.match(home, /class="container hero-slider"/);
   assert.match(home, /class="hero-slide active"/);
   assert.match(home, /class="hero-photo photo-one"/);
   assert.match(home, /Your weekends<br>are made for <b>shopping\.<\/b>/);
