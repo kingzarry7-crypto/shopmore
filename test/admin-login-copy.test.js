@@ -11,13 +11,13 @@ test('owner admin page describes its one-time email code login', () => {
   assert.doesNotMatch(html, /secure email link sent to the owner email/i);
 });
 
-test('owner admin login sends and verifies an eight-digit email OTP without creating users', () => {
+test('owner admin login sends and verifies an eight-digit server-delivered email OTP', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
   assert.match(html, /id="admin-code-wrap"[^>]*hidden/);
   assert.match(html, /id="admin-otp-code"[^>]*inputmode="numeric"[^>]*maxlength="8"/);
   assert.match(html, /signInWithOtp\(\{email:pending,options:\{shouldCreateUser:false\}\}\)/);
   assert.match(html, /verifyOtp\(\{email:pending,token:code,type:'email'\}\)/);
-  assert.doesNotMatch(html, /emailRedirectTo:/);
+  assert.doesNotMatch(html, /emailRedirectTo:|sb\\.auth\\.signInWithOtp/);
   assert.match(html, /One-time sign-in code/);
 });
 
