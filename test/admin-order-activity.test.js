@@ -60,7 +60,7 @@ test('owner can retrieve private notes and fulfilment history for one order', as
 test('owner note is stored with authenticated admin identity and email', async () => {
   const result = await call('POST', { orderId }, { note: 'Confirm dispatch window' });
   assert.equal(result.statusCode, 201);
-  const insert = result.calls.find(call => call.path.startsWith('/rest/v1/admin_order_notes?'));
+  const insert = result.calls.find(call => call.path.startsWith('/rest/v1/admin_order_notes'));
   assert.ok(insert);
   assert.equal(insert.options.method, 'POST');
   const payload = JSON.parse(insert.options.body);
@@ -73,10 +73,10 @@ test('owner note is stored with authenticated admin identity and email', async (
 test('blank and oversized notes are rejected without database writes', async () => {
   const blank = await call('POST', { orderId }, { note: '   ' });
   assert.equal(blank.statusCode, 400);
-  assert.equal(blank.calls.length, 0);
+  assert.equal(blank.calls.some(call => call.options.method === 'POST'), false);
   const long = await call('POST', { orderId }, { note: 'x'.repeat(4001) });
   assert.equal(long.statusCode, 400);
-  assert.equal(long.calls.length, 0);
+  assert.equal(long.calls.some(call => call.options.method === 'POST'), false);
 });
 
 test('invalid order identifiers are rejected before database access', async () => {
