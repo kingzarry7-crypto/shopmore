@@ -5,6 +5,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f2e1f">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/assets/shop-more-mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/shop-more-mark.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ShopMore">
 <meta name="description" content="Shop More — Browse products, see clear prices and checkout with available payment options.">
 <title>Shop More — Quality products. Clear prices. Simple shopping.</title>
 <style>
@@ -45,6 +50,7 @@ html,body{max-width:100%;overflow-x:hidden}img,video,svg{max-width:100%}.contain
 </style>
 </head>
 <body>
+<button id="shopmore-install-button" type="button" aria-label="Install ShopMore" hidden>＋ Install ShopMore</button>
 <div id="app"></div><div id="navigation-loading" class="shopmore-navigation-loading" role="status" aria-live="polite" aria-atomic="true" hidden><div class="shopmore-navigation-loading-card"><svg class="shopmore-navigation-bag" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M11 17h26l2.5 25h-31L11 17Z" fill="#15803d"/><path d="M17 18v-4a7 7 0 0 1 14 0v4" fill="none" stroke="#0f2e1f" stroke-width="3.5" stroke-linecap="round"/><path d="M17 27h14" stroke="#dcfce7" stroke-width="2.5" stroke-linecap="round"/></svg><span class="shopmore-navigation-label">Loading…</span></div></div><div id="modal-root" class="modal-root" hidden></div><div id="toast-root"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -295,5 +301,31 @@ document.addEventListener("submit",function(e){
 window.addEventListener("hashchange",function(){closeModal();render()});
 Promise.all([config(),loadProducts()]).then(function(){render(false)});
 </script>
-<script src="/storefront-settings.js"></script></body>
+<script src="/storefront-settings.js"></script>
+<style>
+#shopmore-install-button{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:70;background:#0f2e1f;color:#fff;border:1px solid #15803d;border-radius:999px;padding:12px 17px;font-weight:850;font-size:13px;box-shadow:0 8px 28px rgba(15,46,31,.24)}
+#shopmore-install-button[hidden]{display:none!important}
+#shopmore-install-button:focus-visible{outline:3px solid #86efac;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){#shopmore-install-button{scroll-behavior:auto}}
+</style>
+<script>
+(function(){
+  var button=document.getElementById("shopmore-install-button");
+  if(!button)return;
+  var installPrompt=null;
+  var standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+  if(standalone)return;
+  var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+  function show(){button.hidden=false}
+  window.addEventListener("beforeinstallprompt",function(event){event.preventDefault();installPrompt=event;button.textContent="＋ Install ShopMore";show()});
+  window.addEventListener("appinstalled",function(){installPrompt=null;button.hidden=true});
+  if(isIOS){button.textContent="＋ Add ShopMore to Home Screen";show()}
+  button.addEventListener("click",async function(){
+    if(installPrompt){var promptEvent=installPrompt;installPrompt=null;button.disabled=true;try{await promptEvent.prompt();var choice=await promptEvent.userChoice;if(choice&&choice.outcome==="accepted")button.hidden=true;else button.disabled=false}catch(_){button.disabled=false}return}
+    if(isIOS){alert("To install ShopMore: tap the Share button in Safari, then choose ‘Add to Home Screen’, and tap Add.");return}
+    toast("To install ShopMore, open your browser menu and choose Install app or Add to Home screen.");
+  });
+  if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/service-worker.js").catch(function(error){console.warn("ShopMore offline support could not start:",error)})})}
+})();
+</script></body>
 </html>
