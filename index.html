@@ -508,7 +508,21 @@ body{padding-bottom:70px}a{color:inherit}button,input,select,textarea{font-famil
 .settings-page .settings-danger{color:#fda29b!important}
 .settings-page .settings-danger .settings-row-icon{color:#fda29b!important}
 @media(max-width:520px){.settings-page .settings-row{min-width:0}.settings-page .settings-row-copy{overflow-wrap:anywhere}.settings-page .settings-row-value{white-space:normal;text-align:right;max-width:38%}}
-\n/* Accessible mobile navigation drawer */\n.lux-menu{border:0;background:transparent;padding:0;cursor:pointer}\n.lux-menu-backdrop{position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.62);backdrop-filter:blur(3px)}\n.lux-menu-backdrop[hidden]{display:none!important}\n.lux-menu-drawer{position:fixed;z-index:111;inset:0 auto 0 0;width:min(86vw,360px);height:100dvh;overflow-y:auto;background:#171719;border-right:1px solid #3b352b;box-shadow:20px 0 60px rgba(0,0,0,.42);padding:calc(18px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom));transform:translateX(-105%);visibility:hidden;transition:transform .24s ease,visibility .24s ease}\n.lux-menu-drawer.open{transform:translateX(0);visibility:visible}\n.lux-menu-drawer-head{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 20px;border-bottom:1px solid #2e2e33;color:#f2efe8;letter-spacing:.14em}\n.lux-menu-drawer-head em{font-style:normal;color:#d4af6a}\n.lux-menu-drawer-head button{width:44px;height:44px;border-radius:50%;background:#26262a;color:#d4af6a;font-size:28px}\n.lux-menu-links{display:grid;gap:5px;padding-top:14px}\n.lux-menu-links a,.lux-menu-links button{display:flex;align-items:center;min-height:48px;padding:0 13px;border:1px solid transparent;border-radius:10px;background:transparent;color:#f2efe8;text-align:left;font-size:14px;text-decoration:none}\n.lux-menu-links a:hover,.lux-menu-links button:hover,.lux-menu-links a:focus-visible,.lux-menu-links button:focus-visible{background:#26262a;border-color:#4a4030;color:#d4af6a}\nbody.lux-menu-open{overflow:hidden}\n@media(prefers-reduced-motion:reduce){.lux-menu-drawer{transition:none}}\n</style>
+\n/* Accessible mobile navigation drawer */
+.lux-menu{border:0;background:transparent;padding:0;cursor:pointer}
+.lux-menu-backdrop{position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.62);backdrop-filter:blur(3px)}
+.lux-menu-backdrop[hidden]{display:none!important}
+.lux-menu-drawer{position:fixed;z-index:111;inset:0 auto 0 0;width:min(86vw,360px);height:100dvh;overflow-y:auto;background:#171719;border-right:1px solid #3b352b;box-shadow:20px 0 60px rgba(0,0,0,.42);padding:calc(18px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom));transform:translateX(-105%);visibility:hidden;transition:transform .24s ease,visibility .24s ease}
+.lux-menu-drawer.open{transform:translateX(0);visibility:visible}
+.lux-menu-drawer-head{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 20px;border-bottom:1px solid #2e2e33;color:#f2efe8;letter-spacing:.14em}
+.lux-menu-drawer-head em{font-style:normal;color:#d4af6a}
+.lux-menu-drawer-head button{width:44px;height:44px;border-radius:50%;background:#26262a;color:#d4af6a;font-size:28px}
+.lux-menu-links{display:grid;gap:5px;padding-top:14px}
+.lux-menu-links a,.lux-menu-links button{display:flex;align-items:center;min-height:48px;padding:0 13px;border:1px solid transparent;border-radius:10px;background:transparent;color:#f2efe8;text-align:left;font-size:14px;text-decoration:none}
+.lux-menu-links a:hover,.lux-menu-links button:hover,.lux-menu-links a:focus-visible,.lux-menu-links button:focus-visible{background:#26262a;border-color:#4a4030;color:#d4af6a}
+body.lux-menu-open{overflow:hidden}
+@media(prefers-reduced-motion:reduce){.lux-menu-drawer{transition:none}}
+</style>
 <script>
 (function(){
   var button=document.getElementById("shopmore-install-button");
