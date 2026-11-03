@@ -23,3 +23,39 @@ test('Cloudflare injects the product detail stylesheet into storefront HTML resp
   assert.match(worker, /href="\/assets\/product-detail\.css"/);
   assert.match(worker, /injectProductDetailStyles\(await env\.ASSETS\.fetch\(request\)\)/);
 });
+
+test('Cloudflare injects the responsive stylesheet into storefront HTML', async () => {
+  const original = globalThis.HTMLRewriter;
+  class TestHTMLRewriter {
+    on(selector, handlers) {
+      assert.equal(selector, 'head');
+      this.handlers = handlers;
+      return this;
+    }
+    transform(response) {
+      return response.text().then(body => {
+        let appended = '';
+        this.handlers.element({ append(value) { appended += value; } });
+        return new Response(body.replace('</head>', appended + '</head>'), {
+          status: response.status,
+          headers: response.headers
+        });
+      });
+    }
+  }
+  globalThis.HTMLRewriter = TestHTMLRewriter;
+  try {
+    const { default: worker } = await import('../cloudflare/worker.mjs');
+    const response = await worker.fetch(new Request('https://shop.example/'), {
+      ASSETS: {
+        fetch: async () => new Response('<html><head></head><body>Store</body></html>', {
+          headers: { 'content-type': 'text/html' }
+        })
+      }
+    });
+    assert.match(await response.text(), /href="\/assets\/product-detail\.css"/);
+  } finally {
+    if (original === undefined) delete globalThis.HTMLRewriter;
+    else globalThis.HTMLRewriter = original;
+  }
+});
