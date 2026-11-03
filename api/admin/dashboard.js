@@ -43,10 +43,10 @@ module.exports=async function(req,res){
   // Refund history is optional until the manual-refund migration is installed.
   // Keep it out of the orders embedding so a missing FK cannot break all admin data.
   for(const order of orders)order.order_refunds=[];
-  const orderIds=orders.map(order=>order.id).filter(Boolean);
+  const orderIds=orders.map(order=>String(order.id||'')).filter(id=>/^[0-9a-f-]{36}$/i.test(id));
   if(orderIds.length){
    try{
-    const ids=orderIds.filter(id=>/^[0-9a-f-]{36}$/i.test(String(id))).join(',');
+    const ids=orderIds.join(',');
     const refunds=await readList('/rest/v1/order_refunds?select=*&order_id=in.('+ids+')','refunds');
     const byOrder=new Map();
     for(const refund of refunds){
