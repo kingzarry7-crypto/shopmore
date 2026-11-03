@@ -2,7 +2,7 @@ const DEFAULT_STORE_SETTINGS = Object.freeze({
   store_name: 'ShopMore',
   support_email: '',
   support_phone: '',
-  announcement: 'Free delivery on orders over ₦75,000 · Pay with OPay',
+  announcement: 'Shop More · Quality products and clear prices',
   shipping_fee: 1500,
   free_shipping_from: 75000,
   delivery_areas: [],
