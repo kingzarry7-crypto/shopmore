@@ -158,7 +158,7 @@ begin
       delivery_tracking_reference = v_tracking,
       delivery_notes = coalesce(nullif(trim(p_delivery_note), ''), delivery_notes),
       delivery_failure_reason = case
-        when p_delivery_status = 'failed_delivery' then trim(p_failure_reason)
+        when p_delivery_status = 'failed_delivery' then coalesce(nullif(trim(p_failure_reason), ''), delivery_failure_reason)
         when p_delivery_status = 'dispatched' then null
         else delivery_failure_reason
       end,
