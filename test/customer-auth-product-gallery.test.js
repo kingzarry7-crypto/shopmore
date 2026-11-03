@@ -13,7 +13,7 @@ test('customer auth initialization failures are shown in the login modal', () =>
 test('logged-out header login link opens the login/signup modal without navigating away', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.ok(html.includes('id="account-link" href="#/account">Login</a>'));
-  assert.match(html, /accountLink\\.onclick=function\\(e\\)\\{if\\(!profile\\)\\{e\\.preventDefault\\(\\);authInputMode\\("login"\\)\\}\\}/);
+  assert.ok(html.includes('accountLink.onclick=function(e){if(!profile){e.preventDefault();authInputMode("login")}}'));
   assert.match(html, /data-auth-mode="login"/);
   assert.match(html, /data-auth-mode="signup"/);
 });
