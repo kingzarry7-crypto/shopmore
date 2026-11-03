@@ -30,17 +30,22 @@ module.exports = async function handler(req, res) {
       if (!values.recipient_name || !values.phone || !values.address || !values.city || !values.state) {
         return json(res, 400, { error: 'Enter the recipient, phone, street address, city and state.' });
       }
+      const id = clean(body.id, 80);
+      if (req.method === 'PATCH') {
+        if (!id) return json(res, 400, { error: 'Address ID is required.' });
+        const owned = await supa('/rest/v1/customer_addresses?id=eq.' + encodeURIComponent(id) + '&user_id=eq.' + encodeURIComponent(userId) + '&select=id', {}, true);
+        if (!owned.ok) throw new Error(await owned.text());
+        if (!(await owned.json()).length) return json(res, 404, { error: 'Saved address not found.' });
+      }
       if (values.is_default) {
         const clear = await supa('/rest/v1/customer_addresses?user_id=eq.' + encodeURIComponent(userId), {
           method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ is_default: false })
         }, true);
         if (!clear.ok) throw new Error(await clear.text());
       }
-      const id = clean(body.id, 80);
       const path = req.method === 'PATCH'
         ? '/rest/v1/customer_addresses?id=eq.' + encodeURIComponent(id) + '&user_id=eq.' + encodeURIComponent(userId)
         : '/rest/v1/customer_addresses';
-      if (req.method === 'PATCH' && !id) return json(res, 400, { error: 'Address ID is required.' });
       const r = await supa(path, {
         method: req.method,
         headers: { Prefer: 'return=representation' },
