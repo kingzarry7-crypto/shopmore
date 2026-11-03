@@ -108,3 +108,10 @@ test('product cards hide rating and review counts when the product has no verifi
   assert.match(card, /p\.rating/);
   assert.match(card, /p\.reviews/);
 });
+
+
+test('fallback storefront announcement does not promise an unconfigured payment method', () => {
+  const settings = read('api/_store-settings.js');
+  assert.match(settings, /announcement:/);
+  assert.doesNotMatch(settings, /Pay with OPay|Pay with PalmPay|Card payment/i);
+});
