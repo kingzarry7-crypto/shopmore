@@ -6,7 +6,7 @@ const path = require('node:path');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 
-function loadSettingsPage(profile, preferences = {}) {
+function loadSettingsPage(profile) {
   const start = html.indexOf('function settingsPage(){');
   assert.notEqual(start, -1, 'settingsPage production renderer exists');
   const end = html.indexOf('\nfunction ', start + 1);
@@ -14,10 +14,6 @@ function loadSettingsPage(profile, preferences = {}) {
   const source = html.slice(start, end);
   const context = {
     profile,
-    read(key, fallback) {
-      assert.equal(key, 'shopmore_settings_preferences');
-      return { ...fallback, ...preferences };
-    },
     esc(value) {
       return String(value).replace(/[&<>"']/g, char => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -42,14 +38,14 @@ test('signed-in customer sees settings sections and existing account destination
   });
   assert.ok(markup.includes('<h1>Settings</h1>'));
   assert.ok(markup.includes('Ada Customer'));
-  assert.ok(markup.includes('href="#/checkout"'));
-  assert.ok(markup.includes('data-settings-password'));
+  assert.ok(markup.includes('data-settings-action="payments"'));
+  assert.ok(markup.includes('data-settings-action="security"'));
   assert.ok(markup.includes('data-settings-share'));
   assert.ok(markup.includes('data-settings-switch'));
   assert.ok(markup.includes('data-signout'));
-  assert.ok(markup.includes('settings-privacy'));
-  assert.ok(markup.includes('settings-permissions'));
-  assert.ok(markup.includes('settings-safety'));
+  assert.ok(markup.includes('data-settings-action="privacy"'));
+  assert.ok(markup.includes('data-settings-action="permissions"'));
+  assert.ok(markup.includes('data-settings-action="safety"'));
 });
 
 test('settings page escapes customer-controlled profile names', () => {
@@ -61,11 +57,11 @@ test('settings page escapes customer-controlled profile names', () => {
   assert.ok(!markup.includes('<img src=x onerror=alert'));
 });
 
-test('saved local preferences control the rendered switch defaults', () => {
+test('saved account preferences control the rendered switch defaults', () => {
   const markup = loadSettingsPage({
     user: { email: 'customer@example.com', user_metadata: {} },
-    profile: {}
-  }, { orderUpdates: false, promotions: true });
+    profile: { preferences: { orderUpdates: false }, marketing_opt_in: true }
+  });
   const orderSwitch = markup.match(/data-setting-pref="orderUpdates"([^>]*)>/);
   assert.ok(orderSwitch, 'order updates switch is rendered');
   assert.ok(!orderSwitch[1].includes('checked'), 'disabled order updates switch is unchecked');

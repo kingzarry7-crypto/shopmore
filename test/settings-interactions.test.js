@@ -1,0 +1,38 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
+
+test('every non-navigation settings item has a real action target', () => {
+  for (const action of ['security', 'payments', 'country', 'language', 'currency', 'privacy', 'permissions', 'safety', 'messages', 'policies']) {
+    assert.match(html, new RegExp('data-settings-action="' + action + '"'), action + ' settings action is wired');
+  }
+  assert.match(html, /function openSettingsPanel\(action\)/);
+  assert.match(html, /data-settings-action/);
+});
+
+test('customer preferences are served by an authenticated API route', () => {
+  const apiPath = path.join(root, 'api', 'preferences.js');
+  assert.equal(fs.existsSync(apiPath), true, 'customer preferences API exists');
+  assert.match(server, /'\/api\/preferences': '\.\/api\/preferences\.js'/);
+  const api = fs.readFileSync(apiPath, 'utf8');
+  assert.match(api, /requireUser/);
+  assert.match(api, /marketing_opt_in/);
+  assert.match(api, /preferences/);
+  assert.match(api, /req\.method === 'GET'/);
+  assert.match(api, /req\.method !== 'PATCH'/);
+});
+
+test('notification preferences persist through the account API, not browser-only storage', () => {
+  assert.match(html, /saveSettingsPreference/);
+  assert.match(html, /\/api\/preferences/);
+  assert.doesNotMatch(html, /localStorage\.setItem\(['"]shopmore_settings_preferences/);
+});
+
+test('settings disclose that browser permission is not equivalent to push delivery', () => {
+  assert.match(html, /push delivery are not configured/i);
+});
