@@ -30,7 +30,7 @@ Module._load = function (request, parent, isMain) {
           const idMatch = path.match(/user_id=eq\.([^&]+)/);
           const userId = idMatch ? decodeURIComponent(idMatch[1]) : null;
           const rows = orders.filter(o => !userId || o.user_id === userId);
-          return { ok: true, async json() { return rows; } };
+          return { ok: true, async json() { return rows; }, async text() { return JSON.stringify(rows); } };
         }
         throw new Error('Unexpected Supabase path: ' + path);
       }
