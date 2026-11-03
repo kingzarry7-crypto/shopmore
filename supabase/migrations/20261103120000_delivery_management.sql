@@ -89,7 +89,7 @@ begin
   if p_changed_by is null or nullif(trim(p_changed_by_email), '') is null then
     raise exception 'Authenticated admin identity is required';
   end if;
-  if p_delivery_status not in (
+  if p_delivery_status is null or p_delivery_status not in (
     'packing', 'packed', 'dispatched', 'in_transit',
     'delivered', 'failed_delivery', 'return_requested', 'returned'
   ) then
