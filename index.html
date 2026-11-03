@@ -51,6 +51,19 @@ html,body{max-width:100%;overflow-x:hidden}img,video,svg{max-width:100%}.contain
 @media(max-width:768px){.nav{grid-template-columns:1fr auto;gap:9px}.brand-logo{width:min(170px,42vw)}.search{grid-column:1/-1;grid-row:2}.actions{justify-content:flex-end}.hero-inner,.detail,.contact-layout{grid-template-columns:minmax(0,1fr)}.detail-buybox{position:static}.detail-media{min-height:0;aspect-ratio:1/1}.detail h1{font-size:clamp(28px,7vw,40px);overflow-wrap:anywhere}.layout{grid-template-columns:minmax(0,1fr)}.summary{position:static}.account-dashboard{grid-template-columns:minmax(0,1fr)}.account-sidebar{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}.products{grid-template-columns:repeat(2,minmax(0,1fr))}.category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.trust{grid-template-columns:repeat(2,minmax(0,1fr))}.why-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cart-item{grid-template-columns:56px minmax(0,1fr) auto!important;gap:9px}.cart-item .thumb{width:56px!important;height:56px!important}.footer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.container{width:calc(100% - 24px)}.page{padding-top:20px}.nav{padding:9px 0}.brand-logo{width:min(145px,38vw)}.action{padding:8px 7px;font-size:11px}.search input{padding:9px 8px}.search button{padding:9px 10px}.hero-slider,.hero-slide{min-height:420px}.hero-copy{padding:52px 20px 78px;max-width:100%}.hero-copy h1{font-size:clamp(32px,9vw,42px)}.hero-copy p{font-size:14px}.products{gap:8px}.info{padding:9px}.title{font-size:12px}.price{font-size:14px}.category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.field.full{grid-column:auto}.cart-item{grid-template-columns:48px minmax(0,1fr)!important;align-items:start}.cart-item .thumb{width:48px!important;height:48px!important}.cart-item>div:last-child{grid-column:2;flex-direction:row!important;align-items:center!important;justify-content:space-between;width:100%}.account-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}.account-order-row{align-items:flex-start;flex-direction:column}.account-order-actions{width:100%;justify-content:space-between}.account-section-head{align-items:flex-start;flex-wrap:wrap}.footer-grid{grid-template-columns:minmax(0,1fr)}.footer-bottom{gap:8px;flex-wrap:wrap}.newsletter{padding:26px 16px}}
 </style>
+
+<style id="shopmore-auth-colours">
+:root{--auth-brand:#15803d;--auth-brand-soft:#f0fdf4;--auth-brand-border:#bbf7d0}
+.auth-tabs{background:var(--auth-brand-soft);border:1px solid var(--auth-brand-border)}
+.auth-tab.active,.auth-method button.active{background:var(--auth-brand);border-color:var(--auth-brand);color:#fff;box-shadow:0 2px 8px rgba(21,128,61,.16)}
+.auth-method button{border-color:var(--auth-brand-border);color:var(--ink)}
+.auth-tab:focus-visible,.auth-method button:focus-visible,.link-btn:focus-visible{outline:3px solid rgba(21,128,61,.24);outline-offset:2px}
+.auth-note{background:var(--auth-brand-soft);border:1px solid var(--auth-brand-border);color:#14532d}
+.link-btn{color:var(--auth-brand)}
+#auth-marketing{accent-color:var(--auth-brand)}
+.auth-password input:focus,.country-select:focus{border-color:var(--auth-brand);box-shadow:0 0 0 3px rgba(21,128,61,.12)}
+</style>
+
 </head>
 <body>
 <button id="shopmore-install-button" type="button" aria-label="Install ShopMore" hidden>＋ Install ShopMore</button>
