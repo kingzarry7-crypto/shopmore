@@ -34,7 +34,9 @@ test('product sale price requires a genuine higher previous price', async () => 
   const result = await call('POST', { ...base, old_price: 7000 });
   assert.equal(result.statusCode, 400);
   assert.match(result.payload.error, /old price.*greater than.*sale price/i);
-  assert.equal(result.writes.length, 0);
+  assert.equal(result.writes.length, 1);
+  assert.match(result.writes[0].path, /select=price,old_price/);
+  assert.equal(result.writes[0].options.method || 'GET', 'GET');
 });
 
 test('product sale price accepts a higher previous price', async () => {
