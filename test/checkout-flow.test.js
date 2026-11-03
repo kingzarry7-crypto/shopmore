@@ -72,3 +72,17 @@ test('manual transfer keeps admin verification as the only payment confirmation 
   assert.match(source, /does not mark the order as paid/i);
   assert.doesNotMatch(source, /0123456789|Guaranty Trust Bank|ShopMore Stores Ltd/);
 });
+
+
+test('manual transfer clears the local cart only after the server accepts the payment reference', () => {
+  const source = html();
+  const start = source.indexOf('async function showManualTransfer(order)');
+  const end = source.indexOf('\nasync function startOpay', start);
+  assert.ok(start >= 0 && end > start, 'manual transfer handler should exist');
+  const transfer = source.slice(start, end);
+  const submitted = transfer.indexOf('await api("/api/orders",{id:order.id,paymentReference:input.value.trim()},"PATCH")');
+  const cleared = transfer.indexOf('cart=[];save()');
+  assert.ok(submitted >= 0, 'transfer reference must be accepted by the order API');
+  assert.ok(cleared > submitted, 'cart clears only after the API accepts the reference');
+  assert.match(transfer, /awaiting ShopMore verification/);
+});
