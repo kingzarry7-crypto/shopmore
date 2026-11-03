@@ -16,3 +16,13 @@ test('admin login errors have a visible live region and a safe fallback', () => 
   assert.match(html, /id="auth-error"[^>]*role="alert"[^>]*aria-live="polite"/);
   assert.match(html, /function err\(t\)\{const e=\$\('#auth-error'\);if\(e\)/);
 });
+
+test('owner admin login uses a numeric email OTP instead of a clickable magic link', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  assert.match(html, /id="admin-code-wrap"[^>]*hidden/);
+  assert.match(html, /id="admin-otp-code"[^>]*inputmode="numeric"[^>]*maxlength="8"/);
+  assert.match(html, /verifyOtp\(\{email:pending,token:code,type:"email"\}\)/);
+  assert.match(html, /signInWithOtp\(\{email:pending,options:\{shouldCreateUser:false\}\}\)/);
+  assert.doesNotMatch(html, /emailRedirectTo:/);
+  assert.match(html, /One-time sign-in code/);
+});
