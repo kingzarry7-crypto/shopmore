@@ -6,7 +6,7 @@ async function cleanupExpiredOrders(){
   const cutoff=new Date(Date.now()-legacyMinutes*60*1000).toISOString();
   const r=await supa(
     '/rest/v1/orders?status=eq.pending&payment_method=eq.opay&payment_status=eq.pending&stock_reserved=eq.true&or='+
-    encodeURIComponent('(payment_expires_at.lt.'+now+',and(payment_expires_at.is.null,created_at.lt.'+cutoff+'))')+'&select=id&limit=50',
+    encodeURIComponent('(payment_expires_at.lt.'+now+',and(payment_expires_at.is.null,created_at.lt.'+cutoff+'))')+'&payment_reference=is.null&select=id&limit=50',
     {},
     true
   );
