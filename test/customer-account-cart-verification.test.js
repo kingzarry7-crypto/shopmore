@@ -1,0 +1,70 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const read = p => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
+
+test('cart page uses the existing subtotal calculator and responds to quantity edits', () => {
+  const html = read('index.html');
+  const cartPage = html.slice(html.indexOf('function cartPage()'), html.indexOf('function checkout()'));
+  assert.match(html, /function sub\(\)/);
+  assert.doesNotMatch(cartPage, /subtotal\(\)/);
+  assert.match(html, /data-qty-input/);
+  assert.match(html, /if\(t\.getAttribute\("data-qty-input"\)!==null\)/);
+});
+
+test('customer account includes functional profile and reusable address controls', () => {
+  const html = read('index.html');
+  assert.match(html, /id="account-details-form"/);
+  assert.match(html, /id="customer-address-form"/);
+  assert.match(html, /data-delete-address/);
+  assert.match(html, /data-saved-address/);
+  assert.match(html, /async function checkout\(\)/);
+  assert.match(html, /api\("\/api\/addresses"/);
+});
+
+test('email verification automatically continues with the verified Supabase session', () => {
+  const html = read('index.html');
+  const verify = html.slice(html.indexOf('async function verifyEmailOtp'), html.indexOf('async function sendPhoneOtp'));
+  assert.match(verify, /verifyOtp\(\{email:pendingEmailSignup\.email,token:code,type:"signup"\}\)/);
+  assert.ok(verify.includes('if(!/^\\d{8}$/.test(code))'));
+  assert.match(verify, /hydrate\(vr\.data\.session\.access_token\)/);
+  assert.match(verify, /closeModal\(\)/);
+  assert.match(verify, /toast\("Email verified"\)/);
+  assert.doesNotMatch(verify, /signInWithPassword/);
+});
+
+test('saved addresses are scoped to the authenticated user and RLS owner', () => {
+  const api = read('api/addresses.js');
+  const sql = read('supabase/migrations/202611030001_customer_addresses.sql');
+  assert.ok(api.includes("'&user_id=eq.' + encodeURIComponent(userId)"));
+  assert.match(api, /const userId = session\.user\.id/);
+  assert.match(sql, /using \(user_id = auth\.uid\(\)\)/i);
+  assert.match(sql, /with check \(user_id = auth\.uid\(\)\)/i);
+});
+
+test('responsive repair defines mobile, tablet and desktop-safe layout rules', () => {
+  const html = read('index.html');
+  assert.match(html, /@media\(max-width:768px\)/);
+  assert.match(html, /@media\(max-width:480px\)/);
+  assert.match(html, /grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(html, /overflow-x:hidden/);
+});
+
+test('Node server exposes the authenticated saved-address API route', () => {
+  const server = read('server.js');
+  assert.match(server, /'\/api\/addresses': '\.\/api\/addresses\.js'/);
+});
+
+test('saved-address deletion is compatible with the server DELETE body parser', () => {
+  const api = read('api/addresses.js');
+  const html = read('index.html');
+  assert.match(api, /req\.query && req\.query\.id/);
+  assert.match(html, /api\("\/api\/addresses\?id="\+encodeURIComponent\(b\.dataset\.deleteAddress\),undefined,"DELETE"\)/);
+});
+
+test('saved addresses can be selected to prefill checkout delivery details', () => {
+  const html = read('index.html');
+  assert.match(html, /data-saved-address/);
+  assert.match(html, /option\.dataset\[key\]/);
+});
