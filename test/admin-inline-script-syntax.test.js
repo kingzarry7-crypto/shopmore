@@ -6,7 +6,8 @@ const vm = require('node:vm');
 
 test('admin dashboard inline JavaScript parses successfully', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
-  const match = html.match(/<script>([\s\S]*?)<\/script>/i);
-  assert.ok(match, 'admin inline script should exist');
-  assert.doesNotThrow(() => new vm.Script(match[1], { filename: 'admin.html:inline-script' }));
+  const start = html.indexOf('<script>');
+  const end = html.indexOf('</script>', start + 8);
+  assert.ok(start >= 0 && end > start, 'admin inline script should exist');
+  assert.doesNotThrow(() => new vm.Script(html.slice(start + 8, end), { filename: 'admin.html:inline-script' }));
 });
