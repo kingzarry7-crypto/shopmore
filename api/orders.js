@@ -1,6 +1,6 @@
 const { json, requireUser, supa } = require('./_supabase');
 const { cleanupExpiredOrders } = require('./_cleanup');
-const { loadStoreSettings, isDeliveryAreaSupported } = require('./_store-settings');
+const { loadStoreSettings, isDeliveryAreaSupported, isPaymentMethodConfigured } = require('./_store-settings');
 
 async function getProducts(ids) {
   const cleaned = ids.map(function (x) {
@@ -105,6 +105,14 @@ module.exports = async function (req, res) {
       return s + x.price * x.quantity;
     }, 0);
     const storeSettings = await loadStoreSettings(supa);
+    const paymentMethod = String(body.paymentMethod || 'opay').toLowerCase();
+    const paymentProvider = String(body.paymentProvider || 'opay').toLowerCase();
+    if (!['cod', 'opay'].includes(paymentMethod)) throw new Error('Unsupported payment method');
+    if (!['opay', 'palmpay'].includes(paymentProvider)) throw new Error('Unsupported payment provider');
+    if (paymentMethod !== 'cod' && !isPaymentMethodConfigured(storeSettings, paymentProvider)) {
+      const providerName = paymentProvider === 'palmpay' ? 'PalmPay' : 'OPay';
+      throw new Error(providerName + ' transfer is not configured. Please choose Cash on Delivery or contact Shop More support.');
+    }
     const shipping = subtotal >= Number(storeSettings.free_shipping_from) ? 0 : Number(storeSettings.shipping_fee);
     const total = subtotal + shipping;
     const couponCode = String(body.couponCode || '').trim().toUpperCase();
@@ -123,8 +131,6 @@ module.exports = async function (req, res) {
       throw new Error('Sorry, we do not deliver to this city and state yet. Please contact support for assistance.');
     }
 
-    const paymentMethod = body.paymentMethod === 'cod' ? 'cod' : 'opay';
-    const paymentProvider = body.paymentProvider === 'palmpay' ? 'palmpay' : 'opay';
     const paymentExpiresAt = paymentMethod === 'cod' ? null : new Date(Date.now() + 20 * 60 * 1000).toISOString();
     const payload = {
       user_id: session.user.id,
