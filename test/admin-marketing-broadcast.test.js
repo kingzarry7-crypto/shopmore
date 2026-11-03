@@ -67,3 +67,21 @@ test('marketing broadcasts target only customers with recorded marketing opt-in'
   assert.equal(result.emailRequests, 1);
   assert.equal(result.payload.sent, 1);
 });
+
+test('email broadcast readiness endpoint reports missing provider configuration without exposing secrets', async () => {
+  const oldKey = process.env.RESEND_API_KEY, oldFrom = process.env.EMAIL_FROM;
+  delete process.env.RESEND_API_KEY; delete process.env.EMAIL_FROM;
+  const req = { method: 'GET' };
+  const res = { status(code) { this.statusCode = code; return this; }, json(payload) { this.payload = payload; return payload; } };
+  try {
+    await handler(req, res);
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.payload.configured, false);
+    assert.equal(res.payload.providerConfigured, false);
+    assert.equal(res.payload.senderConfigured, false);
+    assert.doesNotMatch(JSON.stringify(res.payload), /test-key|Bearer|secret/i);
+  } finally {
+    if (oldKey === undefined) delete process.env.RESEND_API_KEY; else process.env.RESEND_API_KEY = oldKey;
+    if (oldFrom === undefined) delete process.env.EMAIL_FROM; else process.env.EMAIL_FROM = oldFrom;
+  }
+});
