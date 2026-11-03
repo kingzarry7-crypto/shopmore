@@ -53,13 +53,13 @@ function detail(){var p=products.find(function(x){return x.slug===route.slug});i
 var wa="https://wa.me/2349121392118?text="+encodeURIComponent("Hello ShopMore, I want to order: "+p.title+(c.size?" Size: "+c.size:"")+(c.color?" Color: "+c.color:"")+" x"+(c.qty||1)+" — "+money(p.price));
 var thumbs=(p.images&&p.images.length?p.images:[p.image_url].filter(Boolean)).slice(0,12);
 var thumbHtml=thumbs.map(function(src,i){return src?'<button type="button" class="'+(i===0?'active':'')+'" data-thumb="'+i+'" aria-label="View product photo '+(i+1)+'" aria-pressed="'+(i===0?'true':'false')+'"><img src="'+esc(src)+'" alt="'+esc(p.title)+' photo '+(i+1)+'" loading="lazy"></button>':''}).join("");
-var mainImg=(thumbs[0]||p.image_url)?'<img id="main-product-img" class="detail-main-image" data-zoom-image="'+esc(thumbs[0]||p.image_url)+'" src="'+esc(thumbs[0]||p.image_url)+'" alt="'+esc(p.title)+' — tap to enlarge" style="width:100%;height:100%;object-fit:cover;border-radius:16px">':'<div style="display:grid;place-items:center;height:100%;font-size:64px">'+(p.emoji||"🛍")+'</div>';
+var mainImg=(thumbs[0]||p.image_url)?'<img id="main-product-img" class="detail-main-image" data-zoom-image="'+esc(thumbs[0]||p.image_url)+'" src="'+esc(thumbs[0]||p.image_url)+'" alt="'+esc(p.title)+' — tap to enlarge" style="width:100%;height:100%;object-fit:contain;border-radius:16px">':'<div style="display:grid;place-items:center;height:100%;font-size:64px">'+(p.emoji||"🛍")+'</div>';
 return '<div class="container page" style="max-width:1100px">'
 +'<div style="font-size:12px;color:var(--muted);margin-bottom:14px"><a href="#/" style="color:var(--muted)">Home</a> / <a href="#/shop" style="color:var(--muted)">'+esc(p.category||"Shop")+'</a> / <span style="color:var(--ink)">'+esc(p.title)+'</span></div>'
-+'<div class="detail" style="grid-template-columns:1.05fr 1fr;gap:32px;align-items:start">'
++'<div class="detail" style="grid-template-columns:1fr;gap:22px;align-items:start">'
 +'<div class="detail-gallery"><div class="detail-media" style="min-height:420px;border-radius:16px;background:var(--soft);overflow:hidden">'+mainImg+'</div>'
 +'<div class="detail-thumbs">'+thumbHtml+'</div></div>'
-+'<div class="detail-buybox">'
++'<div class="detail-buybox" style="position:static;max-width:820px;width:100%;margin:0 auto">'
 +'<h1 style="font-size:28px;margin:0 0 8px;letter-spacing:-.03em">'+esc(p.title)+'</h1>'
 +'<div class="price" style="font-size:28px;font-weight:900;color:var(--brand);margin-bottom:10px">'+money(p.price)+'</div>'
 +'<p class="desc" style="margin:0 0 18px;color:var(--muted);line-height:1.65">'+esc(p.description||"")+'</p>'
