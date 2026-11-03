@@ -16,7 +16,7 @@ test('owner admin login sends and verifies an eight-digit server-delivered email
   assert.match(html, /id="admin-code-wrap"[^>]*hidden/);
   assert.match(html, /id="admin-otp-code"[^>]*inputmode="numeric"[^>]*maxlength="8"/);
   assert.ok(html.includes("fetch('/api/admin/auth/send-code'"));
-  assert.ok(html.includes("verifyOtp({email:pending,token:code,type:'email'})"));
+  assert.ok(html.includes("verifyOtp({email:pending,token:code,type:'magiclink'})"));
   assert.ok(!html.includes('sb.auth.signInWithOtp'));
   assert.match(html, /One-time sign-in code/);
 });
