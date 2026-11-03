@@ -129,5 +129,5 @@ test('Cloudflare config schedules cleanup every five minutes and documents the s
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
   assert.match(config, /"crons":\s*\[\s*"\*\/5 \* \* \* \*"\s*\]/);
   assert.match(readme, /CRON_SECRET/);
-  assert.match(readme, /same strong secret/i);
+  assert.match(readme, /same strong.*CRON_SECRET/i);
 });
