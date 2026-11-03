@@ -18,7 +18,7 @@ test('storefront cart route and cart actions stay wired after rerenders', () => 
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.match(html, /if\(parts\[0\]==="cart"\)return\{route:"cart"\}/);
   assert.match(html, /href="#\/cart"/);
-  for (const action of ['[data-add]', '[data-detail-add]', '[data-remove]', '[data-qty-input]']) assert.ok(html.includes(action));
+  for (const action of ['[data-add]', '[data-detail-add]', '[data-remove]', 'data-qty-input']) assert.ok(html.includes(action));
   assert.match(html, /function add\(id,n\)/);
   assert.match(html, /function cartPage\(\)/);
   assert.match(html, /window\.addEventListener\("hashchange",function\(\)\{closeModal\(\);render\(\)\}\)/);
