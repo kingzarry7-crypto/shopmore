@@ -52,3 +52,16 @@ test('Node server exposes the authenticated saved-address API route', () => {
   const server = read('server.js');
   assert.match(server, /'\/api\/addresses': '\.\/api\/addresses\.js'/);
 });
+
+test('saved-address deletion is compatible with the server DELETE body parser', () => {
+  const api = read('api/addresses.js');
+  const html = read('index.html');
+  assert.match(api, /req\.query && req\.query\.id/);
+  assert.match(html, /api\("\/api\/addresses\?id="\+encodeURIComponent\(b\.dataset\.deleteAddress\),undefined,"DELETE"\)/);
+});
+
+test('saved addresses can be selected to prefill checkout delivery details', () => {
+  const html = read('index.html');
+  assert.match(html, /data-saved-address/);
+  assert.match(html, /option\.dataset\[key\]/);
+});
