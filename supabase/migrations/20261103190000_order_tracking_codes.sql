@@ -28,6 +28,7 @@ create unique index if not exists orders_tracking_code_unique
 create or replace function public.set_shopmore_tracking_code()
 returns trigger
 language plpgsql
+security definer
 set search_path = public, pg_temp
 as $$
 begin
