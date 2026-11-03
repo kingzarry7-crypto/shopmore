@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { DEFAULT_STORE_SETTINGS, normalizeStoreSettings, loadStoreSettings } = require('../api/_store-settings');
+const { DEFAULT_STORE_SETTINGS, normalizeStoreSettings, loadStoreSettings, normalizeDeliveryArea, normalizeNigerianState, NIGERIAN_STATES, isDeliveryAreaSupported } = require('../api/_store-settings');
 
 test('store settings preserve the current ShopMore shipping defaults when the row is empty', () => {
   const settings = normalizeStoreSettings(null);
@@ -43,19 +43,23 @@ test('checkout fails closed rather than silently charging stale shipping when se
 });
 
 
-const { normalizeDeliveryArea, isDeliveryAreaSupported } = require('../api/_store-settings');
-
-test('delivery area matching is case-insensitive and ignores surrounding whitespace', () => {
-  assert.equal(isDeliveryAreaSupported('  ikeja ', ' LAGOS ', ['Ikeja, Lagos']), true);
-  assert.equal(isDeliveryAreaSupported('Surulere', 'Lagos', ['Ikeja, Lagos']), false);
+test('delivery coverage includes every Nigerian state and the Federal Capital Territory', () => {
+  assert.equal(NIGERIAN_STATES.length, 37);
+  assert.equal(normalizeNigerianState('FCT'), 'fct');
+  assert.equal(normalizeNigerianState('Abuja (FCT)'), 'fct');
+  for (const state of NIGERIAN_STATES) {
+    assert.equal(isDeliveryAreaSupported('Any town', state, ['Ikeja, Lagos']), true, state);
+  }
 });
 
-test('an empty delivery-area list preserves unrestricted checkout', () => {
-  assert.equal(isDeliveryAreaSupported('Abuja', 'FCT', []), true);
-  assert.equal(isDeliveryAreaSupported('Abuja', 'FCT', null), true);
+test('delivery accepts any non-empty Nigerian city and rejects unknown states', () => {
+  assert.equal(isDeliveryAreaSupported('  Gashua  ', 'Yobe', ['Ikeja, Lagos']), true);
+  assert.equal(isDeliveryAreaSupported('Uyo', 'Akwa Ibom', []), true);
+  assert.equal(isDeliveryAreaSupported('London', 'England', []), false);
+  assert.equal(isDeliveryAreaSupported('', 'Lagos', []), false);
 });
 
-test('delivery area normalization rejects incomplete or ambiguous entries', () => {
+test('legacy delivery-area formatting helper still rejects ambiguous entries', () => {
   assert.equal(normalizeDeliveryArea('Lagos'), '');
   assert.equal(normalizeDeliveryArea('Ikeja, Lagos, Nigeria'), '');
   assert.equal(normalizeDeliveryArea(', Lagos'), '');
