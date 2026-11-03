@@ -542,5 +542,21 @@ body.lux-menu-open{overflow:hidden}
   });
   if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/service-worker.js").catch(function(error){console.warn("ShopMore offline support could not start:",error)})})}
 })();
+</script><script>
+(function(){
+  function updatePromotionBar(){
+    fetch('/api/promotions',{cache:'no-store'}).then(function(r){return r.ok?r.json():{promotions:[]}}).then(function(data){
+      var promotions=Array.isArray(data.promotions)?data.promotions:[];
+      var bar=document.querySelector('.promo');if(!bar||!promotions.length)return;
+      var p=promotions[0],offer=p.discount_type==='percentage'?Number(p.discount_value)+'% off':'₦'+Number(p.discount_value).toLocaleString('en-NG')+' off';
+      bar.textContent='LIMITED-TIME OFFER · '+p.name+' · '+offer+' · DISCOUNT APPLIED AUTOMATICALLY AT CHECKOUT';
+      bar.setAttribute('aria-label',bar.textContent);
+    }).catch(function(){});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',updatePromotionBar);else updatePromotionBar();
+  var observer=new MutationObserver(function(){if(document.querySelector('.promo'))updatePromotionBar()});
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+  setTimeout(function(){observer.disconnect()},10000);
+})();
 </script></body>
 </html>
