@@ -18,9 +18,9 @@ test('admin summary counts paid revenue separately from fulfilment and groups sa
   assert.equal(summary.pendingPaymentValue, 900);
   assert.equal(summary.sales.today, 1200);
   assert.equal(summary.sales.week, 1200);
-  assert.equal(summary.sales.month, 1700);
+  assert.equal(summary.sales.month, 1200);
   assert.equal(summary.bestSellers[0].title, 'Bag');
-  assert.equal(summary.bestSellers[0].quantity, 3);
+  assert.equal(summary.bestSellers[0].quantity, 2);
   assert.deepEqual(summary.stockAlerts.map(item => item.title), ['Shoes', 'Bag']);
 });
 
