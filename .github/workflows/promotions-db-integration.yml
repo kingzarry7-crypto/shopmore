@@ -1,0 +1,46 @@
+name: Promotions PostgreSQL Integration
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "supabase/migrations/**"
+      - "test/sql/**"
+      - ".github/workflows/promotions-db-integration.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  promotions-postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: shopmore_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d shopmore_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Prepare minimal Supabase-compatible schema
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d shopmore_test -v ON_ERROR_STOP=1 -c "create role anon; create role authenticated; create role service_role;"
+      - name: Apply promotions migration to disposable PostgreSQL
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d shopmore_test -v ON_ERROR_STOP=1 -f test/sql/promotions-schema.sql -f supabase/migrations/20261103210000_automatic_promotions.sql
+      - name: Exercise real promotion RPC and redemption constraints
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d shopmore_test -v ON_ERROR_STOP=1 -f test/sql/automatic-promotions.integration.sql

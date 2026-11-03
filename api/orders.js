@@ -10,7 +10,7 @@ async function getProducts(ids) {
     return '"' + x + '"';
   }).join(',');
   const r = await supa(
-    '/rest/v1/products?id=in.(' + encodeURIComponent(q) + ')&active=eq.true&select=id,title,price,stock',
+    '/rest/v1/products?id=in.(' + encodeURIComponent(q) + ')&active=eq.true&select=id,title,category,price,stock',
     {},
     true
   );
@@ -94,6 +94,7 @@ module.exports = async function (req, res) {
       return {
         product_id: p.id,
         title: p.title,
+        category: String(p.category||''),
         price: Number(p.price),
         quantity: qty,
         size: String(i.size || '').slice(0, 40),
@@ -188,6 +189,31 @@ module.exports = async function (req, res) {
       order.coupon_code = discount.coupon_code;
       order.discount_amount = Number(discount.discount_amount || 0);
       order.total = Number(discount.total);
+    } else {
+      const promotionResponse = await supa('/rest/v1/rpc/apply_automatic_promotion', {
+        method: 'POST',
+        headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({
+          p_order_id: order.id,
+          p_user_id: session.user.id,
+          p_subtotal: subtotal,
+          p_cart_items: lines.map(function (line) {
+            return { product_id: line.product_id, category: line.category, line_total: line.price * line.quantity };
+          })
+        })
+      }, true);
+      if (!promotionResponse.ok) {
+        await deleteOrder(order.id);
+        const detail = await promotionResponse.text();
+        throw new Error(detail.slice(0, 300) || 'Automatic promotion could not be applied');
+      }
+      const promotion = await promotionResponse.json();
+      if (promotion.promotion_applied) {
+        order.promotion_id = promotion.promotion_id;
+        order.promotion_name = promotion.promotion_name;
+        order.promotion_discount_amount = Number(promotion.discount_amount || 0);
+        order.total = Number(promotion.total);
+      }
     }
 
     const ir = await supa(
@@ -197,7 +223,7 @@ module.exports = async function (req, res) {
         headers: { Prefer: 'return=minimal' },
         body: JSON.stringify(
           lines.map(function (x) {
-            return Object.assign({}, x, { order_id: order.id });
+            return { product_id: x.product_id, title: x.title, price: x.price, quantity: x.quantity, size: x.size, color: x.color, order_id: order.id };
           })
         )
       },
