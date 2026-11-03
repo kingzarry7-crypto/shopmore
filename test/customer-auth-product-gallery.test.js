@@ -43,7 +43,7 @@ test('tapping a product image opens a swipeable full-gallery viewer with navigat
 
 test('product gallery viewer keeps all available product images and wraps navigation safely', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-  assert.match(html, /images:thumbsForCurrentProduct/);
+  assert.match(html, /function productGalleryImages\(\)/);
   assert.match(html, /Math\.max\(0,Math\.min\(images\.length-1/);
   assert.match(html, /Photo \+ \(galleryIndex\+1\)/);
 });
