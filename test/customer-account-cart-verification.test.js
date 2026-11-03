@@ -7,7 +7,7 @@ const read = p => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 
 test('cart page uses the existing subtotal calculator and responds to quantity edits', () => {
   const html = read('index.html');
-  const cartPage = html.slice(html.indexOf('function cartPage()'), html.indexOf('function account()'));
+  const cartPage = html.slice(html.indexOf('function cartPage()'), html.indexOf('function checkout()'));
   assert.match(html, /function sub\(\)/);
   assert.doesNotMatch(cartPage, /subtotal\(\)/);
   assert.match(html, /data-qty-input/);
