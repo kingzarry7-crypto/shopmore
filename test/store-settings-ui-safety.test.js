@@ -39,7 +39,16 @@ test('manual transfer instructions use configured account details and no longer 
   assert.doesNotMatch(storefront, /8974622468|6111203561|chimezie promise nnawhihe/);
 });
 
-test('storefront announcement and shipping estimate use the public store settings', () => {\n  const storefront = read('index.html');\n  const script = read('storefront-settings.js');\n  assert.match(storefront, /storefront-settings\\.js/);\n  assert.match(storefront, /window\\.__shopMoreSettings/);\n  assert.match(script, /settings\\.announcement/);\n  assert.match(script, /dispatchEvent\\(new Event\\('hashchange'\\)\\)/);\n});\n\ntest('checkout calculates shipping from persisted settings on the server', () => {
+test('storefront announcement and shipping estimate use the public store settings', () => {
+  const storefront = read('index.html');
+  const script = read('storefront-settings.js');
+  assert.match(storefront, /storefront-settings\.js/);
+  assert.match(storefront, /window\.__shopMoreSettings/);
+  assert.match(script, /settings\.announcement/);
+  assert.match(script, /dispatchEvent\(new Event\('hashchange'\)\)/);
+});
+
+test('checkout calculates shipping from persisted settings on the server', () => {
   const orders = read('api/orders.js');
   assert.match(orders, /loadStoreSettings\(supa\)/);
   assert.match(orders, /storeSettings\.free_shipping_from/);
