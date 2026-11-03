@@ -42,6 +42,7 @@ async function updateOrder(paymentMethod, status) {
     status: 'pending',
     payment_status: 'pending',
     payment_method: paymentMethod,
+    payment_provider: paymentMethod === 'opay' || paymentMethod === 'palmpay' ? paymentMethod : null,
     payment_reference: 'customer-submitted-reference',
     stock_reserved: false
   };
@@ -55,18 +56,16 @@ async function updateOrder(paymentMethod, status) {
   return { statusCode: res.statusCode, payload: res.payload, patch: capturedPatch };
 }
 
-test('fulfilment transition never confirms an OPay manual transfer', async () => {
+test('unpaid OPay manual transfer cannot enter processing', async () => {
   const result = await updateOrder('opay', 'processing');
-  assert.equal(result.statusCode, 200);
-  assert.deepEqual(result.patch, { status: 'processing' });
-  assert.equal(result.payload.order.payment_status, 'pending');
+  assert.equal(result.statusCode, 400);
+  assert.equal(result.patch, null);
 });
 
-test('fulfilment transition never confirms a PalmPay manual transfer', async () => {
+test('unpaid PalmPay manual transfer cannot be shipped', async () => {
   const result = await updateOrder('palmpay', 'shipped');
-  assert.equal(result.statusCode, 200);
-  assert.deepEqual(result.patch, { status: 'shipped' });
-  assert.equal(result.payload.order.payment_status, 'pending');
+  assert.equal(result.statusCode, 400);
+  assert.equal(result.patch, null);
 });
 
 test('generic order update cannot mark an order paid', async () => {
