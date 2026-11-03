@@ -56,5 +56,5 @@ test('abandoned cart migration protects snapshots and retains only minimal custo
   assert.match(sql, /checkout_started_at/i);
   assert.match(sql, /converted_order_id/i);
   assert.doesNotMatch(sql, /email\s+text|phone\s+text/i);
-  assert.match(sql, /unique\s*\(user_id\)/i);
+  assert.match(sql, /user_id uuid not null unique/i);
 });
