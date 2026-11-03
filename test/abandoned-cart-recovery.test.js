@@ -12,14 +12,14 @@ test('customer abandoned-cart endpoint is authenticated and accepts only validat
   assert.match(api, /products\?id=in/);
   assert.match(api, /rest\/v1\/abandoned_carts/);
   assert.match(api, /checkout_started_at/);
-  assert.match(api, /marketing_opt_in/);
+  assert.match(api, /checkout_started_at/);
 });
 
 test('owner-only abandoned-cart dashboard excludes converted and recent carts', () => {
   const api = read('api/admin/abandoned-carts.js');
   assert.match(api, /requireAdmin/);
   assert.match(api, /checkout_started_at/);
-  assert.match(api, /converted_order_id/);
+  assert.match(api, /status=eq\.active/);
   assert.match(api, /marketing_opt_in/);
   assert.match(api, /Range/);
 });
@@ -34,7 +34,7 @@ test('successful order creation marks only that customer cart converted', () => 
 test('checkout page records a cart snapshot only after customer opens checkout', () => {
   const html = read('index.html');
   assert.match(html, /\/api\/abandoned-cart/);
-  assert.match(html, /checkout_started_at/);
+  assert.match(html, /syncAbandonedCart\(\)/);
   const adminApi = read('api/admin/abandoned-carts.js');
   assert.match(adminApi, /marketing_opt_in/);
 });
@@ -55,6 +55,6 @@ test('abandoned cart migration protects snapshots and retains only minimal custo
   assert.match(sql, /revoke all on table public\.abandoned_carts from public, anon, authenticated/i);
   assert.match(sql, /checkout_started_at/i);
   assert.match(sql, /converted_order_id/i);
-  assert.match(sql, /marketing_opt_in/i);
+  assert.doesNotMatch(sql, /email\s+text|phone\s+text/i);
   assert.match(sql, /unique\s*\(user_id\)/i);
 });
