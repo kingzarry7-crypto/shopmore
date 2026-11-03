@@ -33,5 +33,5 @@ test('notification preferences persist through the account API, not browser-only
 });
 
 test('settings disclose that browser permission is not equivalent to push delivery', () => {
-  assert.match(html, /push notifications are not configured/i);
+  assert.match(html, /push delivery are not configured/i);
 });
