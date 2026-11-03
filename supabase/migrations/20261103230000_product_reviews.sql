@@ -35,7 +35,11 @@ declare
   avg_rating numeric(3,2);
   review_count integer;
 begin
-  target_product_id := coalesce(new.product_id, old.product_id);
+  if tg_op = 'DELETE' then
+    target_product_id := old.product_id;
+  else
+    target_product_id := new.product_id;
+  end if;
   select coalesce(round(avg(rating)::numeric, 2), 0), count(*)::integer
     into avg_rating, review_count
     from public.product_reviews
@@ -63,6 +67,7 @@ create trigger product_reviews_refresh_rating
   for each row execute function public.refresh_product_review_rating();
 
 grant select on public.product_reviews to anon, authenticated;
+grant all on public.product_reviews to service_role;
 
 revoke all on function public.refresh_product_review_rating() from public, anon, authenticated;
 grant execute on function public.refresh_product_review_rating() to service_role;
