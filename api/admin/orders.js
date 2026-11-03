@@ -5,7 +5,7 @@ module.exports=async function(req,res){
  try{
   const b=typeof req.body==='string'?JSON.parse(req.body):(req.body||{}),id=String(b.id||''),status=String(b.status||'');
   if(!id||!['pending','processing','shipped','delivered','cancelled'].includes(status))throw new Error('Invalid fulfilment status');
-  const old=await supa('/rest/v1/orders?id=eq.'+encodeURIComponent(id)+'&select=id,status,payment_status,payment_method,payment_provider,stock_reserved',{},true);
+  const old=await supa('/rest/v1/orders?id=eq.'+encodeURIComponent(id)+'&select=id,status,payment_status,payment_method,payment_provider,payment_reference,stock_reserved',{},true);
   if(!old.ok)throw new Error('Order lookup failed');const rows=await old.json();if(!rows.length)throw new Error('Order not found');const before=rows[0];
   if(status==='cancelled'&&before.stock_reserved&&before.payment_status!=='paid'){
     const rel=await supa('/rest/v1/rpc/release_order_stock',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({p_order_id:id})},true);
