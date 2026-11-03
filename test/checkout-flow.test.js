@@ -86,3 +86,25 @@ test('manual transfer clears the local cart only after the server accepts the pa
   assert.ok(cleared > submitted, 'cart clears only after the API accepts the reference');
   assert.match(transfer, /awaiting ShopMore verification/);
 });
+
+
+test('product detail does not advertise unconfigured delivery dates, fees, or unsupported payment methods', () => {
+  const source = html();
+  const start = source.indexOf('function detail()');
+  const end = source.indexOf('\nfunction cartPage()', start);
+  assert.ok(start >= 0 && end > start, 'product detail renderer should exist');
+  const detail = source.slice(start, end);
+  assert.doesNotMatch(detail, /Estimated delivery|2–5 days|Fee from|Card · Bank transfer/);
+  assert.match(detail, /Delivery fee and available payment methods are shown at checkout/i);
+});
+
+test('product cards hide rating and review counts when the product has no verified rating data', () => {
+  const source = html();
+  const start = source.indexOf('function card(p)');
+  const end = source.indexOf('\nfunction initHeroSlider()', start);
+  assert.ok(start >= 0 && end > start, 'product card renderer should exist');
+  const card = source.slice(start, end);
+  assert.match(card, /ratingCount|showRating|hasRating/);
+  assert.match(card, /p\\.rating/);
+  assert.match(card, /p\\.reviews/);
+});
