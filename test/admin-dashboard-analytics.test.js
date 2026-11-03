@@ -33,3 +33,13 @@ test('admin order filters search customer details and independently filter payme
   assert.deepEqual(filterAdminOrders(orders, { paymentStatus: 'pending', fulfilmentStatus: 'pending' }).map(order => order.id), ['def-456']);
   assert.deepEqual(filterAdminOrders(orders, { from: '2026-11-02', to: '2026-11-02' }).map(order => order.id), ['abc-123']);
 });
+
+test('stock alerts respect each product low-stock threshold and retain the default of five', () => {
+  const summary = summarizeAdminData([], [
+    { id: 'a', title: 'Default threshold', stock: 5, active: true },
+    { id: 'b', title: 'Custom threshold', stock: 7, low_stock_threshold: 8, active: true },
+    { id: 'c', title: 'Above threshold', stock: 9, low_stock_threshold: 8, active: true }
+  ]);
+  assert.deepEqual(summary.stockAlerts.map(item => item.title), ['Default threshold', 'Custom threshold']);
+  assert.equal(summary.stockAlerts[1].lowStockThreshold, 8);
+});
