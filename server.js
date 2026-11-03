@@ -22,6 +22,7 @@ const API_ROUTES = {
   '/api/health': './api/health.js',
   '/api/me': './api/me.js',
   '/api/profile': './api/profile.js',
+  '/api/addresses': './api/addresses.js',
   '/api/messages': './api/messages.js',
   '/api/contact': './api/contact.js',
   '/api/newsletter': './api/newsletter.js',
