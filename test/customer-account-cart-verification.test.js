@@ -34,7 +34,7 @@ test('email verification continues with the verified Supabase session without a 
 test('saved addresses are scoped to the authenticated user and RLS owner', () => {
   const api = read('api/addresses.js');
   const sql = read('supabase/migrations/202611030001_customer_addresses.sql');
-  assert.match(api, /user_id=eq\.['"]?\s*['"]?\s*\+/);
+  assert.match(api, /user_id=eq\\.\\s*\\x27\\s*\\+\\s*encodeURIComponent\\(userId\\)/);
   assert.match(api, /const userId = session\.user\.id/);
   assert.match(sql, /using \(user_id = auth\.uid\(\)\)/i);
   assert.match(sql, /with check \(user_id = auth\.uid\(\)\)/i);
