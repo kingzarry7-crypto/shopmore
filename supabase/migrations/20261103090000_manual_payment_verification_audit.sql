@@ -54,7 +54,7 @@ begin
     raise exception 'Order is not eligible for payment verification';
   end if;
   if v_order.payment_method <> 'opay'
-     or v_order.payment_provider not in ('opay', 'palmpay') then
+     or coalesce(v_order.payment_provider, '') not in ('opay', 'palmpay') then
     raise exception 'Order is not a manual OPay or PalmPay transfer';
   end if;
   if nullif(trim(v_order.payment_reference), '') is null
