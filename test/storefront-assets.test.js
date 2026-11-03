@@ -23,3 +23,18 @@ test('premium design includes responsive, accessible storefront states', () => {
   assert.match(css, /max-width:640px/);
   assert.match(css, /\.footer-grid/);
 });
+test('homepage restores the original realistic shopping-photo hero only', () => {
+  const start = html.indexOf('function home(){');
+  const end = html.indexOf('\nfunction ', start + 1);
+  assert.notEqual(start, -1, 'homepage renderer exists');
+  const home = html.slice(start, end === -1 ? html.length : end);
+  assert.match(home, /class="hero hero-banner"/);
+  assert.match(home, /class="hero-slider"/);
+  assert.match(home, /class="hero-slide active"/);
+  assert.match(home, /class="hero-photo photo-one"/);
+  assert.match(home, /Your weekends<br>are made for <b>shopping\.<\/b>/);
+  assert.match(home, /hero-prev/);
+  assert.match(home, /hero-next/);
+  assert.equal((home.match(/class="hero-slide(?: active)?"/g) || []).length, 3);
+  assert.doesNotMatch(home, /class="lux-hero"/);
+});
