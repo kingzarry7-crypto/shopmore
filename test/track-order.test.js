@@ -1,0 +1,57 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const Module = require('node:module');
+
+const routePath = require.resolve('../api/track-order');
+const originalLoad = Module._load;
+let orderRows;
+let historyRows;
+
+Module._load = function (request, parent, isMain) {
+  if (request === './_supabase' && parent && parent.filename === routePath) {
+    return {
+      json(res, status, payload) { res.statusCode = status; res.payload = payload; return payload; },
+      async supa(path) {
+        if (path.includes('order_delivery_history')) return { ok: true, async json() { return historyRows; } };
+        return { ok: true, async json() { return orderRows; } };
+      }
+    };
+  }
+  return originalLoad.call(this, request, parent, isMain);
+};
+const handler = require(routePath);
+Module._load = originalLoad;
+
+async function call(body, method = 'POST') {
+  const req = { method, body, headers: { 'x-forwarded-for': '192.0.2.1' }, socket: {} };
+  const res = { status(code) { this.statusCode = code; return this; }, json(payload) { this.payload = payload; return payload; } };
+  await handler(req, res);
+  return res;
+}
+
+test('public tracking requires a valid method, code and phone', async () => {
+  assert.equal((await call({}, 'GET')).statusCode, 405);
+  assert.equal((await call({ trackingCode: 'bad', phone: '08012345678' })).statusCode, 400);
+});
+
+test('tracking lookup verifies phone and returns only safe delivery fields', async () => {
+  orderRows = [{
+    id: 'order-id', tracking_code: 'SM-2026-A1B2C3D4E5',
+    phone: '+2348012345678', created_at: '2026-11-03T10:00:00Z',
+    status: 'pending', delivery_status: 'in_transit',
+    delivery_courier: 'Local Courier', delivery_tracking_reference: 'COURIER-12',
+    delivery_updated_at: '2026-11-03T11:00:00Z', delivered_at: null,
+    city: 'Benin City', state: 'Edo', address: 'PRIVATE ADDRESS',
+    payment_reference: 'PRIVATE PAYMENT REF', email: 'private@example.com'
+  }];
+  historyRows = [{ from_status: 'packed', to_status: 'dispatched', courier: 'Local Courier', tracking_reference: 'COURIER-12', delivery_note: 'Parcel collected', changed_at: '2026-11-03T11:00:00Z' }];
+  const wrongPhone = await call({ trackingCode: 'SM-2026-A1B2C3D4E5', phone: '08099999999' });
+  assert.equal(wrongPhone.statusCode, 404);
+  const result = await call({ trackingCode: ' sm-2026-a1b2c3d4e5 ', phone: '08012345678' });
+  assert.equal(result.statusCode, 200);
+  assert.equal(result.payload.tracking.deliveryStatus, 'in_transit');
+  assert.equal(result.payload.tracking.history.length, 1);
+  assert.equal(JSON.stringify(result.payload).includes('PRIVATE ADDRESS'), false);
+  assert.equal(JSON.stringify(result.payload).includes('PRIVATE PAYMENT REF'), false);
+  assert.equal(JSON.stringify(result.payload).includes('private@example.com'), false);
+});
