@@ -60,13 +60,10 @@ test('owner stock adjustment uses atomic inventory RPC and records admin identit
 });
 
 test('inventory adjustment rejects fractional, zero, and non-numeric stock changes', async () => {
-  for (const quantityDelta of [0, 1.5, 'NaN']) {
-    const result = await call('POST', {
-      productId: 'product-1',
-      quantityDelta,
-      reason: 'Stock count correction',
-      lowStockThreshold: 5
-    });
+  for (const [quantityDelta, lowStockThreshold] of [[0, undefined], [1.5, 5], ['NaN', 5]]) {
+    const body = { productId: 'product-1', quantityDelta, reason: 'Stock count correction' };
+    if (lowStockThreshold !== undefined) body.lowStockThreshold = lowStockThreshold;
+    const result = await call('POST', body);
     assert.equal(result.statusCode, 400);
     assert.equal(result.rpcArgs, null);
   }
