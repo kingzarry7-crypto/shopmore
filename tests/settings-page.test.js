@@ -71,3 +71,11 @@ test('saved local preferences control the rendered switch defaults', () => {
   assert.ok(!orderSwitch[1].includes('checked'), 'disabled order updates switch is unchecked');
   assert.ok(markup.includes('data-setting-pref="promotions" checked'));
 });
+
+test('settings page surfaces remain readable with the dark storefront theme', () => {
+  assert.match(html, /\.settings-page \.settings-group\{background:#1a1a1d!important;border-color:#2e2e33!important\}/);
+  assert.match(html, /\.settings-page \.settings-row\{background:#1a1a1d!important;color:#f2efe8!important/);
+  assert.match(html, /\.settings-page \.settings-row-icon\{background:#26262a!important;color:#d4af6a!important\}/);
+  assert.match(html, /\.settings-page \.settings-note\{background:#1a1a1d!important/);
+  assert.match(html, /@media\(max-width:520px\)\{\.settings-page \.settings-row\{min-width:0\}/);
+});
