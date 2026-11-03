@@ -213,6 +213,16 @@ module.exports = async function (req, res) {
     }
 
     order.stock_reserved = true;
+    const cartConversion = await supa('/rest/v1/abandoned_carts?user_id=eq.' + encodeURIComponent(session.user.id) + '&status=eq.active', {
+      method: 'PATCH',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({
+        status: 'converted',
+        converted_order_id: order.id,
+        updated_at: new Date().toISOString()
+      })
+    }, true);
+    if (!cartConversion.ok) console.warn('Could not mark abandoned cart as converted for order', order.id);
     return json(res, 201, { order: Object.assign({}, order, { items: lines }) });
   } catch (e) {
     return json(res, 400, { error: e.message || 'Order failed' });
