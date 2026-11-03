@@ -137,7 +137,7 @@ begin
   join public.orders o on o.id = r.order_id
   where r.coupon_id = v_coupon.id
     and o.status <> 'cancelled'
-    and o.payment_status not in ('failed','refunded');
+    and o.payment_status not in ('failed', 'refunded');
 
   if v_coupon.max_redemptions is not null and v_redemption_count >= v_coupon.max_redemptions then
     raise exception 'This coupon has reached its redemption limit';
@@ -149,7 +149,7 @@ begin
   where r.coupon_id = v_coupon.id
     and r.user_id = p_user_id
     and o.status <> 'cancelled'
-    and o.payment_status not in ('failed','refunded');
+    and o.payment_status not in ('failed', 'refunded');
 
   if v_user_redemption_count >= v_coupon.per_user_limit then
     raise exception 'You have reached the usage limit for this coupon';
