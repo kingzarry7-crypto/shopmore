@@ -20,7 +20,7 @@ Module._load = function (request, parent, isMain) {
       async supa(path, options = {}) {
         calls.push({ path, options });
         if (path.startsWith('/rest/v1/orders?')) return { ok: true, async json() { return rowsByTable.orders; } };
-        if (path.startsWith('/rest/v1/admin_order_notes?')) {
+        if (path.startsWith('/rest/v1/admin_order_notes')) {
           if (options.method === 'POST') return { ok: true, async json() { return [{ id: 'note-2', ...JSON.parse(options.body) }]; } };
           return { ok: true, async json() { return rowsByTable.admin_order_notes; } };
         }
