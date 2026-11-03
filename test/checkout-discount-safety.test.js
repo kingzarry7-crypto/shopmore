@@ -79,15 +79,15 @@ test('invalid coupon fails checkout and deletes the pending order before items o
 });
 
 
-test('checkout rejects destinations outside configured delivery areas before creating an order', async () => {
+test('checkout accepts any city in a Nigerian state even when legacy city restrictions exist', async () => {
+  couponResponse = { ok: true, async json() { return { coupon_code: 'SAVE10', discount_amount: 100, total: 2400 }; } };
   configuredDeliveryAreas = ['Ikeja, Lagos'];
   const result = await call(Object.assign({}, orderBody, {
     customer: Object.assign({}, orderBody.customer, { city: 'Surulere', state: 'Lagos' })
   }));
-  assert.equal(result.statusCode, 400);
-  assert.match(result.payload.error, /do not deliver/i);
-  assert.equal(result.calls.some(call => call.path === '/rest/v1/orders' && call.options.method === 'POST'), false);
-  assert.equal(result.calls.some(call => call.path === '/rest/v1/rpc/reserve_order_stock'), false);
+  assert.equal(result.statusCode, 201);
+  assert.ok(result.calls.some(call => call.path === '/rest/v1/orders' && call.options.method === 'POST'));
+  assert.ok(result.calls.some(call => call.path === '/rest/v1/rpc/reserve_order_stock'));
   configuredDeliveryAreas = [];
 });
 
