@@ -45,7 +45,7 @@ begin
   insert into public.orders(id,user_id,subtotal,shipping,total,status,payment_status)
   values (o3,u2,10000,0,10000,'pending','pending');
   result := public.apply_automatic_promotion(
-    o3,u2,10000,'[{"product_id":"shoe-1","category":"Fashion","line_total":6000},{"product_id":"hat-1","category":"Fashion","line_total":4000}]'::jsonb
+    o3,u2,10000,'[{"product_id":"shoe-1","category":"Other","line_total":6000},{"product_id":"hat-1","category":"Other","line_total":4000}]'::jsonb
   );
   if (result->>'promotion_applied')::boolean is distinct from true
      or (result->>'discount_amount')::numeric <> 500 then
@@ -55,7 +55,7 @@ begin
   insert into public.orders(id,user_id,subtotal,shipping,total,status,payment_status)
   values (o4,u1,10000,0,10000,'pending','pending');
   result := public.apply_automatic_promotion(
-    o4,u1,10000,'[{"product_id":"shoe-1","category":"Fashion","line_total":10000}]'::jsonb
+    o4,u1,10000,'[{"product_id":"shoe-1","category":"Other","line_total":10000}]'::jsonb
   );
   if (result->>'promotion_applied')::boolean is distinct from false then
     raise exception 'Global redemption cap was not enforced: %', result;
@@ -66,7 +66,7 @@ begin
    where id=o4;
   begin
     perform public.apply_automatic_promotion(
-      o4,u1,10000,'[{"product_id":"shoe-1","category":"Fashion","line_total":10000}]'::jsonb
+      o4,u1,10000,'[{"product_id":"shoe-1","category":"Other","line_total":10000}]'::jsonb
     );
     raise exception 'Coupon stacking guard did not reject the order';
   exception when others then
