@@ -27,7 +27,7 @@ create policy "Anyone can read approved product reviews"
 create or replace function public.refresh_product_review_rating()
 returns trigger
 language plpgsql
-security definer
+security invoker
 set search_path = public
 as $$
 declare
@@ -63,3 +63,6 @@ create trigger product_reviews_refresh_rating
   for each row execute function public.refresh_product_review_rating();
 
 grant select on public.product_reviews to anon, authenticated;
+
+revoke all on function public.refresh_product_review_rating() from public, anon, authenticated;
+grant execute on function public.refresh_product_review_rating() to service_role;
