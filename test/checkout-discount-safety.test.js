@@ -19,6 +19,7 @@ Module._load = function (request, parent, isMain) {
         if (path === '/rest/v1/rpc/apply_discount_code') return couponResponse;
         if (path === '/rest/v1/order_items') return { ok: true };
         if (path === '/rest/v1/rpc/reserve_order_stock') return { ok: true };
+        if (path.startsWith('/rest/v1/abandoned_carts?') && options.method === 'PATCH') return { ok: true };
         if (path.startsWith('/rest/v1/orders?id=') && options.method === 'DELETE') return { ok: true };
         throw new Error('Unexpected Supabase request: ' + path);
       }
