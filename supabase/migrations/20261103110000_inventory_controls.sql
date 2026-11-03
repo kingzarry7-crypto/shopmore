@@ -29,7 +29,7 @@ create index if not exists inventory_adjustments_product_created_idx
   on public.inventory_adjustments (product_id, created_at desc);
 
 alter table public.inventory_adjustments enable row level security;
-revoke all on table public.inventory_adjustments from public, anon, authenticated;
+revoke all on table public.inventory_adjustments from public, anon, authenticated, service_role;
 grant select, insert on table public.inventory_adjustments to service_role;
 
 create or replace function public.adjust_product_inventory(
