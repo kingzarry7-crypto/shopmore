@@ -186,6 +186,9 @@ function openSettingsPanel(action){
  title=panels[action][0];body=panels[action][1];
  root.hidden=false;
  root.innerHTML='<div class="modal settings-action-modal" role="dialog" aria-modal="true" aria-labelledby="settings-action-title"><button class="image-zoom-close" type="button" data-close aria-label="Close settings">×</button><h2 id="settings-action-title">'+esc(title)+'</h2><div class="settings-action-content">'+body+'</div><div class="modal-actions"><button class="outline" type="button" data-close>Close</button></div></div>';
+ var reset=root.querySelector("[data-settings-reset]");if(reset)reset.onclick=async function(){if(!sb||!profile.user||!profile.user.email){toast("A verified email address is needed to reset your password");return}reset.disabled=true;try{var result=await sb.auth.resetPasswordForEmail(profile.user.email);if(result.error)throw result.error;toast("Password reset email requested. Check your inbox.")}catch(error){toast(error.message||"Could not request password reset")}finally{reset.disabled=false}};
+ var inbox=root.querySelector("[data-settings-inbox]");if(inbox)inbox.onclick=function(){closeModal();if(route.route==="account")render(false);else location.hash="#/account";setTimeout(function(){var target=document.getElementById("customer-messages");if(target)target.scrollIntoView({behavior:"smooth",block:"start"})},900)};
+ var checkout=root.querySelector("[data-settings-checkout]");if(checkout)checkout.onclick=function(){closeModal();location.hash="#/checkout"};
 }
 async function saveSettingsPreference(input){
  var key=input.dataset.settingPref,checked=input.checked,previous=!checked;
