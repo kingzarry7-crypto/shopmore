@@ -29,6 +29,22 @@ module.exports = async function (req, res) {
   try {
     await cleanupExpiredOrders().catch(function () {});
 
+    if (req.method === 'PATCH') {
+      const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+      const id = String(body.id || '');
+      const reference = String(body.paymentReference || '').trim().slice(0, 120);
+      if (!id || !/^[A-Za-z0-9._/-]{4,120}$/.test(reference)) return json(res, 400, { error: 'Enter a valid transfer reference' });
+      const lookup = await supa('/rest/v1/orders?id=eq.' + encodeURIComponent(id) + '&user_id=eq.' + encodeURIComponent(session.user.id) + '&select=id,status,payment_status,payment_expires_at', {}, true);
+      if (!lookup.ok) throw new Error('Could not load order');
+      const found = (await lookup.json())[0];
+      if (!found) return json(res, 404, { error: 'Order not found' });
+      if (found.payment_status !== 'pending' || found.status !== 'pending') return json(res, 409, { error: 'This order is no longer awaiting payment' });
+      if (!found.payment_expires_at || Date.parse(found.payment_expires_at) <= Date.now()) { await cleanupExpiredOrders().catch(function () {}); return json(res, 409, { error: 'The 20-minute payment window has expired. Please place a new order.' }); }
+      const update = await supa('/rest/v1/orders?id=eq.' + encodeURIComponent(id) + '&user_id=eq.' + encodeURIComponent(session.user.id) + '&payment_status=eq.pending', { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ payment_reference: reference, payment_submitted_at: new Date().toISOString() }) }, true);
+      if (!update.ok) throw new Error('Could not submit payment reference');
+      return json(res, 200, { order: (await update.json())[0], message: 'Payment submitted for admin verification' });
+    }
+
     if (req.method === 'GET') {
       const r = await supa(
         '/rest/v1/orders?user_id=eq.' +
@@ -99,11 +115,15 @@ module.exports = async function (req, res) {
     }
 
     const paymentMethod = body.paymentMethod === 'cod' ? 'cod' : 'opay';
+    const paymentProvider = body.paymentProvider === 'palmpay' ? 'palmpay' : 'opay';
+    const paymentExpiresAt = paymentMethod === 'cod' ? null : new Date(Date.now() + 20 * 60 * 1000).toISOString();
     const payload = {
       user_id: session.user.id,
       status: 'pending',
       payment_method: paymentMethod,
       payment_status: 'pending',
+      payment_provider: paymentMethod === 'cod' ? null : paymentProvider,
+      payment_expires_at: paymentExpiresAt,
       first_name: String(c.firstName).slice(0, 80),
       last_name: String(c.lastName).slice(0, 80),
       phone: String(c.phone).slice(0, 40),
