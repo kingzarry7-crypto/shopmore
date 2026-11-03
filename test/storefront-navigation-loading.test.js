@@ -21,6 +21,6 @@ test('async route renders are guarded against stale completions', () => {
 
 test('navigation loader is connected to route rendering, not global click interception', () => {
   assert.match(html, /function render\(scroll\)/);
-  assert.match(html, /setNavigationLoading\\(isAsyncRoute\\)/);
+  assert.match(html, /setNavigationLoading\(isAsyncRoute\)/);
   assert.doesNotMatch(html, /document\.addEventListener\(["']click["'][^;]*shopmore-navigation-loading/);
 });
