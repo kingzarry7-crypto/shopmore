@@ -92,6 +92,7 @@ test('checkout rejects destinations outside configured delivery areas before cre
 });
 
 test('checkout accepts a configured city and state regardless of capitalization', async () => {
+  couponResponse = { ok: true, async json() { return { coupon_code: 'SAVE10', discount_amount: 100, total: 2400 }; } };
   configuredDeliveryAreas = ['Ikeja, Lagos'];
   const result = await call(Object.assign({}, orderBody, {
     customer: Object.assign({}, orderBody.customer, { city: ' ikeja ', state: 'LAGOS' })
