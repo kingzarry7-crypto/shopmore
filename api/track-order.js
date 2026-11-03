@@ -5,7 +5,7 @@ const WINDOW_MS = 10 * 60 * 1000;
 const MAX_ATTEMPTS = 12;
 
 function normalizePhone(value) {
-  return String(value || '').replace(/\\D/g, '');
+  return String(value || '').replace(/\D/g, '');
 }
 
 function phoneMatches(saved, supplied) {
@@ -39,7 +39,7 @@ module.exports = async function (req, res) {
     const phone = String(body.phone || '').trim();
     const ip = String(req.headers?.['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
     if (!allowAttempt(ip)) return json(res, 429, { error: 'Too many tracking attempts. Please try again later.' });
-    if (!/^SM-20\\d{2}-[A-F0-9]{10}$/.test(code) || phone.length < 7 || phone.length > 40) {
+    if (!/^SM-20\d{2}-[A-F0-9]{10}$/.test(code) || phone.length < 7 || phone.length > 40) {
       return json(res, 400, { error: 'Enter a valid tracking code and the phone number used at checkout.' });
     }
 
