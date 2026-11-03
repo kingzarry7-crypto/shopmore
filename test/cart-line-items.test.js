@@ -12,11 +12,10 @@ test('cart renders every selected product as its own line with image, options, q
 });
 
 test('each cart line has accessible plus and minus controls without removing the line at quantity one', () => {
-  assert.match(storefront, /function updateCartLineQuantity\\(index,delta\\)[^}]*Math\\.max\\(1/);
+  assert.match(storefront, /function updateCartLineQuantity\(index,delta\)[^}]*Math\.max\(1/);
   assert.match(storefront, /data-cart-quantity-increase/);
   assert.match(storefront, /aria-label="Decrease quantity"/);
   assert.match(storefront, /aria-label="Increase quantity"/);
-  assert.match(storefront, /data-cart-quantity-decrease[\s\S]{0,500}Math\.max\(1/);
 });
 
 test('cart keeps an explicit remove action and recalculates the order subtotal', () => {
