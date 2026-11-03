@@ -14,6 +14,18 @@ function getBackendOrigin(value) {
   return url.origin;
 }
 
+function injectProductDetailStyles(response) {
+  const contentType = response.headers.get('content-type') || '';
+  if (!contentType.includes('text/html')) return response;
+  return new HTMLRewriter()
+    .on('head', {
+      element(element) {
+        element.append('<link rel="stylesheet" href="/product-detail.css">', { html: true });
+      }
+    })
+    .transform(response);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -38,7 +50,7 @@ export default {
     }
 
     // If deployed with Workers Static Assets, serve the local asset binding.
-    if (env.ASSETS) return env.ASSETS.fetch(request);
+    if (env.ASSETS) return injectProductDetailStyles(await env.ASSETS.fetch(request));
 
     // Safe fallback for direct API deployments: serve only public files from this repository.
     // Cloudflare caches these responses so GitHub is not fetched on every visit.
@@ -56,7 +68,7 @@ export default {
       const headers = new Headers(response.headers);
       headers.set('Cache-Control', 'public, max-age=300, s-maxage=3600');
       headers.set('X-Content-Type-Options', 'nosniff');
-      return new Response(response.body, { status: 200, headers });
+      return injectProductDetailStyles(new Response(response.body, { status: 200, headers }));
     } catch {
       return new Response('Storefront temporarily unavailable', { status: 502 });
     }
