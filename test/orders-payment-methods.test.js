@@ -39,7 +39,7 @@ delete require.cache[routePath];
 const handler = require(routePath);
 Module._load = originalLoad;
 
-async function place(provider, configured) {
+async function place(provider, configured, method = 'opay') {
   settings = {
     shipping_fee: 1500,
     free_shipping_from: 75000,
@@ -57,7 +57,7 @@ async function place(provider, configured) {
         firstName: 'Test', lastName: 'Customer', phone: '08000000000',
         email: 'customer@example.com', address: '1 Main Street', city: 'Lagos', state: 'Lagos'
       },
-      paymentMethod: 'opay',
+      paymentMethod: method,
       paymentProvider: provider
     }
   };
@@ -87,4 +87,24 @@ test('configured OPay transfer continues through the existing order creation pat
   const result = await place('opay', 'opay');
   assert.equal(result.statusCode, 201);
   assert.equal(result.orderCreated, true);
+});
+
+
+test('configured PalmPay transfer continues through the existing order creation path', async () => {
+  const result = await place('palmpay', 'palmpay');
+  assert.equal(result.statusCode, 201);
+  assert.equal(result.orderCreated, true);
+});
+
+test('Cash on Delivery remains available without a configured transfer account', async () => {
+  const result = await place('opay', '', 'cod');
+  assert.equal(result.statusCode, 201);
+  assert.equal(result.orderCreated, true);
+});
+
+test('unsupported card payment is rejected before creating an order', async () => {
+  const result = await place('opay', 'opay', 'card');
+  assert.equal(result.statusCode, 400);
+  assert.match(result.payload.error, /unsupported payment method/i);
+  assert.equal(result.orderCreated, false);
 });
