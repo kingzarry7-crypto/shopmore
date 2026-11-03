@@ -61,11 +61,11 @@ async function place(provider, configured) {
       paymentProvider: provider
     }
   };
-  const res = {};
-  await handler(req, {
-    status(code) { res.statusCode = code; return this; },
-    json(payload) { res.payload = payload; return payload; }
-  });
+  const res = {
+    status(code) { this.statusCode = code; return this; },
+    json(payload) { this.payload = payload; return payload; }
+  };
+  await handler(req, res);
   return { ...res, orderCreated };
 }
 
