@@ -55,7 +55,7 @@ module.exports = async function handler(req, res) {
       return json(res, req.method === 'POST' ? 201 : 200, { address: (await r.json())[0] || null });
     }
     if (req.method === 'DELETE') {
-      const id = clean(bodyOf(req).id, 80);
+      const id = clean(bodyOf(req).id || (req.query && req.query.id), 80);
       if (!id) return json(res, 400, { error: 'Address ID is required.' });
       const r = await supa('/rest/v1/customer_addresses?id=eq.' + encodeURIComponent(id) + '&user_id=eq.' + encodeURIComponent(userId), { method: 'DELETE' }, true);
       if (!r.ok) throw new Error(await r.text());
