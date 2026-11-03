@@ -24,7 +24,9 @@
 
 **Files:**
 - Modify: `index.html` checkout data loading, summary, payment choices, and order submission.
-- Create: `test/checkout-flow.test.js`.
+- Modify: `api/_store-settings.js` to expose a reusable payment-account availability check.
+- Modify: `api/orders.js` to enforce configured payment methods before order creation.
+- Create: `test/checkout-flow.test.js` and `test/orders-payment-methods.test.js`.
 
 **Interfaces:**
 - Consume `GET /api/store-settings` response `{ settings }`, including `shipping_fee`, `free_shipping_from`, `opay_account_name`, `opay_account_number`, `palmpay_account_name`, and `palmpay_account_number`.
@@ -52,7 +54,7 @@ Expected: assertions fail against the current checkout because it statically lis
 
 - [ ] **Step 3: Implement the minimum behavior**
 
-Load `/api/store-settings` with `cache: 'no-store'` before rendering checkout. Use the returned fee and free-shipping threshold to show the same estimate that the backend calculates. Do not render a shipping total when settings are unavailable; render a retryable checkout notice instead. Gate OPay and PalmPay separately on complete account details; keep COD. Require the email field to match the backend contract. Correct the subtotal call to `sub()`. Do not add a client-side paid state or trust browser-calculated totals.
+Load `/api/store-settings` with `cache: 'no-store'` before rendering checkout. Add `isPaymentMethodConfigured(settings, provider)` in `api/_store-settings.js`; require both the configured account name and account number. In `api/orders.js`, reject unknown payment methods/providers and reject manual transfer if the matching account is not configured, before creating the order. Keep COD exempt from transfer-account checks. Use the returned fee and free-shipping threshold to show the same estimate that the backend calculates. Do not render a shipping total when settings are unavailable; render a retryable checkout notice instead. Gate OPay and PalmPay separately on complete account details; keep COD. Require the email field to match the backend contract. Correct the subtotal call to `sub()`. Do not add a client-side paid state or trust browser-calculated totals.
 
 - [ ] **Step 4: Verify the focused pass**
 
@@ -75,7 +77,8 @@ Commit message: `fix: show only configured Shop More checkout payments`.
 **Files:**
 - Modify: `index.html` checkout markup and checkout event binding.
 - Modify: `assets/premium.css` approved palette, checkout panels, order lines, and mobile layout.
-- Modify: `test/checkout-flow.test.js`.
+- Modify: `index.html` to load the existing `assets/product-detail.css` and remove unsupported product-page delivery/payment claims.
+- Modify: `test/checkout-flow.test.js` and `test/checkout-discount-safety.test.js`.
 
 **Interfaces:**
 - Continue using `cart`, `P(id)`, `money(value)`, `sub()`, `ship()`, `esc(value)`, and `profile` already defined in `index.html`.
