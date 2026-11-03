@@ -74,5 +74,5 @@ function escapeHtml(v){return String(v??'').replace(/[&<>'"]/g,c=>({'&':'&amp;',
 $$('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderTab()});$('#send-admin-otp').onclick=sendOtp;$('#logout').onclick=async()=>{await sb.auth.signOut();showAuth()};function showAuth(){$('#dashboard').classList.add('hidden');$('#auth').classList.remove('hidden')}
 init();
 </script>
-</body>
+<script src="/admin-store-settings.js"></script></body>
 </html>
