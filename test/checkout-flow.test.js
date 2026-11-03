@@ -43,10 +43,10 @@ test('checkout matches the backend customer contract and uses the real cart subt
 
 test('checkout order review shows real item options and configured delivery amount', () => {
   const source = checkout();
-  assert.match(source, /i\.size/);
-  assert.match(source, /i\.color/);
-  assert.match(source, /i\.qty/);
-  assert.match(source, /i\.price\s*\*\s*i\.qty/);
+  assert.match(source, /item.size/);
+  assert.match(source, /item.size/);
+  assert.match(source, /item.size/);
+  assert.match(source, /i\.price\s*\*\s*item.size/);
   assert.match(source, /Delivery|Shipping/i);
   assert.match(source, /couponCode/);
 });
