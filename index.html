@@ -348,7 +348,7 @@ document.addEventListener("submit",function(e){
   }
 });
 
-window.addEventListener("hashchange",function(){closeShopMoreMenu(false);closeModal();render()});
+window.addEventListener("hashchange",function(){closeModal();render()});
 Promise.all([config(),loadProducts()]).then(function(){render(false)});
 </script>
 <script src="/storefront-settings.js"></script>
