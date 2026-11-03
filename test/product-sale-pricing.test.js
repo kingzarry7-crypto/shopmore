@@ -20,7 +20,6 @@ Module._load = function (request, parent, isMain) {
 };
 const handler = require(routePath);
 Module._load = originalLoad;
-
 async function call(method, body) {
   writes = [];
   const req = { method, body };
@@ -36,14 +35,12 @@ test('product sale price requires a genuine higher previous price', async () => 
   assert.match(result.payload.error, /old price.*greater than.*sale price/i);
   assert.equal(result.writes.length, 0);
 });
-
 test('product sale price accepts a higher previous price', async () => {
   const result = await call('POST', base);
   assert.equal(result.statusCode, 201);
   assert.equal(result.payload.product.old_price, 10000);
 });
-
-test('product update rejects negative old prices', async () => {
+test('product update rejects negative old prices after reading current pricing', async () => {
   const result = await call('PATCH', { id: 'p1', old_price: -5 });
   assert.equal(result.statusCode, 400);
   assert.equal(result.writes.length, 1);
