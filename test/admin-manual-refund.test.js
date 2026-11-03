@@ -76,3 +76,19 @@ test('refund rejects malformed order IDs without a database write', async () => 
   assert.equal(result.statusCode, 400);
   assert.equal(result.rpcCalls, 0);
 });
+
+test('refund migration keeps immutable owner-only refund records and caps cumulative refunds', () => {
+  const fs = require('node:fs');
+  const migration = fs.readFileSync(require.resolve('../supabase/migrations/20261103160000_manual_refund_records.sql'), 'utf8');
+  assert.match(migration, /create table if not exists public\.order_refunds/i);
+  assert.match(migration, /enable row level security/i);
+  assert.match(migration, /revoke all on table public\.order_refunds from public, anon, authenticated/i);
+  assert.match(migration, /grant select, insert on table public\.order_refunds to service_role/i);
+  assert.match(migration, /for update/i);
+  assert.match(migration, /p_refund_sent is distinct from true/i);
+  assert.match(migration, /v_prior \+ p_amount/i);
+  assert.match(migration, /refund exceeds the remaining refundable balance/i);
+  assert.match(migration, /payment_status = 'refunded'/i);
+  assert.match(migration, /grant execute on function public\.record_manual_refund[\s\S]*to service_role/i);
+  assert.match(migration, /revoke all on function public\.record_manual_refund[\s\S]*from authenticated/i);
+});
