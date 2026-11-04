@@ -22,6 +22,53 @@ body .main{background:transparent}
 [style*="background:#fff"],[style*="background: #fff"],[style*="background-color:#fff"],[style*="background-color: #fff"],[style*="background:#ffffff"],[style*="background: #ffffff"],[style*="background:white"],[style*="background: white"]{background:#1b1b20!important;background-color:#1b1b20!important;color:#f1efe8!important}
 .float,.checkout-coupon{background:#24242a!important;color:#eeeae1!important;border-color:#3a3a42!important}
 
+
+/* Responsive admin layout: keep order totals, payment amounts and history readable on phones. */
+html,body{max-width:100%;overflow-x:hidden}
+#dashboard,.main,#admin-view,.panel,.order-list,.order-card,.order-content,.order-grid,.order-activity,.order-delivery,.product-list,.product-row,.activity-entry,.message,.table-wrap{min-width:0;max-width:100%}
+.order-card summary>span,.order-summary-right,.order-grid>div,.order-item>div{min-width:0;max-width:100%}
+.order-card summary strong,.order-summary-right strong,.order-grid strong,.order-grid span,.order-item strong,.activity-entry,.product-row,.message{overflow-wrap:anywhere;word-break:normal}
+.order-summary-right strong{white-space:normal;font-variant-numeric:tabular-nums}
+.order-item{min-width:0;align-items:flex-start}
+.order-item>strong{flex:0 1 auto;text-align:right;white-space:normal;overflow-wrap:anywhere}
+.order-grid>div{padding:10px;border:1px solid var(--line);border-radius:10px}
+.order-activity,.order-delivery{overflow-wrap:anywhere}
+.order-activity form,.order-activity textarea,.order-delivery form,.delivery-form>*{min-width:0;max-width:100%}
+.table-wrap{width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.table{min-width:620px}
+.row{min-width:0}
+.row>*{min-width:0}
+@media(max-width:780px){
+  .order-card summary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:10px}
+  .order-card summary>span:first-child{min-width:0}
+  .order-summary-right{justify-items:end;text-align:right;max-width:45%}
+  .order-content{min-width:0}
+  .order-grid{grid-template-columns:minmax(0,1fr)}
+  .order-item{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,auto);gap:8px}
+  .order-item>strong{max-width:100%;text-align:right}
+  .order-activity,.order-delivery{padding:10px}
+  .activity-entry{line-height:1.55}
+  .product-row{grid-template-columns:42px minmax(0,1fr)}
+  .product-row>.row{grid-column:1/-1;justify-content:flex-start}
+}
+@media(max-width:560px){
+  .order-card{padding:10px}
+  .order-card summary{grid-template-columns:minmax(0,1fr);gap:7px}
+  .order-summary-right{display:flex;align-items:center;justify-content:space-between;text-align:left;justify-items:initial;max-width:100%;width:100%;flex-wrap:wrap}
+  .order-summary-right strong{font-size:16px;line-height:1.35}
+  .order-grid>div{padding:10px;font-size:12px}
+  .order-item{grid-template-columns:minmax(0,1fr) minmax(80px,auto)}
+  .order-item>strong{font-size:12px}
+  .status-control{align-items:stretch}
+  .status-control select{max-width:100%;min-width:0;flex:1}
+  .order-activity .row,.order-delivery .row{align-items:stretch}
+  .order-activity .btn,.order-delivery .btn{max-width:100%;white-space:normal}
+  .table-wrap{margin-right:-2px}
+  .table{min-width:680px}
+  .activity-entry,.message,.product-row{overflow-wrap:anywhere}
+  .panel h2{overflow-wrap:anywhere}
+}
+
 </style>
 </head>
 <body>
