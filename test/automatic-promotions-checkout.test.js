@@ -37,6 +37,6 @@ test('owner promotion manager validates campaign scope and date windows',()=>{
 test('storefront announces current active promotions without exposing campaign management',()=>{
  const api=read('api/promotions.js'),html=read('index.html'),ticker=read('assets/promotion-countdown.js');
  assert.match(api,/active=eq\.true/);assert.match(api,/starts_at/);assert.match(api,/ends_at/);
- assert.match(html,/fetch\('\/api\/promotions'/);
+ assert.match(ticker,/fetch\('\/api\/promotions'/);
  assert.match(ticker,/DISCOUNT APPLIED AUTOMATICALLY AT CHECKOUT/);
 });
