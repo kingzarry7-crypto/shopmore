@@ -510,6 +510,9 @@ footer{background:#0b0b0e!important}
 .product-description-more{margin-top:7px}
 .product-description-more summary{display:inline-flex;align-items:center;gap:6px;list-style:none;cursor:pointer;color:var(--brand);font-size:13px;font-weight:850}
 .product-description-more summary::-webkit-details-marker{display:none}
+.product-description-more .show-less-label{display:none}
+.product-description-more[open] .show-more-label{display:none}
+.product-description-more[open] .show-less-label{display:inline}
 .product-description-more summary:after{content:"⌄";font-size:16px;transition:transform .2s ease}
 .product-description-more[open] summary:after{transform:rotate(180deg)}
 .product-description-more[open] .show-more-label:before{content:"Show less";font-size:0}
