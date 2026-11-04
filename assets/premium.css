@@ -503,3 +503,46 @@ footer{background:#0b0b0e!important}
     animation:none!important;transition:none!important;scroll-behavior:auto!important
   }
 }
+
+
+/* Product descriptions: concise preview with an accessible native expand/collapse control. */
+.product-description-preview{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
+.product-description-more{margin-top:7px}
+.product-description-more summary{display:inline-flex;align-items:center;gap:6px;list-style:none;cursor:pointer;color:var(--brand);font-size:13px;font-weight:850}
+.product-description-more summary::-webkit-details-marker{display:none}
+.product-description-more summary:after{content:"⌄";font-size:16px;transition:transform .2s ease}
+.product-description-more[open] summary:after{transform:rotate(180deg)}
+.product-description-more[open] .show-more-label:before{content:"Show less";font-size:0}
+.product-description-more[open] .show-more-label{font-size:0}
+.product-description-more[open] .show-more-label:after{content:"Show less";font-size:13px}
+.product-description-full{padding-top:8px;color:var(--muted);font-size:14px;line-height:1.75;overflow-wrap:anywhere}
+
+/* Reliable entrance motion on both touch and pointer devices; no experimental
+   scroll-timeline dependency and no hover requirement. */
+@media(prefers-reduced-motion:no-preference){
+  @keyframes shopmoreCardEnter{
+    from{opacity:0;transform:translateY(16px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+  @keyframes shopmoreSectionEnter{
+    from{opacity:.35;transform:translateY(12px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+  .products .card{animation:shopmoreCardEnter .55s cubic-bezier(.2,.7,.2,1) both}
+  .products .card:nth-child(2){animation-delay:.06s}
+  .products .card:nth-child(3){animation-delay:.12s}
+  .products .card:nth-child(4){animation-delay:.18s}
+  .products .card:nth-child(5){animation-delay:.24s}
+  .products .card:nth-child(6){animation-delay:.3s}
+  .products .card:nth-child(7){animation-delay:.36s}
+  .products .card:nth-child(8){animation-delay:.42s}
+  .section-head,.category-grid,.trust,.lux-recommendations{animation:shopmoreSectionEnter .65s ease both}
+  .hero-slide.active .hero-photo{animation:shopmoreHeroDrift 9s ease-in-out both}
+  .hero-slide.active .hero-copy>*{animation:shopmoreHeroText .65s ease both}
+  .hero-badge{animation:shopmoreBadgeFloat 5s ease-in-out infinite}
+  .card .media img{transition:transform .55s ease,filter .4s ease}
+  .card:hover .media img{transform:scale(1.055);filter:saturate(1.06)}
+}
+@media(prefers-reduced-motion:reduce){
+  .products .card,.section-head,.category-grid,.trust,.lux-recommendations{animation:none!important}
+}
