@@ -20,7 +20,7 @@ test('mobile product detail stacks content and wraps long titles cleanly', () =>
 
 test('Cloudflare injects the product detail stylesheet into storefront HTML responses', () => {
   assert.match(worker, /new HTMLRewriter\(\)/);
-  assert.match(worker, /href="\/assets\/product-detail\.css"/);
+  assert.match(worker, /href="\/assets\/product-detail\\.css\\?v=20261105-detail-refresh"/);
   assert.match(worker, /injectProductDetailStyles\(await env\.ASSETS\.fetch\(request\)\)/);
 });
 
