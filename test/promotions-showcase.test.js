@@ -26,7 +26,7 @@ test('promotion cards are responsive, animated, and respect reduced motion', () 
 
 test('inactive or expired campaigns do not leave an empty promotion section visible', () => {
   assert.match(script, /end>now/);
-  assert.match(script, /if\(!rows\.length\)\{section\.hidden=true;return\}/);
+  assert.match(script, /if\(!rows\.length\)\{section\.hidden=true;return;?\}/);
 });
 
 test('product detail includes a slot for promotions eligible for the selected product', () => {
@@ -40,4 +40,15 @@ test('product detail includes a slot for promotions eligible for the selected pr
 test('public promotion API returns targeting fields required to match product offers', () => {
   const api = fs.readFileSync(path.join(root, 'api', 'promotions.js'), 'utf8');
   assert.match(api, /categories,product_ids,minimum_subtotal/);
+});
+
+test('homepage and product promotions show live countdowns and animate percentage discounts', () => {
+  assert.match(script, /data-promo-end/);
+  assert.match(script, /setInterval\(updateCountdowns,1000\)/);
+  assert.match(script, /product-promotion-countdown/);
+  assert.match(script, /is-percentage/);
+  assert.match(styles, /shopmorePercentPulse/);
+  assert.match(styles, /shopmoreProductOfferFloat/);
+  assert.match(styles, /min-height:126px/);
+  assert.match(styles, /minmax\(min\(100%,245px\),300px\)/);
 });
