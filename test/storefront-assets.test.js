@@ -8,7 +8,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'assets/premium.css'), 'utf8');
 
 test('premium stylesheet is loaded without replacing storefront behavior', () => {
-  assert.match(html, /href="\\/assets\\/premium\\.css(?:\\?[^"]*)?"/);
+  assert.match(html, /href="\/assets\/premium\.css(?:\?[^"]*)?"/);
   assert.match(html, /function parse\(\)/);
   assert.match(html, /function placeOrder\(form\)/);
   assert.match(html, /id="app"/);
