@@ -69,6 +69,41 @@ html,body{max-width:100%;overflow-x:hidden}
   .panel h2{overflow-wrap:anywhere}
 }
 
+
+/* Final mobile order amount/history fit: never clip long currency values */
+.order-card summary{min-width:0;width:100%}
+.order-card summary>span:first-child{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.order-summary-right{min-width:0;max-width:100%;width:100%}
+.order-summary-right strong{
+  display:block;min-width:0;max-width:100%;width:100%;
+  white-space:normal;overflow-wrap:anywhere;word-break:break-word;
+  font-size:clamp(14px,4vw,17px);line-height:1.35;
+  font-variant-numeric:tabular-nums;
+}
+.order-item>*{min-width:0;max-width:100%}
+.order-item>strong{
+  flex:0 1 auto;max-width:58%;white-space:normal;
+  overflow-wrap:anywhere;word-break:break-word;text-align:right;
+  font-variant-numeric:tabular-nums;
+}
+.order-grid>div strong,.activity-entry b{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word;font-variant-numeric:tabular-nums}
+@media(max-width:780px){
+  .order-card summary{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+  .order-card summary>span:first-child{width:100%}
+  .order-summary-right{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:5px;text-align:left}
+  .order-summary-right strong{font-size:16px}
+  .order-item{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);align-items:start;gap:8px}
+  .order-item>strong{max-width:100%;font-size:12px}
+  .activity-entry{min-width:0;max-width:100%;overflow-wrap:anywhere;line-height:1.55}
+}
+@media(max-width:380px){
+  .order-card{padding:9px}
+  .order-summary-right strong{font-size:15px}
+  .order-item{grid-template-columns:minmax(0,1fr) minmax(0,42%)}
+  .order-item>strong{text-align:right}
+  .order-grid>div{padding:9px}
+}
+
 </style>
 </head>
 <body>
