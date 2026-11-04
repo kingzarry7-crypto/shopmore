@@ -29,4 +29,15 @@ test('inactive or expired campaigns do not leave an empty promotion section visi
   assert.match(script, /if\(!rows\.length\)\{section\.hidden=true;return\}/);
 });
 
-test('product detail includes a slot for promotions eligible for the selected product', () => {\n  assert.match(html, /id=\"product-promotion-offers\"/);\n  assert.match(script, /function renderProductPromotions/);\n  assert.match(script, /function productEligible/);\n  assert.match(script, /Auto-applied at checkout/);\n  assert.match(script, /data-product-category/);\n});\n\ntest('public promotion API returns targeting fields required to match product offers', () => {\n  const api = fs.readFileSync(path.join(root, 'api', 'promotions.js'), 'utf8');\n  assert.match(api, /categories,product_ids,minimum_subtotal/);\n});\n
+test('product detail includes a slot for promotions eligible for the selected product', () => {
+  assert.match(html, /id=\"product-promotion-offers\"/);
+  assert.match(script, /function renderProductPromotions/);
+  assert.match(script, /function productEligible/);
+  assert.match(script, /Auto-applied at checkout/);
+  assert.match(script, /data-product-category/);
+});
+
+test('public promotion API returns targeting fields required to match product offers', () => {
+  const api = fs.readFileSync(path.join(root, 'api', 'promotions.js'), 'utf8');
+  assert.match(api, /categories,product_ids,minimum_subtotal/);
+});
