@@ -3,14 +3,24 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const root = path.join(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const script = fs.readFileSync(path.join(root, 'assets', 'promotion-countdown.js'), 'utf8');
+const styles = html.slice(html.indexOf('/* ShopMore dark-luxury storefront theme */'));
 
-test('active automatic promotions reveal an accessible storefront announcement bar', () => {
-  assert.match(html, /\.promo\.has-promotion\s*\{[^}]*display:block!important/s);
-  assert.match(html, /bar\.classList\.add\(['"]has-promotion['"]\)/);
-  assert.match(html, /bar\.setAttribute\(['"]aria-label['"]/);
+test('active automatic promotions reveal an accessible animated storefront announcement bar', () => {
+  assert.match(styles, /\.promo\.has-promotion\s*\{[^}]*display:block!important/s);
+  assert.match(styles, /shopmorePromoMarquee/);
+  assert.match(script, /bar\.classList\.add\(['"]has-promotion['"]\)/);
+  assert.match(script, /bar\.setAttribute\(['"]aria-label['"]/);
+  assert.match(html, /promotion-countdown\.js/);
 });
 
 test('storefront announcement stays hidden when no active promotions are returned', () => {
-  assert.match(html, /if\s*\(!promotions\.length\)\s*\{[^}]*classList\.remove\(['"]has-promotion['"]\)/s);
+  assert.match(script, /if\s*\(!p\)\s*\{[^}]*classList\.remove\(['"]has-promotion['"]\)/s);
+});
+
+test('ticker respects reduced-motion preferences and small screens', () => {
+  assert.match(styles, /prefers-reduced-motion:\s*reduce/);
+  assert.match(styles, /max-width:\s*560px/);
 });
