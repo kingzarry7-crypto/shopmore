@@ -20,7 +20,7 @@ function injectProductDetailStyles(response) {
   return new HTMLRewriter()
     .on('head', {
       element(element) {
-        element.append('<link rel="stylesheet" href="/assets/product-detail.css">', { html: true });
+        element.append('<link rel="stylesheet" href="/assets/product-detail.css?v=20261105-detail-refresh">', { html: true });
       }
     })
     .transform(response);
