@@ -8,7 +8,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'assets/premium.css'), 'utf8');
 
 test('premium stylesheet is loaded without replacing storefront behavior', () => {
-  assert.match(html, /href="\/assets\/premium\.css"/);
+  assert.match(html, /href="\/assets\/premium\.css(?:\?[^"]*)?"/);
   assert.match(html, /function parse\(\)/);
   assert.match(html, /function placeOrder\(form\)/);
   assert.match(html, /id="app"/);
@@ -37,4 +37,16 @@ test('homepage restores the original realistic shopping-photo hero only', () => 
   assert.match(home, /hero-next/);
   assert.equal((home.match(/class="hero-slide(?: active)?"/g) || []).length, 3);
   assert.doesNotMatch(home, /class="lux-hero"/);
+});
+
+test('product details use a concise description preview with native show more control', () => {
+  assert.match(html, /product-description-preview/);
+  assert.match(html, /product-description-more/);
+  assert.match(html, /Show more/);
+  assert.match(html, /Show less/);
+});
+test('premium motion includes touch-friendly entrance animations without scroll-timeline support', () => {
+  assert.match(css, /shopmoreCardEnter/);
+  assert.match(css, /\.products \.card\{animation:shopmoreCardEnter/);
+  assert.match(css, /prefers-reduced-motion:no-preference/);
 });
