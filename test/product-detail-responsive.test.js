@@ -4,23 +4,29 @@ const fs = require('node:fs');
 const css = fs.readFileSync(require.resolve('../assets/product-detail.css'), 'utf8');
 const worker = fs.readFileSync(require.resolve('../cloudflare/worker.mjs'), 'utf8');
 
-test('product detail uses balanced columns and lets the image retain its proportions', () => {
-  assert.match(css, /grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\)!important/);
+test('product detail presents a premium gallery and clear purchase panel', () => {
+  assert.match(css, /grid-template-columns:minmax\(0,1\.08fr\) minmax\(360px,\.92fr\)!important/);
   assert.match(css, /object-fit:contain!important/);
-  assert.match(css, /aspect-ratio:1\/1/);
+  assert.match(css, /aspect-ratio:1\/1\.04!important/);
+  assert.match(css, /background:linear-gradient\(145deg,#202024,#19191c\)!important/);
+  assert.match(css, /data-detail-add/);
 });
 
-test('mobile product detail stacks content and wraps long titles cleanly', () => {
-  assert.match(css, /@media\(max-width:720px\)/);
+test('mobile product detail stacks cleanly and keeps gallery thumbnails scrollable', () => {
+  assert.match(css, /@media\(max-width:600px\)/);
   assert.match(css, /grid-template-columns:minmax\(0,1fr\)!important/);
-  assert.match(css, /overflow-wrap:anywhere/);
-  assert.match(css, /line-height:1\.15!important/);
+  assert.match(css, /overflow-x:auto/);
   assert.match(css, /position:static!important/);
+  assert.match(css, /@media\(max-width:360px\)/);
 });
 
-test('Cloudflare injects the product detail stylesheet into storefront HTML responses', () => {
+test('product detail styles respect reduced-motion preferences', () => {
+  assert.match(css, /prefers-reduced-motion:reduce/);
+});
+
+test('Cloudflare injects a cache-busted product detail stylesheet into storefront HTML responses', () => {
   assert.match(worker, /new HTMLRewriter\(\)/);
-  assert.match(worker, /href="\/assets\/product-detail\\.css\\?v=20261105-detail-refresh"/);
+  assert.match(worker, /href="\/assets\/product-detail\.css\?v=20261105-detail-refresh"/);
   assert.match(worker, /injectProductDetailStyles\(await env\.ASSETS\.fetch\(request\)\)/);
 });
 
@@ -53,7 +59,7 @@ test('Cloudflare injects the responsive stylesheet into storefront HTML', async 
         })
       }
     });
-    assert.match(await response.text(), /href="\/assets\/product-detail\.css"/);
+    assert.match(await response.text(), /href="\/assets\/product-detail\.css\?v=20261105-detail-refresh"/);
   } finally {
     if (original === undefined) delete globalThis.HTMLRewriter;
     else globalThis.HTMLRewriter = original;
