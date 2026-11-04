@@ -479,7 +479,7 @@ button,a,input,select{ -webkit-tap-highlight-color:transparent }
 html,body{background:#0e0e10!important;color:#f2efe8!important;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:400}
 body{padding-bottom:70px}a{color:inherit}button,input,select,textarea{font-family:inherit}
 .container{width:min(1180px,calc(100% - 32px))}
-.promo{display:none!important}.promo.has-promotion{display:block!important;background:#d4af6a;color:#0e0e10;text-align:center;padding:10px 16px;font-size:11px;font-weight:700;letter-spacing:.08em;line-height:1.45;border-bottom:1px solid rgba(0,0,0,.16)}
+.promo{display:none!important}.promo.has-promotion{display:block!important;position:relative;overflow:hidden;background:#d4af6a;color:#0e0e10;padding:0;border-bottom:1px solid rgba(14,14,16,.16);font-size:11px;font-weight:800;letter-spacing:.07em;line-height:1.35}.promo-inner{display:flex;align-items:center;justify-content:center;gap:14px;min-height:40px;padding:8px 14px}.promo-marquee{min-width:0;flex:1;overflow:hidden;white-space:nowrap}.promo-marquee-track{display:inline-flex;align-items:center;gap:42px;min-width:max-content;animation:shopmorePromoMarquee 24s linear infinite}.promo-countdown{display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;font-variant-numeric:tabular-nums;border-left:1px solid rgba(14,14,16,.25);padding-left:14px}.promo-countdown strong{font-size:13px;letter-spacing:.04em}.promo-countdown-label{font-size:9px;opacity:.8}@keyframes shopmorePromoMarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}@media(prefers-reduced-motion:reduce){.promo-marquee-track{animation:none!important;white-space:normal;min-width:0;flex-wrap:wrap;justify-content:center}.promo-inner{flex-wrap:wrap}.promo-countdown{border-left:0;padding-left:0}}@media(max-width:560px){.promo-inner{justify-content:space-between;gap:8px;min-height:44px;padding:7px 10px}.promo-marquee-track{gap:28px;animation-duration:20s}.promo-countdown{gap:3px;padding-left:8px}.promo-countdown strong{font-size:12px}.promo-countdown-label{font-size:8px}}
 .lux-header{position:sticky;top:0;z-index:60;background:rgba(14,14,16,.96);backdrop-filter:blur(16px);border-bottom:1px solid #2e2e33}
 .lux-topbar{min-height:66px;display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;position:relative}
 .lux-menu{font-size:22px;color:#d4af6a;min-width:44px;min-height:44px;display:grid;place-items:center}
@@ -633,26 +633,7 @@ body.lux-menu-open{overflow:hidden}
   });
   if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/service-worker.js").catch(function(error){console.warn("ShopMore offline support could not start:",error)})})}
 })();
-</script><script>
-(function(){
-  function updatePromotionBar(){
-    var bar=document.querySelector('.promo');if(!bar)return false;
-    fetch('/api/promotions',{cache:'no-store'}).then(function(r){return r.ok?r.json():{promotions:[]}}).then(function(data){
-      var promotions=Array.isArray(data.promotions)?data.promotions:[];
-      if(!promotions.length){bar.classList.remove('has-promotion');bar.removeAttribute('aria-label');bar.textContent='';return;}
-      var p=promotions[0],offer=p.discount_type==='percentage'?Number(p.discount_value)+'% off':'₦'+Number(p.discount_value).toLocaleString('en-NG')+' off';
-      var label='LIMITED-TIME OFFER · '+p.name+' · '+offer+' · DISCOUNT APPLIED AUTOMATICALLY AT CHECKOUT';
-      bar.classList.add('has-promotion');
-      if(bar.textContent!==label){bar.textContent=label;bar.setAttribute('aria-label',label);}
-    }).catch(function(){});
-    return true;
-  }
-  if(updatePromotionBar())return;
-  var observer=new MutationObserver(function(){if(updatePromotionBar())observer.disconnect()});
-  observer.observe(document.documentElement,{childList:true,subtree:true});
-  setTimeout(function(){observer.disconnect()},10000);
-})();
-</script>
+</script><script src="/assets/promotion-countdown.js" defer></script>
 <style id="cart-line-layout">
 .cart-page-top{display:flex;justify-content:flex-end;margin-bottom:8px}
 .cart-back-link,.cart-continue a{color:#d4af6a;font-size:13px;font-weight:700;text-decoration:none}
