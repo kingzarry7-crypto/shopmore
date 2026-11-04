@@ -26,7 +26,7 @@ test('promotion cards are responsive, animated, and respect reduced motion', () 
 
 test('inactive or expired campaigns do not leave an empty promotion section visible', () => {
   assert.match(script, /end>now/);
-  assert.match(script, /if\(!rows\.length\)\{section\.hidden=true;return\}/);
+  assert.match(script, /if\(!rows\.length\)\{section\.hidden=true;return;?\}/);
 });
 
 test('product detail includes a slot for promotions eligible for the selected product', () => {
