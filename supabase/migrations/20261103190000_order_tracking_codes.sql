@@ -1,5 +1,5 @@
 -- Automatic customer tracking references for every new and existing order.
--- Codes are generated in PostgreSQL so all order-creation paths receive one.
+-- Use PostgreSQL's built-in UUID generator; this does not depend on pgcrypto's gen_random_bytes.
 create or replace function public.generate_shopmore_tracking_code()
 returns text
 language plpgsql
@@ -11,7 +11,7 @@ declare
 begin
   loop
     candidate := 'SM-' || to_char(now() at time zone 'UTC', 'YYYY') || '-' ||
-      upper(encode(gen_random_bytes(5), 'hex'));
+      upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 10));
     if not exists (select 1 from public.orders where tracking_code = candidate) then
       return candidate;
     end if;
