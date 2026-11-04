@@ -41,3 +41,14 @@ test('public promotion API returns targeting fields required to match product of
   const api = fs.readFileSync(path.join(root, 'api', 'promotions.js'), 'utf8');
   assert.match(api, /categories,product_ids,minimum_subtotal/);
 });
+
+test('homepage and product promotions show live countdowns and animate percentage discounts', () => {
+  assert.match(script, /data-promo-end/);
+  assert.match(script, /setInterval\(updateCountdowns,1000\)/);
+  assert.match(script, /product-promotion-countdown/);
+  assert.match(script, /is-percentage/);
+  assert.match(styles, /shopmorePercentPulse/);
+  assert.match(styles, /shopmoreProductOfferFloat/);
+  assert.match(styles, /min-height:126px/);
+  assert.match(styles, /minmax\(min\(100%,245px\),300px\)/);
+});
