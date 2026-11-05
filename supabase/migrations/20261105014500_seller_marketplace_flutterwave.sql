@@ -12,7 +12,7 @@ create table if not exists public.seller_accounts (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-alter table public.products add column if not exists seller_id uuid references public.seller_accounts(user_id) on delete set null;
+alter table public.products add column if not exists seller_id uuid references public.seller_accounts(user_id) on delete cascade;
 alter table public.order_items add column if not exists seller_id uuid references public.seller_accounts(user_id) on delete set null;
 create index if not exists products_seller_id_idx on public.products(seller_id);
 create index if not exists order_items_seller_id_idx on public.order_items(seller_id);
@@ -66,12 +66,19 @@ drop policy if exists seller_payments_self_read on public.seller_subscription_pa
 create policy seller_payments_self_read on public.seller_subscription_payments for select to authenticated using (seller_id = (select auth.uid()));
 drop policy if exists seller_commissions_self_read on public.seller_commissions;
 create policy seller_commissions_self_read on public.seller_commissions for select to authenticated using (seller_id = (select auth.uid()));
+drop policy if exists seller_accounts_public_active on public.seller_accounts;
+create policy seller_accounts_public_active on public.seller_accounts for select to anon, authenticated using (seller_status='active' and subscription_status='active' and current_period_end > now());
+drop policy if exists products_anon_read on public.products;
+create policy products_anon_read on public.products for select to anon using (active=true and (seller_id is null or exists(select 1 from public.seller_accounts s where s.user_id=seller_id and s.seller_status='active' and s.subscription_status='active' and s.current_period_end > now())));
+drop policy if exists products_authenticated_read on public.products;
+create policy products_authenticated_read on public.products for select to authenticated using (public.is_admin() or seller_id=(select auth.uid()) or (active=true and (seller_id is null or exists(select 1 from public.seller_accounts s where s.user_id=seller_id and s.seller_status='active' and s.subscription_status='active' and s.current_period_end > now()))));
 drop policy if exists products_seller_self_read on public.products;
 create policy products_seller_self_read on public.products for select to authenticated using (seller_id = (select auth.uid()));
 drop policy if exists order_items_seller_self_read on public.order_items;
 create policy order_items_seller_self_read on public.order_items for select to authenticated using (seller_id = (select auth.uid()));
 revoke all on public.seller_accounts, public.seller_subscription_invoices, public.seller_subscription_payments, public.seller_commissions from anon, authenticated;
-grant select on public.seller_accounts, public.seller_subscription_invoices, public.seller_subscription_payments, public.seller_commissions to authenticated;
+grant select (user_id,seller_status,subscription_status,current_period_end) on public.seller_accounts to anon, authenticated;
+grant select on public.seller_subscription_invoices, public.seller_subscription_payments, public.seller_commissions to authenticated;
 grant all on public.seller_accounts, public.seller_subscription_invoices, public.seller_subscription_payments, public.seller_commissions to service_role;
 
 create or replace function public.apply_seller_subscription_payment(
