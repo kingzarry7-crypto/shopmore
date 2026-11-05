@@ -857,5 +857,85 @@ body.lux-menu-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.shopmore-product-gallery .detail-thumbs button{transition:none}}
 </style>
 
+
+<style id="shopmore-product-detail-contrast-fix">
+/* Final product-detail palette: readable prices and a calm black-and-gold purchase area. */
+.shopmore-product-page,
+.shopmore-product-page .shopmore-product-buybox{color:#f2efe8!important}
+.shopmore-product-page .shopmore-product-buybox{
+ background:#171719!important;
+ color:#f2efe8!important;
+ border:1px solid #39363a!important;
+ box-shadow:0 12px 34px rgba(0,0,0,.28)!important;
+}
+.shopmore-product-page .shopmore-product-title,
+.shopmore-product-page .shopmore-product-buybox h1,
+.shopmore-product-page .shopmore-product-buybox h2{color:#f2efe8!important}
+.shopmore-product-page .shopmore-product-buybox .price-row{
+ border-bottom:1px solid #39363a!important;
+}
+.shopmore-product-page .shopmore-product-buybox .price-row .price,
+.shopmore-product-page .shopmore-product-buybox .price,
+.shopmore-product-page .shopmore-product-buybox [class*="price"] .price{
+ color:#e2bd76!important;
+ text-shadow:0 1px 0 rgba(0,0,0,.25);
+}
+.shopmore-product-page .shopmore-product-buybox .price-row .old,
+.shopmore-product-page .shopmore-product-buybox .old{
+ color:#aaa6a0!important;
+ text-decoration:line-through!important;
+}
+.shopmore-product-page .shopmore-product-buybox .product-rating-summary,
+.shopmore-product-page .shopmore-product-buybox .product-description-preview,
+.shopmore-product-page .shopmore-product-buybox .desc,
+.shopmore-product-page .shopmore-product-buybox .field label{color:#c2beb6!important}
+.shopmore-product-page .shopmore-product-buybox select,
+.shopmore-product-page .shopmore-product-buybox input{
+ background:#101012!important;
+ color:#f2efe8!important;
+ border:1px solid #454148!important;
+ color-scheme:dark;
+}
+.shopmore-product-page .shopmore-product-buybox select:focus,
+.shopmore-product-page .shopmore-product-buybox input:focus{
+ outline:2px solid rgba(212,175,106,.65)!important;
+ outline-offset:2px;
+ border-color:#d4af6a!important;
+}
+.shopmore-product-page .shopmore-product-actions{
+ background:#171719!important;
+ border:1px solid #39363a!important;
+ box-shadow:0 10px 28px rgba(0,0,0,.32)!important;
+}
+.shopmore-product-page .shopmore-product-actions .btn.primary,
+.shopmore-product-page .shopmore-product-actions .buy-now-button{
+ background:#d4af6a!important;
+ border:1px solid #d4af6a!important;
+ color:#171719!important;
+}
+.shopmore-product-page .shopmore-product-actions>a{
+ background:#101012!important;
+ border:1px solid #d4af6a!important;
+ color:#e2bd76!important;
+}
+.shopmore-product-page .shopmore-product-buybox .detail-trust-panel{
+ background:#202023!important;
+ border:1px solid #39363a!important;
+ color:#f2efe8!important;
+}
+.shopmore-product-page .shopmore-product-buybox .detail-trust-panel div{color:#e2bd76!important}
+.shopmore-product-page .shopmore-product-buybox .detail-trust-panel p{color:#c2beb6!important}
+.shopmore-product-page .product-reviews-section{color:#f2efe8!important;border-color:#39363a!important}
+.shopmore-product-page .product-reviews-section h2,
+.shopmore-product-page .product-reviews-section h3{color:#f2efe8!important}
+.shopmore-product-page .product-reviews-section p{color:#aaa6a0!important}
+@media(max-width:768px){
+ .shopmore-product-page .shopmore-product-actions{
+  background:rgba(23,23,25,.97)!important;
+  border-color:#49433a!important;
+  backdrop-filter:blur(12px);
+ }
+}
+</style>
 </body>
 </html>
