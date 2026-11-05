@@ -28,13 +28,13 @@ test('seller subscription and commission migration enforces ownership and idempo
 test('seller checkout verifies Flutterwave webhook and transaction before extending access', () => {
   const billing = read('api/seller/billing.js');
   const webhook = read('api/flutterwave/webhook.js');
-  assert.match(billing, /payment_plan:/);
-  assert.match(billing, /FLW_SELLER_PLAN_ID/);
+  assert.doesNotMatch(billing, /payment_plan:|FLW_SELLER_PLAN_ID/);
+  assert.match(billing, /amount:5000,currency:'NGN'/);
   assert.match(webhook, /verif-hash/);
   assert.match(webhook, /transactions\/.*\/verify/);
   assert.match(webhook, /apply_seller_subscription_payment/);
-  assert.match(webhook, /verifyActiveSubscription/);
-  assert.ok(webhook.includes('/v3/subscriptions?'));
+  assert.match(webhook, /customer_order/);
+  assert.match(webhook, /payment_status:'paid',status:'paid'/);
   assert.match(webhook, /NGN/);
 });
 
