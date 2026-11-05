@@ -38,13 +38,18 @@ module.exports = async function (req, res) {
       method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(rows)
     }, true);
     if (!saved.ok) throw new Error(await saved.text());
-    const push = await notifyUsers(ids, {
-      title: 'ShopMore · ' + title,
-      body: body.slice(0, 180),
-      url: '/#/account',
-      tag: 'shopmore-message-' + Date.now()
-    });
-    return json(res, 200, { sent: rows.length, notifications: push.sent, pushConfigured: push.configured });
+    let push = { sent: 0, configured: false };
+    try {
+      push = await notifyUsers(ids, {
+        title: 'ShopMore · ' + title,
+        body: body.slice(0, 180),
+        url: '/#/account',
+        tag: 'shopmore-message-' + Date.now()
+      });
+    } catch (pushError) {
+      console.warn('Inbox message was saved but push delivery failed:', pushError.message);
+    }
+    return json(res, 200, { sent: rows.length, notifications: push.sent || 0, pushConfigured: push.configured });
   } catch (e) {
     return json(res, 400, { error: e.message || 'Message failed' });
   }
