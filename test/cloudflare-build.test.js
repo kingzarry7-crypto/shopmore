@@ -15,6 +15,8 @@ test('Cloudflare build contains public storefront assets but no admin files', ()
 
   const dist = path.join(root, 'dist');
   assert.equal(fs.existsSync(path.join(dist, 'index.html')), true);
+  assert.equal(fs.existsSync(path.join(dist, 'seller.html')), true);
+  assert.equal(fs.existsSync(path.join(dist, 'storefront-settings.js')), true);
   assert.equal(fs.existsSync(path.join(dist, 'assets/shop-more-logo.svg')), true);
   assert.equal(fs.existsSync(path.join(dist, 'assets/premium.css')), true);
   assert.equal(fs.existsSync(path.join(dist, 'admin.html')), false);
