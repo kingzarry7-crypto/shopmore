@@ -62,6 +62,7 @@ const API_ROUTES = {
   '/api/admin/store-settings': './api/admin/store-settings.js',
   '/api/admin/verify-payment': './api/admin/verify-payment.js',
   '/api/admin/auth/send-code': './api/admin/auth/send-code.js',
+  '/api/internal/averentia/send-otp': './api/internal/averentia/send-otp.js',
   '/api/abandoned-cart': './api/abandoned-cart.js',
   '/api/promotions': './api/promotions.js',
   '/api/store-settings': './api/store-settings.js',
