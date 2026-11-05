@@ -1,9 +1,9 @@
 const { json, requireAdmin, supa } = require('../_supabase');
 const { notifyUsers } = require('../_push');
 function normalizePhone(v) {
-  let s = String(v || '').replace(/[\\s\\-()]/g, '');
-  if (/^0\\d{10}$/.test(s)) return '+234' + s.slice(1);
-  if (/^234\\d{10}$/.test(s)) return '+' + s;
+  let s = String(v || '').replace(/[\s\-()]/g, '');
+  if (/^0\d{10}$/.test(s)) return '+234' + s.slice(1);
+  if (/^234\d{10}$/.test(s)) return '+' + s;
   return s;
 }
 module.exports = async function (req, res) {
