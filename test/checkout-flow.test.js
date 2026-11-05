@@ -22,14 +22,15 @@ test('checkout uses fetched store settings and fails closed when they are unavai
   assert.match(source, /settings unavailable|could not load store settings|try again/i);
 });
 
-test('checkout offers only configured manual-transfer accounts and removes cash on delivery', () => {
+test('checkout offers configured transfers and Flutterwave ATM card payments, without cash on delivery', () => {
   const source = checkout();
   assert.match(source, /opay_account_name/);
   assert.match(source, /opay_account_number/);
   assert.match(source, /palmpay_account_name/);
   assert.match(source, /palmpay_account_number/);
   assert.doesNotMatch(source, /value\s*[:=]\s*['"]cod['"]|cash on delivery|pay when your order is delivered/i);
-  assert.doesNotMatch(source, /value=['"]card['"]|value=['"]visa['"]|value=['"]mastercard['"]/i);
+  assert.match(source, /value:'flutterwave',title:'ATM \/ Debit card'/);
+  assert.match(source, /Visa, Mastercard and supported Nigerian bank cards/);
 });
 
 test('checkout matches the backend customer contract and uses the real cart subtotal function', () => {
