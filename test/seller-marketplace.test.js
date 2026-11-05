@@ -2,6 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
 test('seller APIs are mounted without replacing existing OPay routes', () => {
@@ -51,4 +52,7 @@ test('seller portal is included in Cloudflare static output and does not expose 
   assert.match(build, /'seller\.html'/);
   assert.match(page, /api\/seller\/billing/);
   assert.doesNotMatch(page, /FLW_SECRET_KEY|SUPABASE_SERVICE_ROLE_KEY|FLUTTERWAVE_SECRET_KEY/);
+  const inlineScripts = Array.from(page.matchAll(/<script>([\\s\\S]*?)<\\/script>/g));
+  assert.ok(inlineScripts.length > 0, 'seller portal should contain its application script');
+  for (const script of inlineScripts) new vm.Script(script[1]);
 });
