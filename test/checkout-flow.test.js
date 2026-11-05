@@ -9,14 +9,14 @@ const styles = () => read('assets/premium.css');
 const checkout = () => {
   const source = html();
   const start = source.indexOf('async function checkout()');
-  const end = source.indexOf('\\nfunction account()', start);
+  const end = source.indexOf('\nfunction account()', start);
   assert.ok(start >= 0 && end > start, 'checkout renderer should exist');
   return source.slice(start, end);
 };
 
 test('checkout uses fetched store settings and fails closed when they are unavailable', () => {
   const source = checkout();
-  assert.match(source, /\\/api\\/store-settings/);
+  assert.match(source, /\/api\/store-settings/);
   assert.match(source, /shipping_fee/);
   assert.match(source, /free_shipping_from/);
   assert.match(source, /settings unavailable|could not load store settings|try again/i);
@@ -28,25 +28,25 @@ test('checkout offers only configured manual-transfer accounts and removes cash 
   assert.match(source, /opay_account_number/);
   assert.match(source, /palmpay_account_name/);
   assert.match(source, /palmpay_account_number/);
-  assert.doesNotMatch(source, /value\\s*[:=]\\s*['"]cod['"]|cash on delivery|pay when your order is delivered/i);
+  assert.doesNotMatch(source, /value\s*[:=]\s*['"]cod['"]|cash on delivery|pay when your order is delivered/i);
   assert.doesNotMatch(source, /value=['"]card['"]|value=['"]visa['"]|value=['"]mastercard['"]/i);
 });
 
 test('checkout matches the backend customer contract and uses the real cart subtotal function', () => {
   const source = checkout();
   assert.match(source, /name="email"[^>]*type="email"[^>]*required/);
-  assert.match(source, /sub\\(\\)/);
-  assert.doesNotMatch(source, /subtotal\\(\\)/);
+  assert.match(source, /sub\(\)/);
+  assert.doesNotMatch(source, /subtotal\(\)/);
   assert.match(source, /name="firstName"/);
   assert.match(source, /name="lastName"/);
 });
 
 test('checkout order review shows real item options and configured delivery amount', () => {
   const source = checkout();
-  assert.match(source, /item\\.size/);
-  assert.match(source, /item\\.color/);
-  assert.match(source, /item\\.qty/);
-  assert.match(source, /Number\\(item\\.price\\|\\|0\\)\\*Number\\(item\\.qty\\|\\|1\\)/);
+  assert.match(source, /item\.size/);
+  assert.match(source, /item\.color/);
+  assert.match(source, /item\.qty/);
+  assert.match(source, /Number\(item\.price\|\|0\)\*Number\(item\.qty\|\|1\)/);
   assert.match(source, /Delivery|Shipping/i);
   assert.match(source, /couponCode/);
 });
@@ -61,13 +61,13 @@ test('checkout styles use the approved Shop More palette and stack on mobile', (
   for (const color of ['#0F6E56', '#E1F5EE', '#FAECE7', '#FAEEDA']) {
     assert.ok(css.toLowerCase().includes(color.toLowerCase()), 'missing approved color ' + color);
   }
-  assert.match(css, /@media\\s*\\(max-width:\\s*640px\\)/);
+  assert.match(css, /@media\s*\(max-width:\s*640px\)/);
   assert.match(css, /checkout-layout|checkout-grid/);
 });
 
 test('manual transfer keeps admin verification as the only payment confirmation path', () => {
   const source = html();
-  assert.match(source, /await api\\("\\/api\\/orders",\\{id:order\\.id,paymentReference/);
+  assert.match(source, /await api\("\/api\/orders",\{id:order\.id,paymentReference/);
   assert.match(source, /awaiting ShopMore verification/);
   assert.match(source, /does not mark the order as paid/i);
   assert.doesNotMatch(source, /0123456789|Guaranty Trust Bank|ShopMore Stores Ltd/);
@@ -77,7 +77,7 @@ test('manual transfer keeps admin verification as the only payment confirmation 
 test('manual transfer clears the local cart only after the server accepts the payment reference', () => {
   const source = html();
   const start = source.indexOf('async function showManualTransfer(order)');
-  const end = source.indexOf('\\nasync function startOpay', start);
+  const end = source.indexOf('\nasync function startOpay', start);
   assert.ok(start >= 0 && end > start, 'manual transfer handler should exist');
   const transfer = source.slice(start, end);
   const submitted = transfer.indexOf('await api("/api/orders",{id:order.id,paymentReference:input.value.trim()},"PATCH")');
@@ -91,7 +91,7 @@ test('manual transfer clears the local cart only after the server accepts the pa
 test('product detail does not advertise unconfigured delivery dates, fees, or unsupported payment methods', () => {
   const source = html();
   const start = source.indexOf('function detail()');
-  const end = source.indexOf('\\nfunction cartPage()', start);
+  const end = source.indexOf('\nfunction cartPage()', start);
   assert.ok(start >= 0 && end > start, 'product detail renderer should exist');
   const detail = source.slice(start, end);
   assert.doesNotMatch(detail, /Estimated delivery|2–5 days|Fee from|Card · Bank transfer/);
@@ -101,12 +101,12 @@ test('product detail does not advertise unconfigured delivery dates, fees, or un
 test('product cards hide rating and review counts when the product has no verified rating data', () => {
   const source = html();
   const start = source.indexOf('function card(p)');
-  const end = source.indexOf('\\nfunction initHeroSlider()', start);
+  const end = source.indexOf('\nfunction initHeroSlider()', start);
   assert.ok(start >= 0 && end > start, 'product card renderer should exist');
   const card = source.slice(start, end);
   assert.match(card, /ratingCount|showRating|hasRating/);
-  assert.match(card, /p\\.rating/);
-  assert.match(card, /p\\.reviews/);
+  assert.match(card, /p\.rating/);
+  assert.match(card, /p\.reviews/);
 });
 
 
@@ -116,7 +116,7 @@ test('fallback storefront announcement does not promise an unconfigured payment 
   assert.doesNotMatch(settings, /Pay with OPay|Pay with PalmPay|Card payment/i);
   const source = html();
   const start = source.indexOf('function shell(view)');
-  const end = source.indexOf('\\nfunction render(scroll)', start);
+  const end = source.indexOf('\nfunction render(scroll)', start);
   assert.ok(start >= 0 && end > start, 'storefront shell should exist');
   assert.doesNotMatch(source.slice(start, end), /Free delivery on orders over|Pay with OPay/i);
 });
