@@ -2,7 +2,7 @@ const {json,supa}=require('./_supabase');
 module.exports=async function handler(req,res){
   if(req.method!=='GET')return json(res,405,{error:'Method not allowed'});
   try{
-    const r=await supa('/rest/v1/products?select=id,slug,title,category,price,old_price,rating,reviews,badge,description,options,colors,image_url,images,stock&active=eq.true&order=created_at.desc',{},true);
+    const r=await supa('/rest/v1/products?select=id,slug,title,category,price,old_price,rating,reviews,badge,description,options,colors,image_url,images,stock,seller_id&active=eq.true&order=created_at.desc',{},true);
     if(!r.ok)throw new Error('Product database unavailable');
     const products=await r.json();
     const sellerIds=Array.from(new Set(products.map(function(p){return p.seller_id;}).filter(Boolean)));
