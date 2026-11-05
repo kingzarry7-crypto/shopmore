@@ -34,7 +34,7 @@ test('seller checkout verifies Flutterwave webhook and transaction before extend
   assert.match(webhook, /transactions\/.*\/verify/);
   assert.match(webhook, /apply_seller_subscription_payment/);
   assert.match(webhook, /verifyActiveSubscription/);
-  assert.match(webhook, /v3\\/subscriptions/);
+  assert.ok(webhook.includes('/v3/subscriptions?'));
   assert.match(webhook, /NGN/);
 });
 
