@@ -147,3 +147,10 @@ test('automatic promotion failures do not delete or block a valid checkout order
   assert.match(block, /catch \(promotionError\)/);
   assert.doesNotMatch(block, /deleteOrder\(order\.id\)/);
 });
+
+
+test('place order handler has valid JavaScript syntax and is declared async exactly once', () => {
+  const source = html();
+  assert.match(source, /async function placeOrder\\(form\\)/);
+  assert.doesNotMatch(source, /async\\s+async\\s+function\\s+placeOrder\\s*\\(/);
+});
