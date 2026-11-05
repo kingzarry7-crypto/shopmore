@@ -59,3 +59,22 @@ test('seller portal is included in Cloudflare static output and does not expose 
   assert.ok(scriptStart >= 0 && scriptEnd > scriptStart, 'seller portal should contain its application script');
   new vm.Script(page.slice(scriptStart + 8, scriptEnd));
 });
+
+
+test('homepage newsletter is available on Contact Support, not the homepage', () => {
+  const home = read('index.html');
+  const homeSection = home.slice(home.indexOf('function home()'), home.indexOf('function shop()'));
+  const contactSection = home.slice(home.indexOf('function contact()'), home.indexOf('function notFound()'));
+  assert.doesNotMatch(homeSection, /Get deals before anyone else|id="newsletter-form"|Save more on everyday picks/);
+  assert.match(contactSection, /Get deals before anyone else/);
+  assert.match(contactSection, /id="newsletter-form"/);
+});
+
+test('seller sales dashboard remains visible for registered sellers without an active subscription', () => {
+  const page = read('seller.html');
+  assert.match(page, /<h2>Sales dashboard<\/h2>/);
+  assert.match(page, /show\('dashboard',true\)/);
+  assert.match(page, /show\('seller-readonly-notice',!billing\.active\)/);
+  assert.match(page, /show\('product-panel',billing\.active\)/);
+  assert.match(page, /await loadDashboard\(\)/);
+});
