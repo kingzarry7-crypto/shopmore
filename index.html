@@ -213,20 +213,20 @@ var shortDescription=fullDescription.slice(0,descriptionCut).trim();
 var descriptionHtml=fullDescription.length>descriptionLimit
 ?'<div class="product-description"><p class="desc product-description-preview">'+esc(shortDescription)+'…</p><details class="product-description-more"><summary><span class="show-more-label">Show more</span><span class="show-less-label">Show less</span></summary><div class="product-description-full">'+esc(fullDescription)+'</div></details></div>'
 :'<p class="desc product-description-preview">'+esc(fullDescription)+'</p>';
-return '<div class="container page" style="max-width:1100px">'
-+'<div style="font-size:12px;color:var(--muted);margin-bottom:14px"><a href="#/" style="color:var(--muted)">Home</a> / <a href="#/shop" style="color:var(--muted)">'+esc(p.category||"Shop")+'</a> / <span style="color:var(--ink)">'+esc(p.title)+'</span></div>'
-+'<div class="detail" style="grid-template-columns:1.05fr 1fr;gap:32px;align-items:start">'
-+'<div class="detail-gallery"><div class="detail-media" style="min-height:420px;border-radius:16px;background:var(--soft);overflow:hidden">'+mainImg+'</div>'
+return '<div class="container page shopmore-product-page" style="max-width:1180px">'
++'<div class="shopmore-product-breadcrumb" style="font-size:12px;color:var(--muted);margin-bottom:14px"><a href="#/" style="color:var(--muted)">Home</a> / <a href="#/shop" style="color:var(--muted)">'+esc(p.category||"Shop")+'</a> / <span style="color:var(--ink)">'+esc(p.title)+'</span></div>'
++'<div class="detail shopmore-product-layout" style="grid-template-columns:1.05fr 1fr;gap:32px;align-items:start">'
++'<div class="detail-gallery shopmore-product-gallery"><div class="detail-media shopmore-product-media" style="min-height:420px;border-radius:16px;background:var(--soft);overflow:hidden">'+mainImg+'</div>'
 +'<div class="detail-thumbs">'+thumbHtml+'</div></div>'
-+'<div class="detail-buybox">'
-+'<h1 style="font-size:28px;margin:0 0 8px;letter-spacing:-.03em">'+esc(p.title)+'</h1>'
++'<div class="detail-buybox shopmore-product-buybox">'
++'<h1 class="shopmore-product-title" style="font-size:28px;margin:0 0 8px;letter-spacing:-.03em">'+esc(p.title)+'</h1>'
 +'<div class="price-row" style="display:flex;align-items:baseline;gap:10px;margin-bottom:10px"><span class="price" style="font-size:28px;font-weight:900;color:var(--brand)">'+money(p.price)+'</span>'+(Number(p.oldPrice)>Number(p.price)?'<span class="old" style="font-size:16px;text-decoration:line-through;color:var(--muted)">'+money(p.oldPrice)+'</span>':'')+'</div>'
 +'<div id="product-promotion-offers" class="product-promotion-offers" data-product-id="'+esc(p.id)+'" data-product-category="'+esc(p.category||'')+'" hidden></div>'
 +'<div class="product-rating-summary" aria-label="Product rating"><span class="product-rating-stars">'+("★".repeat(Math.round(Number(p.rating)||0))+("☆".repeat(5-Math.round(Number(p.rating)||0))))+'</span><strong>'+((Number(p.rating)>0)?Number(p.rating).toFixed(1):'New')+'</strong><a href="#product-reviews">'+Number(p.reviews||0)+' reviews</a></div>'
 +'<div class="product-description-wrap" style="margin:0 0 18px">'+descriptionHtml+'</div>'
 +((p.options&&p.options.length)||(p.colors&&p.colors.length)?'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:14px">'+(p.options&&p.options.length?'<div class="field"><label style="font-size:12px;font-weight:700">Size (optional)</label><select data-opt-select="size" data-p="'+p.id+'" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px"><option value="">Choose size (optional)</option>'+p.options.map(function(v){return '<option value="'+esc(v)+'" '+(c.size===v?"selected":"")+'>'+esc(v)+'</option>'}).join("")+'</select></div>':'')+(p.colors&&p.colors.length?'<div class="field"><label style="font-size:12px;font-weight:700">Color (optional)</label><select data-opt-select="color" data-p="'+p.id+'" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px"><option value="">Choose color (optional)</option>'+p.colors.map(function(v){return '<option value="'+esc(v)+'" '+(c.color===v?"selected":"")+'>'+esc(v)+'</option>'}).join("")+'</select></div>':'')+'</div>':'')
 +'<div class="field" style="margin-bottom:16px;max-width:100px"><label style="font-size:12px;font-weight:700">Quantity</label><input type="number" min="1" value="'+(c.qty||1)+'" data-dqty-input="'+p.id+'" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;text-align:center;font-weight:700"></div>'
-+'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px">'
++'<div class="shopmore-product-actions" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px">'
 +'<button class="btn primary" data-detail-add="'+p.id+'" style="flex:1;min-width:140px;padding:14px;font-size:15px">Add to cart</button>'
 +'<button class="btn buy-now-button" type="button" data-buy-now="'+p.id+'" style="flex:1;min-width:140px;padding:14px;font-size:15px;background:#d4af6a;color:#111;border:1px solid #d4af6a;font-weight:800">Buy now →</button>'
 +'<a class="btn" href="'+wa+'" target="_blank" rel="noopener" style="flex:1;min-width:140px;padding:14px;border:1.5px solid var(--brand);color:var(--brand);background:#fff;text-align:center;border-radius:12px;font-weight:700">Order on WhatsApp</a>'
@@ -795,5 +795,56 @@ body.lux-menu-open{overflow:hidden}
 }
 @media(max-width:380px){.hero-copy{padding-left:17px!important}.hero-copy h1{font-size:29px!important}.hero-badge{max-width:138px}}
 </style>
+
+<style id="shopmore-premium-product-detail">
+/* Premium product detail experience */
+.shopmore-product-page{max-width:1180px!important;padding-top:24px!important}
+.shopmore-product-breadcrumb{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:20px!important;font-size:12px!important}
+.shopmore-product-layout{grid-template-columns:minmax(0,1.08fr) minmax(360px,.92fr)!important;gap:clamp(24px,4vw,54px)!important;align-items:start!important}
+.shopmore-product-gallery{min-width:0}
+.shopmore-product-media{min-height:0!important;aspect-ratio:1/1;max-height:680px;border-radius:22px!important;background:#f4f3f0!important;border:1px solid rgba(20,20,20,.07);box-shadow:0 12px 34px rgba(0,0,0,.055)}
+.shopmore-product-media #main-product-img{width:100%!important;height:100%!important;object-fit:contain!important;padding:clamp(12px,3vw,30px);border-radius:22px!important}
+.shopmore-product-media>div{width:100%;height:100%;min-height:300px}
+.shopmore-product-gallery .detail-thumbs{gap:10px;margin-top:14px}
+.shopmore-product-gallery .detail-thumbs button{width:82px;height:82px;border:1px solid #e5e2dc;border-radius:13px;background:#fff;padding:3px;transition:border-color .18s,transform .18s}
+.shopmore-product-gallery .detail-thumbs button:hover{transform:translateY(-2px);border-color:#b99554}
+.shopmore-product-gallery .detail-thumbs button.active{border:2px solid #b99554}
+.shopmore-product-buybox{position:sticky;top:96px;background:#fff;border:1px solid #e9e6df;border-radius:20px;padding:clamp(18px,2.5vw,30px);box-shadow:0 14px 42px rgba(0,0,0,.055);min-width:0}
+.shopmore-product-title{font-size:clamp(25px,3vw,36px)!important;line-height:1.16!important;letter-spacing:-.035em!important;font-weight:750!important;overflow-wrap:anywhere}
+.shopmore-product-buybox .price-row{padding:12px 0 14px;border-bottom:1px solid #eeece7;margin-bottom:14px!important;flex-wrap:wrap}
+.shopmore-product-buybox .price-row .price{font-size:clamp(25px,3vw,32px)!important;font-weight:850!important;color:#171719!important}
+.shopmore-product-buybox .product-rating-summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 16px;font-size:12px}
+.shopmore-product-buybox .product-rating-stars{color:#b78c3e;letter-spacing:1px}
+.shopmore-product-buybox .product-description-wrap{margin:0 0 20px!important}
+.shopmore-product-buybox .product-description-preview,.shopmore-product-buybox .desc{font-size:14px;line-height:1.75;color:#66636a}
+.shopmore-product-buybox .field{min-width:0}
+.shopmore-product-buybox .field label{display:block;margin-bottom:7px;color:#38363a}
+.shopmore-product-buybox select,.shopmore-product-buybox input{min-height:46px!important;border:1px solid #dedbd4!important;border-radius:11px!important;background:#fff!important}
+.shopmore-product-buybox [data-dqty-input]{max-width:110px}
+.shopmore-product-actions{display:grid!important;grid-template-columns:1fr 1fr;gap:10px!important;margin:20px 0!important}
+.shopmore-product-actions .btn{min-width:0!important;min-height:50px;padding:13px 12px!important;border-radius:12px!important;font-weight:800!important;font-size:13px!important}
+.shopmore-product-actions .buy-now-button{background:#d4af6a!important;border-color:#d4af6a!important;color:#171719!important}
+.shopmore-product-actions>a{grid-column:1/-1;min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:12px!important}
+.shopmore-product-buybox .detail-trust-panel{background:#f8f7f4!important;border:1px solid #eeece7!important;border-radius:14px!important}
+.shopmore-product-page .product-reviews-section,.shopmore-product-page .lux-recommendations{margin-top:46px}
+.shopmore-product-page .product-reviews-section{padding-top:28px;border-top:1px solid #eae7e0}
+@media(max-width:900px){.shopmore-product-layout{grid-template-columns:minmax(0,1fr) minmax(0,.95fr)!important;gap:22px!important}.shopmore-product-buybox{top:82px;padding:18px}.shopmore-product-gallery .detail-thumbs button{width:68px;height:68px}}
+@media(max-width:768px){
+ .shopmore-product-page{padding-top:16px!important}
+ .shopmore-product-layout{grid-template-columns:minmax(0,1fr)!important;gap:20px!important}
+ .shopmore-product-media{aspect-ratio:1/1;max-height:none;border-radius:17px!important}
+ .shopmore-product-media #main-product-img{padding:18px!important}
+ .shopmore-product-buybox{position:static;padding:18px;border-radius:17px;box-shadow:0 8px 26px rgba(0,0,0,.045)}
+ .shopmore-product-title{font-size:27px!important}
+ .shopmore-product-actions{position:sticky;bottom:8px;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);padding:10px;margin:18px -8px 14px!important;border:1px solid #e9e6df;border-radius:15px;box-shadow:0 8px 28px rgba(0,0,0,.12)}
+ .shopmore-product-actions .btn{min-height:48px!important}
+ .shopmore-product-gallery .detail-thumbs{overflow-x:auto;flex-wrap:nowrap;padding:2px 0 7px}
+ .shopmore-product-gallery .detail-thumbs button{flex:0 0 68px;width:68px;height:68px}
+ .shopmore-product-page .product-reviews-section,.shopmore-product-page .lux-recommendations{margin-top:32px}
+}
+@media(max-width:380px){.shopmore-product-buybox{padding:14px}.shopmore-product-title{font-size:24px!important}.shopmore-product-actions{gap:7px!important}.shopmore-product-actions .btn{font-size:12px!important;padding:11px 7px!important}}
+@media(prefers-reduced-motion:reduce){.shopmore-product-gallery .detail-thumbs button{transition:none}}
+</style>
+
 </body>
 </html>
