@@ -50,9 +50,17 @@
    await loadDashboard();
  }
  async function start(){
-   const config=await fetch('/api/config').then(r=>r.json());
-   if(!config.supabaseUrl||!config.supabaseAnonKey)throw new Error('ShopMore sign-in is not configured.');
-   client=window.supabase.createClient(config.supabaseUrl,config.supabaseAnonKey);
+   // Match the public Supabase fallback used by the main storefront. The
+   // publishable key is safe for browser use; never fall back to a service key.
+   const fallback={supabaseUrl:'https://rsywqilmggkbnjektivp.supabase.co',supabaseAnonKey:'sb_publishable_N2g7zcq-2TMHXS0BAmEQzw_3hddZwFt'};
+   const config=await fetch('/api/config',{cache:'no-store'}).then(async r=>{
+     if(!r.ok) return {};
+     return r.json().catch(()=>({}));
+   }).catch(()=>({}));
+   const supabaseUrl=String(config.supabaseUrl||fallback.supabaseUrl).trim();
+   const supabaseAnonKey=String(config.supabaseAnonKey||fallback.supabaseAnonKey).trim();
+   if(!window.supabase||!supabaseUrl||!supabaseAnonKey)throw new Error('ShopMore sign-in could not load. Please refresh and try again.');
+   client=window.supabase.createClient(supabaseUrl,supabaseAnonKey,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
    const result=await client.auth.getSession();session=result.data.session;
    if(!session){show('auth-panel',true);return}
    show('auth-panel',false);
