@@ -147,3 +147,10 @@ test('automatic promotion failures do not delete or block a valid checkout order
   assert.match(block, /catch \(promotionError\)/);
   assert.doesNotMatch(block, /deleteOrder\(order\.id\)/);
 });
+
+
+test('place order handler is declared async exactly once', () => {
+  const source = html();
+  assert.ok(source.includes('async function placeOrder(form)'), 'place order handler must be async');
+  assert.ok(!source.includes('async async function placeOrder(form)'), 'duplicate async keyword makes the storefront script invalid');
+});
