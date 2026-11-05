@@ -8,9 +8,9 @@ module.exports = async function(req,res) {
     if (req.method === 'GET') return json(res,200,{seller,active:activeSeller(seller),monthlyFee:5000,commissionRate:0.05});
     if (req.method !== 'POST') return json(res,405,{error:'Method not allowed'});
     const secret = process.env.FLW_SECRET_KEY || process.env.FLUTTERWAVE_SECRET_KEY;
-    const planId = String(process.env.FLW_SELLER_PLAN_ID || '');
-    if (!secret || !planId) return json(res,503,{error:'Flutterwave is not configured. Add FLW_SECRET_KEY and FLW_SELLER_PLAN_ID to Railway Variables.'});
-    await supa('/rest/v1/seller_accounts?user_id=eq.'+encodeURIComponent(session.user.id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({flutterwave_plan_id:planId,flutterwave_customer_email:session.user.email})},true);
+    
+    if (!secret) return json(res,503,{error:'Flutterwave is not configured. Add FLW_SECRET_KEY to Railway Variables.'});
+    await supa('/rest/v1/seller_accounts?user_id=eq.'+encodeURIComponent(session.user.id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({flutterwave_customer_email:session.user.email})},true);
     const txRef = 'SMSELLER_' + session.user.id.replace(/-/g,'').slice(0,12) + '_' + Date.now().toString(36) + '_' + crypto.randomBytes(4).toString('hex');
     const invoice = await supa('/rest/v1/seller_subscription_invoices',{
       method:'POST',headers:{Prefer:'return=representation'},
@@ -19,8 +19,8 @@ module.exports = async function(req,res) {
     if(!invoice.ok) throw new Error('Could not create subscription invoice');
     const origin = String(process.env.SITE_URL || 'https://shopmore.com').replace(/\/$/,'');
     const payload = {
-      tx_ref:txRef,amount:5000,currency:'NGN',redirect_url:origin+'/seller.html?payment=return',
-      payment_plan:Number(planId),customer:{email:session.user.email,name:seller.business_name},
+      tx_ref:txRef,amount:5000,currency:'NGN',payment_options:'card',redirect_url:origin+'/seller.html?payment=return',
+      customer:{email:session.user.email,name:seller.business_name},
       customizations:{title:'ShopMore Seller Subscription',description:'Monthly seller subscription',logo:origin+'/assets/shop-more-mark.svg'},
       meta:{seller_id:session.user.id,purpose:'seller_subscription'}
     };

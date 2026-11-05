@@ -1,11 +1,4 @@
 const { json, supa } = require('../_supabase');
-async function verifyActiveSubscription(secret,email,planId) {
-  const query=new URLSearchParams({email,plan:String(planId),status:'active'});
-  const r=await fetch('https://api.flutterwave.com/v3/subscriptions?'+query.toString(),{headers:{Authorization:'Bearer '+secret,Accept:'application/json'}});
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok || j.status!=='success' || !Array.isArray(j.data)) return false;
-  return j.data.some(function(s){return String(s.plan)===String(planId) && String(s.status).toLowerCase()==='active' && String(s.customer?.customer_email||'').toLowerCase()===email;});
-}
 async function verifyTransaction(secret,id) {
   const r=await fetch('https://api.flutterwave.com/v3/transactions/'+encodeURIComponent(String(id))+'/verify',{
     headers:{Authorization:'Bearer '+secret,Accept:'application/json'}
@@ -21,42 +14,43 @@ module.exports=async function(req,res) {
   if(String(req.headers['verif-hash'] || '')!==expected) return json(res,401,{error:'Invalid webhook signature'});
   try {
     const body=typeof req.body==='string'?JSON.parse(req.body):(req.body||{});
-    const event=String(body.event || '');
-    const data=body.data || {};
-    if(event==='subscription.cancelled') {
-      const email=String(data.customer?.email || '').toLowerCase();
-      const planId=String(data.plan?.id || '');
-      if(email && planId && planId===String(process.env.FLW_SELLER_PLAN_ID || '')) await supa('/rest/v1/seller_accounts?flutterwave_customer_email=eq.'+encodeURIComponent(email)+'&flutterwave_plan_id=eq.'+encodeURIComponent(planId),{
-        method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({subscription_status:'cancelled'})
-      },true);
-      return json(res,200,{ok:true});
-    }
-    if(event!=='charge.completed' || !data.id) return json(res,200,{ok:true,ignored:true});
-    const secret=process.env.FLW_SECRET_KEY || process.env.FLUTTERWAVE_SECRET_KEY;
-    if(!secret) throw new Error('Flutterwave secret key is not configured');
+    const event=String(body.event || ''),data=body.data||{};
+    if(event!=='charge.completed'||!data.id)return json(res,200,{ok:true,ignored:true});
+    const secret=process.env.FLW_SECRET_KEY||process.env.FLUTTERWAVE_SECRET_KEY;
+    if(!secret)throw new Error('Flutterwave secret key is not configured');
     const tx=await verifyTransaction(secret,data.id);
-    if(tx.status!=='successful' || String(tx.currency).toUpperCase()!=='NGN' || Number(tx.amount)!==5000) return json(res,200,{ok:true,ignored:true});
-    const ref=String(tx.tx_ref || data.tx_ref || '');
+    if(String(tx.status).toLowerCase()!=='successful'||String(tx.currency).toUpperCase()!=='NGN'||String(tx.payment_type||'').toLowerCase()!=='card')return json(res,200,{ok:true,ignored:true});
+    const ref=String(tx.tx_ref||data.tx_ref||'');
+    if(!ref)return json(res,200,{ok:true,ignored:true});
+
+    // Seller subscriptions are one-time monthly NGN 5,000 payments.
     const invoiceR=await supa('/rest/v1/seller_subscription_invoices?tx_ref=eq.'+encodeURIComponent(ref)+'&select=seller_id,amount,status',{},true);
-    if(!invoiceR.ok) throw new Error('Could not locate seller subscription invoice');
+    if(!invoiceR.ok)throw new Error('Could not locate seller subscription invoice');
     const invoices=await invoiceR.json();
-    if(invoices[0] && Number(invoices[0].amount)!==5000) return json(res,200,{ok:true,ignored:true});
-    let sellerId=invoices[0]?.seller_id;
-    if(!sellerId) {
-      const email=String(tx.customer?.email || data.customer?.email || '').toLowerCase();
-      const planId=String(process.env.FLW_SELLER_PLAN_ID || '');
-      if(!email || !planId || !await verifyActiveSubscription(secret,email,planId)) return json(res,200,{ok:true,ignored:true});
-      const sr=await supa('/rest/v1/seller_accounts?flutterwave_customer_email=eq.'+encodeURIComponent(email)+'&flutterwave_plan_id=eq.'+encodeURIComponent(planId)+'&select=user_id',{},true);
-      if(!sr.ok) throw new Error('Could not locate seller subscription');
-      sellerId=(await sr.json())[0]?.user_id;
+    if(invoices.length){
+      const invoice=invoices[0];
+      if(Number(invoice.amount)!==5000||Number(tx.amount)!==5000)return json(res,200,{ok:true,ignored:true});
+      const applied=await supa('/rest/v1/rpc/apply_seller_subscription_payment',{
+        method:'POST',headers:{Prefer:'return=representation'},
+        body:JSON.stringify({p_seller_id:invoice.seller_id,p_transaction_id:Number(tx.id),p_tx_ref:ref,p_amount:Number(tx.amount),p_currency:tx.currency,p_paid_at:tx.created_at||new Date().toISOString()})
+      },true);
+      if(!applied.ok)throw new Error('Could not activate seller subscription: '+(await applied.text()).slice(0,200));
+      return json(res,200,{ok:true,type:'seller_subscription',result:await applied.json()});
     }
-    if(!sellerId) return json(res,200,{ok:true,ignored:true});
-    const paidAt=tx.created_at || new Date().toISOString();
-    const applied=await supa('/rest/v1/rpc/apply_seller_subscription_payment',{
-      method:'POST',headers:{Prefer:'return=representation'},
-      body:JSON.stringify({p_seller_id:sellerId,p_transaction_id:Number(tx.id),p_tx_ref:ref,p_amount:Number(tx.amount),p_currency:tx.currency,p_paid_at:paidAt})
+
+    // Customer card orders are only marked paid after Flutterwave's server-side verification.
+    const orderR=await supa('/rest/v1/orders?flutterwave_tx_ref=eq.'+encodeURIComponent(ref)+'&payment_provider=eq.flutterwave&select=id,total,payment_status,status',{},true);
+    if(!orderR.ok)throw new Error('Could not locate ShopMore order');
+    const orders=await orderR.json(),order=orders[0];
+    if(!order)return json(res,200,{ok:true,ignored:true});
+    if(Number(tx.amount)!==Number(order.total))return json(res,200,{ok:true,ignored:true,reason:'amount_mismatch'});
+    if(order.payment_status==='paid')return json(res,200,{ok:true,alreadyPaid:true});
+    if(order.payment_status!=='pending'||order.status!=='pending')return json(res,200,{ok:true,ignored:true,reason:'order_not_pending'});
+    const paid=await supa('/rest/v1/orders?id=eq.'+encodeURIComponent(order.id)+'&payment_status=eq.pending',{
+      method:'PATCH',headers:{Prefer:'return=representation'},
+      body:JSON.stringify({payment_status:'paid',status:'paid'})
     },true);
-    if(!applied.ok) throw new Error('Could not activate seller subscription: '+(await applied.text()).slice(0,200));
-    return json(res,200,{ok:true,result:await applied.json()});
-  } catch(e) { return json(res,500,{error:e.message || 'Webhook processing failed'}); }
+    if(!paid.ok)throw new Error('Could not mark verified order payment: '+(await paid.text()).slice(0,200));
+    return json(res,200,{ok:true,type:'customer_order',orderId:order.id,paid:true});
+  } catch(e) { return json(res,500,{error:e.message||'Webhook processing failed'}); }
 };

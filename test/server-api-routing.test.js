@@ -50,6 +50,8 @@ test('Railway server mounts the protected admin APIs used by the current dashboa
     '/api/seller/billing',
     '/api/seller/dashboard',
     '/api/seller/products',
+    '/api/flutterwave/create',
+    '/api/flutterwave/verify',
     '/api/admin/abandoned-carts',
     '/api/admin/coupons',
     '/api/admin/customers',

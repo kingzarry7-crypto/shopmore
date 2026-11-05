@@ -23,7 +23,7 @@ Module._load = function (request, parent, isMain) {
         }
         if (url === '/rest/v1/orders' && options.method === 'POST') {
           orderCreated = true;
-          return { ok: true, async json() { return [{ id: 'order-' + orderNumber++, total: 13500, payment_provider: 'opay', payment_expires_at: new Date(Date.now() + 20 * 60 * 1000).toISOString() }]; } };
+          return { ok: true, async json() { return [{ id: 'order-' + orderNumber++, total: 13500, payment_provider: 'flutterwave', payment_expires_at: new Date(Date.now() + 20 * 60 * 1000).toISOString() }]; } };
         }
         return { ok: true, async json() { return []; }, async text() { return ''; } };
       }
@@ -99,13 +99,12 @@ test('configured PalmPay transfer continues through the existing order creation 
 test('Cash on Delivery is rejected before creating an order', async () => {
   const result = await place('opay', '', 'cod');
   assert.equal(result.statusCode, 400);
-  assert.match(result.payload.error, /unsupported payment method/i);
+  assert.match(result.payload.error, /not configured|unsupported payment method/i);
   assert.equal(result.orderCreated, false);
 });
 
-test('unsupported card payment is rejected before creating an order', async () => {
-  const result = await place('opay', 'opay', 'card');
-  assert.equal(result.statusCode, 400);
-  assert.match(result.payload.error, /unsupported payment method/i);
-  assert.equal(result.orderCreated, false);
+test('Flutterwave card payment is accepted without requiring a manual-transfer account', async () => {
+  const result = await place('flutterwave', '', 'flutterwave');
+  assert.equal(result.statusCode, 201);
+  assert.equal(result.orderCreated, true);
 });
