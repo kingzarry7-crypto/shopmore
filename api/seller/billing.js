@@ -8,9 +8,9 @@ module.exports = async function(req,res) {
     if (req.method === 'GET') return json(res,200,{seller,active:activeSeller(seller),monthlyFee:5000,commissionRate:0.05});
     if (req.method !== 'POST') return json(res,405,{error:'Method not allowed'});
     const secret = process.env.FLW_SECRET_KEY || process.env.FLUTTERWAVE_SECRET_KEY;
-    const planId = String(process.env.FLW_SELLER_PLAN_ID || '');
-    if (!secret || !planId) return json(res,503,{error:'Flutterwave is not configured. Add FLW_SECRET_KEY and FLW_SELLER_PLAN_ID to Railway Variables.'});
-    await supa('/rest/v1/seller_accounts?user_id=eq.'+encodeURIComponent(session.user.id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({flutterwave_plan_id:planId,flutterwave_customer_email:session.user.email})},true);
+    
+    if (!secret) return json(res,503,{error:'Flutterwave is not configured. Add FLW_SECRET_KEY to Railway Variables.'});
+    await supa('/rest/v1/seller_accounts?user_id=eq.'+encodeURIComponent(session.user.id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({flutterwave_customer_email:session.user.email})},true);
     const txRef = 'SMSELLER_' + session.user.id.replace(/-/g,'').slice(0,12) + '_' + Date.now().toString(36) + '_' + crypto.randomBytes(4).toString('hex');
     const invoice = await supa('/rest/v1/seller_subscription_invoices',{
       method:'POST',headers:{Prefer:'return=representation'},
