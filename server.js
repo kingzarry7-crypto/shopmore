@@ -25,6 +25,7 @@ const API_ROUTES = {
   '/api/preferences': './api/preferences.js',
   '/api/addresses': './api/addresses.js',
   '/api/messages': './api/messages.js',
+  '/api/push-subscriptions': './api/push-subscriptions.js',
   '/api/wishlist': './api/wishlist.js',
   '/api/contact': './api/contact.js',
   '/api/newsletter': './api/newsletter.js',
@@ -76,14 +77,8 @@ function sendText(res, status, text, type='text/plain; charset=utf-8') {
 
 function makeResponse(res) {
   return {
-    status(code) {
-      res.statusCode = code;
-      return this;
-    },
-    setHeader(name, value) {
-      res.setHeader(name, value);
-      return this;
-    },
+    status(code) { res.statusCode = code; return this; },
+    setHeader(name, value) { res.setHeader(name, value); return this; },
     json(payload) {
       const body = JSON.stringify(payload);
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -91,20 +86,13 @@ function makeResponse(res) {
       res.end(body);
       return this;
     },
-    end(body='') {
-      res.end(body);
-      return this;
-    }
+    end(body='') { res.end(body); return this; }
   };
 }
 
 function parseBody(req) {
   return new Promise((resolve, reject) => {
-    if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'DELETE') {
-      resolve(undefined);
-      return;
-    }
-
+    if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'DELETE') return resolve(undefined);
     let size = 0;
     const chunks = [];
     req.on('data', chunk => {
@@ -121,14 +109,9 @@ function parseBody(req) {
       if (!raw) return resolve(undefined);
       const contentType = String(req.headers['content-type'] || '').toLowerCase();
       if (contentType.includes('application/json')) {
-        try {
-          resolve(JSON.parse(raw));
-        } catch {
-          reject(Object.assign(new Error('Invalid JSON body'), { statusCode: 400 }));
-        }
-      } else {
-        resolve(raw);
-      }
+        try { resolve(JSON.parse(raw)); }
+        catch { reject(Object.assign(new Error('Invalid JSON body'), { statusCode: 400 })); }
+      } else resolve(raw);
     });
     req.on('error', reject);
   });
@@ -136,23 +119,17 @@ function parseBody(req) {
 
 function safePath(urlPath) {
   const decoded = decodeURIComponent(urlPath);
-  if (decoded.includes('\0') || decoded.includes('..')) return null;
+  if (decoded.includes('\\0') || decoded.includes('..')) return null;
   return decoded;
 }
 
 function mime(file) {
   const ext = path.extname(file).toLowerCase();
   return {
-    '.html': 'text/html; charset=utf-8',
-    '.css': 'text/css; charset=utf-8',
-    '.js': 'application/javascript; charset=utf-8',
-    '.json': 'application/json; charset=utf-8',
-    '.svg': 'image/svg+xml',
-    '.png': 'image/png',
-    '.jpg': 'image/jpeg',
-    '.jpeg': 'image/jpeg',
-    '.webp': 'image/webp',
-    '.ico': 'image/x-icon',
+    '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
+    '.js': 'application/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
+    '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
+    '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon',
     '.txt': 'text/plain; charset=utf-8'
   }[ext] || 'application/octet-stream';
 }
@@ -166,15 +143,12 @@ function staticFile(res, file) {
     res.setHeader('Cache-Control', file.endsWith('.html') ? 'no-store' : 'public, max-age=3600');
     fs.createReadStream(file).pipe(res);
     return true;
-  } catch {
-    return false;
-  }
+  } catch { return false; }
 }
 
 async function handleApi(req, res, pathname, parsedUrl) {
   const relative = API_ROUTES[pathname];
   if (!relative) return false;
-
   try {
     req.query = Object.fromEntries(parsedUrl.searchParams.entries());
     req.body = await parseBody(req);
@@ -183,9 +157,7 @@ async function handleApi(req, res, pathname, parsedUrl) {
     await handler(req, makeResponse(res));
   } catch (err) {
     if (res.writableEnded) return true;
-    sendJson(res, Number(err.statusCode) || 500, {
-      error: err.message || 'Internal server error'
-    });
+    sendJson(res, Number(err.statusCode) || 500, { error: err.message || 'Internal server error' });
   }
   return true;
 }
@@ -195,7 +167,6 @@ async function handle(req, res) {
   const parsed = new URL(req.url || '/', 'http://' + (host || 'localhost'));
   const pathname = safePath(parsed.pathname);
   if (!pathname) return sendJson(res, 400, { error: 'Invalid path' });
-
   if (req.method === 'OPTIONS') {
     res.statusCode = 204;
     res.setHeader('Access-Control-Allow-Origin', '*');
@@ -203,27 +174,15 @@ async function handle(req, res) {
     res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PATCH,DELETE,OPTIONS');
     return res.end();
   }
-
   if (pathname.startsWith('/api/')) {
     const handled = await handleApi(req, res, pathname, parsed);
     if (handled) return;
     return sendJson(res, 404, { error: 'API route not found' });
   }
-
-  if (req.method !== 'GET' && req.method !== 'HEAD') {
-    return sendJson(res, 405, { error: 'Method not allowed' });
-  }
-
-  // Administrator HTML is never served from a public filename or predictable alias.
-  if (pathname === '/admin' || pathname === '/admin/' || pathname === '/admin.html') {
-    return sendText(res, 404, 'Not found');
-  }
-
-  // ADMIN_PATH is configured only in the trusted backend environment.
+  if (req.method !== 'GET' && req.method !== 'HEAD') return sendJson(res, 405, { error: 'Method not allowed' });
+  if (pathname === '/admin' || pathname === '/admin/' || pathname === '/admin.html') return sendText(res, 404, 'Not found');
   if (isPrivateAdminPath(pathname)) {
-    if (req.method !== 'GET' && req.method !== 'HEAD') {
-      return sendText(res, 405, 'Method not allowed');
-    }
+    if (req.method !== 'GET' && req.method !== 'HEAD') return sendText(res, 405, 'Method not allowed');
     res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -231,14 +190,9 @@ async function handle(req, res) {
     if (staticFile(res, path.join(ROOT, 'admin.html'))) return;
     return sendText(res, 404, 'Not found');
   }
-
-  const requested = pathname;
-  const candidate = path.join(ROOT, requested.replace(/^\/+/, ''));
+  const candidate = path.join(ROOT, pathname.replace(/^\\/+/, ''));
   if (candidate.startsWith(ROOT) && staticFile(res, candidate)) return;
-
-  // Hash-routed storefront: unknown browser routes should receive index.html.
   if (!pathname.includes('.') && staticFile(res, path.join(ROOT, 'index.html'))) return;
-
   return sendText(res, 404, 'Not found');
 }
 
@@ -247,10 +201,7 @@ const server = http.createServer((req, res) => {
     if (!res.writableEnded) sendJson(res, 500, { error: err.message || 'Internal server error' });
   });
 });
-
-server.listen(PORT, '0.0.0.0', () => {
-  console.log('Shop More server listening on 0.0.0.0:' + PORT);
-});
+server.listen(PORT, '0.0.0.0', () => console.log('Shop More server listening on 0.0.0.0:' + PORT));
 
 async function cleanupExpiredOrders() {
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return;
@@ -258,14 +209,10 @@ async function cleanupExpiredOrders() {
     const { cleanupExpiredOrders } = require('./api/_cleanup');
     const result = await cleanupExpiredOrders();
     if (result.scanned) console.log('Expired order cleanup:', result);
-  } catch (err) {
-    console.error('Expired order cleanup failed:', err.message);
-  }
+  } catch (err) { console.error('Expired order cleanup failed:', err.message); }
 }
-
 const cleanupTimer = setInterval(cleanupExpiredOrders, 10 * 60 * 1000);
 cleanupTimer.unref();
 cleanupExpiredOrders();
-
 process.on('SIGTERM', () => server.close(() => process.exit(0)));
 process.on('SIGINT', () => server.close(() => process.exit(0)));
