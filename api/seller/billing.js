@@ -19,7 +19,7 @@ module.exports = async function(req,res) {
     if(!invoice.ok) throw new Error('Could not create subscription invoice');
     const origin = String(process.env.SITE_URL || 'https://shopmore.com').replace(/\/$/,'');
     const payload = {
-      tx_ref:txRef,amount:5000,currency:'NGN',redirect_url:origin+'/seller.html?payment=return',
+      tx_ref:txRef,amount:5000,currency:'NGN',payment_options:'card',redirect_url:origin+'/seller.html?payment=return',
       customer:{email:session.user.email,name:seller.business_name},
       customizations:{title:'ShopMore Seller Subscription',description:'Monthly seller subscription',logo:origin+'/assets/shop-more-mark.svg'},
       meta:{seller_id:session.user.id,purpose:'seller_subscription'}
