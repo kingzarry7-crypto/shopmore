@@ -15,7 +15,7 @@ module.exports=async function(req,res){
   if(!order.payment_expires_at||Date.parse(order.payment_expires_at)<=Date.now())throw new Error('Payment window expired. Please place a new order.');
   const txRef='SMORD_'+String(order.id).replace(/-/g,'')+'_'+crypto.randomBytes(6).toString('hex');
   const origin=String(process.env.SITE_URL||('https://'+req.headers.host)).replace(/\/$/,'');
-  const payload={tx_ref:txRef,amount:Number(order.total).toFixed(2),currency:'NGN',payment_options:'card',redirect_url:origin+'/#/orders?payment=processing',customer:{email:order.email,name:(order.first_name+' '+order.last_name).trim(),phonenumber:order.phone},customizations:{title:'ShopMore order payment',description:'Payment for ShopMore order '+order.id},meta:{order_id:order.id,purpose:'customer_order'}};
+  const payload={tx_ref:txRef,amount:Number(order.total).toFixed(2),currency:'NGN',payment_options:'card',redirect_url:origin+'/?payment=return',customer:{email:order.email,name:(order.first_name+' '+order.last_name).trim(),phonenumber:order.phone},customizations:{title:'ShopMore order payment',description:'Payment for ShopMore order '+order.id},meta:{order_id:order.id,purpose:'customer_order'}};
   const response=await fetch('https://api.flutterwave.com/v3/payments',{method:'POST',headers:{Authorization:'Bearer '+secret,'Content-Type':'application/json'},body:JSON.stringify(payload)});
   const result=await response.json().catch(()=>({}));
   if(!response.ok||result.status!=='success'||!result.data?.link)throw new Error(result.message||'Flutterwave could not start card checkout');
