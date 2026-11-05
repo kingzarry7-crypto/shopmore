@@ -119,7 +119,7 @@ function parseBody(req) {
 
 function safePath(urlPath) {
   const decoded = decodeURIComponent(urlPath);
-  if (decoded.includes('\\0') || decoded.includes('..')) return null;
+  if (decoded.includes(String.fromCharCode(0)) || decoded.includes('..')) return null;
   return decoded;
 }
 
