@@ -1,8 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Shop More">
-<defs><linearGradient id="o" x1="0" x2="1"><stop offset="0" stop-color="#ff9f00"/><stop offset="1" stop-color="#ff5a36"/></linearGradient></defs>
-<path d="M14 40h72l-8 49H22z" fill="url(#o)"/>
-<path d="M28 40c0-19 8-29 22-29s22 10 22 29" fill="none" stroke="#111827" stroke-width="8" stroke-linecap="round"/>
-<path d="M21 52l39 0-21 35H18z" fill="#fff"/>
-<text x="18" y="80" font-family="Arial,Helvetica,sans-serif" font-size="45" font-weight="900" font-style="italic" fill="#111827">S</text>
-<text x="44" y="80" font-family="Arial,Helvetica,sans-serif" font-size="45" font-weight="900" fill="#ff5a36">M</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">Silver SM shopping emblem</title><desc id="desc">A chrome silver shopping bag with integrated SM monogram and sweeping silver orbit on black.</desc>
+<defs>
+ <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".18" stop-color="#aeb4bd"/><stop offset=".34" stop-color="#f8fafc"/><stop offset=".52" stop-color="#747b85"/><stop offset=".7" stop-color="#f5f7fa"/><stop offset="1" stop-color="#858b94"/></linearGradient>
+ <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#7b818a"/><stop offset="1" stop-color="#e9edf2"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<rect width="512" height="512" rx="42" fill="#050505"/>
+<g opacity=".42" filter="url(#shadow)" stroke="#9ba1aa" stroke-width="12" fill="none"><path d="M105 192h302l28 238q2 20-19 20H96q-20 0-17-20z"/><path d="M176 190v-54c0-65 31-102 80-102s80 37 80 102v54"/></g>
+<path d="M105 192h302l28 238q2 20-19 20H96q-20 0-17-20z" fill="#050505" stroke="url(#chrome)" stroke-width="11" stroke-linejoin="round"/>
+<path d="M176 190v-54c0-65 31-102 80-102s80 37 80 102v54" fill="none" stroke="url(#chrome)" stroke-width="18" stroke-linecap="square"/>
+<path d="M137 222h238" stroke="url(#edge)" stroke-width="5" opacity=".9"/>
+<text x="88" y="359" font-family="Arial,Helvetica,sans-serif" font-size="188" font-weight="900" font-style="italic" letter-spacing="-22" fill="url(#chrome)" stroke="#454b54" stroke-width="2" paint-order="stroke">SM</text>
+<path d="M35 388c84 102 261 71 405-39 32-25 48-49 45-71-4-27-31-41-66-43" fill="none" stroke="#111318" stroke-width="29" stroke-linecap="round"/>
+<path d="M35 380c84 102 261 71 405-39 32-25 48-49 45-71-4-27-31-41-66-43" fill="none" stroke="url(#chrome)" stroke-width="16" stroke-linecap="round"/>
+<path d="M50 383c86 77 251 46 383-55" fill="none" stroke="#fff" stroke-width="2.5" opacity=".75"/>
 </svg>
