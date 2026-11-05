@@ -36,7 +36,7 @@ module.exports = async function sendAverentiaOtp(req, res) {
   if (req.method !== 'POST') return json(res, 405, { error: 'Method not allowed' });
 
   const configuredToken = process.env.AVERENTIA_OTP_RELAY_TOKEN || '';
-  const suppliedToken = String(req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
+  const suppliedToken = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   if (!configuredToken || !safeEqual(suppliedToken, configuredToken)) {
     return json(res, 401, { error: 'Unauthorized' });
   }
@@ -50,7 +50,7 @@ module.exports = async function sendAverentiaOtp(req, res) {
   const email = String(body.email || '').trim().toLowerCase();
   const code = String(body.code || '').trim();
   const intent = String(body.intent || '');
-  if (!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email) || !/^\\d{6}$/.test(code) ||
+  if (!/^[^@\s]+@[^@\s]+\\.[^@\s]+$/.test(email) || !/^\d{6}$/.test(code) ||
       !['register', 'login', 'admin'].includes(intent)) {
     return json(res, 400, { error: 'Invalid OTP delivery request' });
   }
