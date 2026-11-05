@@ -3,7 +3,7 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'dist');
-const publicFiles = ['index.html', 'storefront-settings.js'];
+const publicFiles = ['index.html', 'storefront-settings.js', 'manifest.webmanifest', 'service-worker.js'];
 const publicDirectories = ['assets'];
 
 fs.rmSync(output, { recursive: true, force: true });
@@ -23,4 +23,10 @@ for (const forbidden of ['admin.html', '.env', '.env.example', 'server.js']) {
   }
 }
 
-console.log('Cloudflare storefront built in dist/ (public storefront and assets only).');
+for (const required of ['manifest.webmanifest', 'service-worker.js', 'assets/shop-more-icon-192.png', 'assets/shop-more-icon-512.png']) {
+  if (!fs.existsSync(path.join(output, required))) {
+    throw new Error('Required PWA install asset missing from Cloudflare output: ' + required);
+  }
+}
+
+console.log('Cloudflare storefront built in dist/ (public storefront, PWA manifest, service worker and assets).');
