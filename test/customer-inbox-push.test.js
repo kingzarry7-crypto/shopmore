@@ -4,16 +4,21 @@ const fs = require('node:fs');
 const path = require('node:path');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
-test('customer inbox is rendered by the account page as clickable preview rows with expandable message details', () => {
+test('customer inbox is rendered by the account page as clickable inbox rows that open a dedicated message view', () => {
   const html = read('index.html');
   const account = html.slice(html.indexOf('function account()'), html.indexOf('function openSettingsPanel('));
   assert.match(account, /class="panel account-panel shopmore-inbox"/);
   assert.match(account, /class="inbox-message-open"/);
   assert.match(account, /data-inbox-open=/);
   assert.match(account, /inbox-message-detail/);
-  assert.match(account, /inbox-unread-count/);
+  assert.match(account, /inbox-unread-badge/);
+  assert.match(account, /data-inbox-list/);
+  assert.match(account, /data-inbox-detail/);
+  assert.match(account, /data-inbox-back/);
   assert.match(account, /data-enable-push/);
   assert.ok(html.includes('document.querySelectorAll("[data-inbox-open]")'));
+  assert.ok(html.includes('document.querySelectorAll("[data-inbox-back]")'));
+  assert.match(html, /background:#dc2626/);
   assert.match(html, /shopmore-inbox-design/);
 });
 

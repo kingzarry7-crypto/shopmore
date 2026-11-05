@@ -75,9 +75,9 @@ test('customer account loads, displays, and marks in-app messages as read', () =
   const account = html.slice(html.indexOf('function account()'), html.indexOf('function settingsPage()'));
   assert.match(account, /api\("\/api\/messages",undefined,"GET"\)/);
   assert.match(account, /id="customer-messages"/);
-  assert.match(account, /data-read=/);
-  assert.match(html, /document\.querySelectorAll\("\[data-read\]"\)/);
-  assert.match(html, /api\("\/api\/messages",\{id:id\},"PATCH"\)/);
+  assert.match(account, /data-inbox-open=/);
+  assert.match(account, /data-inbox-detail/);
+  assert.match(html, /api\("\/api\/messages",\{id:b\.dataset\.inboxOpen\},"PATCH"\)/);
 });
 
 test('messaging migration gives customers read-only access to their own messages', () => {
