@@ -190,7 +190,7 @@ async function handle(req, res) {
     if (staticFile(res, path.join(ROOT, 'admin.html'))) return;
     return sendText(res, 404, 'Not found');
   }
-  const candidate = path.join(ROOT, pathname.replace(/^\\/+/, ''));
+  const candidate = path.join(ROOT, pathname.replace(/^\/+/, ''));
   if (candidate.startsWith(ROOT) && staticFile(res, candidate)) return;
   if (!pathname.includes('.') && staticFile(res, path.join(ROOT, 'index.html'))) return;
   return sendText(res, 404, 'Not found');
