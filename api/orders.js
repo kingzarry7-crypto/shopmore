@@ -107,6 +107,7 @@ module.exports = async function (req, res) {
       }
       return {
         product_id: p.id,
+        seller_id: p.seller_id || null,
         title: p.title,
         category: String(p.category||''),
         price: Number(p.price),
