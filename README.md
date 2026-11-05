@@ -1,6 +1,6 @@
 # Shop More — Real Store Starter
 
-Shop More is a production-oriented ecommerce starter for Nigeria. It contains the customer storefront, customer authentication, secure server-side order creation, OPay checkout hooks, an admin dashboard, product image uploads, in-app customer messaging, and email broadcasting hooks.
+Shop More is a production-oriented ecommerce store for Nigeria. It contains the customer storefront, customer authentication, secure server-side order creation, OPay checkout hooks, an admin dashboard, product image uploads, in-app customer messaging, and email broadcasting hooks.
 
 ## Included
 
@@ -102,7 +102,7 @@ If `ADMIN_PATH` is unset, the administrator page is disabled.
 
 ## Cloudflare storefront
 
-The public frontend is built into `dist/`; the build deliberately copies only `index.html` and `assets/`, never `admin.html`, server code, or environment files. A Cloudflare Worker serves those static assets and proxies `/api/*` plus the exact private admin path to the existing Railway backend.
+The public frontend is built into `dist/`; the build deliberately copies `index.html`, `storefront-settings.js` and `assets/`, never `admin.html`, server code, or environment files. A Cloudflare Worker serves those static assets and proxies `/api/*` plus the exact private admin path to the existing Railway backend.
 
 1. Keep the existing Node.js API service on Railway. Set Railway `ADMIN_PATH` and `ADMIN_EMAILS` as described above.
 2. Build the public site with `npm run build:cloudflare`.
@@ -138,18 +138,3 @@ python3 -m http.server 4173
 
 Customer profile writes are server-managed so customers cannot change their own role. Order totals are recalculated on the server from the current product catalog. OPay payment state is only changed after the payment reference and amount are verified.
 
-## Seller marketplace and Flutterwave subscriptions
-
-Seller accounts use a NGN 5,000 monthly Flutterwave Payment Plan and a 5% commission on successful product sales. Customer checkout remains on the existing OPay/manual-transfer flow.
-
-Configure these Railway variables:
-- `FLW_SECRET_KEY`: Flutterwave secret key (server-side only).
-- `FLW_SELLER_PLAN_ID`: ID of a Flutterwave plan configured for NGN 5,000, monthly, with no fixed duration.
-- `FLW_WEBHOOK_SECRET_HASH`: the webhook secret hash configured in Flutterwave.
-- `SITE_URL`: public ShopMore origin used for the Flutterwave return URL.
-
-In Flutterwave, create the monthly plan, then configure the webhook URL as `https://YOUR-SHOPMORE-DOMAIN/api/flutterwave/webhook`. Enable `charge.completed` and `subscription.cancelled` events and webhook retries. Payment Plans are card-only. The webhook verifies the transaction against Flutterwave before activating or extending a seller subscription.
-
-Apply the migration `supabase/migrations/20261105014500_seller_marketplace_flutterwave.sql` to the target Supabase project before enabling the seller endpoints. Do not expose Flutterwave or Supabase service secrets in browser code.
-
-Seller Centre: `/seller.html` (or `/seller` on the Railway API origin). Sellers can apply, pay the subscription, add products, and view only their own product order items and earnings. Commission records are an accounting ledger; they do not automatically transfer seller funds. Seller payouts remain pending until ShopMore pays them through its payout process.
