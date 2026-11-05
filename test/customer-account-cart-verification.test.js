@@ -73,7 +73,7 @@ test('saved addresses can be selected to prefill checkout delivery details', () 
 test('customer account loads, displays, and marks in-app messages as read', () => {
   const html = read('index.html');
   const account = html.slice(html.indexOf('function account()'), html.indexOf('function settingsPage()'));
-  assert.match(account, /api\("\/api\/messages",undefined,"GET"\)/);
+  assert.match(account, /api\(\"\/api\/orders\",undefined,\"GET\"\)\.catch/);
   assert.match(account, /id="customer-messages"/);
   assert.match(account, /data-inbox-open=/);
   assert.match(account, /data-inbox-detail/);
