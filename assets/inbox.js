@@ -137,11 +137,7 @@
       });
     });
   }
-  function scan() {
-    var root = document.getElementById('customer-messages');
-    if (root && root.dataset.inboxUpgraded !== 'true') upgradeInbox(root);
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan);
-  else scan();
-  new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true });
+  // The inbox markup is rendered directly by the account page. Keep this file
+  // responsible only for the opt-in push-notification action.
+  window.shopMoreEnablePush = enablePush;
 })();
