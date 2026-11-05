@@ -3,7 +3,7 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'dist');
-const publicFiles = ['index.html'];
+const publicFiles = ['index.html', 'seller.html'];
 const publicDirectories = ['assets'];
 
 fs.rmSync(output, { recursive: true, force: true });

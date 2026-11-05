@@ -46,6 +46,10 @@ test('Railway server mounts the protected admin APIs used by the current dashboa
 
   const paths = [
     '/api/track-order',
+    '/api/seller/apply',
+    '/api/seller/billing',
+    '/api/seller/dashboard',
+    '/api/seller/products',
     '/api/admin/abandoned-carts',
     '/api/admin/coupons',
     '/api/admin/customers',

@@ -10,7 +10,7 @@ async function getProducts(ids) {
     return '"' + x + '"';
   }).join(',');
   const r = await supa(
-    '/rest/v1/products?id=in.(' + encodeURIComponent(q) + ')&active=eq.true&select=id,title,category,price,stock',
+    '/rest/v1/products?id=in.(' + encodeURIComponent(q) + ')&active=eq.true&select=id,title,category,price,stock,seller_id',
     {},
     true
   );
@@ -82,6 +82,20 @@ module.exports = async function (req, res) {
       })
     );
 
+    const sellerIds = Array.from(new Set(products.map(function (p) { return p.seller_id; }).filter(Boolean)));
+    if (sellerIds.length) {
+      const sellerQuery = sellerIds.map(function (id) { return '"' + String(id).replace(/"/g, '') + '"'; }).join(',');
+      const sellerResponse = await supa('/rest/v1/seller_accounts?user_id=in.(' + encodeURIComponent(sellerQuery) + ')&select=user_id,seller_status,subscription_status,current_period_end', {}, true);
+      if (!sellerResponse.ok) throw new Error('Could not verify seller availability');
+      const sellerMap = new Map((await sellerResponse.json()).map(function (seller) { return [seller.user_id, seller]; }));
+      sellerIds.forEach(function (sellerId) {
+        const seller = sellerMap.get(sellerId);
+        if (!seller || seller.seller_status !== 'active' || seller.subscription_status !== 'active' || !seller.current_period_end || Date.parse(seller.current_period_end) <= Date.now()) {
+          throw new Error('A seller product is temporarily unavailable. Please remove it from your cart and refresh the store.');
+        }
+      });
+    }
+
     const lines = items.map(function (i) {
       const p = map.get(i.id);
       const qty = Number(i.qty);
@@ -93,6 +107,7 @@ module.exports = async function (req, res) {
       }
       return {
         product_id: p.id,
+        seller_id: p.seller_id || null,
         title: p.title,
         category: String(p.category||''),
         price: Number(p.price),
@@ -223,7 +238,7 @@ module.exports = async function (req, res) {
         headers: { Prefer: 'return=minimal' },
         body: JSON.stringify(
           lines.map(function (x) {
-            return { product_id: x.product_id, title: x.title, price: x.price, quantity: x.quantity, size: x.size, color: x.color, order_id: order.id };
+            return { product_id: x.product_id, seller_id: x.seller_id, title: x.title, price: x.price, quantity: x.quantity, size: x.size, color: x.color, order_id: order.id };
           })
         )
       },
