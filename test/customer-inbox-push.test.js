@@ -7,7 +7,7 @@ const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 test('customer inbox is rendered by the account page as clickable preview rows with expandable message details', () => {
   const html = read('index.html');
   const account = html.slice(html.indexOf('function account()'), html.indexOf('function openSettingsPanel('));
-  assert.match(account, /class="shopmore-inbox"/);
+  assert.match(account, /class="panel account-panel shopmore-inbox"/);
   assert.match(account, /class="inbox-message-open"/);
   assert.match(account, /data-inbox-open=/);
   assert.match(account, /inbox-message-detail/);
