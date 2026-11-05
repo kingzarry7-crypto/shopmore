@@ -1,10 +1,11 @@
 "use strict";
-const CACHE_NAME = "shopmore-pwa-v3-silver-sm";
+const CACHE_NAME = "shopmore-pwa-v4-inbox-push";
 const APP_SHELL = [
   "/",
   "/index.html",
   "/manifest.webmanifest",
-  "/assets/shop-more-mark.svg"
+  "/assets/shop-more-mark.svg",
+  "/assets/inbox.js"
 ];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
@@ -29,4 +30,31 @@ self.addEventListener("fetch", event => {
       return response;
     })));
   }
+});
+self.addEventListener("push", event => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (_) {}
+  const title = data.title || "ShopMore";
+  const options = {
+    body: data.body || "You have a new message.",
+    icon: "/assets/shop-more-mark.svg",
+    badge: "/assets/shop-more-mark.svg",
+    tag: data.tag || "shopmore-message",
+    renotify: true,
+    data: { url: data.url || "/#/account" }
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const target = new URL(event.notification.data && event.notification.data.url || "/#/account", self.location.origin).href;
+  event.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(windowClients => {
+    for (const client of windowClients) {
+      if (client.url.startsWith(self.location.origin) && "focus" in client) {
+        client.navigate(target);
+        return client.focus();
+      }
+    }
+    return clients.openWindow(target);
+  }));
 });
