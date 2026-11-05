@@ -19,7 +19,7 @@ module.exports=async function(req,res) {
     const secret=process.env.FLW_SECRET_KEY||process.env.FLUTTERWAVE_SECRET_KEY;
     if(!secret)throw new Error('Flutterwave secret key is not configured');
     const tx=await verifyTransaction(secret,data.id);
-    if(String(tx.status).toLowerCase()!=='successful'||String(tx.currency).toUpperCase()!=='NGN')return json(res,200,{ok:true,ignored:true});
+    if(String(tx.status).toLowerCase()!=='successful'||String(tx.currency).toUpperCase()!=='NGN'||String(tx.payment_type||'').toLowerCase()!=='card')return json(res,200,{ok:true,ignored:true});
     const ref=String(tx.tx_ref||data.tx_ref||'');
     if(!ref)return json(res,200,{ok:true,ignored:true});
 
