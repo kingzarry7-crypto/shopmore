@@ -205,29 +205,35 @@ module.exports = async function (req, res) {
       order.discount_amount = Number(discount.discount_amount || 0);
       order.total = Number(discount.total);
     } else {
-      const promotionResponse = await supa('/rest/v1/rpc/apply_automatic_promotion', {
-        method: 'POST',
-        headers: { Prefer: 'return=representation' },
-        body: JSON.stringify({
-          p_order_id: order.id,
-          p_user_id: session.user.id,
-          p_subtotal: subtotal,
-          p_cart_items: lines.map(function (line) {
-            return { product_id: line.product_id, category: line.category, line_total: line.price * line.quantity };
+      // Automatic promotions are optional. A promotion lookup/calculation failure
+      // must never prevent a customer from placing a normal, undiscounted order.
+      try {
+        const promotionResponse = await supa('/rest/v1/rpc/apply_automatic_promotion', {
+          method: 'POST',
+          headers: { Prefer: 'return=representation' },
+          body: JSON.stringify({
+            p_order_id: order.id,
+            p_user_id: session.user.id,
+            p_subtotal: subtotal,
+            p_cart_items: lines.map(function (line) {
+              return { product_id: line.product_id, category: line.category, line_total: line.price * line.quantity };
+            })
           })
-        })
-      }, true);
-      if (!promotionResponse.ok) {
-        await deleteOrder(order.id);
-        const detail = await promotionResponse.text();
-        throw new Error(detail.slice(0, 300) || 'Automatic promotion could not be applied');
-      }
-      const promotion = await promotionResponse.json();
-      if (promotion.promotion_applied) {
-        order.promotion_id = promotion.promotion_id;
-        order.promotion_name = promotion.promotion_name;
-        order.promotion_discount_amount = Number(promotion.discount_amount || 0);
-        order.total = Number(promotion.total);
+        }, true);
+        if (!promotionResponse.ok) {
+          const detail = await promotionResponse.text();
+          console.warn('Automatic promotion skipped; continuing checkout:', detail.slice(0, 300));
+        } else {
+          const promotion = await promotionResponse.json();
+          if (promotion && promotion.promotion_applied) {
+            order.promotion_id = promotion.promotion_id;
+            order.promotion_name = promotion.promotion_name;
+            order.promotion_discount_amount = Number(promotion.discount_amount || 0);
+            order.total = Number(promotion.total);
+          }
+        }
+      } catch (promotionError) {
+        console.warn('Automatic promotion skipped; continuing checkout:', promotionError.message);
       }
     }
 
