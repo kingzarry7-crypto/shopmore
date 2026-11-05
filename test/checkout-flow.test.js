@@ -126,11 +126,11 @@ test('fallback storefront announcement does not promise an unconfigured payment 
 test('checkout allows an empty optional coupon and submits orders with an async handler', () => {
   const source = html();
   const start = source.indexOf('async function checkout()');
-  const end = source.indexOf('\\nfunction account()', start);
+  const end = source.indexOf('\nfunction account()', start);
   const view = source.slice(start, end);
   assert.match(view, /name="couponCode"[^>]*maxlength="32"/);
   assert.doesNotMatch(view, /name="couponCode"[^>]*required/);
   assert.match(view, /Optional — leave this blank to continue without a coupon/);
-  assert.match(source, /async function placeOrder\\(form\\)/);
-  assert.doesNotMatch(source, /(?<!async )function placeOrder\\(form\\)[\\s\\S]{0,500}await api\\("\\/api\\/orders"/);
+  assert.match(source, /async function placeOrder\(form\)/);
+  assert.doesNotMatch(source, /(?<!async )function placeOrder\(form\)[\s\S]{0,500}await api\("\/api\/orders"/);
 });
