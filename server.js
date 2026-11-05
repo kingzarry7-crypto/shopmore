@@ -36,6 +36,11 @@ const API_ROUTES = {
   '/api/admin/reviews': './api/admin/reviews.js',
   '/api/opay/create': './api/opay/create.js',
   '/api/opay/status': './api/opay/status.js',
+  '/api/seller/apply': './api/seller/apply.js',
+  '/api/seller/billing': './api/seller/billing.js',
+  '/api/seller/dashboard': './api/seller/dashboard.js',
+  '/api/seller/products': './api/seller/products.js',
+  '/api/flutterwave/webhook': './api/flutterwave/webhook.js',
   '/api/opay/callback': './api/opay/callback.js',
   '/api/admin/dashboard': './api/admin/dashboard.js',
   '/api/admin/products': './api/admin/products.js',
@@ -181,6 +186,7 @@ async function handle(req, res) {
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') return sendJson(res, 405, { error: 'Method not allowed' });
   if (pathname === '/admin' || pathname === '/admin/' || pathname === '/admin.html') return sendText(res, 404, 'Not found');
+  if (pathname === '/seller' || pathname === '/seller/') { if (staticFile(res, path.join(ROOT, 'seller.html'))) return; return sendText(res, 404, 'Not found'); }
   if (isPrivateAdminPath(pathname)) {
     if (req.method !== 'GET' && req.method !== 'HEAD') return sendText(res, 405, 'Method not allowed');
     res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
