@@ -36,6 +36,7 @@ const API_ROUTES = {
   '/api/admin/reviews': './api/admin/reviews.js',
   '/api/opay/create': './api/opay/create.js',
   '/api/flutterwave/create': './api/flutterwave/create.js',
+  '/api/flutterwave/verify': './api/flutterwave/verify.js',
   '/api/opay/status': './api/opay/status.js',
   '/api/seller/apply': './api/seller/apply.js',
   '/api/seller/billing': './api/seller/billing.js',
