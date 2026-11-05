@@ -10,7 +10,7 @@ async function getProducts(ids) {
     return '"' + x + '"';
   }).join(',');
   const r = await supa(
-    '/rest/v1/products?id=in.(' + encodeURIComponent(q) + ')&active=eq.true&select=id,title,category,price,stock,seller_id',
+    '/rest/v1/products?id=in.(' + encodeURIComponent(q) + ')&active=eq.true&seller_id=is.null&select=id,title,category,price,stock,seller_id',
     {},
     true
   );

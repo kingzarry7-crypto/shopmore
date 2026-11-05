@@ -21,22 +21,7 @@ module.exports=async function(req,res) {
     const tx=await verifyTransaction(secret,data.id);
     if(String(tx.status).toLowerCase()!=='successful'||String(tx.currency).toUpperCase()!=='NGN'||String(tx.payment_type||'').toLowerCase()!=='card')return json(res,200,{ok:true,ignored:true});
     const ref=String(tx.tx_ref||data.tx_ref||'');
-    if(!ref)return json(res,200,{ok:true,ignored:true});
-
-    // Seller subscriptions are one-time monthly NGN 5,000 payments.
-    const invoiceR=await supa('/rest/v1/seller_subscription_invoices?tx_ref=eq.'+encodeURIComponent(ref)+'&select=seller_id,amount,status',{},true);
-    if(!invoiceR.ok)throw new Error('Could not locate seller subscription invoice');
-    const invoices=await invoiceR.json();
-    if(invoices.length){
-      const invoice=invoices[0];
-      if(Number(invoice.amount)!==5000||Number(tx.amount)!==5000)return json(res,200,{ok:true,ignored:true});
-      const applied=await supa('/rest/v1/rpc/apply_seller_subscription_payment',{
-        method:'POST',headers:{Prefer:'return=representation'},
-        body:JSON.stringify({p_seller_id:invoice.seller_id,p_transaction_id:Number(tx.id),p_tx_ref:ref,p_amount:Number(tx.amount),p_currency:tx.currency,p_paid_at:tx.created_at||new Date().toISOString()})
-      },true);
-      if(!applied.ok)throw new Error('Could not activate seller subscription: '+(await applied.text()).slice(0,200));
-      return json(res,200,{ok:true,type:'seller_subscription',result:await applied.json()});
-    }
+    if(!/^SMORD_/.test(ref))return json(res,200,{ok:true,ignored:true});
 
     // Customer card orders are only marked paid after Flutterwave's server-side verification.
     const orderR=await supa('/rest/v1/orders?flutterwave_tx_ref=eq.'+encodeURIComponent(ref)+'&payment_provider=eq.flutterwave&select=id,total,payment_status,status',{},true);

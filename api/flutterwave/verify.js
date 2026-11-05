@@ -12,19 +12,10 @@ module.exports=async function(req,res){
   const secret=process.env.FLW_SECRET_KEY||process.env.FLUTTERWAVE_SECRET_KEY;
   if(!secret)return json(res,503,{error:'Flutterwave is not configured'});
   const id=String(req.query.transaction_id||''),ref=String(req.query.tx_ref||'');
-  if(!/^\d+$/.test(id)||!/^SM(?:ORD|SELLER)_/.test(ref))throw new Error('Invalid payment verification reference');
+  if(!/^\d+$/.test(id)||!/^SMORD_/.test(ref))throw new Error('Invalid payment verification reference');
   const tx=await verifyTransaction(secret,id);
   if(String(tx.tx_ref||'')!==ref)throw new Error('Payment reference does not match');
   if(String(tx.status).toLowerCase()!=='successful'||String(tx.currency).toUpperCase()!=='NGN'||String(tx.payment_type||'').toLowerCase()!=='card')return json(res,200,{paid:false,status:tx.status||'pending'});
-  const invoiceR=await supa('/rest/v1/seller_subscription_invoices?tx_ref=eq.'+encodeURIComponent(ref)+'&seller_id=eq.'+encodeURIComponent(session.user.id)+'&select=seller_id,amount',{},true);
-  if(!invoiceR.ok)throw new Error('Could not verify seller subscription');
-  const invoices=await invoiceR.json();
-  if(invoices.length){
-   if(Number(invoices[0].amount)!==5000||Number(tx.amount)!==5000)throw new Error('Seller subscription amount does not match');
-   const applied=await supa('/rest/v1/rpc/apply_seller_subscription_payment',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({p_seller_id:session.user.id,p_transaction_id:Number(tx.id),p_tx_ref:ref,p_amount:Number(tx.amount),p_currency:tx.currency,p_paid_at:tx.created_at||new Date().toISOString()})},true);
-   if(!applied.ok)throw new Error('Could not activate seller subscription: '+(await applied.text()).slice(0,200));
-   return json(res,200,{paid:true,type:'seller_subscription',result:await applied.json()});
-  }
   const orderR=await supa('/rest/v1/orders?flutterwave_tx_ref=eq.'+encodeURIComponent(ref)+'&user_id=eq.'+encodeURIComponent(session.user.id)+'&payment_provider=eq.flutterwave&select=id,total,payment_status,status',{},true);
   if(!orderR.ok)throw new Error('Could not find your order');
   const order=(await orderR.json())[0];
