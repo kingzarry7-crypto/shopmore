@@ -65,7 +65,7 @@
  el('subscribe').onclick=async()=>{el('subscribe').disabled=true;el('billing-status').textContent='Connecting to Flutterwave…';try{const result=await api('/api/seller/billing',{});location.href=result.paymentLink}catch(e){el('billing-status').textContent=e.message;el('subscribe').disabled=false}};
  el('refresh').onclick=()=>loadDashboard().catch(e=>el('page-status').textContent=e.message);
  el('product-form').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,b=new FormData(form),body=Object.fromEntries(b.entries());body.price=Number(body.price);body.old_price=Number(body.old_price||0);body.stock=Number(body.stock||0);const button=form.querySelector('button[type=submit]');button.disabled=true;el('product-status').textContent='Saving product…';try{await api('/api/seller/products',body);form.reset();await loadDashboard();el('product-status').textContent='Product added successfully.'}catch(error){el('product-status').textContent=error.message}finally{button.disabled=false}};
- start().catch(e=>el('page-status').textContent=e.message);
+ start().then(()=>{if(new URLSearchParams(location.search).get('payment')==='return'){el('billing-status').textContent='Flutterwave returned you to ShopMore. We are waiting for the verified payment webhook; this can take a short moment.';setTimeout(()=>refresh().catch(e=>el('billing-status').textContent=e.message),5000)}}).catch(e=>el('page-status').textContent=e.message);
 })();
 </script>
 </body></html>
