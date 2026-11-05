@@ -20,7 +20,7 @@ module.exports = async function(req,res) {
     const origin = String(process.env.SITE_URL || 'https://shopmore.com').replace(/\/$/,'');
     const payload = {
       tx_ref:txRef,amount:5000,currency:'NGN',redirect_url:origin+'/seller.html?payment=return',
-      payment_plan:Number(planId),customer:{email:session.user.email,name:seller.business_name},
+      customer:{email:session.user.email,name:seller.business_name},
       customizations:{title:'ShopMore Seller Subscription',description:'Monthly seller subscription',logo:origin+'/assets/shop-more-mark.svg'},
       meta:{seller_id:session.user.id,purpose:'seller_subscription'}
     };
