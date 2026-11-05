@@ -134,3 +134,16 @@ test('checkout allows an empty optional coupon and submits orders with an async 
   assert.match(source, /async function placeOrder\(form\)/);
   assert.doesNotMatch(source, /(?<!async )function placeOrder\(form\)[\s\S]{0,500}await api\("\/api\/orders"/);
 });
+
+
+test('automatic promotion failures do not delete or block a valid checkout order', () => {
+  const source = read('api/orders.js');
+  const start = source.indexOf('// Automatic promotions are optional.');
+  const end = source.indexOf('\n    }\n\n    const ir', start);
+  assert.ok(start >= 0 && end > start, 'automatic promotion block should exist');
+  const block = source.slice(start, end);
+  assert.match(block, /if \(!promotionResponse\.ok\)/);
+  assert.match(block, /continuing checkout/);
+  assert.match(block, /catch \(promotionError\)/);
+  assert.doesNotMatch(block, /deleteOrder\(order\.id\)/);
+});
