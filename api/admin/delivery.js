@@ -1,4 +1,5 @@
 const { json, requireAdmin, supa } = require('../_supabase');
+const { notifyOrderUpdate } = require('../_order-notifications');
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const DELIVERY_STATES = [
@@ -60,7 +61,7 @@ module.exports = async function (req, res) {
 
     const lookup = await supa(
       '/rest/v1/orders?id=eq.' + encodeURIComponent(orderId) +
-      '&select=id,payment_method,payment_provider,payment_status,delivery_status',
+      '&select=id,user_id,tracking_code,payment_method,payment_provider,payment_status,delivery_status',
       {},
       true
     );
@@ -92,7 +93,37 @@ module.exports = async function (req, res) {
       })
     }, true);
     if (!response.ok) throw new Error((await response.text()).slice(0, 300) || 'Delivery update failed');
-    return json(res, 200, { result: await response.json() });
+    const result = await response.json();
+    if (result && result.changed !== false) {
+      const labels = {
+        packing: 'being prepared',
+        packed: 'packed and ready',
+        dispatched: 'dispatched',
+        in_transit: 'in transit',
+        delivered: 'delivered',
+        failed_delivery: 'delivery attempt unsuccessful',
+        return_requested: 'return requested',
+        returned: 'returned'
+      };
+      const reference = order.tracking_code || order.id.slice(0, 8).toUpperCase();
+      const details = [
+        'Your ShopMore order ' + reference + ' is now ' + (labels[deliveryStatus] || deliveryStatus.replace(/_/g, ' ')) + '.',
+        courier ? 'Courier: ' + courier + '.' : '',
+        trackingReference ? 'Tracking reference: ' + trackingReference + '.' : '',
+        deliveryNote,
+        failureReason ? 'Delivery note: ' + failureReason : '',
+        returnReason ? 'Return note: ' + returnReason : ''
+      ].filter(Boolean).join(' ');
+      await notifyOrderUpdate({
+        userId: order.user_id,
+        adminId: admin.user.id,
+        orderId,
+        title: 'Order delivery update',
+        body: details,
+        eventKey: deliveryStatus + '-' + (result.changed_at || Date.now())
+      });
+    }
+    return json(res, 200, { result });
   } catch (error) {
     return json(res, 400, { error: error.message || 'Delivery update failed' });
   }

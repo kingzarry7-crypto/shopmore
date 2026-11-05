@@ -7,8 +7,12 @@ const originalLoad = Module._load;
 let order;
 let rpcCall;
 let rpcPath;
+let orderNotification;
 
 Module._load = function (request, parent, isMain) {
+  if (request === '../_order-notifications' && parent && parent.filename === routePath) {
+    return { async notifyOrderUpdate(payload) { orderNotification = payload; } };
+  }
   if (request === '../_supabase' && parent && parent.filename === routePath) {
     return {
       json(res, status, payload) { res.statusCode = status; res.payload = payload; return payload; },
@@ -30,6 +34,8 @@ Module._load = originalLoad;
 async function update(body, method = 'PATCH', overrides = {}) {
   order = {
     id: '22222222-2222-4222-8222-222222222222',
+    user_id: '33333333-3333-4333-8333-333333333333',
+    tracking_code: 'SM-TRACK-123',
     payment_method: 'cod',
     payment_provider: null,
     payment_status: 'pending',
@@ -38,10 +44,11 @@ async function update(body, method = 'PATCH', overrides = {}) {
   };
   rpcCall = null;
   rpcPath = null;
+  orderNotification = null;
   const req = { method, body: { orderId: order.id, ...body } };
   const res = { status(code) { this.statusCode = code; return this; }, json(payload) { this.payload = payload; return payload; } };
   await handler(req, res);
-  return { statusCode: res.statusCode, payload: res.payload, rpcPath, rpc: rpcCall };
+  return { statusCode: res.statusCode, payload: res.payload, rpcPath, rpc: rpcCall, orderNotification };
 }
 
 test('delivery endpoint rejects unsupported methods and invalid states', async () => {
@@ -97,4 +104,8 @@ test('valid delivery updates call the atomic history RPC with the authenticated 
     p_changed_by: '11111111-1111-4111-8111-111111111111',
     p_changed_by_email: 'kingzarry7@gmail.com'
   });
+  assert.equal(result.orderNotification.userId, order.user_id);
+  assert.equal(result.orderNotification.title, 'Order delivery update');
+  assert.match(result.orderNotification.body, /SM-TRACK-123 is now dispatched/);
+  assert.match(result.orderNotification.body, /TRK-1001/);
 });

@@ -8,8 +8,12 @@ let currentOrder;
 let capturedPatch;
 let capturedRpc;
 let capturedRpcPath;
+let orderNotification;
 
 Module._load = function (request, parent, isMain) {
+  if (request === '../_order-notifications' && parent && parent.filename === ordersModulePath) {
+    return { async notifyOrderUpdate(payload) { orderNotification = payload; } };
+  }
   if (request === '../_supabase' && parent && parent.filename === ordersModulePath) {
     return {
       json(res, status, payload) {
@@ -44,6 +48,8 @@ Module._load = originalLoad;
 async function updateOrder(paymentMethod, status, paymentStatus = 'pending') {
   currentOrder = {
     id: 'order-1',
+    user_id: '33333333-3333-4333-8333-333333333333',
+    tracking_code: 'SM-ORDER-1',
     status: 'pending',
     payment_status: paymentStatus,
     payment_method: 'opay',
@@ -54,13 +60,14 @@ async function updateOrder(paymentMethod, status, paymentStatus = 'pending') {
   capturedPatch = null;
   capturedRpc = null;
   capturedRpcPath = null;
+  orderNotification = null;
   const req = { method: 'PATCH', body: { id: 'order-1', status } };
   const res = {
     status(code) { this.statusCode = code; return this; },
     json(payload) { this.payload = payload; return payload; }
   };
   await handler(req, res);
-  return { statusCode: res.statusCode, payload: res.payload, patch: capturedPatch, rpc: capturedRpc, rpcPath: capturedRpcPath };
+  return { statusCode: res.statusCode, payload: res.payload, patch: capturedPatch, rpc: capturedRpc, rpcPath: capturedRpcPath, orderNotification };
 }
 
 test('unpaid OPay manual transfer cannot enter processing', async () => {
@@ -91,4 +98,7 @@ test('fulfilment changes use an atomic history RPC with the authenticated admin 
     p_changed_by: '11111111-1111-4111-8111-111111111111',
     p_changed_by_email: 'kingzarry7@gmail.com'
   });
+  assert.equal(result.orderNotification.userId, currentOrder.user_id);
+  assert.equal(result.orderNotification.title, 'Order status update');
+  assert.match(result.orderNotification.body, /SM-ORDER-1 is now being processed/);
 });
