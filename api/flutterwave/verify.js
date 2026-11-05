@@ -15,7 +15,7 @@ module.exports=async function(req,res){
   if(!/^\d+$/.test(id)||!/^SM(?:ORD|SELLER)_/.test(ref))throw new Error('Invalid payment verification reference');
   const tx=await verifyTransaction(secret,id);
   if(String(tx.tx_ref||'')!==ref)throw new Error('Payment reference does not match');
-  if(String(tx.status).toLowerCase()!=='successful'||String(tx.currency).toUpperCase()!=='NGN')return json(res,200,{paid:false,status:tx.status||'pending'});
+  if(String(tx.status).toLowerCase()!=='successful'||String(tx.currency).toUpperCase()!=='NGN'||String(tx.payment_type||'').toLowerCase()!=='card')return json(res,200,{paid:false,status:tx.status||'pending'});
   const invoiceR=await supa('/rest/v1/seller_subscription_invoices?tx_ref=eq.'+encodeURIComponent(ref)+'&seller_id=eq.'+encodeURIComponent(session.user.id)+'&select=seller_id,amount',{},true);
   if(!invoiceR.ok)throw new Error('Could not verify seller subscription');
   const invoices=await invoiceR.json();
