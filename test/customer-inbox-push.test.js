@@ -4,13 +4,23 @@ const fs = require('node:fs');
 const path = require('node:path');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
-test('customer inbox enhancement presents message previews and opens a selected message', () => {
+test('customer inbox is rendered by the account page as clickable preview rows with expandable message details', () => {
+  const html = read('index.html');
+  const account = html.slice(html.indexOf('function account()'), html.indexOf('function openSettingsPanel('));
+  assert.match(account, /class="shopmore-inbox"/);
+  assert.match(account, /class="inbox-message-open"/);
+  assert.match(account, /data-inbox-open=/);
+  assert.match(account, /inbox-message-detail/);
+  assert.match(account, /inbox-unread-count/);
+  assert.match(account, /data-enable-push/);
+  assert.match(account, /document\.querySelectorAll\("\[data-inbox-open\]"\)/);
+  assert.match(html, /shopmore-inbox-design/);
+});
+
+test('inbox enhancement script does not replace account markup after rendering', () => {
   const inbox = read('assets/inbox.js');
-  assert.match(inbox, /class="inbox-row"/);
-  assert.match(inbox, /data-inbox-open/);
-  assert.match(inbox, /inbox-detail/);
-  assert.match(inbox, /api\('\/api\/messages'/);
-  assert.match(inbox, /inbox-unread-dot/);
+  assert.match(inbox, /window\.shopMoreEnablePush = enablePush/);
+  assert.doesNotMatch(inbox, /new MutationObserver\(scan\)/);
 });
 
 test('push notifications require permission and a server-configured VAPID key', () => {
