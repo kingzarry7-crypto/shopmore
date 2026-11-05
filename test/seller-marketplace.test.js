@@ -52,7 +52,8 @@ test('seller portal is included in Cloudflare static output and does not expose 
   assert.match(build, /'seller\.html'/);
   assert.match(page, /api\/seller\/billing/);
   assert.doesNotMatch(page, /FLW_SECRET_KEY|SUPABASE_SERVICE_ROLE_KEY|FLUTTERWAVE_SECRET_KEY/);
-  const inlineScripts = Array.from(page.matchAll(/<script>([\s\\S]*?)<\/script>/g));
-  assert.ok(inlineScripts.length > 0, 'seller portal should contain its application script');
-  for (const script of inlineScripts) new vm.Script(script[1]);
+  const scriptStart = page.indexOf('<script>', page.indexOf('</head>'));
+  const scriptEnd = page.indexOf('</script>', scriptStart);
+  assert.ok(scriptStart >= 0 && scriptEnd > scriptStart, 'seller portal should contain its application script');
+  new vm.Script(page.slice(scriptStart + 8, scriptEnd));
 });
