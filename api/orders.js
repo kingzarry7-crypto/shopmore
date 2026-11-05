@@ -123,9 +123,9 @@ module.exports = async function (req, res) {
     const storeSettings = await loadStoreSettings(supa);
     const paymentMethod = String(body.paymentMethod || 'opay').toLowerCase();
     const paymentProvider = String(body.paymentProvider || 'opay').toLowerCase();
-    if (paymentMethod !== 'opay') throw new Error('Unsupported payment method. Please choose an available electronic transfer option.');
-    if (!['opay', 'palmpay'].includes(paymentProvider)) throw new Error('Unsupported payment provider');
-    if (!isPaymentMethodConfigured(storeSettings, paymentProvider)) {
+    if (!['opay','palmpay','flutterwave'].includes(paymentProvider)) throw new Error('Unsupported payment provider');
+    if (paymentProvider === 'flutterwave') { if (paymentMethod !== 'flutterwave') throw new Error('Invalid card payment selection'); }
+    else if (paymentMethod !== 'opay' || !isPaymentMethodConfigured(storeSettings, paymentProvider)) {
       const providerName = paymentProvider === 'palmpay' ? 'PalmPay' : 'OPay';
       throw new Error(providerName + ' transfer is not configured. Please contact Shop More support.');
     }
@@ -151,7 +151,7 @@ module.exports = async function (req, res) {
     const payload = {
       user_id: session.user.id,
       status: 'pending',
-      payment_method: paymentMethod,
+      payment_method: paymentProvider === 'flutterwave' ? 'flutterwave' : 'opay',
       payment_status: 'pending',
       payment_provider: paymentProvider,
       payment_expires_at: paymentExpiresAt,
