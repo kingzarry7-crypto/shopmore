@@ -524,7 +524,7 @@ document.addEventListener("submit",function(e){
 });
 
 window.addEventListener("hashchange",function(){closeModal();render()});
-Promise.all([config(),loadProducts()]).then(function(){render(false)});
+Promise.all([config(),loadProducts()]).then(function(){render(false);var params=new URLSearchParams(location.search);if(params.get('payment')==='return'&&params.get('transaction_id')&&params.get('tx_ref')){api('/api/flutterwave/verify?transaction_id='+encodeURIComponent(params.get('transaction_id'))+'&tx_ref='+encodeURIComponent(params.get('tx_ref')),undefined,'GET').then(function(result){if(result.paid){if(result.type==='customer_order'){cart=[];save();location.hash='#/orders'}toast('Flutterwave payment confirmed ✓')}else toast('Payment is still processing. Check My orders shortly')}).catch(function(error){toast(error.message||'Payment verification failed')})}});
 </script>
 <script src="/storefront-settings.js"></script>
 <style>
