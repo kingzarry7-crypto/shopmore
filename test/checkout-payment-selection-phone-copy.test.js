@@ -19,8 +19,8 @@ test('PalmPay selection is submitted as PalmPay, not silently downgraded to OPay
   const end = html.indexOf('\nfunction ', start + 10);
   assert.ok(start >= 0 && end > start, 'place order handler should exist');
   const placeOrder = html.slice(start, end);
-  assert.match(placeOrder, /paymentProvider:provider\s*===\s*"palmpay"\s*\?\s*"palmpay"\s*:\s*"opay"/);
-  assert.match(placeOrder, /paymentMethod:provider\s*===\s*"cod"\s*\?\s*"cod"\s*:\s*"opay"/);
+  assert.match(placeOrder, /paymentProvider:provider==="flutterwave"\?"flutterwave":provider==="palmpay"\?"palmpay":"opay"/);
+  assert.match(placeOrder, /paymentMethod:provider==="flutterwave"\?"flutterwave":"opay"/);
 });
 
 test('phone signup has no sample number or explanatory sample-number note', () => {
