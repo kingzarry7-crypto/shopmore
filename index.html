@@ -6,8 +6,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f2e1f">
 <link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/assets/shop-more-icon-192.png" type="image/png" sizes="192x192">
 <link rel="icon" href="/assets/shop-more-mark.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/assets/shop-more-mark.svg">
+<link rel="apple-touch-icon" href="/assets/shop-more-icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ShopMore">
 <meta name="description" content="Shop More — Browse products, see clear prices and checkout with available payment options.">
@@ -690,18 +691,51 @@ body.lux-menu-open{overflow:hidden}
   if(!button)return;
   var installPrompt=null;
   var standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
-  if(standalone)return;
-  var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
-  function show(){button.hidden=false}
-  window.addEventListener("beforeinstallprompt",function(event){event.preventDefault();installPrompt=event;button.textContent="＋ Install ShopMore";show()});
-  window.addEventListener("appinstalled",function(){installPrompt=null;button.hidden=true});
-  if(isIOS){button.textContent="＋ Add ShopMore to Home Screen";show()}
-  button.addEventListener("click",async function(){
-    if(installPrompt){var promptEvent=installPrompt;installPrompt=null;button.disabled=true;try{await promptEvent.prompt();var choice=await promptEvent.userChoice;if(choice&&choice.outcome==="accepted")button.hidden=true;else button.disabled=false}catch(_){button.disabled=false}return}
-    if(isIOS){alert("To install ShopMore: tap the Share button in Safari, then choose ‘Add to Home Screen’, and tap Add.");return}
-    toast("To install ShopMore, open your browser menu and choose Install app or Add to Home screen.");
+  if(standalone){button.hidden=true;return}
+  var agent=navigator.userAgent||"";
+  var isIOS=/iphone|ipad|ipod/i.test(agent)&&!window.MSStream;
+  var isAndroid=/android/i.test(agent);
+  var isSafariIOS=isIOS&&/safari/i.test(agent)&&!/crios|fxios|edgios/i.test(agent);
+  button.style.cssText="position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:99999;min-height:48px;padding:0 18px;border:1px solid #d4af6a;border-radius:999px;background:#171719;color:#f2efe8;font:800 14px system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.28);";
+  function show(label){button.textContent=label||"＋ Install ShopMore";button.hidden=false}
+  window.addEventListener("beforeinstallprompt",function(event){
+    event.preventDefault();
+    installPrompt=event;
+    show("＋ Install ShopMore");
   });
-  if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/service-worker.js").catch(function(error){console.warn("ShopMore offline support could not start:",error)})})}
+  window.addEventListener("appinstalled",function(){installPrompt=null;button.hidden=true});
+  if(isIOS)show("＋ Add ShopMore to Home Screen");
+  else if(isAndroid)show("＋ Install ShopMore");
+  button.addEventListener("click",async function(){
+    if(installPrompt){
+      var promptEvent=installPrompt;
+      button.disabled=true;
+      try{
+        await promptEvent.prompt();
+        var choice=await promptEvent.userChoice;
+        installPrompt=null;
+        if(choice&&choice.outcome==="accepted")button.hidden=true;
+        else button.disabled=false;
+      }catch(_){button.disabled=false}
+      return;
+    }
+    if(isIOS){
+      alert("Add ShopMore to your Home Screen:\n1. Open this page in Safari.\n2. Tap the Share button.\n3. Choose ‘Add to Home Screen’.\n4. Tap Add.");
+      return;
+    }
+    if(isAndroid){
+      alert("Install ShopMore on Android:\n1. Open this page in Chrome.\n2. Tap the ⋮ menu.\n3. Choose ‘Install app’ or ‘Add to Home screen’.\n4. Confirm Install or Add.");
+      return;
+    }
+    alert("Open ShopMore in Chrome or another supported browser, then choose ‘Install app’ or ‘Add to Home screen’ from the browser menu.");
+  });
+  if("serviceWorker" in navigator){
+    window.addEventListener("load",function(){
+      navigator.serviceWorker.register("/service-worker.js",{updateViaCache:"none"}).catch(function(error){
+        console.warn("ShopMore offline support could not start:",error);
+      });
+    });
+  }
 })();
 </script><script src="/assets/promotion-countdown.js" defer></script><script src="/assets/promotions-showcase.js?v=20261105-product-offers" defer></script>
 <style id="cart-line-layout">
