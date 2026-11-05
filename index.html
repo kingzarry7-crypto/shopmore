@@ -728,5 +728,37 @@ body.lux-menu-open{overflow:hidden}
 @media(max-width:390px){.cart-lines{padding:6px 11px}.cart-line{grid-template-columns:62px minmax(0,1fr) auto;gap:9px}.cart-line-image{width:62px;height:70px}.cart-line-side{gap:7px}.cart-line-quantity button{width:26px;height:28px}.cart-line-quantity span{min-width:22px;font-size:11px}.cart-line-total{font-size:11px}}
 </style>
 <style>.shopmore-seller-entry{position:fixed;right:14px;bottom:calc(108px + env(safe-area-inset-bottom));z-index:95;display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border:1px solid #d4af6a;border-radius:999px;background:#171719;color:#d4af6a;font-size:12px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.25)}@media(max-width:759px){body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}}@media(min-width:760px){.shopmore-seller-entry{bottom:18px}}</style><a class="shopmore-seller-entry" href="/seller.html">Sell on ShopMore</a>
+<style id="shopmore-account-brand-colours">
+
+/* Account page: keep navigation surfaces consistent with ShopMore's black-and-gold theme */
+.account-page .account-sidebar{
+  background:#1a1a1d!important;
+  border:1px solid #2e2e33!important;
+  box-shadow:0 12px 30px rgba(0,0,0,.18);
+}
+.account-page .account-nav{
+  background:transparent!important;
+  color:#c8c4bb!important;
+  border:1px solid transparent!important;
+  border-radius:10px;
+  transition:background .18s ease,border-color .18s ease,color .18s ease;
+}
+.account-page .account-nav:hover,
+.account-page .account-nav:focus-visible{
+  background:#26262a!important;
+  border-color:#4a4030!important;
+  color:#d4af6a!important;
+  outline-offset:2px;
+}
+.account-page .account-nav.active,
+.account-page .account-nav[aria-current="page"]{
+  background:rgba(212,175,106,.16)!important;
+  border-color:rgba(212,175,106,.38)!important;
+  color:#d4af6a!important;
+}
+.account-page .account-nav:focus-visible{
+  outline:2px solid #d4af6a;
+}
+</style>
 </body>
 </html>
