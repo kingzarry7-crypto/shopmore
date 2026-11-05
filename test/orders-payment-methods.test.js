@@ -96,10 +96,11 @@ test('configured PalmPay transfer continues through the existing order creation 
   assert.equal(result.orderCreated, true);
 });
 
-test('Cash on Delivery remains available without a configured transfer account', async () => {
+test('Cash on Delivery is rejected before creating an order', async () => {
   const result = await place('opay', '', 'cod');
-  assert.equal(result.statusCode, 201);
-  assert.equal(result.orderCreated, true);
+  assert.equal(result.statusCode, 400);
+  assert.match(result.payload.error, /unsupported payment method/i);
+  assert.equal(result.orderCreated, false);
 });
 
 test('unsupported card payment is rejected before creating an order', async () => {

@@ -108,11 +108,11 @@ module.exports = async function (req, res) {
     const storeSettings = await loadStoreSettings(supa);
     const paymentMethod = String(body.paymentMethod || 'opay').toLowerCase();
     const paymentProvider = String(body.paymentProvider || 'opay').toLowerCase();
-    if (!['cod', 'opay'].includes(paymentMethod)) throw new Error('Unsupported payment method');
+    if (paymentMethod !== 'opay') throw new Error('Unsupported payment method. Please choose an available electronic transfer option.');
     if (!['opay', 'palmpay'].includes(paymentProvider)) throw new Error('Unsupported payment provider');
-    if (paymentMethod !== 'cod' && !isPaymentMethodConfigured(storeSettings, paymentProvider)) {
+    if (!isPaymentMethodConfigured(storeSettings, paymentProvider)) {
       const providerName = paymentProvider === 'palmpay' ? 'PalmPay' : 'OPay';
-      throw new Error(providerName + ' transfer is not configured. Please choose Cash on Delivery or contact Shop More support.');
+      throw new Error(providerName + ' transfer is not configured. Please contact Shop More support.');
     }
     const shipping = subtotal >= Number(storeSettings.free_shipping_from) ? 0 : Number(storeSettings.shipping_fee);
     const total = subtotal + shipping;
@@ -132,13 +132,13 @@ module.exports = async function (req, res) {
       throw new Error('Sorry, we do not deliver to this city and state yet. Please contact support for assistance.');
     }
 
-    const paymentExpiresAt = paymentMethod === 'cod' ? null : new Date(Date.now() + 20 * 60 * 1000).toISOString();
+    const paymentExpiresAt = new Date(Date.now() + 20 * 60 * 1000).toISOString();
     const payload = {
       user_id: session.user.id,
       status: 'pending',
       payment_method: paymentMethod,
       payment_status: 'pending',
-      payment_provider: paymentMethod === 'cod' ? null : paymentProvider,
+      payment_provider: paymentProvider,
       payment_expires_at: paymentExpiresAt,
       first_name: String(c.firstName).slice(0, 80),
       last_name: String(c.lastName).slice(0, 80),
