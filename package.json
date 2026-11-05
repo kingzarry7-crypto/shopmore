@@ -11,6 +11,9 @@
     "build:cloudflare": "node scripts/build-cloudflare.js",
     "deploy:cloudflare": "npm run build:cloudflare && npx wrangler@4.148.0 deploy"
   },
+  "dependencies": {
+    "web-push": "^3.6.7"
+  },
   "engines": {
     "node": ">=20"
   }
