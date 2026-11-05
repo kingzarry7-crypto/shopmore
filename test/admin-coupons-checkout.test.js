@@ -43,7 +43,7 @@ test('checkout UI accepts a coupon and sends it without trusting a browser-calcu
   const html = read('index.html');
   assert.match(html, /name="couponCode"/);
   assert.match(html, /couponCode:/);
-  assert.match(html, /discount is calculated securely|discount will be calculated securely/i);
+  assert.match(html, /discount is calculated securely|discount will be calculated securely|Final price, delivery and any discount are confirmed by the store/i);
 });
 
 test('admin dashboard includes a dedicated coupon management tab', () => {

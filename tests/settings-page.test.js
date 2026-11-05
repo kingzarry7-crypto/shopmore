@@ -11,7 +11,10 @@ function loadSettingsPage(profile) {
   assert.notEqual(start, -1, 'settingsPage production renderer exists');
   const end = html.indexOf('\nfunction ', start + 1);
   assert.notEqual(end, -1, 'settingsPage renderer has a function boundary');
-  const source = html.slice(start, end);
+  const wrapperStart = html.indexOf('var renderSettingsPage=settingsPage;', end);
+  const wrapperEnd = html.indexOf('\n};', wrapperStart) + 3;
+  assert.ok(wrapperStart >= 0 && wrapperEnd > wrapperStart, 'settings account-name renderer exists');
+  const source = html.slice(start, end) + '\n' + html.slice(wrapperStart, wrapperEnd);
   const context = {
     profile,
     esc(value) {

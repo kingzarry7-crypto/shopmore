@@ -112,14 +112,15 @@ test('coupon checkout skips automatic promotion RPC so discounts cannot stack', 
   assert.equal(res.payload.order.discount_amount, 2000);
 });
 
-test('promotion RPC failure deletes the pending order and stops checkout', async () => {
+test('promotion RPC failure leaves the valid order undiscounted and continues checkout', async () => {
   reset();
   rpcFailure = true;
   const res = await checkout();
-  assert.equal(res.statusCode, 400);
-  assert.match(res.payload.error, /isolated promotion simulation failure/);
-  assert.ok(calls.some(call => call.path.startsWith('/rest/v1/orders?id=') && call.options.method === 'DELETE'));
-  assert.equal(calls.some(call => call.path === '/rest/v1/order_items'), false);
+  assert.equal(res.statusCode, 201);
+  assert.equal(res.payload.order.total, 21500);
+  assert.equal(res.payload.order.promotion_discount_amount, undefined);
+  assert.equal(calls.some(call => call.path.startsWith('/rest/v1/orders?id=') && call.options.method === 'DELETE'), false);
+  assert.equal(calls.some(call => call.path === '/rest/v1/order_items'), true);
 });
 
 test('database function gates active dates, global and per-user limits, and all/category/product scopes', () => {

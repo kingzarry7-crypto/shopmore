@@ -22,8 +22,10 @@ test('checkout uses trusted catalog category and never accepts a browser-calcula
  assert.match(orders,/rpc\/apply_automatic_promotion/);
  assert.match(orders,/p_cart_items/);
  assert.match(orders,/line_total: line\.price \* line\.quantity/);
- assert.match(orders,/else\s*\{\s*const promotionResponse/);
- assert.match(orders,/await deleteOrder\(order\.id\)/);
+ assert.match(orders,/else\s*\{\s*\/\/ Automatic promotions are optional\.[\s\S]*const promotionResponse/);
+ assert.match(orders,/Automatic promotions are optional/);
+ assert.match(orders,/continuing checkout/);
+ assert.match(orders,/catch \(promotionError\)/);
  assert.doesNotMatch(orders,/body\.promotionDiscountAmount/);
 });
 test('owner promotion manager validates campaign scope and date windows',()=>{
