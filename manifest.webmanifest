@@ -13,7 +13,7 @@
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "/assets/shop-more-mark.svg?v=20261105-silver-sm",
+      "src": "/assets/shop-more-mark.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
