@@ -13,7 +13,7 @@ test('customer inbox is rendered by the account page as clickable preview rows w
   assert.match(account, /inbox-message-detail/);
   assert.match(account, /inbox-unread-count/);
   assert.match(account, /data-enable-push/);
-  assert.match(html, /document\\.querySelectorAll\\("\\[data-inbox-open\\]"\\)/);
+  assert.ok(html.includes('document.querySelectorAll("[data-inbox-open]")'));
   assert.match(html, /shopmore-inbox-design/);
 });
 
