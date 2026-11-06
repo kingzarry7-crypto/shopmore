@@ -84,3 +84,20 @@
 @media(prefers-reduced-motion:reduce){
  .shopmore-promo-discount.is-percentage,.product-promotion-value.is-percentage,.product-promotion-row{animation:none!important;transform:none!important;translate:none!important}
 }
+
+/* Mobile promotion bar: keep the full countdown visible and remove the harsh divider */
+.promo.has-promotion{background:linear-gradient(105deg,#d4af6a 0%,#e3c17e 52%,#d4af6a 100%)!important;color:#171411!important}
+.promo.has-promotion .promo-inner{gap:10px;align-items:center}
+.promo.has-promotion .promo-marquee{min-width:0;flex:1 1 0}
+.promo.has-promotion .promo-marquee-track{gap:30px}
+.promo.has-promotion .promo-countdown{flex:0 0 auto;border:0!important;padding:7px 10px!important;border-radius:999px;background:#171719;color:#f3d99f;gap:6px;box-shadow:0 2px 8px rgba(0,0,0,.16)}
+.promo.has-promotion .promo-countdown-label{color:#d4af6a;opacity:1;font-size:8px;font-weight:900;letter-spacing:.08em}
+.promo.has-promotion .promo-countdown strong{color:#fff;font-size:11px;letter-spacing:.02em}
+@media(max-width:560px){
+ .promo.has-promotion .promo-inner{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 8px;padding:7px 10px 8px;min-height:0}
+ .promo.has-promotion .promo-marquee{display:block;flex:1 1 100%;width:100%;min-width:0}
+ .promo.has-promotion .promo-marquee-track{gap:24px;animation-duration:24s}
+ .promo.has-promotion .promo-countdown{flex:0 0 auto;justify-content:center;min-height:25px;padding:4px 10px!important}
+ .promo.has-promotion .promo-countdown strong{font-size:11px}
+ .promo.has-promotion .promo-countdown-label{font-size:8px}
+}
