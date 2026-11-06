@@ -1,0 +1,52 @@
+version: 2.1
+
+jobs:
+  validate:
+    docker:
+      - image: cimg/node:22.11
+    working_directory: ~/project
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - node-deps-v1-{{ checksum "package-lock.json" }}
+            - node-deps-v1-
+      - run:
+          name: Install dependencies
+          command: |
+            if [ -f package-lock.json ]; then
+              npm ci
+            else
+              npm install
+            fi
+      - save_cache:
+          key: node-deps-v1-{{ checksum "package-lock.json" }}
+          paths:
+            - ~/.npm
+      - run:
+          name: Check server and worker JavaScript syntax
+          command: |
+            set -e
+            npm run check
+            find api -name '*.js' -print0 | xargs -0 -n1 node --check
+      - run:
+          name: Check inline storefront and admin scripts
+          command: |
+            set -e
+            tmpdir="$(mktemp -d)"
+            trap 'rm -rf "$tmpdir"' EXIT
+            awk 'index($0,"<script>"){inside=1;next} index($0,"</script>"){inside=0} inside' index.html > "$tmpdir/index.js"
+            awk 'index($0,"<script>"){inside=1;next} index($0,"</script>"){inside=0} inside' admin.html > "$tmpdir/admin.js"
+            node --check "$tmpdir/index.js"
+            node --check "$tmpdir/admin.js"
+      - run:
+          name: Run all automated tests
+          command: npm test
+      - run:
+          name: Run mobile responsive regression tests explicitly
+          command: node --test test/account-mobile-layout.test.js test/responsive-layout.test.js
+
+workflows:
+  shopmore-validation:
+    jobs:
+      - validate
