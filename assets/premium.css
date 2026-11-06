@@ -656,3 +656,9 @@ body, #app { width:100%; min-width:0; max-width:100%; }
   #app .checkout-item-price { grid-column:2; text-align:left; }
   #app .lux-mobile-nav { gap:0; }
 }
+
+
+/* Checkout mobile scroll stability: prevent late layout anchoring from moving the form. */
+html:has(.checkout-page),body:has(.checkout-page){scroll-behavior:auto!important;overflow-anchor:none!important}
+.checkout-page,.checkout-layout,.checkout-card,.checkout-summary-card{overflow-anchor:none}
+@media(max-width:767px){html:has(.checkout-page){scroll-padding-top:0!important}.checkout-page{scroll-margin-top:0!important}}
