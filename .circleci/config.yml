@@ -39,6 +39,8 @@ jobs:
             awk 'index($0,"<script>"){inside=1;next} index($0,"</script>"){inside=0} inside' admin.html > "$tmpdir/admin.js"
             node --check "$tmpdir/index.js"
             node --check "$tmpdir/admin.js"
+            node --check assets/promotion-popup.js
+            node --check admin-store-settings.js
       - run:
           name: Run all automated tests
           command: npm test
