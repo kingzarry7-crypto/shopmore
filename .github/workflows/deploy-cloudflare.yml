@@ -1,8 +1,6 @@
 name: Deploy Shop More to Cloudflare
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -14,13 +12,14 @@ concurrency:
 
 jobs:
   deploy:
-    name: Build and deploy production Worker
+    name: Manual fallback deployment (CircleCI is primary)
     environment: Preview
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout main
         uses: actions/checkout@v6
+        with:
+          ref: main
 
       - name: Set up Node.js
         uses: actions/setup-node@v6
