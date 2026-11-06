@@ -587,3 +587,77 @@ footer{background:#0b0b0e!important}
   .account-page .account-section-head h2 { font-size:16px !important; }
   .lux-mobile-nav { gap:0 !important; padding-left:4px !important; padding-right:4px !important; }
 }
+
+
+/* Site-wide responsive hardening for storefront routes (home, shop, product,
+   cart, checkout, orders, tracking, account, settings and information pages). */
+html { max-width:100%; }
+body, #app { width:100%; min-width:0; max-width:100%; }
+#app, #app * { box-sizing:border-box; }
+#app img, #app video, #app canvas, #app iframe { max-width:100%; }
+#app img { height:auto; }
+#app input, #app select, #app textarea, #app button { max-width:100%; }
+#app :where(h1,h2,h3,h4,p,a,button,label,small,strong,span) { overflow-wrap:anywhere; }
+#app :where(.container,.page,.page-head,.section,.section-head,.panel,.layout,
+  .detail,.detail-gallery,.detail-buybox,.cart-page,.cart-layout,.cart-lines,
+  .cart-summary,.checkout-page,.checkout-layout,.checkout-main,.checkout-summary,
+  .orders-page,.account-page,.account-dashboard,.account-content,.account-panel,
+  .settings-page,.info-page,.contact-layout,.contact-card,.track-order-page,
+  #track-form,#track-result) { min-width:0; max-width:100%; }
+#app :where(.products,.category-grid,.trust,.why-grid,.footer-grid,.checkout-fields,
+  .checkout-layout,.cart-layout,.account-dashboard,.account-content,.settings-shortcuts) {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));
+}
+#app :where(.toolbar,.filters,.section-head,.cart-heading,.checkout-heading,
+  .settings-top,.account-section-head,.account-order-row,.saved-address-top) {
+  min-width:0; flex-wrap:wrap;
+}
+#app :where(.toolbar > *, .filters > *, .section-head > *, .cart-heading > *,
+  .checkout-heading > *, .settings-top > *, .account-section-head > *) {
+  min-width:0; max-width:100%;
+}
+#app :where(.field,.field input,.field select,.field textarea,.checkout-fields .field,
+  .checkout-fields .field input,.checkout-fields .field select) { min-width:0; }
+#app :where(.cart-line,.cart-line-main,.cart-line-side,.checkout-order-item,
+  .checkout-item-info,.checkout-payment-copy,.account-order-row,.saved-address,
+  .inbox-message,.order-card,.order-item) { min-width:0; max-width:100%; }
+#app :where(.cart-line-main h3,.checkout-item-info strong,.account-order-row *,
+  .saved-address,.inbox-message,.order-card *,#track-result *) {
+  overflow-wrap:anywhere; word-break:normal;
+}
+@media(max-width:767px) {
+  html,body { width:100%; max-width:100%; }
+  #app { width:100%; max-width:100%; padding-bottom:env(safe-area-inset-bottom); }
+  #app .container { width:calc(100% - 24px); max-width:100%; }
+  #app .page { padding-top:18px; padding-bottom:28px; }
+  #app .layout,.checkout-layout,.cart-layout,.account-dashboard,.account-content {
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+  #app .summary,.checkout-summary,.detail-buybox { position:static !important; }
+  #app .checkout-card,#app .checkout-summary-card { min-width:0; }
+  #app .checkout-heading { display:block; }
+  #app .checkout-secure-note { white-space:normal; }
+  #app .cart-line { grid-template-columns:64px minmax(0,1fr) !important; }
+  #app .cart-line-side { grid-column:2; width:100%; flex-wrap:wrap; justify-content:space-between; }
+  #app .cart-line-image { width:64px; height:70px; }
+  #app .checkout-order-item { grid-template-columns:48px minmax(0,1fr) auto; }
+  #app .checkout-item-price { white-space:normal; text-align:right; overflow-wrap:anywhere; }
+  #app .lux-mobile-nav {
+    left:0; right:0; bottom:0; width:100%; max-width:100vw;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    padding-left:max(6px,env(safe-area-inset-left));
+    padding-right:max(6px,env(safe-area-inset-right));
+    padding-bottom:max(5px,env(safe-area-inset-bottom));
+  }
+  #app .lux-mobile-nav > * { min-width:0; max-width:100%; }
+  #app .lux-mobile-nav small { white-space:normal; font-size:10px; }
+}
+@media(max-width:390px) {
+  #app .container { width:calc(100% - 20px); }
+  #app .checkout-card,#app .checkout-summary-card { padding:13px; }
+  #app .cart-line { grid-template-columns:54px minmax(0,1fr) !important; gap:8px; }
+  #app .cart-line-image { width:54px; height:60px; }
+  #app .checkout-order-item { grid-template-columns:42px minmax(0,1fr); }
+  #app .checkout-item-price { grid-column:2; text-align:left; }
+  #app .lux-mobile-nav { gap:0; }
+}
