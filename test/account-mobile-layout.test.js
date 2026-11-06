@@ -6,15 +6,15 @@ const path = require('node:path');
 const css = fs.readFileSync(path.join(__dirname, '../assets/premium.css'), 'utf8');
 
 test('account dashboard becomes a single full-width column on mobile', () => {
-  assert.match(css, /\.account-page \.account-dashboard\s*\{[^}]*grid-template-columns:minmax\(0,1fr\)!important/);
-  assert.match(css, /\.account-page \.account-content\s*\{[^}]*grid-template-columns:minmax\(0,1fr\)!important/);
-  assert.match(css, /\.account-page \.account-panel\s*\{[^}]*padding:14px!important/);
+  assert.match(css, /\.account-page \.account-dashboard\s*\{[^}]*grid-template-columns:minmax\(0,1fr\)\\s*!important/);
+  assert.match(css, /\.account-page \.account-content\s*\{[^}]*grid-template-columns:minmax\(0,1fr\)\\s*!important/);
+  assert.match(css, /\.account-page \.account-panel\s*\{[^}]*padding:14px\\s*!important/);
 });
 
 test('account cards, address grid, and inbox content cannot force horizontal overflow', () => {
-  assert.match(css, /\.account-page \.saved-addresses\s*\{[^}]*grid-template-columns:minmax\(0,1fr\)!important/);
-  assert.match(css, /\.account-page \.inbox-message-open\s*\{[^}]*width:100%!important/);
-  assert.match(css, /\.account-page \.account-nav\s*\{[^}]*min-width:0!important/);
+  assert.match(css, /\.account-page \.saved-addresses\s*\{[^}]*grid-template-columns:minmax\(0,1fr\)\\s*!important/);
+  assert.match(css, /\.account-page \.inbox-message-open\s*\{[^}]*width:100%\\s*!important/);
+  assert.match(css, /\.account-page \.account-nav\s*\{[^}]*min-width:0\\s*!important/);
 });
 
 test('mobile bottom navigation fits the viewport in four equal columns', () => {
