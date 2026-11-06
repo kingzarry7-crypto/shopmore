@@ -602,7 +602,7 @@ body, #app { width:100%; min-width:0; max-width:100%; }
   .cart-summary,.checkout-page,.checkout-layout,.checkout-main,.checkout-summary,
   .orders-page,.account-page,.account-dashboard,.account-content,.account-panel,
   .settings-page,.info-page,.contact-layout,.contact-card,.track-order-page,
-  #track-form,#track-result) { min-width:0; max-width:100%; }
+  #track-form,#track-result) { min-width:0; }
 #app :where(.toolbar,.filters,.section-head,.cart-heading,.checkout-heading,
   .settings-top,.account-section-head,.account-order-row,.saved-address-top) {
   min-width:0; flex-wrap:wrap;
