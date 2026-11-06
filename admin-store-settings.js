@@ -83,6 +83,9 @@
     const data = Object.fromEntries(new FormData(form).entries());
     data.shipping_fee = Number(data.shipping_fee);
     data.free_shipping_from = Number(data.free_shipping_from);
+    data.popup_enabled = form.querySelector('[name="popup_enabled"]').checked;
+    data.popup_delay_seconds = Number(data.popup_delay_seconds || 2);
+    data.popup_repeat_days = Number(data.popup_repeat_days || 1);
     data.delivery_areas = String(data.delivery_areas || '').split('\n').map(s => s.trim()).filter(Boolean);
     const button = form.querySelector('button[type="submit"]');
     button.disabled = true;
