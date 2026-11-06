@@ -9,7 +9,7 @@ jobs:
       - checkout
       - restore_cache:
           keys:
-            - node-deps-v1-{{ checksum "package-lock.json" }}
+            - node-deps-v1-{{ checksum "package.json" }}
             - node-deps-v1-
       - run:
           name: Install dependencies
@@ -20,7 +20,7 @@ jobs:
               npm install
             fi
       - save_cache:
-          key: node-deps-v1-{{ checksum "package-lock.json" }}
+          key: node-deps-v1-{{ checksum "package.json" }}
           paths:
             - ~/.npm
       - run:
