@@ -3,8 +3,6 @@ name: Shop More CI
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
 
 permissions:
   contents: read
@@ -32,3 +30,6 @@ jobs:
           awk 'index($0,"<script>"){inside=1;next} index($0,"</script>"){inside=0} inside' admin.html > "$tmpdir/admin.js"
           node --check "$tmpdir/index.js"
           node --check "$tmpdir/admin.js"
+
+      - name: Run responsive layout regression tests
+        run: node --test test/account-mobile-layout.test.js test/responsive-layout.test.js
