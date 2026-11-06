@@ -46,7 +46,36 @@ jobs:
           name: Run mobile responsive regression tests explicitly
           command: node --test test/account-mobile-layout.test.js test/responsive-layout.test.js
 
+  deploy-production:
+    docker:
+      - image: cimg/node:22.11
+    working_directory: ~/project
+    steps:
+      - checkout
+      - run:
+          name: Install dependencies
+          command: |
+            if [ -f package-lock.json ]; then
+              npm ci
+            else
+              npm install
+            fi
+      - run:
+          name: Verify production build and tests
+          command: |
+            npm run check
+            npm test
+      - run:
+          name: Deploy ShopMore to Cloudflare Workers
+          command: npm run deploy:cloudflare
+
 workflows:
-  shopmore-validation:
+  shopmore-validation-and-deploy:
     jobs:
       - validate
+      - deploy-production:
+          requires:
+            - validate
+          filters:
+            branches:
+              only: main
