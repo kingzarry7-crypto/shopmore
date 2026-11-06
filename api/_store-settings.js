@@ -9,7 +9,18 @@ const DEFAULT_STORE_SETTINGS = Object.freeze({
   opay_account_name: '',
   opay_account_number: '',
   palmpay_account_name: '',
-  palmpay_account_number: ''
+  palmpay_account_number: '',
+  popup_enabled: false,
+  popup_image_url: '',
+  popup_eyebrow: 'SHOPMORE EXCLUSIVE',
+  popup_title: 'Discover Something Special',
+  popup_description: 'Explore our latest collections of fashion, electronics, beauty and everyday essentials. Find something you love at ShopMore.',
+  popup_button_label: 'Explore ShopMore',
+  popup_button_url: '/#products',
+  popup_starts_at: null,
+  popup_ends_at: null,
+  popup_delay_seconds: 2,
+  popup_repeat_days: 1
 });
 
 const PUBLIC_FIELDS = [
