@@ -3,8 +3,6 @@ name: Shop More CI
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
 
 permissions:
   contents: read
