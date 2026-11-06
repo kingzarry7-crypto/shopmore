@@ -175,7 +175,7 @@ footer .footer-grid h4{font-size:11px}
   .total{font-size:16px}
 }
 
-\n/* Branded cart badge and add-to-cart bounce */\n.lux-bag{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:0;min-width:46px;min-height:46px}\n.lux-bag .lux-bag-icon{display:block;width:27px;height:27px;color:#f2efe8;overflow:visible}\n.lux-bag #cart-count{position:absolute;top:0;right:-1px;display:grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#d4af6a;color:#17130b;font-size:10px;font-weight:800;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.35);border:1.5px solid #0e0e10}\n.lux-bag.cart-bounce .lux-bag-icon{animation:shopmoreCartBounce .68s cubic-bezier(.28,.84,.42,1) both}\n.lux-bag.cart-bounce #cart-count{animation:shopmoreBadgeBounce .68s cubic-bezier(.28,.84,.42,1) both}\n@keyframes shopmoreCartBounce{0%,100%{transform:translateY(0) scale(1)}25%{transform:translateY(-7px) scale(1.13)}48%{transform:translateY(1px) scale(.94)}70%{transform:translateY(-3px) scale(1.04)}}\n@keyframes shopmoreBadgeBounce{0%,100%{transform:scale(1)}25%{transform:translateY(-5px) scale(1.2)}48%{transform:translateY(1px) scale(.9)}70%{transform:translateY(-2px) scale(1.08)}}\n@media(prefers-reduced-motion:reduce){.lux-bag.cart-bounce .lux-bag-icon,.lux-bag.cart-bounce #cart-count{animation:none}}\n</style>
+</style>
 <link rel="stylesheet" href="/assets/premium.css?v=20261104-motion2">
 <link rel="stylesheet" href="/assets/product-detail.css?v=20261104-motion2">
 
@@ -1049,6 +1049,44 @@ body.lux-menu-open{overflow:hidden}
 .header-logo-symbol{display:block;width:32px;height:32px;flex:0 0 32px;object-fit:contain;border-radius:6px}
 .header-brand-name{display:block;color:var(--brand,#15803d);font-size:14px;font-weight:800;letter-spacing:-.35px;line-height:1;white-space:nowrap}
 @media(max-width:768px){.lux-brand{height:32px!important;gap:5px;max-width:116px}.header-logo-symbol{width:28px;height:28px;flex-basis:28px}.header-brand-name{font-size:12px;letter-spacing:-.3px}}
+
+/* Final mobile typography scale and correctly anchored ShopMore cart badge */
+@media(max-width:768px){
+  body{font-size:12px!important}
+  .hero-copy{padding:68px 18px 58px!important}
+  .hero-copy span{font-size:10px!important;letter-spacing:.14em!important}
+  .hero-copy h1{font-size:clamp(25px,6.8vw,29px)!important;line-height:1.12!important;margin:10px 0!important;letter-spacing:-.025em!important}
+  .hero-copy p{font-size:11px!important;line-height:1.5!important;max-width:270px!important;margin-bottom:13px!important}
+  .hero-real-cta{font-size:11px!important;min-height:38px!important;padding:0 16px!important}
+  .hero-badge{font-size:8px!important;padding:7px 9px!important}
+  .hero-badge strong{font-size:9px!important}
+  .lux-cats a,.lux-chip{font-size:10px!important;min-height:32px!important;padding:6px 11px!important}
+  .section-head h2{font-size:17px!important;line-height:1.25!important}
+  .section-head p,.text-link{font-size:11px!important}
+  .card .title,.title{font-size:10px!important;line-height:1.3!important}
+  .card .price,.price{font-size:12px!important}
+  .card .add,.add{font-size:9px!important}
+  .card .badge{font-size:8px!important}
+  .page-head h1{font-size:23px!important}
+  .page-head p,.info-copy p{font-size:11px!important}
+}
+.lux-bag#cart-link{
+  position:relative!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  overflow:visible!important;width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;
+  padding:7px!important;background:transparent!important;line-height:1!important;
+}
+.lux-bag#cart-link .lux-bag-icon{display:block!important;width:29px!important;height:29px!important;flex:0 0 29px!important}
+.lux-bag#cart-link #cart-count{
+  position:absolute!important;top:-3px!important;right:-3px!important;z-index:5!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  min-width:18px!important;width:auto!important;height:18px!important;padding:0 5px!important;border-radius:999px!important;
+  background:#d4af6a!important;color:#171719!important;border:1.5px solid #0e0e10!important;
+  font-size:10px!important;font-weight:800!important;line-height:1!important;box-shadow:0 2px 7px rgba(0,0,0,.4)!important;
+}
+.lux-bag#cart-link.cart-bounce .lux-bag-icon{animation:shopmoreCartBounce .68s cubic-bezier(.28,.84,.42,1) both!important}
+.lux-bag#cart-link.cart-bounce #cart-count{animation:shopmoreBadgeBounce .68s cubic-bezier(.28,.84,.42,1) both!important}
+@media(prefers-reduced-motion:reduce){.lux-bag#cart-link.cart-bounce .lux-bag-icon,.lux-bag#cart-link.cart-bounce #cart-count{animation:none!important}}
+
 </style>
 </body>
 </html>
