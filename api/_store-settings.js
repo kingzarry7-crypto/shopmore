@@ -27,7 +27,10 @@ const PUBLIC_FIELDS = [
   'store_name', 'support_email', 'support_phone', 'announcement',
   'shipping_fee', 'free_shipping_from', 'delivery_areas',
   'opay_account_name', 'opay_account_number',
-  'palmpay_account_name', 'palmpay_account_number'
+  'palmpay_account_name', 'palmpay_account_number',
+  'popup_enabled', 'popup_image_url', 'popup_eyebrow', 'popup_title',
+  'popup_description', 'popup_button_label', 'popup_button_url',
+  'popup_starts_at', 'popup_ends_at', 'popup_delay_seconds', 'popup_repeat_days'
 ];
 
 function normalizeStoreSettings(row) {
