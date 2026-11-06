@@ -595,7 +595,6 @@ html { max-width:100%; }
 body, #app { width:100%; min-width:0; max-width:100%; }
 #app, #app * { box-sizing:border-box; }
 #app img, #app video, #app canvas, #app iframe { max-width:100%; }
-#app img { height:auto; }
 #app input, #app select, #app textarea, #app button { max-width:100%; }
 #app :where(h1,h2,h3,h4,p,a,button,label,small,strong,span) { overflow-wrap:anywhere; }
 #app :where(.container,.page,.page-head,.section,.section-head,.panel,.layout,
@@ -604,10 +603,6 @@ body, #app { width:100%; min-width:0; max-width:100%; }
   .orders-page,.account-page,.account-dashboard,.account-content,.account-panel,
   .settings-page,.info-page,.contact-layout,.contact-card,.track-order-page,
   #track-form,#track-result) { min-width:0; max-width:100%; }
-#app :where(.products,.category-grid,.trust,.why-grid,.footer-grid,.checkout-fields,
-  .checkout-layout,.cart-layout,.account-dashboard,.account-content,.settings-shortcuts) {
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));
-}
 #app :where(.toolbar,.filters,.section-head,.cart-heading,.checkout-heading,
   .settings-top,.account-section-head,.account-order-row,.saved-address-top) {
   min-width:0; flex-wrap:wrap;
