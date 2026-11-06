@@ -11,6 +11,39 @@ function cleanSettings(body) {
   if ('support_email' in result) result.support_email = String(result.support_email).trim().slice(0, 200);
   if ('support_phone' in result) result.support_phone = String(result.support_phone).trim().slice(0, 40);
   if ('announcement' in result) result.announcement = String(result.announcement).trim().slice(0, 240);
+  if ('popup_enabled' in result) result.popup_enabled = result.popup_enabled === true || result.popup_enabled === 'true' || result.popup_enabled === 'on';
+  for (const [key, max] of [['popup_eyebrow', 70], ['popup_title', 120], ['popup_description', 700], ['popup_button_label', 40]]) {
+    if (key in result) result[key] = String(result[key] || '').trim().slice(0, max);
+  }
+  for (const key of ['popup_image_url', 'popup_button_url']) {
+    if (key in result) {
+      const value = String(result[key] || '').trim();
+      if (value && !value.startsWith('/') && !/^https:\/\//i.test(value)) throw new Error(key + ' must be a secure https URL or a site-relative path');
+      result[key] = value.slice(0, 1000);
+    }
+  }
+  for (const key of ['popup_starts_at', 'popup_ends_at']) {
+    if (key in result) {
+      const value = String(result[key] || '').trim();
+      if (!value) result[key] = null;
+      else {
+        const date = new Date(value);
+        if (!Number.isFinite(date.getTime())) throw new Error(key + ' must be a valid date and time');
+        result[key] = date.toISOString();
+      }
+    }
+  }
+  for (const key of ['popup_delay_seconds', 'popup_repeat_days']) {
+    if (key in result) {
+      const value = Number(result[key]);
+      const max = key === 'popup_delay_seconds' ? 60 : 30;
+      if (!Number.isInteger(value) || value < 0 || value > max) throw new Error(key + ' is outside the allowed range');
+      result[key] = value;
+    }
+  }
+  if ('popup_starts_at' in result && 'popup_ends_at' in result && result.popup_starts_at && result.popup_ends_at && Date.parse(result.popup_ends_at) <= Date.parse(result.popup_starts_at)) {
+    throw new Error('Promotion end must be after its start');
+  }
   for (const key of ['shipping_fee', 'free_shipping_from']) {
     if (key in result) {
       const value = Number(result[key]);
