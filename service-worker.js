@@ -1,12 +1,10 @@
 "use strict";
-const CACHE_NAME = "shopmore-pwa-v5-android-install";
+const CACHE_NAME = "shopmore-pwa-v6-black-silver-icon";
 const APP_SHELL = [
   "/",
   "/index.html",
   "/manifest.webmanifest",
-  "/assets/shop-more-icon-192.png",
-  "/assets/shop-more-icon-512.png",
-  "/assets/shop-more-mark.svg",
+  "/assets/shop-more-app-icon-v2.svg",
   "/assets/inbox.js"
 ];
 self.addEventListener("install", event => {
@@ -39,8 +37,8 @@ self.addEventListener("push", event => {
   const title = data.title || "ShopMore";
   const options = {
     body: data.body || "You have a new message.",
-    icon: "/assets/shop-more-icon-192.png",
-    badge: "/assets/shop-more-icon-192.png",
+    icon: "/assets/shop-more-app-icon-v2.svg",
+    badge: "/assets/shop-more-app-icon-v2.svg",
     tag: data.tag || "shopmore-message",
     renotify: true,
     data: { url: data.url || "/#/account" }
