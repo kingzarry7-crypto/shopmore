@@ -9,9 +9,20 @@
     ['opay_account_name', 'OPay account name', 'text'],
     ['opay_account_number', 'OPay account number', 'text'],
     ['palmpay_account_name', 'PalmPay account name', 'text'],
-    ['palmpay_account_number', 'PalmPay account number', 'text']
+    ['palmpay_account_number', 'PalmPay account number', 'text'],
+    ['popup_image_url', 'Popup image URL (paste image link)', 'url'],
+    ['popup_eyebrow', 'Small label above headline', 'text'],
+    ['popup_title', 'Popup headline', 'text'],
+    ['popup_description', 'Popup description', 'text'],
+    ['popup_button_label', 'Button text', 'text'],
+    ['popup_button_url', 'Button destination (URL or /path)', 'text'],
+    ['popup_starts_at', 'Promotion starts (optional)', 'datetime-local'],
+    ['popup_ends_at', 'Promotion ends (optional)', 'datetime-local'],
+    ['popup_delay_seconds', 'Seconds before popup appears', 'number'],
+    ['popup_repeat_days', 'Days before it can appear again (0 = once per visit)', 'number']
   ];
   let current = null;
+  const dateValue = value => { if (!value) return ''; const date = new Date(value); return Number.isNaN(date.getTime()) ? '' : new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
   const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function addTab() {
     const tabs = document.querySelector('.tabs');
@@ -26,7 +37,9 @@
     const view = document.querySelector('#admin-view');
     if (!view) return;
     view.innerHTML = '<section class="panel"><h2>Store settings</h2><p class="muted small">Changes affect new checkouts. Existing orders keep their original shipping totals. Account details are displayed to customers as payment instructions; never enter passwords, PINs or API keys here.</p><div id="store-settings-error" class="notice hidden" role="alert"></div><form id="store-settings-form" class="grid2">' +
-      fields.map(([key,label,type]) => '<div class="field"><label for="store-setting-'+key+'">'+label+'</label><input id="store-setting-'+key+'" name="'+key+'" type="'+type+'" '+(type==='number'?'min="0" step="1"':'')+' value="'+esc(current ? current[key] : '')+'"></div>').join('') +
+      fields.map(([key,label,type]) => '<div class="field '+(['popup_description','popup_image_url'].includes(key)?'full':'')+'"><label for="store-setting-'+key+'">'+label+'</label>'+(key==='popup_description'?'<textarea id="store-setting-'+key+'" name="'+key+'" rows="4" maxlength="700">'+esc(current ? current[key] : '')+'</textarea>':'<input id="store-setting-'+key+'" name="'+key+'" type="'+type+'" '+(type==='number'?'min="0" step="1"':'')+' value="'+esc(current ? (type==='datetime-local'?dateValue(current[key]):current[key]) : '')+'">')+'</div>').join('') +
+      '<div class="field full"><label style="display:flex;align-items:center;gap:10px"><input type="checkbox" name="popup_enabled" id="store-setting-popup_enabled" '+(current && current.popup_enabled?'checked':'')+' style="width:18px;height:18px"> Enable automatic promotional popup</label><p class="muted small">Customers see this image-and-details advertisement after the delay. Closing it remembers their choice for the repeat period.</p></div>' +
+      '<div class="field full"><div class="notice">Use a clear promotional image (recommended 1200 × 800). Add an image URL, write your offer details, and set optional start/end dates. The popup is disabled until you turn it on.</div></div>' +
       '<div class="field full"><div class="notice" role="status"><strong>Delivery coverage: all Nigeria</strong><br>Customers can enter any city or town in all 36 states and the Federal Capital Territory. City-by-city restrictions are disabled.</div></div>' +
       '<div class="row field full"><button class="btn primary" type="submit">Save store settings</button><button class="btn light" type="button" id="reload-store-settings">Reload</button></div></form></section>';
     document.querySelector('#store-settings-form').addEventListener('submit', save);
