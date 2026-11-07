@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME = "shopmore-pwa-v7-mobile-layout-refresh";
+const CACHE_NAME = "shopmore-pwa-v8-network-first-assets";
 const APP_SHELL = [
   "/",
   "/index.html",
