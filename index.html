@@ -1215,6 +1215,85 @@ img,video,iframe,svg{max-width:100%}
 /* iPhone layout is handled by the iOS-only viewport rules above. Android is unchanged. */
 
 </style>
+<style id="shopmore-account-mobile-fix">
+/* Account page: compact, full-width layout on phones. */
+@media(max-width:767px){
+  #view .account-page,
+  #view .container.page.account-page{
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    margin:0 auto!important;
+    padding:18px 12px 0!important;
+  }
+  #view .account-page .account-dashboard{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:12px!important;
+    width:100%!important;
+    min-width:0!important;
+    margin:0!important;
+  }
+  #view .account-page .account-sidebar{
+    position:static!important;
+    top:auto!important;
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:6px!important;
+    width:100%!important;
+    min-width:0!important;
+    padding:8px!important;
+  }
+  #view .account-page .account-nav{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    min-width:0!important;
+    min-height:42px!important;
+    padding:9px 7px!important;
+    text-align:center!important;
+    overflow-wrap:anywhere!important;
+    font-size:12px!important;
+  }
+  #view .account-page .account-content{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:12px!important;
+    width:100%!important;
+    min-width:0!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  #view .account-page .account-panel{
+    width:100%!important;
+    min-width:0!important;
+    margin:0!important;
+    padding:14px!important;
+  }
+  #view .account-page .account-order-row{
+    align-items:flex-start!important;
+    flex-wrap:wrap!important;
+    gap:8px!important;
+  }
+  #view .account-page .account-order-actions{
+    flex-wrap:wrap!important;
+    max-width:100%!important;
+  }
+  #view .account-page .saved-addresses{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  #view .account-page,
+  #view .account-page .account-dashboard,
+  #view .account-page .account-content,
+  #view .account-page .account-panel{
+    margin-bottom:0!important;
+    padding-bottom:0!important;
+  }
+  #view .account-page .account-content>*:last-child{
+    margin-bottom:0!important;
+  }
+}
+</style>
 <script src="/assets/promotion-popup.js?v=20261107-shop-route-fix"></script>
 </body>
 </html>
