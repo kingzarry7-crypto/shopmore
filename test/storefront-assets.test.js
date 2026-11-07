@@ -61,6 +61,6 @@ test('synchronous route-render failures produce a visible recovery page', () => 
   assert.notEqual(start, -1, 'route renderer exists');
   const render = html.slice(start, end);
   assert.match(render, /try\s*\{/);
-  assert.match(render, /Route rendering failed/);
+  assert.match(render, /route rendering failed/);
   assert.match(render, /This page could not be loaded/);
 });
