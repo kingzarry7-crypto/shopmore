@@ -739,3 +739,10 @@ html:has(.checkout-page),body:has(.checkout-page){scroll-behavior:auto!important
     z-index: 100 !important;
   }
 }
+
+
+/* About page contrast: keep the promise/story panel dark with readable text */
+.info-copy{background:#1b1b20!important;color:#f3f1eb!important;border-color:#3a3a42!important}
+.info-copy h2,.info-copy .story-item h3{color:#f3f1eb!important}
+.info-copy p{color:#c2c0b9!important}
+.info-copy .story-item>b{color:#d4af6a!important}
