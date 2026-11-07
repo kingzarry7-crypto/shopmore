@@ -35,10 +35,12 @@ test('ShopMore offers a visible Android install path and native browser prompt',
 test('service worker caches install assets and never caches API requests', () => {
   assert.match(worker, /\/manifest\.webmanifest/);
   assert.match(worker, /shop-more-app-icon-v2\.svg/);
-  assert.match(worker, /shopmore-pwa-v7-mobile-layout-refresh/);
+  assert.match(worker, /shopmore-pwa-v8-network-first-assets/);
   assert.match(worker, /request\.method !== "GET"/);
   assert.match(worker, /url\.pathname\.startsWith\("\/api\/"\)/);
   assert.match(worker, /caches\.match\("\/"\)/);
+  assert.match(worker, /Network-first: never let a stale cached stylesheet or script override a release/);
+  assert.match(worker, /SHOPMORE_ACTIVATE_UPDATE/);
 });
 
 test('Cloudflare output includes the manifest, service worker and Android icons', () => {
