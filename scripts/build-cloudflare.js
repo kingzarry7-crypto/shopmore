@@ -23,7 +23,7 @@ for (const forbidden of ['admin.html', '.env', '.env.example', 'server.js']) {
   }
 }
 
-for (const required of ['manifest.webmanifest', 'service-worker.js', 'assets/shop-more-icon-192.png', 'assets/shop-more-icon-512.png']) {
+for (const required of ['manifest.webmanifest', 'service-worker.js', 'assets/shop-more-icon-192.png', 'assets/shop-more-logo.svg']) {
   if (!fs.existsSync(path.join(output, required))) {
     throw new Error('Required PWA install asset missing from Cloudflare output: ' + required);
   }
