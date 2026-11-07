@@ -14,7 +14,7 @@ function getBackendOrigin(value) {
   return url.origin;
 }
 
-function injectProductDetailStyles(response) {
+async function injectProductDetailStyles(response) {
   const contentType = response.headers.get('content-type') || '';
   if (!contentType.includes('text/html')) return response;
   return new HTMLRewriter()
@@ -81,7 +81,7 @@ export default {
     // Keep this direct call explicit so the product stylesheet is injected into every HTML response.
     if (env.ASSETS) {
       // Apply the stylesheet injection directly to the original asset response.
-      const transformedResponse = injectProductDetailStyles(await env.ASSETS.fetch(request));
+      const transformedResponse = await injectProductDetailStyles(await env.ASSETS.fetch(request));
       const headers = new Headers(transformedResponse.headers);
       if (isReleaseCritical) headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
       else if (url.pathname.startsWith('/assets/')) headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
