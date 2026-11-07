@@ -1117,6 +1117,18 @@ body.lux-menu-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.sm-promo-overlay,.sm-promo-dialog,.sm-promo-cta{transition:none;animation:none!important}.sm-promo-overlay.is-open .sm-promo-dialog{opacity:1;transform:none}}
 
 
+
+/* Keep short pages tall enough to place the footer just above the fixed
+   mobile navigation, instead of leaving a large empty area underneath it. */
+#app{
+  min-height:100vh;
+  min-height:100dvh;
+  display:flex;
+  flex-direction:column;
+}
+#view{flex:1 0 auto;min-height:0}
+.lux-footer{flex:0 0 auto}
+
 /* Cross-device viewport containment: keep the storefront and account pages
    at the actual device width instead of allowing a desktop-sized canvas. */
 html,body{
