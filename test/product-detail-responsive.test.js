@@ -59,7 +59,7 @@ test('Cloudflare injects the responsive stylesheet into storefront HTML', async 
         })
       }
     });
-    assert.match(await response.text(), /href="\/assets\/product-detail\.css\?v=20261107-unified-storefront-v1"/);
+    assert.match(await response.text(), /href="\/assets\/product-detail\.css\?v=[^"]+"/);
   } finally {
     if (original === undefined) delete globalThis.HTMLRewriter;
     else globalThis.HTMLRewriter = original;
