@@ -188,7 +188,7 @@ async function loadReviews(){
     if(root)root.textContent=error.message||"Could not load reviews";
     return;
   }
-  $("[data-review-approve],[data-review-reject]").forEach(button=>{
+  $$("[data-review-approve],[data-review-reject]").forEach(button=>{
     button.onclick=async()=>{
       const id=button.dataset.reviewApprove||button.dataset.reviewReject;
       const status=button.dataset.reviewApprove?"approved":"rejected";
