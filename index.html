@@ -176,7 +176,7 @@ footer .footer-grid h4{font-size:11px}
 }
 
 </style>
-<link rel="stylesheet" href="/assets/premium.css?v=20261107-mobile-shell-fix">
+<link rel="stylesheet" href="/assets/premium.css?v=20261107-mobile-shell-fix-v2">
 <link rel="stylesheet" href="/assets/product-detail.css?v=20261104-motion2">
 
 <style id="shopmore-responsive-repair">
@@ -807,8 +807,17 @@ body.lux-menu-open{overflow:hidden}
     alert("Open ShopMore in Chrome or another supported browser, then choose ‘Install app’ or ‘Add to Home screen’ from the browser menu.");
   });
   if("serviceWorker" in navigator){
+    var shopmoreControllerReloaded=false;
+    navigator.serviceWorker.addEventListener("controllerchange",function(){
+      if(shopmoreControllerReloaded)return;
+      shopmoreControllerReloaded=true;
+      window.location.reload();
+    });
     window.addEventListener("load",function(){
-      navigator.serviceWorker.register("/service-worker.js",{updateViaCache:"none"}).catch(function(error){
+      navigator.serviceWorker.register("/service-worker.js",{updateViaCache:"none"}).then(function(registration){
+        if(registration.waiting)registration.waiting.postMessage({type:"SHOPMORE_ACTIVATE_UPDATE"});
+        registration.update().catch(function(){});
+      }).catch(function(error){
         console.warn("ShopMore offline support could not start:",error);
       });
     });
