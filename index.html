@@ -807,7 +807,7 @@ body.lux-menu-open{overflow:hidden}
   var isIOS=/iphone|ipad|ipod/i.test(agent)&&!window.MSStream;
   var isAndroid=/android/i.test(agent);
   var isSafariIOS=isIOS&&/safari/i.test(agent)&&!/crios|fxios|edgios/i.test(agent);
-  button.style.cssText="position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:99999;min-height:48px;padding:0 18px;border:1px solid #d4af6a;border-radius:999px;background:#171719;color:#f2efe8;font:800 14px system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.28);";
+  button.style.cssText="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99999;display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 12px;max-width:calc(100vw - 24px);border:1px solid #d4af6a;border-radius:999px;background:#171719;color:#f2efe8;font:700 12px system-ui,sans-serif;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.22);";
   function show(label){button.textContent=label||"＋ Install ShopMore";button.hidden=false}
   window.addEventListener("beforeinstallprompt",function(event){
     event.preventDefault();
@@ -815,7 +815,7 @@ body.lux-menu-open{overflow:hidden}
     show("＋ Install ShopMore");
   });
   window.addEventListener("appinstalled",function(){installPrompt=null;button.hidden=true});
-  if(isIOS)show("＋ Add ShopMore to Home Screen");
+  if(isIOS)show("＋ Add to Home");
   else if(isAndroid)show("＋ Install ShopMore");
   button.addEventListener("click",async function(){
     if(installPrompt){
