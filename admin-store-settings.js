@@ -10,6 +10,9 @@
     ['opay_account_number', 'OPay account number', 'text'],
     ['palmpay_account_name', 'PalmPay account name', 'text'],
     ['palmpay_account_number', 'PalmPay account number', 'text'],
+    ['social_tiktok_url', 'TikTok profile URL', 'url'],
+    ['social_instagram_url', 'Instagram profile URL', 'url'],
+    ['social_x_url', 'X profile URL', 'url'],
     ['popup_image_url', 'Popup image URL (paste image link)', 'url'],
     ['popup_eyebrow', 'Small label above headline', 'text'],
     ['popup_title', 'Popup headline', 'text'],
@@ -38,6 +41,7 @@
     if (!view) return;
     view.innerHTML = '<section class="panel"><h2>Store settings</h2><p class="muted small">Changes affect new checkouts. Existing orders keep their original shipping totals. Account details are displayed to customers as payment instructions; never enter passwords, PINs or API keys here.</p><div id="store-settings-error" class="notice hidden" role="alert"></div><form id="store-settings-form" class="grid2">' +
       fields.map(([key,label,type]) => '<div class="field '+(['popup_description','popup_image_url'].includes(key)?'full':'')+'"><label for="store-setting-'+key+'">'+label+'</label>'+(key==='popup_description'?'<textarea id="store-setting-'+key+'" name="'+key+'" rows="4" maxlength="700">'+esc(current ? current[key] : '')+'</textarea>':'<input id="store-setting-'+key+'" name="'+key+'" type="'+type+'" '+(type==='number'?'min="0" step="1"':'')+' value="'+esc(current ? (type==='datetime-local'?dateValue(current[key]):current[key]) : '')+'">')+'</div>').join('') +
+      '<div class="field full"><div class="notice"><strong>Social media links</strong><br>Add your TikTok, Instagram and X profile URLs here. Their logos will automatically appear in the ShopMore footer when a link is saved. Leave a field empty to hide that logo.</div></div>' +
       '<div class="field full"><label for="popup-image-file">Upload promotional image</label><input id="popup-image-file" type="file" accept="image/*"><small class="muted">Choose an image up to 8 MB. It will be uploaded to ShopMore\'s product image storage and fill the image URL automatically.</small><div id="popup-image-preview">'+(current && current.popup_image_url?'<img src="'+esc(current.popup_image_url)+'" alt="Current popup advertisement" style="display:block;max-width:220px;max-height:120px;object-fit:cover;border-radius:10px;margin-top:8px">':'')+'</div></div>' + '<div class="field full"><label style="display:flex;align-items:center;gap:10px"><input type="checkbox" name="popup_enabled" id="store-setting-popup_enabled" '+(current && current.popup_enabled?'checked':'')+' style="width:18px;height:18px"> Enable automatic promotional popup</label><p class="muted small">Customers see this image-and-details advertisement after the delay. Closing it remembers their choice for the repeat period.</p></div>' +
       '<div class="field full"><div class="notice">Use a clear promotional image (recommended 1200 × 800). Add an image URL, write your offer details, and set optional start/end dates. The popup is disabled until you turn it on.</div></div>' +
       '<div class="field full"><div class="notice" role="status"><strong>Delivery coverage: all Nigeria</strong><br>Customers can enter any city or town in all 36 states and the Federal Capital Territory. City-by-city restrictions are disabled.</div></div>' +
