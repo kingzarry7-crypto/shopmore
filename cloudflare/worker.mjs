@@ -51,12 +51,13 @@ export default {
     const adminPath = String(env.ADMIN_PATH || '');
     const isApi = url.pathname === '/api' || url.pathname.startsWith('/api/');
     const isPrivateAdmin = isValidAdminPath(adminPath) && url.pathname === adminPath;
+    const isAdminPwaAsset = isValidAdminPath(adminPath) && (url.pathname === adminPath + '/manifest.webmanifest' || url.pathname === adminPath + '/sw.js');
 
     if (url.pathname === '/admin' || url.pathname === '/admin/' || url.pathname === '/admin.html') {
       return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' } });
     }
 
-    if (isApi || isPrivateAdmin) {
+    if (isApi || isPrivateAdmin || isAdminPwaAsset) {
       let origin;
       try { origin = getBackendOrigin(env.API_ORIGIN); }
       catch { return Response.json({ error: 'Shop More backend is not configured' }, { status: 503 }); }
