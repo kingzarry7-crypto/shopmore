@@ -192,3 +192,34 @@
 @media(prefers-reduced-motion:reduce){
   .detail-media img,.detail-thumbs button,.detail-buybox [data-detail-add]{transition:none!important}
 }
+
+
+/* Match the product detail page to the ShopMore homepage brand system. */
+.detail-media{border:1px solid #e5ece8!important;background:radial-gradient(circle at 50% 42%,#fff 0,#f5f7f2 62%,#edf2eb 100%)!important}
+.detail-media img{background:transparent}
+.detail-thumbs button{border:1px solid #e0e8df!important;background:#fff!important}
+.detail-thumbs button.active{border:2px solid #0f6e56!important}
+.detail-buybox{border:1px solid #e5ece8!important;border-radius:22px!important;background:linear-gradient(145deg,#fff,#f6f8f3)!important;box-shadow:0 16px 42px rgba(18,59,44,.08)!important}
+.detail-buybox h1{color:#172b25!important}
+.detail-buybox .price{color:#0f6e56!important}
+.detail-buybox .old{color:#89968d!important}
+.product-rating-summary{border-bottom-color:#e5ece8!important;color:#66766f!important}
+.product-rating-summary strong{color:#172b25!important}
+.product-rating-summary a{color:#0f6e56!important}
+.product-description-preview,.product-description-full{color:#52645a!important}
+.product-description-more summary{color:#0f6e56!important}
+.detail-buybox .field label{color:#405448!important}
+.detail-buybox .field select,.detail-buybox .field input{border:1px solid #dce5dc!important;background:#fff!important;color:#172b25!important}
+.detail-buybox .field select:focus,.detail-buybox .field input:focus{border-color:#0f6e56!important;outline:2px solid rgba(15,110,86,.12)!important}
+.detail-buybox [data-detail-add]{background:#0f6e56!important;color:#fff!important;box-shadow:0 8px 20px rgba(15,110,86,.16)!important}
+.detail-buybox [data-detail-add]:hover{background:#115a39!important}
+.detail-buybox a.btn:not(.primary){border:1px solid #dce5dc!important;background:#fff!important;color:#0f6e56!important}
+.detail-trust-panel{border:1px solid #e5ece8!important;background:#f5f8f3!important}
+.detail-trust-panel p{color:#66766f!important}
+.product-reviews-section{border:1px solid #e5ece8!important;background:#fff!important;box-shadow:0 8px 26px rgba(18,59,44,.04)}
+.product-reviews-section h2,.lux-recommendations h2{color:#172b25!important}
+.product-reviews-section .product-reviews-summary{color:#66766f!important}
+@media(max-width:600px){
+ .detail-buybox{padding:18px 16px;border-radius:17px!important}
+ .product-reviews-section{padding:19px 15px;border-radius:16px}
+}
