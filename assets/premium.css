@@ -771,3 +771,10 @@ html:has(.checkout-page),body:has(.checkout-page){scroll-behavior:auto!important
 .shopmore-offer-line>span:nth-child(2){min-width:0;flex:1}
 .shopmore-offer-arrow{font-size:19px;color:#d4af6a}
 @media(max-width:680px){.shopmore-product-benefits{gap:7px;margin:11px 0 14px}.shopmore-delivery-line{padding:9px}.shopmore-offer-line{padding:8px 9px}}
+
+/* Distinct ShopMore delivery and payment information card */
+.shopmore-delivery-payment-card{padding:15px 16px!important;margin-top:14px;background:linear-gradient(115deg,#292318 0%,#211f1b 100%)!important;border:1px solid rgba(212,175,106,.48)!important;border-left:3px solid #d4af6a!important;border-radius:12px!important;box-shadow:0 5px 18px rgba(0,0,0,.12)}
+.shopmore-delivery-payment-title{display:flex;align-items:center;gap:9px;margin:0 0 7px;color:#e2c17e;font-size:13px;font-weight:850;letter-spacing:.01em}
+.shopmore-delivery-payment-icon{display:grid;place-items:center;width:27px;height:27px;flex:0 0 27px;border-radius:8px;background:rgba(212,175,106,.16);color:#e2c17e;font-size:17px}
+.shopmore-delivery-payment-card p{margin:0!important;color:#d0cbc0!important;font-size:12px!important;line-height:1.65!important}
+@media(max-width:680px){.shopmore-delivery-payment-card{padding:12px 13px!important;margin-top:11px}.shopmore-delivery-payment-title{font-size:12px}.shopmore-delivery-payment-card p{font-size:11px!important}}
