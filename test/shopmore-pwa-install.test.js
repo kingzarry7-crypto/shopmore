@@ -14,9 +14,8 @@ test('ShopMore exposes Android-compatible standalone manifest icons', () => {
   assert.equal(manifest.short_name, 'ShopMore');
   assert.equal(manifest.display, 'standalone');
   assert.equal(manifest.start_url, '/');
-  assert.ok(manifest.icons.some(icon => icon.src === '/assets/shop-more-icon-192.png' && icon.sizes === '192x192' && icon.type === 'image/png'));
-  assert.ok(manifest.icons.some(icon => icon.src === '/assets/shop-more-icon-512.png' && icon.sizes === '512x512' && icon.type === 'image/png'));
-  assert.match(html, /rel="apple-touch-icon" sizes="192x192" href="\/assets\/shop-more-icon-192\.png/);
+  assert.ok(manifest.icons.some(icon => icon.src === '/assets/shop-more-app-icon-v2.svg' && icon.sizes === 'any' && icon.type === 'image/svg+xml'));
+  assert.match(html, /rel="apple-touch-icon" sizes="any" href="\/assets\/shop-more-app-icon-v2\.svg/);
   assert.equal(manifest.theme_color, '#050505');
   assert.equal(manifest.background_color, '#050505');
   assert.match(html, /rel="manifest" href="\/manifest\.webmanifest"/);
@@ -36,7 +35,8 @@ test('ShopMore offers a visible Android install path and native browser prompt',
 test('service worker caches install assets and never caches API requests', () => {
   assert.match(worker, /\/manifest\.webmanifest/);
   assert.match(worker, /shop-more-icon-192\.png/);
-  assert.match(worker, /shopmore-pwa-v11-android-icons-192-512/);
+  assert.match(worker, /shopmore-pwa-v12-gold-teal-sm/);
+  assert.match(worker, /shop-more-app-icon-v2\.svg/);
   assert.match(worker, /request\.method !== "GET"/);
   assert.match(worker, /url\.pathname\.startsWith\("\/api\/"\)/);
   assert.match(worker, /caches\.match\("\/"\)/);
@@ -51,11 +51,25 @@ test('Cloudflare output includes the manifest, service worker and Android icons'
     assert.ok(fs.existsSync(path.join(output, file)), 'missing Cloudflare PWA output: ' + file);
   }
   const newIcon = fs.readFileSync(path.join(output, 'assets/shop-more-app-icon-v2.svg'), 'utf8');
-  assert.match(newIcon, /Silver SM shopping emblem/);
-  assert.match(newIcon, /fill="#050505"/);
+  assert.match(newIcon, /gold and teal SM emblem/);
+  assert.match(newIcon, /stroke="url\(#gold\)"/);
+  assert.doesNotMatch(newIcon, /<rect[^>]+fill="#050505"/);
   const icon192 = fs.readFileSync(path.join(output, 'assets/shop-more-icon-192.png'));
   const icon512 = fs.readFileSync(path.join(output, 'assets/shop-more-icon-512.png'));
   const pngSignature = Buffer.from([137,80,78,71,13,10,26,10]);
   assert.deepEqual(icon192.subarray(0,8), pngSignature);
   assert.deepEqual(icon512.subarray(0,8), pngSignature);
+});
+
+test('admins can enable push alerts and new customer orders notify configured admins', () => {
+  const admin = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
+  const orders = fs.readFileSync(path.join(root, 'api/orders.js'), 'utf8');
+  assert.ok(admin.includes('id="enable-order-alerts"'));
+  assert.ok(admin.includes('Notification.requestPermission()'));
+  assert.ok(admin.includes('pushManager.subscribe'));
+  assert.ok(admin.includes("api('/api/push-subscriptions'"));
+  assert.ok(orders.includes("const { notifyUsers } = require('./_push')"));
+  assert.ok(orders.includes('const emails = adminEmails()'));
+  assert.ok(orders.includes('shopmore-new-order-'));
+  assert.ok(orders.includes('Order was placed but admin push notification failed'));
 });
