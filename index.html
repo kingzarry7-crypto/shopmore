@@ -1118,20 +1118,16 @@ body.lux-menu-open{overflow:hidden}
 
 
 
-/* Shared mobile shell correction for iPhone Safari and Android browsers.
-   The rendered structure is #app > header, #view, footer, fixed nav.
-   Make #app the flex column and let #view absorb spare viewport height. */
+/* Mobile page shell: fill the visible phone viewport and keep the footer
+   attached to the content flow above the fixed bottom navigation. */
 @media(max-width:767px){
   html{
-    height:auto!important;
-    min-height:100%!important;
+    min-height:100%;
     overflow-x:hidden!important;
   }
   body{
-    display:block!important;
-    height:auto!important;
-    min-height:100svh!important;
     min-height:100vh!important;
+    min-height:100dvh!important;
     padding:0!important;
     overflow-x:hidden!important;
     overflow-y:auto!important;
@@ -1140,16 +1136,15 @@ body.lux-menu-open{overflow:hidden}
     display:flex!important;
     flex-direction:column!important;
     width:100%!important;
-    height:auto!important;
-    min-height:100svh!important;
     min-height:100vh!important;
+    min-height:100dvh!important;
     overflow:visible!important;
   }
   #app>.lux-header{flex:0 0 auto!important}
   #app>#view{flex:1 0 auto!important;min-height:0!important}
   #app>.lux-footer{
     flex:0 0 auto!important;
-    margin-top:0!important;
+    margin-top:auto!important;
     padding-bottom:calc(26px + env(safe-area-inset-bottom, 0px))!important;
   }
   #app>.lux-mobile-nav{
