@@ -15,20 +15,14 @@
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "/assets/shop-more-app-icon-v2.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/assets/shop-more-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/shop-more-app-icon-v2.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "maskable"
-    },
-    {
-      "src": "/apple-touch-icon.png?v=20261107-chrome-logo",
-      "sizes": "180x180",
+      "src": "/assets/shop-more-icon-512.png",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     }
