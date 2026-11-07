@@ -27,15 +27,6 @@ module.exports = async function handler(req, res) {
     if (title.length < 3 || title.length > 100) return json(res, 400, { error: 'Review title must be 3–100 characters' });
     if (reviewBody.length < 10 || reviewBody.length > 1200) return json(res, 400, { error: 'Review must be 10–1,200 characters' });
 
-    const orders = await supa('/rest/v1/orders?user_id=eq.' + encodeURIComponent(session.user.id) +
-      '&delivery_status=eq.delivered&select=id,payment_method,payment_status,order_items!inner(product_id)' +
-      '&order_items.product_id=eq.' + encodeURIComponent(productId), {}, true);
-    if (!orders.ok) throw new Error('Could not verify your completed order');
-    const deliveredOrders = await orders.json();
-    const eligible = deliveredOrders.some(order =>
-      (order.payment_method === 'cod' && order.payment_status !== 'refunded') || ['paid','succeeded','verified'].includes(String(order.payment_status || '').toLowerCase())
-    );
-    if (!eligible) return json(res, 403, { error: 'Reviews are available after your order is delivered and payment is confirmed' });
 
     const insert = await supa('/rest/v1/product_reviews', {
       method: 'POST',
@@ -46,7 +37,7 @@ module.exports = async function handler(req, res) {
         rating,
         title: title.slice(0, 100),
         body: reviewBody.slice(0, 1200),
-        verified_purchase: true,
+        verified_purchase: false,
         status: 'pending'
       })
     }, true);
