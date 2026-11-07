@@ -1118,36 +1118,39 @@ body.lux-menu-open{overflow:hidden}
 
 
 
-/* Keep short pages tall enough to place the footer just above the fixed
-   mobile navigation, instead of leaving a large empty area underneath it. */
-/* iOS Safari viewport-height fix: make the document itself fill the screen,
-   then let every short route (including order tracking) push the footer down. */
-html{min-height:100%;height:100%}
-body{
-  min-height:100vh;
-  min-height:100dvh;
-  min-height:-webkit-fill-available;
-  display:flex!important;
-  flex-direction:column!important;
+/* iPhone-only short-page layout. Keep Android's existing layout untouched.
+   iOS Safari uses a dynamic visual viewport; use its small viewport height
+   as the minimum shell height and let the main content absorb spare space. */
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 767px) {
+    html,body{
+      height:auto!important;
+      min-height:100%!important;
+    }
+    body{
+      display:block!important;
+      min-height:100svh!important;
+      min-height:-webkit-fill-available!important;
+      height:auto!important;
+      padding-bottom:0!important;
+      overflow-x:hidden!important;
+      overflow-y:auto!important;
+    }
+    #app{
+      display:flex!important;
+      flex-direction:column!important;
+      width:100%!important;
+      height:auto!important;
+      min-height:100svh!important;
+      min-height:-webkit-fill-available!important;
+      overflow:visible!important;
+    }
+    #app>.lux-header{flex:0 0 auto!important}
+    #app>#view{flex:1 0 auto!important;min-height:0!important}
+    #app>.lux-footer{flex:0 0 auto!important;margin-top:auto!important;padding-bottom:26px!important}
+    #app>.lux-mobile-nav{position:fixed!important;left:0;right:0;bottom:0;z-index:100}
+  }
 }
-#app{flex:1 0 auto!important;width:100%;min-height:100vh;min-height:100dvh}
-#app>#view{flex:1 0 auto!important;min-height:45vh}
-
-/* Full-height storefront shell: keep the footer at the bottom of short pages. */
-html,body{min-height:100%;margin:0}
-#app{
-  min-height:100vh;
-  min-height:100dvh;
-  height:100vh;
-  height:100dvh;
-  display:flex!important;
-  flex-direction:column!important;
-  overflow:visible;
-}
-#app>.lux-header{flex:0 0 auto}
-#app>#view{flex:1 0 auto;min-height:0}
-#app>.lux-footer{flex:0 0 auto;margin-top:auto!important}
-#app>.lux-mobile-nav{flex:0 0 auto}
 
 /* Cross-device viewport containment: keep the storefront and account pages
    at the actual device width instead of allowing a desktop-sized canvas. */
@@ -1192,36 +1195,7 @@ img,video,iframe,svg{max-width:100%}
 
 
 
-/* Mobile page shell: let the document scroll naturally, while the app
-   itself fills at least one viewport so short pages do not leave a black void
-   below the footer. The bottom navigation remains fixed above the document. */
-@media(max-width:767px){
-  html{
-    height:auto!important;
-    min-height:100%!important;
-    overflow-x:hidden!important;
-  }
-  body{
-    display:block!important;
-    height:auto!important;
-    min-height:100dvh!important;
-    padding:0!important;
-    overflow-x:hidden!important;
-    overflow-y:auto!important;
-  }
-  #app{
-    display:flex!important;
-    flex-direction:column!important;
-    width:100%!important;
-    height:auto!important;
-    min-height:100dvh!important;
-    overflow:visible!important;
-  }
-  #app>.lux-header{flex:0 0 auto!important}
-  #app>#view{flex:1 0 auto!important;min-height:0!important}
-  #app>.lux-footer{flex:0 0 auto!important;margin-top:auto!important;padding-bottom:calc(26px + env(safe-area-inset-bottom, 0px))!important}
-  #app>.lux-mobile-nav{position:fixed!important;left:0;right:0;bottom:0;z-index:100}
-}
+/* iPhone layout is handled by the iOS-only viewport rules above. Android is unchanged. */
 
 </style>
 <script src="/assets/promotion-popup.js?v=20261107-shop-route-fix"></script>
