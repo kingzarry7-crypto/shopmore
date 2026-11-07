@@ -14,7 +14,10 @@ test('ShopMore exposes Android-compatible standalone manifest icons', () => {
   assert.equal(manifest.short_name, 'ShopMore');
   assert.equal(manifest.display, 'standalone');
   assert.equal(manifest.start_url, '/');
-  assert.ok(manifest.icons.some(icon => icon.src === '/assets/shop-more-app-icon-v2.svg' && icon.sizes === 'any' && icon.type === 'image/svg+xml'));
+  assert.ok(manifest.icons.some(icon => icon.src === '/assets/shop-more-icon-192.png' && icon.sizes === '192x192' && icon.type === 'image/png'));
+  assert.ok(manifest.icons.some(icon => icon.src === '/assets/shop-more-icon-512.png' && icon.sizes === '512x512' && icon.type === 'image/png'));
+  assert.ok(manifest.icons.some(icon => icon.src === '/assets/shop-more-icon-512.png' && icon.purpose === 'maskable'));
+  assert.match(html, /rel="apple-touch-icon" sizes="192x192" href=".*shop-more-icon-192\.png/);
   assert.match(html, /rel="icon" href=".*shop-more-app-icon-v2\.svg/);
   assert.equal(manifest.theme_color, '#050505');
   assert.equal(manifest.background_color, '#050505');
@@ -34,7 +37,7 @@ test('ShopMore offers a visible Android install path and native browser prompt',
 test('service worker caches install assets and never caches API requests', () => {
   assert.match(worker, /\/manifest\.webmanifest/);
   assert.match(worker, /shop-more-icon-192\.png/);
-  assert.match(worker, /shopmore-pwa-v12-gold-teal-sm/);
+  assert.match(worker, /shopmore-pwa-v13-install-icons/);
   assert.match(worker, /shop-more-app-icon-v2\.svg/);
   assert.match(worker, /request\.method !== "GET"/);
   assert.match(worker, /url\.pathname\.startsWith\("\/api\/"\)/);
