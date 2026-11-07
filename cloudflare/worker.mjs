@@ -74,8 +74,19 @@ export default {
       }
     }
 
+    // HTML and the service worker must never be held by an edge cache.
+    // This ensures every visit can discover the newest storefront and worker release.
+    const isReleaseCritical = url.pathname === '/' || url.pathname === '/index.html' || url.pathname === '/service-worker.js';
+    const serveFresh = async response => {
+      const transformed = injectProductDetailStyles(response);
+      const headers = new Headers(transformed.headers);
+      if (isReleaseCritical) headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+      else if (url.pathname.startsWith('/assets/')) headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
+      return new Response(transformed.body, { status: transformed.status, statusText: transformed.statusText, headers });
+    };
+
     // If deployed with Workers Static Assets, serve the local asset binding.
-    if (env.ASSETS) return injectProductDetailStyles(await env.ASSETS.fetch(request));
+    if (env.ASSETS) return serveFresh(await env.ASSETS.fetch(request));
 
     // Safe fallback for direct API deployments: serve only public files from this repository.
     // Cloudflare caches these responses so GitHub is not fetched on every visit.
@@ -88,10 +99,10 @@ export default {
     }
     const upstream = new URL('https://raw.githubusercontent.com/kingzarry7-crypto/shopmore/main/' + path);
     try {
-      const response = await fetch(upstream.toString(), { cf: { cacheEverything: true, cacheTtl: 300 } });
+      const response = await fetch(upstream.toString(), { cf: { cacheEverything: false, cacheTtl: 0 } });
       if (!response.ok) return new Response('Not found', { status: 404 });
       const headers = new Headers(response.headers);
-      headers.set('Cache-Control', 'public, max-age=300, s-maxage=3600');
+      headers.set('Cache-Control', isReleaseCritical ? 'no-store, no-cache, must-revalidate, max-age=0' : (url.pathname.startsWith('/assets/') ? 'public, max-age=0, must-revalidate' : 'no-store'));
       headers.set('X-Content-Type-Options', 'nosniff');
       return injectProductDetailStyles(new Response(response.body, { status: 200, headers }));
     } catch {
