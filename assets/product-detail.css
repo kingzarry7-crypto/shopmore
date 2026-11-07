@@ -192,3 +192,45 @@
 @media(prefers-reduced-motion:reduce){
   .detail-media img,.detail-thumbs button,.detail-buybox [data-detail-add]{transition:none!important}
 }
+
+
+/* Review form contrast fix: preserve ShopMore's original dark and gold theme. */
+#product-reviews.product-reviews-section{
+  background:#15191d!important;
+  color:#f5f5f5!important;
+  border-color:#30363d!important;
+}
+#product-reviews .lux-section-head h2,
+#product-reviews .product-review-form-wrap h3{
+  color:#f5f5f5!important;
+}
+#product-reviews .lux-section-head p,
+#product-reviews .product-review-summary,
+#product-reviews .product-review-list,
+#product-reviews .product-review-list p,
+#product-reviews .product-review-note{
+  color:#c7cbd1!important;
+}
+#product-reviews .product-review-form-wrap{
+  border-top-color:#30363d!important;
+}
+#product-reviews .product-review-form-wrap label{
+  color:#e5e7eb!important;
+}
+#product-reviews .product-review-form-wrap input,
+#product-reviews .product-review-form-wrap select,
+#product-reviews .product-review-form-wrap textarea{
+  background:#20262d!important;
+  color:#fff!important;
+  border-color:#3d4651!important;
+}
+#product-reviews .product-review-form-wrap input::placeholder,
+#product-reviews .product-review-form-wrap textarea::placeholder{
+  color:#aab4c0!important;
+  opacity:1;
+}
+#product-reviews .product-review-form-wrap .btn.primary{
+  background:#d4af6a!important;
+  border-color:#d4af6a!important;
+  color:#171719!important;
+}
