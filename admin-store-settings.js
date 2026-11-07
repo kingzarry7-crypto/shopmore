@@ -4,8 +4,6 @@
     ['support_email', 'Support email', 'email'],
     ['support_phone', 'Support phone', 'tel'],
     ['announcement', 'Store announcement / delivery banner', 'text'],
-    ['shipping_fee', 'Standard shipping fee (NGN)', 'number'],
-    ['free_shipping_from', 'Free shipping threshold (NGN)', 'number'],
     ['opay_account_name', 'OPay account name', 'text'],
     ['opay_account_number', 'OPay account number', 'text'],
     ['palmpay_account_name', 'PalmPay account name', 'text'],
@@ -44,7 +42,10 @@
       '<div class="field full"><div class="notice"><strong>Social media links</strong><br>Add your TikTok, Instagram and X profile URLs here. Their logos will automatically appear in the ShopMore footer when a link is saved. Leave a field empty to hide that logo.</div></div>' +
       '<div class="field full"><label for="popup-image-file">Upload promotional image</label><input id="popup-image-file" type="file" accept="image/*"><small class="muted">Choose an image up to 8 MB. It will be uploaded to ShopMore\'s product image storage and fill the image URL automatically.</small><div id="popup-image-preview">'+(current && current.popup_image_url?'<img src="'+esc(current.popup_image_url)+'" alt="Current popup advertisement" style="display:block;max-width:220px;max-height:120px;object-fit:cover;border-radius:10px;margin-top:8px">':'')+'</div></div>' + '<div class="field full"><label style="display:flex;align-items:center;gap:10px"><input type="checkbox" name="popup_enabled" id="store-setting-popup_enabled" '+(current && current.popup_enabled?'checked':'')+' style="width:18px;height:18px"> Enable automatic promotional popup</label><p class="muted small">Customers see this image-and-details advertisement after the delay. Closing it remembers their choice for the repeat period.</p></div>' +
       '<div class="field full"><div class="notice">Use a clear promotional image (recommended 1200 × 800). Add an image URL, write your offer details, and set optional start/end dates. The popup is disabled until you turn it on.</div></div>' +
-      '<div class="field full"><div class="notice" role="status"><strong>Delivery coverage: all Nigeria</strong><br>Customers can enter any city or town in all 36 states and the Federal Capital Territory. City-by-city restrictions are disabled.</div></div>' +
+      '<div class="field full"><h3>Delivery settings</h3><p class="muted small">These values control the delivery information shown to shoppers and the delivery charge used at checkout.</p></div>' +
+      '<div class="field"><label for="store-setting-shipping_fee">Standard delivery fee (NGN)</label><input id="store-setting-shipping_fee" name="shipping_fee" type="number" min="0" step="1" value="'+esc(current ? current.shipping_fee : 1500)+'"></div>' +
+      '<div class="field"><label for="store-setting-free_shipping_from">Free delivery from (NGN)</label><input id="store-setting-free_shipping_from" name="free_shipping_from" type="number" min="0" step="1" value="'+esc(current ? current.free_shipping_from : 75000)+'"></div>' +
+      '<div class="field full"><div class="notice" role="status"><strong>Delivery coverage: all Nigeria</strong><br>Customers can enter any city or town in all 36 states and the Federal Capital Territory. Delivery fee and free-delivery threshold are configured above.</div></div>' +
       '<div class="row field full"><button class="btn primary" type="submit">Save store settings</button><button class="btn light" type="button" id="reload-store-settings">Reload</button></div></form></section>';
     document.querySelector('#store-settings-form').addEventListener('submit', save);
     document.querySelector('#popup-image-file')?.addEventListener('change', async event => {
