@@ -1179,29 +1179,29 @@ html,body{
 }
 body{position:relative}
 
-/* Account route: anchor the footer to the bottom of the phone viewport.
-   This removes the exposed black strip below the footer without stretching
-   the account content itself or changing other storefront routes. */
+/* Account route must use natural document height on phones.
+   Do not stretch #app to the viewport or push the footer down with auto margins:
+   the page should finish immediately after its actual content and footer. */
 @media(max-width:767px){
   #app:has(#view .account-page){
-    display:flex!important;
-    flex-direction:column!important;
-    min-height:100vh!important;
-    min-height:100svh!important;
+    display:block!important;
+    min-height:0!important;
     height:auto!important;
-    padding-bottom:0!important;
+    padding:0!important;
+    margin:0!important;
   }
   #app:has(#view .account-page)>#view{
     display:block!important;
-    flex:1 0 auto!important;
+    flex:none!important;
     min-height:0!important;
     height:auto!important;
+    margin:0!important;
+    padding:0!important;
   }
   #app:has(#view .account-page)>.lux-footer{
     display:block!important;
-    flex:0 0 auto!important;
-    margin-top:auto!important;
-    margin-bottom:0!important;
+    flex:none!important;
+    margin:0!important;
   }
 }
 #app,#view,#root,main,.app,.site-shell{
