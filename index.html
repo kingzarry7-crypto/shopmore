@@ -1120,14 +1120,18 @@ body.lux-menu-open{overflow:hidden}
 
 /* Keep short pages tall enough to place the footer just above the fixed
    mobile navigation, instead of leaving a large empty area underneath it. */
+/* Full-height storefront shell: keep the footer at the bottom of short pages. */
+html,body{min-height:100%;margin:0}
 #app{
   min-height:100vh;
   min-height:100dvh;
-  display:flex;
-  flex-direction:column;
+  display:flex!important;
+  flex-direction:column!important;
 }
-#view{flex:1 0 auto;min-height:0}
-.lux-footer{flex:0 0 auto}
+#app>.lux-header{flex:0 0 auto}
+#app>#view{flex:1 0 auto;min-height:0}
+#app>.lux-footer{flex:0 0 auto;margin-top:auto!important}
+#app>.lux-mobile-nav{flex:0 0 auto}
 
 /* Cross-device viewport containment: keep the storefront and account pages
    at the actual device width instead of allowing a desktop-sized canvas. */
