@@ -214,8 +214,12 @@ async function handle(req, res) {
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Cache-Control', 'no-store');
-    if (staticFile(res, path.join(ROOT, 'admin.html'))) return;
-    return sendText(res, 404, 'Not found');
+    const adminManifestHref = ADMIN_PATH.split('/').map(encodeURIComponent).join('/') + '/manifest.webmanifest';
+    const adminHtml = fs.readFileSync(path.join(ROOT, 'admin.html'), 'utf8').replace(
+      'id="admin-app-manifest" rel="manifest" href=""',
+      'id="admin-app-manifest" rel="manifest" href="' + adminManifestHref + '"'
+    );
+    return sendText(res, 200, adminHtml, 'text/html; charset=utf-8');
   }
   const candidate = path.join(ROOT, pathname.replace(/^\/+/, ''));
   if (candidate.startsWith(ROOT) && staticFile(res, candidate)) return;
