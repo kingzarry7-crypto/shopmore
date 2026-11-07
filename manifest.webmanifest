@@ -15,6 +15,12 @@
   "prefer_related_applications": false,
   "icons": [
     {
+      "src": "/assets/shop-more-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
       "src": "/assets/shop-more-app-icon-v2.svg",
       "sizes": "any",
       "type": "image/svg+xml",
