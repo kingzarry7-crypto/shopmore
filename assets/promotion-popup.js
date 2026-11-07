@@ -85,9 +85,9 @@
     overlay.querySelector('.sm-promo-title').textContent = settings.popup_title || 'Discover Something Special';
     overlay.querySelector('.sm-promo-description').textContent = settings.popup_description || '';
     const cta = overlay.querySelector('.sm-promo-cta');
-    const destination = safeDestination(settings.popup_button_url || '/#products');
+    const destination = safeDestination(settings.popup_button_url || '/#/shop');
     cta.textContent = settings.popup_button_label || 'Explore ShopMore';
-    cta.href = destination || '/#products';
+    cta.href = destination || '/#/shop';
     if (!destination) cta.hidden = true;
 
     function close() {
