@@ -185,28 +185,6 @@ async function handle(req, res) {
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') return sendJson(res, 405, { error: 'Method not allowed' });
   if (pathname === '/admin' || pathname === '/admin/' || pathname === '/admin.html') return sendText(res, 404, 'Not found');
-  if (isPrivateAdminPath(ADMIN_PATH) && pathname === ADMIN_PATH + '/manifest.webmanifest') {
-    const manifest = {
-      id: ADMIN_PATH,
-      name: 'ShopMore Admin',
-      short_name: 'ShopMore Admin',
-      description: 'Private ShopMore store management dashboard',
-      start_url: ADMIN_PATH,
-      scope: ADMIN_PATH,
-      display: 'standalone',
-      display_override: ['standalone', 'minimal-ui'],
-      background_color: '#0b1220',
-      theme_color: '#0b1220',
-      icons: [{ src: '/assets/shop-more-app-icon-v2.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }]
-    };
-    return sendText(res, 200, JSON.stringify(manifest), 'application/manifest+json; charset=utf-8');
-  }
-  if (isPrivateAdminPath(ADMIN_PATH) && pathname === ADMIN_PATH + '/sw.js') {
-    res.setHeader('Service-Worker-Allowed', ADMIN_PATH);
-    res.setHeader('Cache-Control', 'no-store');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    return sendText(res, 200, fs.readFileSync(path.join(ROOT, 'admin-pwa-sw.js'), 'utf8'), 'application/javascript; charset=utf-8');
-  }
   if (pathname === '/seller' || pathname === '/seller/' || pathname === '/seller.html') return sendText(res, 404, 'Not found');
   if (isPrivateAdminPath(pathname)) {
     if (req.method !== 'GET' && req.method !== 'HEAD') return sendText(res, 405, 'Method not allowed');
@@ -214,12 +192,8 @@ async function handle(req, res) {
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Cache-Control', 'no-store');
-    const adminManifestHref = ADMIN_PATH.split('/').map(encodeURIComponent).join('/') + '/manifest.webmanifest';
-    const adminHtml = fs.readFileSync(path.join(ROOT, 'admin.html'), 'utf8').replace(
-      'id="admin-app-manifest" rel="manifest" href=""',
-      'id="admin-app-manifest" rel="manifest" href="' + adminManifestHref + '"'
-    );
-    return sendText(res, 200, adminHtml, 'text/html; charset=utf-8');
+    if (staticFile(res, path.join(ROOT, 'admin.html'))) return;
+    return sendText(res, 404, 'Not found');
   }
   const candidate = path.join(ROOT, pathname.replace(/^\/+/, ''));
   if (candidate.startsWith(ROOT) && staticFile(res, candidate)) return;
