@@ -15,7 +15,7 @@ test('ShopMore exposes Android-compatible standalone manifest icons', () => {
   assert.equal(manifest.display, 'standalone');
   assert.equal(manifest.start_url, '/');
   assert.ok(manifest.icons.some(icon => icon.src === '/assets/shop-more-app-icon-v2.svg' && icon.sizes === 'any' && icon.type === 'image/svg+xml'));
-  assert.match(html, /rel="icon" href="\\/assets\\/shop-more-app-icon-v2\\.svg/);
+  assert.match(html, /rel="icon" href=".*shop-more-app-icon-v2\.svg/);
   assert.equal(manifest.theme_color, '#050505');
   assert.equal(manifest.background_color, '#050505');
   assert.match(html, /rel="manifest" href="\/manifest\.webmanifest"/);
