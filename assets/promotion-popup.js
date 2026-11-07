@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const SETTINGS_URL = '/api/store-settings';
-  const STORAGE_KEY = 'shopmore-promo-popup-dismissed-until';
+  const STORAGE_KEY = 'shopmore-promo-popup-dismissed-until-v2';
   const SESSION_KEY = 'shopmore-promo-popup-seen-this-session';
 
   function safeDestination(value) {
@@ -41,6 +41,17 @@
   function createPopup(settings) {
     const overlay = document.createElement('div');
     overlay.className = 'sm-promo-overlay';
+    // Keep the promotion fixed above the storefront even if theme CSS is overridden.
+    overlay.style.setProperty('position', 'fixed', 'important');
+    overlay.style.setProperty('inset', '0', 'important');
+    overlay.style.setProperty('z-index', '2147483647', 'important');
+    overlay.style.setProperty('display', 'grid', 'important');
+    overlay.style.setProperty('place-items', 'center', 'important');
+    overlay.style.setProperty('width', '100vw', 'important');
+    overlay.style.setProperty('height', '100dvh', 'important');
+    overlay.style.setProperty('padding', '16px', 'important');
+    overlay.style.setProperty('background', 'rgba(0,0,0,.76)', 'important');
+    overlay.style.setProperty('backdrop-filter', 'blur(7px)', 'important');
     overlay.innerHTML =
       '<section class="sm-promo-dialog" role="dialog" aria-modal="true" aria-labelledby="sm-promo-title" aria-describedby="sm-promo-description">' +
         '<button class="sm-promo-close" type="button" aria-label="Close advertisement">×</button>' +
@@ -53,6 +64,13 @@
           '<button class="sm-promo-dismiss" type="button">Maybe later</button>' +
         '</div>' +
       '</section>';
+
+    const dialog = overlay.querySelector('.sm-promo-dialog');
+    dialog.style.setProperty('position', 'relative', 'important');
+    dialog.style.setProperty('width', 'min(680px, 100%)', 'important');
+    dialog.style.setProperty('max-height', '90dvh', 'important');
+    dialog.style.setProperty('overflow', 'auto', 'important');
+    dialog.style.setProperty('margin', 'auto', 'important');
 
     const imageUrl = safeDestination(settings.popup_image_url);
     const image = overlay.querySelector('.sm-promo-image');
@@ -74,6 +92,7 @@
 
     function close() {
       overlay.classList.remove('is-open');
+      rememberSeen(repeatDays);
       document.body.style.overflow = '';
       document.removeEventListener('keydown', onKeydown);
       window.setTimeout(function () { overlay.remove(); }, 320);
@@ -107,7 +126,6 @@
       const delay = Math.max(0, Math.min(60, Number(settings.popup_delay_seconds) || 0));
       window.setTimeout(function () {
         if (document.visibilityState !== 'visible') return;
-        rememberSeen(repeatDays);
         createPopup(settings);
       }, delay * 1000);
     } catch (_) {
