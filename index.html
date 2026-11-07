@@ -248,6 +248,8 @@ body,#app,#root,main,.app,.site-shell{background-color:#0e0e10!important;color:#
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
+// Prevent mobile browsers restoring an old footer scroll position on storefront reloads.
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 var CATS=[["Fashion","👕","Style for every day"],["Electronics","📱","Smart picks"],["Home","🏠","Make home yours"],["Beauty","🧴","Care & glow"],["Grocery","🥫","Everyday essentials"],["Sports & Fitness","🏋️","Active living"],["Phones & Accessories","🎧","Mobile essentials"],["Baby & Kids","🧸","Little ones"],["Toys & Games","🎮","Play time"],["Automotive","🚗","For your drive"],["Kitchen & Dining","🍽️","Kitchen essentials"],["Books & Stationery","📚","Read and create"],["Health & Personal Care","🩹","Everyday care"]];
 var products=[],cart=read("shopmore_cart",[]),wishIds=read("shopmore_wishlist",[]),profile=null,sb=null,pending="",picked={},route={},authInitError="",galleryImages=[],galleryIndex=0,galleryTouchX=null;var authMode="login",authMethod="email",authCountry="+234";
 function read(k,f){try{var x=JSON.parse(localStorage.getItem(k)||"null");return x==null?f:x}catch(e){return f}}
@@ -597,7 +599,7 @@ document.addEventListener("submit",function(e){
 });
 
 window.addEventListener("hashchange",function(){closeModal();render(true)});
-Promise.all([config(),loadProducts()]).then(function(){render(false);var params=new URLSearchParams(location.search);if(params.get('payment')==='return'&&params.get('transaction_id')&&params.get('tx_ref')){api('/api/flutterwave/verify?transaction_id='+encodeURIComponent(params.get('transaction_id'))+'&tx_ref='+encodeURIComponent(params.get('tx_ref')),undefined,'GET').then(function(result){if(result.paid){if(result.type==='customer_order'){cart=[];save();location.hash='#/orders'}toast('Flutterwave payment confirmed ✓')}else toast('Payment is still processing. Check My orders shortly')}).catch(function(error){toast(error.message||'Payment verification failed')})}});
+Promise.all([config(),loadProducts()]).then(function(){render(true);var params=new URLSearchParams(location.search);if(params.get('payment')==='return'&&params.get('transaction_id')&&params.get('tx_ref')){api('/api/flutterwave/verify?transaction_id='+encodeURIComponent(params.get('transaction_id'))+'&tx_ref='+encodeURIComponent(params.get('tx_ref')),undefined,'GET').then(function(result){if(result.paid){if(result.type==='customer_order'){cart=[];save();location.hash='#/orders'}toast('Flutterwave payment confirmed ✓')}else toast('Payment is still processing. Check My orders shortly')}).catch(function(error){toast(error.message||'Payment verification failed')})}});
 </script>
 <script src="/storefront-settings.js"></script>
 <style>
