@@ -50,3 +50,17 @@ test('premium motion includes touch-friendly entrance animations without scroll-
   assert.match(css, /\.products \.card\{animation:shopmoreCardEnter/);
   assert.match(css, /prefers-reduced-motion:no-preference/);
 });
+
+test('hash navigation returns the customer to the top of the newly rendered page', () => {
+  assert.match(html, /window\.addEventListener\("hashchange",function\(\)\{closeModal\(\);render\(true\)\}\)/);
+});
+
+test('synchronous route-render failures produce a visible recovery page', () => {
+  const start = html.indexOf('function render(scroll){');
+  const end = html.indexOf('\nvar abandonedCartSyncKey', start);
+  assert.notEqual(start, -1, 'route renderer exists');
+  const render = html.slice(start, end);
+  assert.match(render, /try\s*\{/);
+  assert.match(render, /route rendering failed/);
+  assert.match(render, /This page could not be loaded/);
+});
