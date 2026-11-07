@@ -1116,6 +1116,48 @@ body.lux-menu-open{overflow:hidden}
 @media(max-width:560px){.sm-promo-overlay{padding:13px}.sm-promo-dialog{border-radius:17px;max-height:88dvh}.sm-promo-image-wrap{height:190px}.sm-promo-copy{padding:19px 17px 20px}.sm-promo-title{font-size:23px}.sm-promo-description{font-size:12px;line-height:1.55}.sm-promo-cta{min-height:42px;margin-top:15px}}
 @media(prefers-reduced-motion:reduce){.sm-promo-overlay,.sm-promo-dialog,.sm-promo-cta{transition:none;animation:none!important}.sm-promo-overlay.is-open .sm-promo-dialog{opacity:1;transform:none}}
 
+
+/* Cross-device viewport containment: keep the storefront and account pages
+   at the actual device width instead of allowing a desktop-sized canvas. */
+html,body{
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  overflow-x:hidden;
+}
+body{position:relative}
+#app,#view,#root,main,.app,.site-shell{
+  width:100%;
+  min-width:0;
+  max-width:100%;
+}
+#app>*{min-width:0;max-width:100%}
+img,video,iframe,svg{max-width:100%}
+@media(max-width:767px){
+  .container{width:calc(100% - 24px);max-width:100%;min-width:0}
+  .lux-header,.lux-mobile-nav{width:100%;max-width:100%}
+  .lux-topbar{
+    width:100%;
+    min-width:0;
+    grid-template-columns:44px minmax(0,1fr) 44px;
+    gap:8px;
+  }
+  .lux-brand{min-width:0;max-width:100%}
+  .lux-search{width:100%;min-width:0}
+  .account-page,.account-dashboard,.account-content,
+  .account-panel,.account-grid,.saved-addresses,
+  .shopmore-inbox,.inbox-topbar,.inbox-message-list{
+    width:100%;
+    min-width:0;
+    max-width:100%;
+  }
+  .account-dashboard{grid-template-columns:minmax(0,1fr)}
+  .account-content>*{min-width:0;max-width:100%}
+  .account-panel,.panel{overflow-wrap:anywhere}
+  .saved-addresses{grid-template-columns:minmax(0,1fr)}
+  .inbox-message-open{grid-template-columns:36px minmax(0,1fr) auto}
+}
+
 </style>
 <script src="/assets/promotion-popup.js?v=20261107-shop-route-fix"></script>
 </body>
