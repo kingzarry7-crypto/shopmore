@@ -1191,16 +1191,23 @@ img,video,iframe,svg{max-width:100%}
 }
 
 
-/* Keep the footer's final links and copyright above the fixed iPhone/Android
-   bottom navigation. The navigation is fixed to the viewport and does not
-   take up document-flow space, so the footer needs its own scroll clearance. */
+
+/* Correct mobile document scrolling: the app must grow with long pages.
+   A fixed 100dvh height clips the footer behind the fixed bottom navigation. */
 @media(max-width:767px){
-  #app>.lux-footer{
-    padding-bottom:calc(104px + env(safe-area-inset-bottom, 0px))!important;
+  html{height:auto!important;min-height:100%!important}
+  body{
+    height:auto!important;
+    min-height:100dvh!important;
+    padding-bottom:calc(76px + env(safe-area-inset-bottom, 0px))!important;
+    overflow-y:auto!important;
   }
-  #app>.lux-mobile-nav{
-    padding-bottom:max(7px,env(safe-area-inset-bottom, 0px));
+  #app{
+    height:auto!important;
+    min-height:100dvh!important;
+    overflow:visible!important;
   }
+  #app>.lux-footer{padding-bottom:26px!important}
 }
 
 </style>
