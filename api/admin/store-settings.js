@@ -15,6 +15,19 @@ function cleanSettings(body) {
   for (const [key, max] of [['popup_eyebrow', 70], ['popup_title', 120], ['popup_description', 700], ['popup_button_label', 40]]) {
     if (key in result) result[key] = String(result[key] || '').trim().slice(0, max);
   }
+  const socialHosts = { social_tiktok_url: ['tiktok.com'], social_instagram_url: ['instagram.com'], social_x_url: ['x.com', 'twitter.com'] };
+  for (const [key, hosts] of Object.entries(socialHosts)) {
+    if (!(key in result)) continue;
+    const value = String(result[key] || '').trim();
+    if (!value) { result[key] = ''; continue; }
+    let parsed;
+    try { parsed = new URL(value); } catch (_) { throw new Error(key + ' must be a valid profile URL'); }
+    const host = parsed.hostname.toLowerCase().replace(/^www\\./, '');
+    if (parsed.protocol !== 'https:' || !hosts.includes(host) || !parsed.pathname || parsed.pathname === '/') {
+      throw new Error(key + ' must be a secure URL for ' + hosts.join(' or '));
+    }
+    result[key] = parsed.toString().slice(0, 500);
+  }
   for (const key of ['popup_image_url', 'popup_button_url']) {
     if (key in result) {
       const value = String(result[key] || '').trim();
