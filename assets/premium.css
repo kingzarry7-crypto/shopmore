@@ -662,3 +662,21 @@ body, #app { width:100%; min-width:0; max-width:100%; }
 html:has(.checkout-page),body:has(.checkout-page){scroll-behavior:auto!important;overflow-anchor:none!important}
 .checkout-page,.checkout-layout,.checkout-card,.checkout-summary-card{overflow-anchor:none}
 @media(max-width:767px){html:has(.checkout-page){scroll-padding-top:0!important}.checkout-page{scroll-margin-top:0!important}}
+
+
+/* Mobile performance: keep scrolling and first paint light on phones. */
+.shopmore-navigation-loading-card{animation:none!important}
+@media(max-width:767px){
+  .hero-slide.active .hero-photo,
+  .hero-slide.active .hero-copy>*,
+  .hero-badge,
+  .products .card,
+  .section-head,
+  .category-grid,
+  .trust,
+  .lux-recommendations,
+  .shopmore-navigation-loading-card{
+    animation:none!important;
+  }
+  .card .media img{transition:none!important}
+}
