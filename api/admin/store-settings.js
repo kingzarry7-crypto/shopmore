@@ -22,7 +22,7 @@ function cleanSettings(body) {
     if (!value) { result[key] = ''; continue; }
     let parsed;
     try { parsed = new URL(value); } catch (_) { throw new Error(key + ' must be a valid profile URL'); }
-    const host = parsed.hostname.toLowerCase().replace(/^www\\./, '');
+    const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
     if (parsed.protocol !== 'https:' || !hosts.includes(host) || !parsed.pathname || parsed.pathname === '/') {
       throw new Error(key + ' must be a secure URL for ' + hosts.join(' or '));
     }
