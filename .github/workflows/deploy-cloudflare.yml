@@ -26,6 +26,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Install build dependencies
+        run: npm install --no-audit --no-fund
+
       - name: Verify source syntax and tests
         run: |
           npm run check

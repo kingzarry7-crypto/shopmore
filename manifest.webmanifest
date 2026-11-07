@@ -21,7 +21,19 @@
       "purpose": "any"
     },
     {
-      "src": "/assets/shop-more-logo.svg",
+      "src": "/assets/shop-more-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/shop-more-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/assets/shop-more-mark.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
