@@ -1118,34 +1118,39 @@ body.lux-menu-open{overflow:hidden}
 
 
 
-/* Mobile page shell: fill the visible phone viewport and keep the footer
-   attached to the content flow above the fixed bottom navigation. */
+/* Natural-height mobile layout: do not stretch the app or main content
+   to the phone viewport. The footer follows the last page element directly. */
 @media(max-width:767px){
-  html{
-    min-height:100%;
+  html,body{
+    min-height:0!important;
+    height:auto!important;
     overflow-x:hidden!important;
   }
   body{
-    min-height:100vh!important;
-    min-height:100dvh!important;
     padding:0!important;
-    overflow-x:hidden!important;
     overflow-y:auto!important;
   }
   #app{
-    display:flex!important;
-    flex-direction:column!important;
+    display:block!important;
     width:100%!important;
-    min-height:100vh!important;
-    min-height:100dvh!important;
+    min-height:0!important;
+    height:auto!important;
     overflow:visible!important;
   }
-  #app>.lux-header{flex:0 0 auto!important}
-  #app>#view{flex:1 0 auto!important;min-height:0!important}
+  #app>#view{
+    display:block!important;
+    flex:none!important;
+    min-height:0!important;
+    height:auto!important;
+    margin-bottom:0!important;
+    padding-bottom:0!important;
+  }
   #app>.lux-footer{
-    flex:0 0 auto!important;
-    margin-top:auto!important;
-    padding-bottom:calc(26px + env(safe-area-inset-bottom, 0px))!important;
+    display:block!important;
+    flex:none!important;
+    margin-top:0!important;
+    margin-bottom:0!important;
+    padding-bottom:12px!important;
   }
   #app>.lux-mobile-nav{
     position:fixed!important;
