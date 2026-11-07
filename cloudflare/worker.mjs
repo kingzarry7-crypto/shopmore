@@ -77,16 +77,15 @@ export default {
     // HTML and the service worker must never be held by an edge cache.
     // This ensures every visit can discover the newest storefront and worker release.
     const isReleaseCritical = url.pathname === '/' || url.pathname === '/index.html' || url.pathname === '/service-worker.js';
-    const serveFresh = async response => {
-      const transformed = injectProductDetailStyles(response);
+    // If deployed with Workers Static Assets, transform HTML before returning it.
+    // Keep this direct call explicit so the product stylesheet is injected into every HTML response.
+    if (env.ASSETS) {
+      const transformed = injectProductDetailStyles(await env.ASSETS.fetch(request));
       const headers = new Headers(transformed.headers);
       if (isReleaseCritical) headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
       else if (url.pathname.startsWith('/assets/')) headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
       return new Response(transformed.body, { status: transformed.status, statusText: transformed.statusText, headers });
-    };
-
-    // If deployed with Workers Static Assets, serve the local asset binding.
-    if (env.ASSETS) return serveFresh(await env.ASSETS.fetch(request));
+    }
 
     // Safe fallback for direct API deployments: serve only public files from this repository.
     // Cloudflare caches these responses so GitHub is not fetched on every visit.
