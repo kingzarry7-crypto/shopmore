@@ -739,3 +739,75 @@ html:has(.checkout-page),body:has(.checkout-page){scroll-behavior:auto!important
     z-index: 100 !important;
   }
 }
+
+
+/* Unified storefront page system: carry the homepage's green, cream and white
+   visual language through shop, cart, checkout, account and information routes. */
+:root{--shopmore-page:#fbfaf6;--shopmore-card:#fff;--shopmore-border:#e5ece8;--shopmore-ink:#172b25;--shopmore-muted:#66766f;--shopmore-green:#0f6e56;--shopmore-gold:#d7b477}
+#app .page-head{padding:22px 24px;margin:0 0 20px;background:linear-gradient(135deg,#fff 0%,#f1f7f1 100%);border:1px solid var(--shopmore-border);border-radius:22px;box-shadow:0 8px 24px rgba(18,59,44,.045)}
+#app .page-head h1,#app .cart-heading h1,#app .checkout-heading h1,#app .account-page-top h1{color:var(--shopmore-ink);font-weight:850;letter-spacing:-.045em;line-height:1.12}
+#app .page-head p,#app .cart-heading p,#app .checkout-heading p{color:var(--shopmore-muted);line-height:1.65}
+#app .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px}
+#app .filters{display:flex;min-width:0;max-width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin;padding:3px 1px 8px}
+#app .filters .filter{flex:0 0 auto;border:1px solid var(--shopmore-border);border-radius:999px;background:#fff;color:#526257;padding:9px 14px;font-size:12px;font-weight:700}
+#app .filters .filter.active,#app .filters .filter:hover{background:var(--shopmore-green);border-color:var(--shopmore-green);color:#fff}
+#app #sort{min-width:145px;max-width:100%;min-height:42px;padding:9px 12px;border:1px solid var(--shopmore-border);border-radius:12px;background:#fff;color:var(--shopmore-ink)}
+#app .cart-page{max-width:1000px}
+#app .cart-page-top{margin:0 0 14px}
+#app .cart-back-link,#app .cart-continue a{color:var(--shopmore-green);font-weight:750;text-decoration:none}
+#app .cart-heading{margin:0 0 20px}
+#app .cart-lines,#app .cart-summary{background:#fff;border:1px solid var(--shopmore-border);border-radius:20px;box-shadow:0 8px 26px rgba(18,59,44,.045)}
+#app .cart-lines{padding:clamp(14px,2vw,22px)}
+#app .cart-line{padding:16px 0;border-bottom:1px solid var(--shopmore-border);gap:14px}
+#app .cart-line-image{overflow:hidden;border-radius:13px;background:#f4f6f1}
+#app .cart-line-image img{width:100%;height:100%;object-fit:cover}
+#app .cart-line-main h3{color:var(--shopmore-ink);font-weight:750}
+#app .cart-line-options,#app .cart-secure-note{color:var(--shopmore-muted)}
+#app .cart-line-remove{color:#a34b42;font-weight:700}
+#app .cart-line-quantity{border:1px solid var(--shopmore-border);border-radius:999px;background:#f8faf7}
+#app .cart-line-quantity button{color:var(--shopmore-green);font-weight:800}
+#app .cart-line-total{color:var(--shopmore-green);font-weight:850}
+#app .cart-summary{padding:22px;align-self:start}
+#app .cart-summary h3{color:var(--shopmore-ink);font-weight:800}
+#app .cart-summary .sum,#app .cart-summary .total{padding:12px 0;border-bottom:1px solid var(--shopmore-border)}
+#app .cart-summary .total{font-size:17px;color:var(--shopmore-ink)}
+#app .cart-summary .total span:last-child{color:var(--shopmore-green);font-weight:850}
+#app .cart-checkout{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center}
+#app .cart-whatsapp{display:block;text-align:center;margin-top:12px;color:var(--shopmore-green);font-weight:700}
+#app .checkout-page{max-width:1120px}
+#app .checkout-back{display:inline-flex;margin:0 0 16px;color:var(--shopmore-green);font-weight:750;text-decoration:none}
+#app .checkout-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 22px}
+#app .checkout-step{color:var(--shopmore-green);font-size:11px;font-weight:850;letter-spacing:.14em}
+#app .checkout-secure-note{padding:10px 14px;border:1px solid #dcebe1;border-radius:999px;background:#f0f7f1;color:#286348;font-size:12px;font-weight:700}
+#app .checkout-card,#app .checkout-summary-card{padding:clamp(16px,2.5vw,24px);border:1px solid var(--shopmore-border);border-radius:20px;background:#fff;box-shadow:0 8px 26px rgba(18,59,44,.045)}
+#app .checkout-card-heading h2,#app .checkout-summary-card h2{color:var(--shopmore-ink);font-weight:800}
+#app .checkout-card-heading p{color:var(--shopmore-muted)}
+#app .checkout-number{background:#eaf4ec;color:var(--shopmore-green);border-radius:50%;font-weight:850}
+#app .checkout-payment{border:1px solid var(--shopmore-border);border-radius:14px;background:#fff}
+#app .checkout-payment.active{border-color:var(--shopmore-green);background:#f2f8f3;box-shadow:0 0 0 2px rgba(15,110,86,.08)}
+#app .checkout-payment-copy strong{color:var(--shopmore-ink)}
+#app .checkout-payment-copy small{color:var(--shopmore-muted)}
+#app .checkout-order-item{border-bottom:1px solid var(--shopmore-border)}
+#app .checkout-item-price{color:var(--shopmore-green)}
+#app .checkout-unavailable,#app .checkout-success{border:1px solid var(--shopmore-border);border-radius:22px;background:#fff;padding:clamp(22px,4vw,38px);box-shadow:0 10px 32px rgba(18,59,44,.06)}
+#app .account-page-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 20px;padding:20px 22px;border:1px solid var(--shopmore-border);border-radius:20px;background:linear-gradient(135deg,#fff,#f1f7f1)}
+#app .account-sidebar{padding:12px;border:1px solid var(--shopmore-border);border-radius:18px;background:#fff}
+#app .account-nav{border-radius:12px;color:#42574a;font-weight:700}
+#app .account-nav.active,#app .account-nav:hover{background:#eaf4ec;color:var(--shopmore-green)}
+#app .account-panel{padding:clamp(16px,2vw,22px);border:1px solid var(--shopmore-border);border-radius:18px;background:#fff;box-shadow:0 7px 22px rgba(18,59,44,.04)}
+#app .account-panel h2{color:var(--shopmore-ink);font-weight:800}
+#app .account-order-row{padding:13px 0;border-bottom:1px solid var(--shopmore-border)}
+#app .saved-product{border:1px solid var(--shopmore-border);border-radius:15px;background:#fff;overflow:hidden}
+#app .settings-page .panel,#app .settings-page .settings-card{border:1px solid var(--shopmore-border);border-radius:18px;background:#fff;box-shadow:0 7px 22px rgba(18,59,44,.04)}
+#app .info-page .info-hero{border-radius:24px}
+@media(max-width:767px){
+ #app .page-head{padding:18px 16px;border-radius:18px;margin-bottom:15px}
+ #app .toolbar{align-items:stretch;flex-direction:column}
+ #app #sort{width:100%}
+ #app .cart-heading{margin-bottom:14px}
+ #app .cart-lines,#app .cart-summary{border-radius:17px}
+ #app .cart-summary{padding:17px}
+ #app .checkout-heading{display:block}
+ #app .checkout-secure-note{display:inline-flex;margin-top:10px;white-space:normal;border-radius:12px}
+ #app .account-page-top{align-items:flex-start;flex-direction:column;padding:16px}
+}
