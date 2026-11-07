@@ -1142,6 +1142,14 @@ body.lux-menu-open{overflow:hidden}
     flex:none!important;
     min-height:0!important;
     height:auto!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  /* Shared .page rule adds 55px below Account and Track Your Order.
+     Remove that reserved space on phones so content ends at its last element. */
+  #view>.page,
+  #view>.container.page,
+  #view>.account-page{
     margin-bottom:0!important;
     padding-bottom:0!important;
   }
