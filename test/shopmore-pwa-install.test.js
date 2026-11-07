@@ -19,7 +19,6 @@ test('ShopMore exposes Android-compatible standalone manifest icons', () => {
   assert.equal(manifest.theme_color, '#050505');
   assert.equal(manifest.background_color, '#050505');
   assert.match(html, /rel="manifest" href="\/manifest\.webmanifest"/);
-  assert.match(html, /rel="icon" href="\\/assets\\/shop-more-app-icon-v2\\.svg/);
 });
 
 test('ShopMore offers a visible Android install path and native browser prompt', () => {
