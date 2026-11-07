@@ -302,7 +302,7 @@ module.exports = async function (req, res) {
               body: String(order.first_name || 'A customer') + ' ' +
                 String(order.last_name || '') + ' placed an order · ₦' +
                 Number(order.total || 0).toLocaleString('en-NG'),
-              url: '/admin.html',
+              url: '/',
               tag: 'shopmore-new-order-' + String(order.id)
             });
           }
