@@ -38,7 +38,7 @@
     return true;
   }
 
-  function createPopup(settings) {
+  function createPopup(settings, repeatDays) {
     const overlay = document.createElement('div');
     overlay.className = 'sm-promo-overlay';
     // Keep the promotion fixed above the storefront even if theme CSS is overridden.
@@ -126,7 +126,7 @@
       const delay = Math.max(0, Math.min(60, Number(settings.popup_delay_seconds) || 0));
       window.setTimeout(function () {
         if (document.visibilityState !== 'visible') return;
-        createPopup(settings);
+        createPopup(settings, repeatDays);
       }, delay * 1000);
     } catch (_) {
       // The storefront remains usable if promotion settings are unavailable.
