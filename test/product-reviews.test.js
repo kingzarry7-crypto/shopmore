@@ -5,13 +5,13 @@ const path = require('node:path');
 
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
-test('reviews API only publishes approved reviews and requires a delivered customer purchase to submit', () => {
+test('reviews API only publishes approved reviews and allows any signed-in customer to submit', () => {
   const api = read('api/reviews.js');
   assert.ok(api.includes('status=eq.approved'));
   assert.ok(api.includes('requireUser(req, res)'));
-  assert.ok(api.includes('order_items'));
-  assert.ok(api.includes('delivery_status=eq.delivered'));
-  assert.ok(api.includes('payment_status'));
+  assert.ok(!api.includes('delivery_status=eq.delivered'));
+  assert.ok(api.includes('verified_purchase: false'));
+  assert.ok(api.includes("status: 'pending'"));
   assert.ok(api.includes('rating'));
   assert.ok(api.includes('already reviewed'));
 });
@@ -41,7 +41,7 @@ test('storefront shows star summaries and a verified-purchase review form on pro
   const html = read('index.html');
   assert.ok(html.includes('data-review-form'));
   assert.ok(html.includes('data-review-rating'));
-  assert.ok(html.includes('Verified purchase'));
+  assert.ok(html.includes('Any signed-in customer can review this product.'));
   assert.ok(html.includes('loadProductReviews'));
   assert.ok(html.includes('fetch("/api/reviews"'));
   assert.ok(html.includes('★'));
