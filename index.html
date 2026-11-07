@@ -276,7 +276,35 @@ function home(){return '<section class="hero hero-banner"><div class="container 
 
 function shop(){var q=route.query.toLowerCase(),list=products.filter(function(p){return(route.category==="All"||p.category===route.category||(route.category==="Deals"&&Number(p.oldPrice||0)>Number(p.price||0)))&&(!q||(p.title+" "+p.category+" "+(p.description||"")).toLowerCase().includes(q))});if(route.sort==="price-low")list.sort(function(a,b){return a.price-b.price});if(route.sort==="price-high")list.sort(function(a,b){return b.price-a.price});if(route.sort==="rating")list.sort(function(a,b){return b.rating-a.rating});return '<div class="container page"><div class="page-head"><h1>'+esc(route.category==="All"?"Shop all products":route.category)+'</h1><p>'+esc(route.query?'Results for "'+route.query+'"':String(list.length)+" products ready to shop.")+'</p></div><div class="toolbar"><div class="filters">'+["All"].concat(CATS.map(function(x){return x[0]}),["Deals"]).map(function(c){return '<button class="filter '+(route.category===c?"active":"")+'" data-filter="'+c+'">'+c+"</button>"}).join("")+'</div><select id="sort"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="rating">Customer rating</option></select></div>'+(list.length?'<div class="products">'+list.map(card).join("")+'</div>':'<div class="empty"><div class="emoji">🔎</div><h2>No products found</h2><p>Try another search or category.</p><a class="btn primary" href="#/shop">View all products</a></div>')+'</div>'}
 function thumbsForCurrentProduct(n){var p=products.find(function(x){return x.slug===route.slug});var a=p&&Array.isArray(p.images)?p.images:[];return a[Number(n)]||""}
-function recentlyViewedProducts(currentId){var key="shopmore_recently_viewed";var ids=[];try{var stored=JSON.parse(localStorage.getItem(key)||"[]");if(Array.isArray(stored))ids=stored.filter(function(id){return id&&String(id)!==String(currentId)});localStorage.setItem(key,JSON.stringify([String(currentId)].concat(ids.filter(function(id){return String(id)!==String(currentId)})).slice(0,12)));}catch(error){}return ids.map(function(id){return products.find(function(item){return String(item.id)===String(id)});}).filter(Boolean).slice(0,6)}
+function recentlyViewedProducts(currentId) {
+  var key = "shopmore_recently_viewed";
+  var ids = [];
+
+  try {
+    var stored = JSON.parse(localStorage.getItem(key) || "[]");
+    if (Array.isArray(stored)) {
+      ids = stored.filter(function (id) {
+        return id && String(id) !== String(currentId);
+      });
+    }
+
+    var updatedIds = [String(currentId)].concat(
+      ids.filter(function (id) {
+        return String(id) !== String(currentId);
+      })
+    ).slice(0, 12);
+
+    localStorage.setItem(key, JSON.stringify(updatedIds));
+  } catch (error) {
+    // Keep the product page usable when browser storage is unavailable.
+  }
+
+  return ids.map(function (id) {
+    return products.find(function (item) {
+      return String(item.id) === String(id);
+    });
+  }).filter(Boolean).slice(0, 6);
+}
 function recentlyViewedMarkup(currentId){var list=recentlyViewedProducts(currentId);if(!list.length)return "";return '<section class="shopmore-recently-viewed"><div class="shopmore-recent-heading"><h2>Recently viewed</h2><span>Products you looked at</span></div><div class="shopmore-recent-track">'+list.map(function(item){var image=item.image_url||(Array.isArray(item.images)&&item.images[0])||item.image||"";return '<a class="shopmore-recent-item" href="#/product/'+encodeURIComponent(item.slug||"")+'">'+(image?'<img src="'+esc(image)+'" alt="'+esc(item.title)+'" loading="lazy">':'<span class="shopmore-recent-placeholder">🛍</span>')+'<span class="shopmore-recent-info"><strong>'+esc(item.title)+'</strong><b>'+money(item.price)+'</b></span></a>'}).join("")+'</div></section>'}
 function detail(){var p=products.find(function(x){return x.slug===route.slug});if(!p)return notFound();var c=picked[p.id]||{size:(p.options||[])[0]||"",color:(p.colors||[])[0]||"",qty:1};
 var wa="https://wa.me/2349121392118?text="+encodeURIComponent("Hello ShopMore, I want to order: "+p.title+(c.size?" Size: "+c.size:"")+(c.color?" Color: "+c.color:"")+" x"+(c.qty||1)+" — "+money(p.price));
