@@ -33,7 +33,7 @@
     const button = document.createElement('button');
     button.className = 'tab';
     button.dataset.tab = 'settings';
-    button.textContent = 'Popup ad';
+    button.textContent = 'Store settings';
     tabs.appendChild(button);
   }
   function render() {
