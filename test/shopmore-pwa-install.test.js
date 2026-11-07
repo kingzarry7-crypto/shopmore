@@ -16,7 +16,7 @@ test('ShopMore exposes Android-compatible standalone manifest icons', () => {
   assert.equal(manifest.start_url, '/');
   assert.ok(manifest.icons.some(icon => icon.src === '/assets/shop-more-icon-192.png' && icon.sizes === '192x192' && icon.type === 'image/png'));
   assert.match(html, /rel="apple-touch-icon" sizes="192x192" href=".*shop-more-icon-192\.png/);
-  assert.match(html, /rel="icon" href=".*shop-more-app-icon-v2\.svg/);
+  assert.match(html, /rel="icon" href=".*shop-more-mark\.svg/);
   assert.equal(manifest.theme_color, '#050505');
   assert.equal(manifest.background_color, '#050505');
   assert.match(html, /rel="manifest" href="\/manifest\.webmanifest"/);
@@ -35,8 +35,8 @@ test('ShopMore offers a visible Android install path and native browser prompt',
 test('service worker caches install assets and never caches API requests', () => {
   assert.match(worker, /\/manifest\.webmanifest/);
   assert.match(worker, /shop-more-icon-192\.png/);
-  assert.match(worker, /shopmore-pwa-v14-silver-logo/);
-  assert.match(worker, /shop-more-app-icon-v2\.svg/);
+  assert.match(worker, /shopmore-pwa-v15-gold-teal-brand/);
+  assert.match(worker, /shop-more-mark\.svg/);
   assert.match(worker, /request\.method !== "GET"/);
   assert.match(worker, /url\.pathname\.startsWith\("\/api\/"\)/);
   assert.match(worker, /caches\.match\("\/"\)/);
@@ -47,13 +47,13 @@ test('service worker caches install assets and never caches API requests', () =>
 test('Cloudflare output includes the manifest, service worker and Android icons', () => {
   execFileSync(process.execPath, [path.join(root, 'scripts/build-cloudflare.js')], { cwd: root });
   const output = path.join(root, 'dist');
-  for (const file of ['manifest.webmanifest', 'service-worker.js', 'assets/shop-more-logo.svg', 'assets/shop-more-icon-192.png', 'assets/shop-more-icon-512.png']) {
+  for (const file of ['manifest.webmanifest', 'service-worker.js', 'assets/shop-more-mark.svg', 'assets/shop-more-icon-192.png', 'assets/shop-more-icon-512.png']) {
     assert.ok(fs.existsSync(path.join(output, file)), 'missing Cloudflare PWA output: ' + file);
   }
-  const newIcon = fs.readFileSync(path.join(output, 'assets/shop-more-app-icon-v2.svg'), 'utf8');
-  assert.match(newIcon, /Silver SM shopping emblem/);
-  assert.match(newIcon, /chrome/);
-  assert.doesNotMatch(newIcon, /gold and teal SM emblem/);
+  const newIcon = fs.readFileSync(path.join(output, 'assets/shop-more-mark.svg'), 'utf8');
+  assert.match(newIcon, /ShopMore gold and teal SM emblem/);
+  assert.match(newIcon, /url\(#gold\)/);
+  assert.doesNotMatch(newIcon, /Silver SM shopping emblem/);
   const icon192 = fs.readFileSync(path.join(output, 'assets/shop-more-icon-192.png'));
   const icon512 = fs.readFileSync(path.join(output, 'assets/shop-more-icon-512.png'));
   const pngSignature = Buffer.from([137,80,78,71,13,10,26,10]);
