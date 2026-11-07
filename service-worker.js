@@ -1,11 +1,12 @@
 "use strict";
-const CACHE_NAME = "shopmore-pwa-v10-android-png-icon";
+const CACHE_NAME = "shopmore-pwa-v11-android-icons-192-512";
 const APP_SHELL = [
   "/",
   "/index.html",
   "/manifest.webmanifest",
   "/assets/shop-more-app-icon-v2.svg",
   "/assets/shop-more-icon-192.png",
+  "/assets/shop-more-icon-512.png",
   "/assets/inbox.js"
 ];
 self.addEventListener("message", event => {
