@@ -1092,10 +1092,11 @@ body.lux-menu-open{overflow:hidden}
 
 \n/* Add-to-cart flight: a small gold item travels from the tapped button to the header bag */\n.shopmore-add-flip{transform-origin:center!important;animation:shopmoreAddFlip .48s cubic-bezier(.2,.8,.25,1) both!important}\n@keyframes shopmoreAddFlip{0%{transform:perspective(500px) rotateX(0) translateY(0)}45%{transform:perspective(500px) rotateX(-62deg) translateY(-5px)}100%{transform:perspective(500px) rotateX(0) translateY(0)}}\n.shopmore-flying-item{position:fixed!important;z-index:2147483000!important;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#d4af6a;color:#171719;font-size:11px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.32);pointer-events:none;will-change:transform,opacity}\n@media(prefers-reduced-motion:reduce){.shopmore-add-flip{animation:none!important}.shopmore-flying-item{display:none!important}}\n
 /* ShopMore premium promotional modal */
-.sm-promo-overlay{position:fixed;inset:0;z-index:999990;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.76);backdrop-filter:blur(7px);opacity:0;visibility:hidden;transition:opacity .28s ease,visibility .28s ease}
-.sm-promo-overlay.is-open{opacity:1;visibility:visible}
-.sm-promo-dialog{position:relative;width:min(680px,100%);max-height:min(90dvh,780px);overflow:auto;background:#111114;color:#f7f3ea;border:1px solid rgba(212,175,106,.55);border-radius:22px;box-shadow:0 28px 100px rgba(0,0,0,.58);transform:translateY(18px) scale(.98);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
-.sm-promo-overlay.is-open .sm-promo-dialog{transform:translateY(0) scale(1)}
+.sm-promo-overlay{position:fixed;inset:0;z-index:999990;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.76);backdrop-filter:blur(0);opacity:0;visibility:hidden;transition:opacity .42s ease,visibility .42s ease,backdrop-filter .42s ease}
+.sm-promo-overlay.is-open{opacity:1;visibility:visible;backdrop-filter:blur(7px)}
+.sm-promo-dialog{position:relative;width:min(680px,100%);max-height:min(90dvh,780px);overflow:auto;background:#111114;color:#f7f3ea;border:1px solid rgba(212,175,106,.55);border-radius:22px;box-shadow:0 28px 100px rgba(0,0,0,.58);transform:translateY(34px) scale(.94);opacity:0;transform-origin:center center}
+.sm-promo-overlay.is-open .sm-promo-dialog{animation:smPromoLanding .72s cubic-bezier(.18,.89,.32,1.18) both}
+@keyframes smPromoLanding{0%{opacity:0;transform:translateY(34px) scale(.94)}62%{opacity:1;transform:translateY(-7px) scale(1.015)}82%{transform:translateY(2px) scale(.997)}100%{opacity:1;transform:translateY(0) scale(1)}}
 .sm-promo-close{position:absolute;right:12px;top:12px;z-index:3;width:38px;height:38px;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:rgba(10,10,12,.82);color:#fff;font-size:23px;line-height:1;display:grid;place-items:center}
 .sm-promo-image-wrap{width:100%;height:clamp(180px,34vw,300px);background:#242329;overflow:hidden}
 .sm-promo-image{display:block;width:100%;height:100%;object-fit:cover}
@@ -1107,7 +1108,7 @@ body.lux-menu-open{overflow:hidden}
 .sm-promo-cta:hover{transform:translateY(-2px);filter:brightness(1.06)}
 .sm-promo-dismiss{display:block;margin:13px auto 0;padding:6px 10px;background:transparent;color:#aaa39a;font-size:11px}
 @media(max-width:560px){.sm-promo-overlay{padding:13px}.sm-promo-dialog{border-radius:17px;max-height:88dvh}.sm-promo-image-wrap{height:190px}.sm-promo-copy{padding:19px 17px 20px}.sm-promo-title{font-size:23px}.sm-promo-description{font-size:12px;line-height:1.55}.sm-promo-cta{min-height:42px;margin-top:15px}}
-@media(prefers-reduced-motion:reduce){.sm-promo-overlay,.sm-promo-dialog,.sm-promo-cta{transition:none}}
+@media(prefers-reduced-motion:reduce){.sm-promo-overlay,.sm-promo-dialog,.sm-promo-cta{transition:none;animation:none!important}.sm-promo-overlay.is-open .sm-promo-dialog{opacity:1;transform:none}}
 
 </style>
 <script src="/assets/promotion-popup.js?v=20261107-buttons-fix"></script>
