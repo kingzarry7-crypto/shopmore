@@ -1190,6 +1190,19 @@ img,video,iframe,svg{max-width:100%}
   .inbox-message-open{grid-template-columns:36px minmax(0,1fr) auto}
 }
 
+
+/* Keep the footer's final links and copyright above the fixed iPhone/Android
+   bottom navigation. The navigation is fixed to the viewport and does not
+   take up document-flow space, so the footer needs its own scroll clearance. */
+@media(max-width:767px){
+  #app>.lux-footer{
+    padding-bottom:calc(104px + env(safe-area-inset-bottom, 0px))!important;
+  }
+  #app>.lux-mobile-nav{
+    padding-bottom:max(7px,env(safe-area-inset-bottom, 0px));
+  }
+}
+
 </style>
 <script src="/assets/promotion-popup.js?v=20261107-shop-route-fix"></script>
 </body>
