@@ -1192,22 +1192,35 @@ img,video,iframe,svg{max-width:100%}
 
 
 
-/* Correct mobile document scrolling: the app must grow with long pages.
-   A fixed 100dvh height clips the footer behind the fixed bottom navigation. */
+/* Mobile page shell: let the document scroll naturally, while the app
+   itself fills at least one viewport so short pages do not leave a black void
+   below the footer. The bottom navigation remains fixed above the document. */
 @media(max-width:767px){
-  html{height:auto!important;min-height:100%!important}
+  html{
+    height:auto!important;
+    min-height:100%!important;
+    overflow-x:hidden!important;
+  }
   body{
+    display:block!important;
     height:auto!important;
     min-height:100dvh!important;
-    padding-bottom:calc(76px + env(safe-area-inset-bottom, 0px))!important;
+    padding:0!important;
+    overflow-x:hidden!important;
     overflow-y:auto!important;
   }
   #app{
+    display:flex!important;
+    flex-direction:column!important;
+    width:100%!important;
     height:auto!important;
     min-height:100dvh!important;
     overflow:visible!important;
   }
-  #app>.lux-footer{padding-bottom:26px!important}
+  #app>.lux-header{flex:0 0 auto!important}
+  #app>#view{flex:1 0 auto!important;min-height:0!important}
+  #app>.lux-footer{flex:0 0 auto!important;margin-top:auto!important;padding-bottom:calc(26px + env(safe-area-inset-bottom, 0px))!important}
+  #app>.lux-mobile-nav{position:fixed!important;left:0;right:0;bottom:0;z-index:100}
 }
 
 </style>
