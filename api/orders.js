@@ -1,4 +1,5 @@
-const { json, requireUser, supa } = require('./_supabase');
+const { json, requireUser, supa, adminEmails } = require('./_supabase');
+const { notifyUsers } = require('./_push');
 const { cleanupExpiredOrders } = require('./_cleanup');
 const { loadStoreSettings, isDeliveryAreaSupported, isPaymentMethodConfigured } = require('./_store-settings');
 
@@ -281,6 +282,37 @@ module.exports = async function (req, res) {
       })
     }, true);
     if (!cartConversion.ok) console.warn('Could not mark abandoned cart as converted for order', order.id);
+
+    // Notify only the configured store administrators; push delivery is best-effort
+    // and must never turn a successfully placed customer order into a checkout error.
+    try {
+      const emails = adminEmails();
+      if (emails.length) {
+        const emailFilter = emails.map(function (email) {
+          return '"' + email.replace(/"/g, '\\"') + '"';
+        }).join(',');
+        const adminResponse = await supa('/rest/v1/profiles?email=in.(' +
+          encodeURIComponent(emailFilter) + ')&select=id,email', {}, true);
+        if (adminResponse.ok) {
+          const admins = await adminResponse.json();
+          const adminIds = admins.map(function (profile) { return profile.id; }).filter(Boolean);
+          if (adminIds.length) {
+            await notifyUsers(adminIds, {
+              title: 'New ShopMore order',
+              body: String(order.first_name || 'A customer') + ' ' +
+                String(order.last_name || '') + ' placed an order · ₦' +
+                Number(order.total || 0).toLocaleString('en-NG'),
+              url: '/admin.html',
+              tag: 'shopmore-new-order-' + String(order.id)
+            });
+          }
+        } else {
+          console.warn('ShopMore admin order alert recipients could not be loaded:', adminResponse.status);
+        }
+      }
+    } catch (notificationError) {
+      console.warn('Order was placed but admin push notification failed:', notificationError.message);
+    }
     return json(res, 201, { order: Object.assign({}, order, { items: lines }) });
   } catch (e) {
     return json(res, 400, { error: e.message || 'Order failed' });
