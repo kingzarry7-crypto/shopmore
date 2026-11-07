@@ -80,18 +80,17 @@ export default {
     // If deployed with Workers Static Assets, transform HTML before returning it.
     // Keep this direct call explicit so the product stylesheet is injected into every HTML response.
     if (env.ASSETS) {
-      const assetResponse = await env.ASSETS.fetch(request);
-      const headers = new Headers(assetResponse.headers);
+      // Apply the stylesheet injection directly to the original asset response.
+      const transformedResponse = injectProductDetailStyles(await env.ASSETS.fetch(request));
+      const headers = new Headers(transformedResponse.headers);
       if (isReleaseCritical) headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
       else if (url.pathname.startsWith('/assets/')) headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
-      const responseWithFreshHeaders = new Response(assetResponse.body, {
-        status: assetResponse.status,
-        statusText: assetResponse.statusText,
+      // Preserve the transformed response body while applying the storefront cache policy.
+      return new Response(transformedResponse.body, {
+        status: transformedResponse.status,
+        statusText: transformedResponse.statusText,
         headers
       });
-      // Return the HTMLRewriter response directly so its transformed stream is never
-      // wrapped or consumed a second time before reaching the browser.
-      return injectProductDetailStyles(responseWithFreshHeaders);
     }
 
     // Safe fallback for direct API deployments: serve only public files from this repository.
