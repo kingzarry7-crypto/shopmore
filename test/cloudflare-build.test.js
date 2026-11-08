@@ -1,27 +1,32 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
 
 test('Cloudflare build contains public storefront assets but no admin files', () => {
-  const result = spawnSync(process.execPath, [path.join(root, 'scripts/build-cloudflare.js')], {
-    cwd: root,
-    encoding: 'utf8'
-  });
-  assert.equal(result.status, 0, result.stderr || result.stdout);
-
-  const dist = path.join(root, 'dist');
-  assert.equal(fs.existsSync(path.join(dist, 'index.html')), true);
-  assert.equal(fs.existsSync(path.join(dist, 'seller.html')), false);
-  assert.equal(fs.existsSync(path.join(dist, 'storefront-settings.js')), true);
-  assert.equal(fs.existsSync(path.join(dist, 'assets/shop-more-logo.svg')), true);
-  assert.equal(fs.existsSync(path.join(dist, 'assets/premium.css')), true);
-  assert.equal(fs.existsSync(path.join(dist, 'admin.html')), false);
-  assert.equal(fs.existsSync(path.join(dist, '.env.example')), false);
-  assert.equal(fs.existsSync(path.join(dist, 'server.js')), false);
+  const dist = fs.mkdtempSync(path.join(os.tmpdir(), 'shopmore-cloudflare-build-'));
+  try {
+    const result = spawnSync(process.execPath, [path.join(root, 'scripts/build-cloudflare.js')], {
+      cwd: root,
+      encoding: 'utf8',
+      env: { ...process.env, CLOUDFLARE_OUTPUT_DIR: dist }
+    });
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+    assert.equal(fs.existsSync(path.join(dist, 'index.html')), true);
+    assert.equal(fs.existsSync(path.join(dist, 'seller.html')), false);
+    assert.equal(fs.existsSync(path.join(dist, 'storefront-settings.js')), true);
+    assert.equal(fs.existsSync(path.join(dist, 'assets/shop-more-logo.svg')), true);
+    assert.equal(fs.existsSync(path.join(dist, 'assets/premium.css')), true);
+    assert.equal(fs.existsSync(path.join(dist, 'admin.html')), false);
+    assert.equal(fs.existsSync(path.join(dist, '.env.example')), false);
+    assert.equal(fs.existsSync(path.join(dist, 'server.js')), false);
+  } finally {
+    fs.rmSync(dist, { recursive: true, force: true });
+  }
 });
 
 test('Cloudflare Worker proxies API calls to the configured HTTPS backend', async () => {
@@ -129,7 +134,7 @@ test('Cloudflare scheduled cleanup fails closed when its cron secret is missing'
 test('Cloudflare config schedules cleanup every five minutes and documents the shared secret requirement', () => {
   const config = fs.readFileSync(path.join(root, 'wrangler.jsonc'), 'utf8');
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-  assert.match(config, /"crons":\s*\[\s*"\*\/5 \* \* \* \*"\s*\]/);
+  assert.match(config, /"crons":\\s*\\[\\s*"\\*\\/5 \\* \\* \\* \\*"/);
   assert.match(readme, /CRON_SECRET/);
   assert.match(readme, /same strong.*CRON_SECRET/i);
 });
