@@ -1755,5 +1755,250 @@ html.shopmore-account-route #shopmore-install-button,html[data-shopmore-route="o
 #app .shopmore-promo-grid .shopmore-promo-cta,#app .shopmore-promo-grid .shopmore-promo-button{background:var(--sm-strong)!important;color:var(--sm-bg)!important}
 #app .lux-trust{background:var(--sm-bg)!important;border-color:var(--sm-border)!important}
 #app .lux-trust b,#app .lux-trust strong,#app .lux-trust small{color:var(--sm-text)!important}
-</style></body>
+</style>
+<style id="shopmore-cart-account-contrast-fix">
+/* Cart and account surfaces: use the shared theme tokens, never decorative gradients. */
+#app .cart-heading h1,
+#app .cart-heading p,
+#app .cart-line-main h3,
+#app .cart-line-options,
+#app .cart-line-total,
+#app .cart-summary h3,
+#app .cart-summary .sum,
+#app .cart-summary .sum strong,
+#app .cart-summary .total {
+  color: var(--sm-text) !important;
+}
+#app .cart-lines,
+#app .cart-summary,
+#app .cart-line,
+#app .cart-line-image,
+#app .cart-line-quantity,
+#app .cart-line-quantity button,
+#app .cart-line-quantity span {
+  background: var(--sm-surface) !important;
+  color: var(--sm-text) !important;
+  border-color: var(--sm-border) !important;
+}
+#app .cart-line-image { background: var(--sm-surface-2) !important; }
+#app .cart-line-remove,
+#app .cart-back-link,
+#app .cart-continue a,
+#app .cart-whatsapp {
+  color: var(--sm-text) !important;
+  border-color: var(--sm-border) !important;
+}
+#app .cart-checkout {
+  background: var(--sm-strong) !important;
+  color: var(--sm-bg) !important;
+}
+#app .cart-secure-note,
+#app .cart-delivery-note { color: var(--sm-muted) !important; }
+
+/* Account orders and saved items: remove the black/silver gradient that hides text. */
+#app .account-order-row,
+#app .account-order-row > div,
+#app .account-panel,
+#app .saved-product,
+#app .saved-address {
+  background-color: var(--sm-surface) !important;
+  background-image: none !important;
+  color: var(--sm-text) !important;
+  border-color: var(--sm-border) !important;
+}
+#app .account-order-row strong,
+#app .account-order-row .muted,
+#app .saved-product *,
+#app .saved-address {
+  color: var(--sm-text) !important;
+}
+#app .account-order-row .muted,
+#app .saved-product .muted,
+#app .saved-address .muted { color: var(--sm-muted) !important; }
+#app .account-order-actions .btn.light {
+  background: var(--sm-strong) !important;
+  color: var(--sm-bg) !important;
+  border: 1px solid var(--sm-strong) !important;
+}
+#app .status-await,
+#app .status-pending {
+  background: var(--sm-surface-2) !important;
+  color: var(--sm-text) !important;
+  border: 1px solid var(--sm-border) !important;
+}
+#app .status-del,
+#app .status-success,
+#app .status-paid,
+#app .status-delivered {
+  background: color-mix(in srgb, var(--sm-positive) 12%, var(--sm-surface)) !important;
+  color: var(--sm-positive) !important;
+  border: 1px solid color-mix(in srgb, var(--sm-positive) 32%, var(--sm-border)) !important;
+}
+#app .status-can,
+#app .status-danger,
+#app .status-failed,
+#app .status-cancelled {
+  background: color-mix(in srgb, var(--sm-negative) 10%, var(--sm-surface)) !important;
+  color: var(--sm-negative) !important;
+  border: 1px solid color-mix(in srgb, var(--sm-negative) 30%, var(--sm-border)) !important;
+}
+
+/* The account route must not paint the whole mobile page charcoal. */
+html.shopmore-account-route,
+body.shopmore-account-route,
+body.shopmore-account-route #app {
+  background: var(--sm-bg) !important;
+  color: var(--sm-text) !important;
+}
+
+/* Keep the install prompt clear of the fixed bottom navigation and hide it
+   on transactional/account routes where it can cover important controls. */
+#shopmore-install-button {
+  left: auto !important;
+  top: auto !important;
+  right: 12px !important;
+  bottom: calc(76px + env(safe-area-inset-bottom)) !important;
+  z-index: 90 !important;
+}
+body[data-shopmore-route="cart"] #shopmore-install-button,
+body[data-shopmore-route="checkout"] #shopmore-install-button,
+body[data-shopmore-route="account"] #shopmore-install-button,
+body[data-shopmore-route="orders"] #shopmore-install-button,
+body[data-shopmore-route="track"] #shopmore-install-button {
+  display: none !important;
+}
+@media (max-width: 767px) {
+  #app .cart-page { padding-top: 18px !important; }
+  #app .cart-heading { align-items: flex-start !important; }
+  #app .cart-lines { padding: 8px 12px !important; }
+  #app .cart-line {
+    grid-template-columns: 72px minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+  #app .cart-line-image { width: 72px !important; height: 78px !important; }
+  #app .cart-line-side {
+    grid-column: 2 !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    width: 100% !important;
+  }
+  #app .cart-line-total { font-size: 13px !important; }
+  #app .account-order-row {
+    align-items: flex-start !important;
+    padding: 14px 0 !important;
+  }
+  #app .account-order-actions {
+    align-items: center !important;
+    gap: 7px !important;
+  }
+}
+</style>
+
+
+<style id="shopmore-white-everywhere">
+/* User-selected visual direction: white surfaces across every customer route,
+   including sign-in, sign-up, password reset and authentication dialogs. */
+:root,html,html[data-shopmore-theme="dark"],body,body.shopmore-account-route,
+body.shopmore-checkout-route,#app,#root,main,.app,.site-shell,
+#modal-root,.modal-root,.modal-backdrop,.overlay,.drawer,.drawer-panel {
+  --sm-bg:#fff!important;
+  --sm-surface:#fff!important;
+  --sm-surface-2:#f7f7f7!important;
+  --sm-text:#171717!important;
+  --sm-muted:#666!important;
+  --sm-border:#e5e5e5!important;
+  --sm-control:#fff!important;
+  background-color:#fff!important;
+  color:#171717!important;
+  color-scheme:light!important;
+}
+#app .page,#app .container,#app .panel,#app .card,#app .modal,
+#app .account-panel,#app .account-sidebar,#app .account-content,
+#app .cart-lines,#app .cart-summary,#app .cart-line,
+#app .saved-product,#app .saved-address,#app .account-order-row,
+#app .detail-buybox,#app .contact-card,#app .why-card,
+#app .checkout-card,#app .orders-card,#app .inbox-panel,
+#modal-root .modal,#modal-root .auth-modal,.modal.auth-modal {
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  color:#171717!important;
+  border-color:#e5e5e5!important;
+  color-scheme:light!important;
+  box-shadow:0 8px 26px rgba(0,0,0,.045)!important;
+}
+.modal.auth-modal,.modal.auth-modal * ,
+#modal-root .auth-modal,.modal.auth-modal h2,
+.modal.auth-modal>p,.modal.auth-modal .field label,
+.modal.auth-modal .auth-tab,.modal.auth-modal .auth-method button {
+  color:#171717!important;
+}
+.modal.auth-modal .field input,
+.modal.auth-modal .country-select,
+.modal.auth-modal .auth-tabs,
+.modal.auth-modal .auth-method button,
+#modal-root .auth-modal input,
+#modal-root .auth-modal select {
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  color:#171717!important;
+  border-color:#dedede!important;
+}
+.modal.auth-modal .auth-tab.active {
+  background:#f2f2f2!important;
+  color:#111!important;
+  box-shadow:none!important;
+}
+#app h1,#app h2,#app h3,#app h4,#app p,#app label,
+#app .muted,#app .meta,#app .cart-heading h1,
+#app .cart-heading p,#app .cart-line-main h3,
+#app .cart-line-options,#app .account-order-row,
+#app .saved-product,#app .saved-address {
+  color:#171717;
+}
+#app input,#app select,#app textarea,
+.modal.auth-modal input,.modal.auth-modal select,
+.modal.auth-modal textarea {
+  background:#fff!important;
+  color:#171717!important;
+  border-color:#dedede!important;
+}
+#app .cart-line-image,#app .cart-line-quantity,
+#app .cart-line-quantity button,#app .cart-line-quantity span {
+  background:#f7f7f7!important;
+  color:#171717!important;
+  border-color:#e5e5e5!important;
+}
+
+/* Shared chrome and footer follow the same white canvas on every route. */
+#app .lux-header,#app .lux-topbar,#app .lux-footer,
+#app .lux-footer .footer-grid,#app .lux-footer .footer-bottom,
+#app .lux-menu-drawer,#app .lux-menu-drawer aside,
+#app .lux-search input,#app .lux-cats a,#app .lux-chip,
+#app .lux-bottom-nav,#app .mobile-bottom-nav {
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  color:#171717!important;
+  border-color:#e5e5e5!important;
+}
+#app .lux-footer p,#app .lux-footer a,#app .lux-footer h4,
+#app .lux-footer .footer-bottom,
+#app .lux-header a,#app .lux-topbar a,
+#app .lux-menu-drawer a {color:#171717!important}
+#app .lux-menu-drawer {box-shadow:0 12px 35px rgba(0,0,0,.08)!important}
+
+/* Keep meaningful status colors and black primary action buttons; only page,
+   panel, card, and form backgrounds are normalized to white. */
+#app .status-del,#app .status-success,#app .status-paid,
+#app .status-delivered {background:#eaf7ee!important;color:#166534!important}
+#app .status-can,#app .status-danger,#app .status-failed,
+#app .status-cancelled {background:#fceeee!important;color:#991b1b!important}
+#app .status-await,#app .status-pending {background:#f3f4f6!important;color:#333!important}
+</style>
+
+</body>
 </html>
