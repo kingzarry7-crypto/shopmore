@@ -164,7 +164,8 @@ test('placing an incomplete checkout order does not trigger browser auto-scroll'
   const handler = source.slice(start, end);
   assert.match(handler, /if\(!form\.checkValidity\(\)\)\{var invalidField=form\.querySelector\(":invalid"\);toast\(/);
   assert.doesNotMatch(handler, /reportValidity\(\)/);
-  assert.match(source, /if\(cf\)\{cf\.noValidate=true;var placeOrderSubmit=function\(e\)\{e\.preventDefault\(\);e\.stopImmediatePropagation\(\);placeOrder\(cf\)\};cf\.addEventListener\("submit",placeOrderSubmit,true\)/);\n  assert.match(source, /placeOrderButton\.formNoValidate=true/);
+  assert.match(source, /if\(cf\)\{cf\.noValidate=true;var placeOrderSubmit=function\(e\)\{e\.preventDefault\(\);e\.stopImmediatePropagation\(\);placeOrder\(cf\)\};cf\.addEventListener\("submit",placeOrderSubmit,true\)/);
+  assert.match(source, /placeOrderButton\.formNoValidate=true/);
 });
 
 test('checkout route does not force the page back to the top during navigation', () => {
@@ -176,7 +177,8 @@ test('checkout route does not force the page back to the top during navigation',
   assert.match(css, /html\.shopmore-checkout-route,\s*body\.shopmore-checkout-route\{scroll-behavior:auto!important;overflow-anchor:none!important\}/);
 });
 
-\ntest('checkout submission is intercepted in capture phase before native browser validation can scroll', () => {
+
+test('checkout submission is intercepted in capture phase before native browser validation can scroll', () => {
   const source = html();
   assert.match(source, /cf\.addEventListener\("submit",placeOrderSubmit,true\)/);
   assert.match(source, /e\.stopImmediatePropagation\(\)/);
