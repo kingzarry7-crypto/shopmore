@@ -64,11 +64,12 @@ test('customer theme preference is reapplied after storefront routes are re-rend
   assert.match(storefront, /localStorage\.setItem\(key,next\)/);
 });
 
-test('dark-mode switch stays visible in the mobile header without squeezing the cart', () => {
-  assert.match(storefront, /grid-template-columns:40px minmax\(0,1fr\) 40px 38px!important/);
-  assert.match(storefront, /lux-actions\{display:flex!important;grid-column:4!important/);
-  assert.match(storefront, /lux-actions #account-link,#app \.lux-actions #wishlist-button\{display:none!important/);
-  assert.match(storefront, /querySelectorAll\("\[data-theme-switch\]"\)/);
+test('theme control is in customer settings rather than the header and the cart is compact', () => {
+  assert.doesNotMatch(storefront, /class="action theme-switch"[^>]*data-theme-switch/);
+  assert.match(storefront, /settings-appearance[\s\S]*?data-theme-switch/);
+  assert.match(storefront, /settings-theme-control/);
+  assert.match(storefront, /lux-bag#cart-link\{width:34px!important;height:34px!important;min-width:34px!important/);
+  assert.match(storefront, /lux-bag#cart-link \.lux-bag-icon\{width:19px!important;height:19px!important/);
 });
 
 test('admin dashboard uses the matching white-and-black responsive design with semantic status colors', () => {
@@ -82,4 +83,12 @@ test('admin dashboard uses the matching white-and-black responsive design with s
 
 test('theme observer does not create an endless mutation loop by rewriting an unchanged label', () => {
   assert.match(storefront, /var labelText=mode==="dark"\?"Light mode":"Dark mode";if\(label&&label\.textContent!==labelText\)label\.textContent=labelText/);
+});
+
+test('final storefront theme overrides legacy green, cream, and gold settings surfaces', () => {
+  assert.match(storefront, /id="shopmore-final-monochrome"/);
+  assert.match(storefront, /settings-page \.settings-security\{background:var\(--sm-surface-2/);
+  assert.match(storefront, /settings-page \.settings-row\{background:var\(--sm-surface/);
+  assert.match(storefront, /--brand:#111!important/);
+  assert.match(storefront, /settings-theme-control/);
 });
