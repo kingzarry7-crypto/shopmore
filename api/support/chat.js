@@ -47,6 +47,8 @@ async function contextFor(message, verifiedOrder) {
 function fallback(message, context) {
   const text=String(message||'').toLowerCase(), order=context.verifiedOrder, settings=context.settings||{};
   if(order) return 'I found your order in your ShopMore account. Its recorded status is "'+order.status+'", and its delivery status is "'+(order.delivery_status||'not_started')+'". I can connect you to our support team if you need more help.';
+  const faqMatches=(context.faqs||[]).map(f=>{const words=String(f.question||'').toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>3);return {faq:f,score:words.filter(w=>text.includes(w)).length}}).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+  if(faqMatches.length&&faqMatches[0].score>=2)return faqMatches[0].faq.answer;
   if(/track|where.*order|order.*arriv|delivery.*status/.test(text)) return 'I can help track it. Please sign in to the ShopMore account used at checkout, then share your order number or tracking code. For privacy, I can only show order details after verifying ownership.';
   if(/refund|return|damaged|wrong item|cancel/.test(text)) return 'I can help with that. Please share your order number and a short description of the issue. Refunds and cancellations are reviewed by our support team; I cannot approve them automatically.';
   if(/payment|checkout|card|flutterwave|pay/.test(text)) return 'For payment or checkout problems, please tell me the order number (if one was created), the payment method, and the error you saw. Please do not share your card number, PIN, CVV or OTP.';
