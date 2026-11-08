@@ -49,6 +49,7 @@ function fallback(message, context) {
   if(order) return 'I found your order in the verified ShopMore order record. Its recorded status is "'+order.status+'", and its delivery status is "'+(order.delivery_status||'not_started')+'".'+(order.delivery_courier?' Courier: '+order.delivery_courier+'.':'')+(order.delivery_tracking_reference?' Delivery tracking reference: '+order.delivery_tracking_reference+'.':'')+(order.timeline?.length?' Recent status history: '+order.timeline.map(x=>x.to_status+' ('+x.changed_at+')').join('; ')+'.':'')+' I can connect you to our support team if you need more help.';
   const faqMatches=(context.faqs||[]).map(f=>{const words=String(f.question||'').toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>3);return {faq:f,score:words.filter(w=>text.includes(w)).length}}).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
   if(faqMatches.length&&faqMatches[0].score>=2)return faqMatches[0].faq.answer;
+  if(context.orderVerificationAttempted&&!order) return 'I could not verify that order with the details provided. Please check the order number and checkout phone, or sign in to the account used at checkout. I will not show unverified order details. You can also choose “Speak to a Human” for help.';
   if(/track|where.*order|order.*arriv|delivery.*status/.test(text)) return 'I can help track it. Please sign in to the ShopMore account used at checkout, then share your order number or tracking code. For privacy, I can only show order details after verifying ownership.';
   if(/refund|return|damaged|wrong item|cancel/.test(text)) return 'I can help with that. Please share your order number and a short description of the issue. Refunds and cancellations are reviewed by our support team; I cannot approve them automatically.';
   if(/how to place|place an order|how do i buy/.test(text)) return 'To place an order, open the product you want, choose any available size or colour, tap Add to Cart or Buy Now, then complete your delivery details and select an available payment method at checkout. If checkout shows an error, send me the exact message and I can help troubleshoot.';
@@ -168,7 +169,8 @@ module.exports=async function(req,res){
    const timelineR=await supa('/rest/v1/order_status_history?order_id=eq.'+encodeURIComponent(verifiedOrder.id)+'&select=from_status,to_status,changed_at&order=changed_at.asc&limit=15',{},true);
    verifiedOrder.timeline=timelineR.ok?await timelineR.json():[];
   }
-  const context=await contextFor(message,verifiedOrder);
+  const context=await contextFor(message,verifiedOrder);context.orderVerificationAttempted=!!code;
+
   let answer;
   try{answer=await askAI(message,history,context)}catch(e){answer=fallback(message,context);}
   const assistantMessage=await saveMessage(id,'assistant',null,answer,[]);
