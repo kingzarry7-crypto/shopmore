@@ -778,3 +778,10 @@ html:has(.checkout-page),body:has(.checkout-page){scroll-behavior:auto!important
 .shopmore-delivery-payment-icon{display:grid;place-items:center;width:27px;height:27px;flex:0 0 27px;border-radius:8px;background:rgba(212,175,106,.14);color:#e2c17e;font-size:17px}
 .shopmore-delivery-payment-card p{margin:0!important;color:rgba(255,255,255,.86)!important;font-size:12px!important;line-height:1.65!important}
 @media(max-width:680px){.shopmore-delivery-payment-card{padding:12px 13px!important;margin-top:11px}.shopmore-delivery-payment-title{font-size:12px}.shopmore-delivery-payment-card p{font-size:11px!important}}
+
+/* Checkout is a focused flow: remove the reserved mobile-nav space so the
+   document ends at the footer, and keep the checkout view free of nav overlays. */
+body.shopmore-checkout-route{padding-bottom:0!important}
+body.shopmore-checkout-route .lux-mobile-nav{display:none!important}
+html.shopmore-checkout-route,
+body.shopmore-checkout-route{scroll-behavior:auto!important;overflow-anchor:none!important}
