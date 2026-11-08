@@ -46,7 +46,7 @@ async function contextFor(message, verifiedOrder) {
 }
 function fallback(message, context) {
   const text=String(message||'').toLowerCase(), order=context.verifiedOrder, settings=context.settings||{};
-  if(order) return 'I found your order in your ShopMore account. Its recorded status is "'+order.status+'", and its delivery status is "'+(order.delivery_status||'not_started')+'". I can connect you to our support team if you need more help.';
+  if(order) return 'I found your order in the verified ShopMore order record. Its recorded status is "'+order.status+'", and its delivery status is "'+(order.delivery_status||'not_started')+'".'+(order.delivery_courier?' Courier: '+order.delivery_courier+'.':'')+(order.delivery_tracking_reference?' Delivery tracking reference: '+order.delivery_tracking_reference+'.':'')+(order.timeline?.length?' Recent status history: '+order.timeline.map(x=>x.to_status+' ('+x.changed_at+')').join('; ')+'.':'')+' I can connect you to our support team if you need more help.';
   const faqMatches=(context.faqs||[]).map(f=>{const words=String(f.question||'').toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>3);return {faq:f,score:words.filter(w=>text.includes(w)).length}}).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
   if(faqMatches.length&&faqMatches[0].score>=2)return faqMatches[0].faq.answer;
   if(/track|where.*order|order.*arriv|delivery.*status/.test(text)) return 'I can help track it. Please sign in to the ShopMore account used at checkout, then share your order number or tracking code. For privacy, I can only show order details after verifying ownership.';
@@ -157,11 +157,15 @@ module.exports=async function(req,res){
   const code=String(body.orderNumber||'').trim();
   if(code && auth){
    const filter=/^[0-9a-f-]{36}$/i.test(code)?'id':'tracking_code';
-   const orderR=await supa('/rest/v1/orders?'+filter+'=eq.'+encodeURIComponent(code)+'&user_id=eq.'+encodeURIComponent(auth.user.id)+'&select=id,tracking_code,status,delivery_status,created_at,total&limit=1',{},true);
+   const orderR=await supa('/rest/v1/orders?'+filter+'=eq.'+encodeURIComponent(code)+'&user_id=eq.'+encodeURIComponent(auth.user.id)+'&select=id,tracking_code,status,delivery_status,delivery_courier,delivery_tracking_reference,delivered_at,created_at,total&limit=1',{},true);
    if(orderR.ok)verifiedOrder=(await orderR.json())[0]||null;
   } else if(code && body.phone) {
-   const orderR=await supa('/rest/v1/orders?tracking_code=eq.'+encodeURIComponent(code.toUpperCase())+'&select=id,tracking_code,status,delivery_status,created_at,total,phone&limit=1',{},true);
+   const orderR=await supa('/rest/v1/orders?tracking_code=eq.'+encodeURIComponent(code.toUpperCase())+'&select=id,tracking_code,status,delivery_status,delivery_courier,delivery_tracking_reference,delivered_at,created_at,total,phone&limit=1',{},true);
    if(orderR.ok){const found=(await orderR.json())[0];if(found&&samePhone(found.phone,body.phone)){verifiedOrder={...found};delete verifiedOrder.phone;}}
+  }
+  if(verifiedOrder){
+   const timelineR=await supa('/rest/v1/order_status_history?order_id=eq.'+encodeURIComponent(verifiedOrder.id)+'&select=from_status,to_status,changed_at&order=changed_at.asc&limit=15',{},true);
+   verifiedOrder.timeline=timelineR.ok?await timelineR.json():[];
   }
   const context=await contextFor(message,verifiedOrder);
   let answer;
