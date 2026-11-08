@@ -159,7 +159,7 @@ test('mobile checkout ends at the footer without a reserved bottom-nav gap', () 
 test('placing an incomplete checkout order does not trigger browser auto-scroll', () => {
   const source = html();
   const start = source.indexOf('async function placeOrder(form)');
-  const end = source.indexOf('\\nasync function showManualTransfer', start);
+  const end = source.indexOf('\nasync function showManualTransfer', start);
   assert.ok(start >= 0 && end > start, 'placeOrder handler should exist');
   const handler = source.slice(start, end);
   assert.match(handler, /if\(!form\.checkValidity\(\)\)\{var invalidField=form\.querySelector\(":invalid"\);toast\(/);
