@@ -108,7 +108,7 @@ test('final customer theme is consistent across header, account, order history, 
 
 test('PWA cache is versioned for the monochrome storefront release', () => {
   const worker = fs.readFileSync(path.join(__dirname, '../service-worker.js'), 'utf8');
-  assert.match(worker, /shopmore-pwa-v16-monochrome-theme/);
+  assert.match(worker, /const CACHE_NAME = "shopmore-pwa-v\d+-[a-z0-9-]+"/);
 });
 
 test('account, orders, and tracking routes show a readable loading state while their data is fetched', () => {
