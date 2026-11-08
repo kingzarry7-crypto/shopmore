@@ -116,6 +116,8 @@ module.exports=async function(req,res){
   if(!message&&!Array.isArray(body.attachments))return json(res,400,{error:'Enter a message'});
   if(message.length>8000)return json(res,400,{error:'Message is too long'});
   const attachments=Array.isArray(body.attachments)?body.attachments.slice(0,4).map(a=>({name:String(a.name||'Attachment').slice(0,120),url:String(a.url||'').slice(0,1000),type:String(a.type||'').slice(0,80)})):[];
+  const historyR=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(id)+'&is_internal=eq.false&select=sender_type,body&order=created_at.asc&limit=12',{},true);
+  const history=historyR.ok?await historyR.json():[];
   const customerMessage=await saveMessage(id,'customer',auth?.user.id,message,attachments);
   let verifiedOrder=null;
   const code=String(body.orderNumber||'').trim();
@@ -125,11 +127,11 @@ module.exports=async function(req,res){
    if(orderR.ok)verifiedOrder=(await orderR.json())[0]||null;
   } else if(code && body.phone) {
    const orderR=await supa('/rest/v1/orders?tracking_code=eq.'+encodeURIComponent(code.toUpperCase())+'&select=id,tracking_code,status,delivery_status,created_at,total,phone&limit=1',{},true);
-   if(orderR.ok){const found=(await orderR.json())[0];if(found&&samePhone(found.phone,body.phone))verifiedOrder=found;}
+   if(orderR.ok){const found=(await orderR.json())[0];if(found&&samePhone(found.phone,body.phone)){verifiedOrder={...found};delete verifiedOrder.phone;}}
   }
   const context=await contextFor(message,verifiedOrder);
   let answer;
-  try{answer=await askAI(message,[],context)}catch(e){answer=fallback(message,context);}
+  try{answer=await askAI(message,history,context)}catch(e){answer=fallback(message,context);}
   const assistantMessage=await saveMessage(id,'assistant',null,answer,[]);
   await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:'pending_customer',last_message_at:new Date().toISOString(),updated_at:new Date().toISOString(),order_id:verifiedOrder?.id||conversation.order_id||null,order_number:verifiedOrder?.tracking_code||code||conversation.order_number||''})},true);
   return json(res,200,{messages:[customerMessage,assistantMessage],humanAvailable:true});
