@@ -324,7 +324,7 @@ document.addEventListener('click',async function(e){
  const open=e.target.closest('[data-support-open]');if(open){openSupport(open.dataset.supportOpen);return}
  const refresh=e.target.closest('#support-refresh');if(refresh){loadSupport();return}
  const toggle=e.target.closest('[data-support-faq-toggle]');if(toggle){try{await api('/api/admin/support',{kind:'faq',id:toggle.dataset.supportFaqToggle,active:toggle.dataset.active==='true'},'PATCH');loadSupport()}catch(x){msg(x.message)}return}
- const del=e.target.closest('[data-support-faq-delete]');if(del){if(!confirm('Delete this FAQ?'))return;try{await api('/api/admin/support',{kind:'faq',id:del.dataset.supportFaqDelete},'DELETE');loadSupport()}catch(x){msg(x.message)}}
+ const del=e.target.closest('[data-support-faq-delete]');if(del){if(!confirm('Delete this FAQ?'))return;try{await api('/api/admin/support?kind=faq&id='+encodeURIComponent(del.dataset.supportFaqDelete),undefined,'DELETE');loadSupport()}catch(x){msg(x.message)}}
 });
 document.addEventListener('change',async function(e){if(e.target.id==='support-status'&&supportState.current){try{await api('/api/admin/support',{conversationId:supportState.current,status:e.target.value},'PATCH');msg('Conversation status updated');loadSupport()}catch(x){msg(x.message)}}});
 document.addEventListener('submit',async function(e){
