@@ -1972,6 +1972,25 @@ body.shopmore-checkout-route,#app,#root,main,.app,.site-shell,
   color:#171717!important;
   border-color:#e5e5e5!important;
 }
+
+/* Shared chrome and footer follow the same white canvas on every route. */
+#app .lux-header,#app .lux-topbar,#app .lux-footer,
+#app .lux-footer .footer-grid,#app .lux-footer .footer-bottom,
+#app .lux-menu-drawer,#app .lux-menu-drawer aside,
+#app .lux-search input,#app .lux-cats a,#app .lux-chip,
+#app .lux-bottom-nav,#app .mobile-bottom-nav {
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  color:#171717!important;
+  border-color:#e5e5e5!important;
+}
+#app .lux-footer p,#app .lux-footer a,#app .lux-footer h4,
+#app .lux-footer .footer-bottom,
+#app .lux-header a,#app .lux-topbar a,
+#app .lux-menu-drawer a {color:#171717!important}
+#app .lux-menu-drawer {box-shadow:0 12px 35px rgba(0,0,0,.08)!important}
+
 /* Keep meaningful status colors and black primary action buttons; only page,
    panel, card, and form backgrounds are normalized to white. */
 #app .status-del,#app .status-success,#app .status-paid,
