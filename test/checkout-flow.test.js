@@ -156,6 +156,17 @@ test('mobile checkout ends at the footer without a reserved bottom-nav gap', () 
   assert.match(css, /body\.shopmore-checkout-route \.lux-mobile-nav\{display:none!important\}/);
 });
 
+test('placing an incomplete checkout order does not trigger browser auto-scroll', () => {
+  const source = html();
+  const start = source.indexOf('async function placeOrder(form)');
+  const end = source.indexOf('\\nasync function showManualTransfer', start);
+  assert.ok(start >= 0 && end > start, 'placeOrder handler should exist');
+  const handler = source.slice(start, end);
+  assert.match(handler, /if\(!form\.checkValidity\(\)\)\{var invalidField=form\.querySelector\(":invalid"\);toast\(/);
+  assert.doesNotMatch(handler, /reportValidity\(\)/);
+  assert.match(source, /if\(cf\)\{cf\.noValidate=true;cf\.onsubmit=function\(e\)\{e\.preventDefault\(\);placeOrder\(cf\)\}\}/);
+});
+
 test('checkout route does not force the page back to the top during navigation', () => {
   const source = html();
   const css = styles();
