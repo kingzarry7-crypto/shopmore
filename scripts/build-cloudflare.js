@@ -10,7 +10,7 @@ const output = process.env.CLOUDFLARE_OUTPUT_DIR
 async function build() {
   fs.rmSync(output, { recursive: true, force: true });
   fs.mkdirSync(output, { recursive: true });
-  for (const file of ['index.html', 'storefront-settings.js', 'manifest.webmanifest', 'service-worker.js']) fs.copyFileSync(path.join(root, file), path.join(output, file));
+  for (const file of ['index.html', 'storefront-settings.js', 'support-chat.js', 'support-chat.css', 'manifest.webmanifest', 'service-worker.js']) fs.copyFileSync(path.join(root, file), path.join(output, file));
   fs.cpSync(path.join(root, 'assets'), path.join(output, 'assets'), { recursive: true });
   const logo = fs.readFileSync(path.join(root, 'assets', 'shop-more-mark.svg'));
   for (const size of [192, 512]) await sharp(logo, { density: 192 }).resize(size, size, { fit: 'contain' }).flatten({ background: '#050505' }).png().toFile(path.join(output, 'assets', 'shop-more-icon-' + size + '.png'));

@@ -59,12 +59,14 @@ test('Railway server mounts the protected admin APIs used by the current dashboa
     '/api/admin/refund-order',
     '/api/admin/reject-payment',
     '/api/admin/store-settings',
-    '/api/admin/verify-payment'
+    '/api/admin/verify-payment',
+    '/api/admin/support',
+    '/api/support/attachment'
   ];
   for (const pathname of paths) {
     const response = await fetch(origin + pathname);
     assert.notEqual(response.status, 404, pathname + ' must be mounted by Railway');
-    assert.equal(response.status, pathname === '/api/track-order' || pathname === '/api/flutterwave/webhook' ? 405 : 401, pathname + ' should enforce its intended access policy');
+    assert.equal(response.status, pathname === '/api/track-order' || pathname === '/api/flutterwave/webhook' || pathname === '/api/support/attachment' ? 405 : 401, pathname + ' should enforce its intended access policy');
   }
 });
 

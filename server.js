@@ -5,7 +5,7 @@ const { URL } = require('url');
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 3000);
-const MAX_BODY = 2 * 1024 * 1024;
+const MAX_BODY = 5 * 1024 * 1024;
 const ADMIN_PATH = String(process.env.ADMIN_PATH || '').trim();
 
 function isPrivateAdminPath(pathname) {
@@ -25,6 +25,10 @@ const API_ROUTES = {
   '/api/preferences': './api/preferences.js',
   '/api/addresses': './api/addresses.js',
   '/api/messages': './api/messages.js',
+  '/api/support/chat': './api/support/chat.js',
+  '/api/support/config': './api/support/config.js',
+  '/api/support/attachment': './api/support/attachment.js',
+  '/api/admin/support': './api/admin/support.js',
   '/api/push-subscriptions': './api/push-subscriptions.js',
   '/api/wishlist': './api/wishlist.js',
   '/api/contact': './api/contact.js',

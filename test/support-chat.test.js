@@ -1,0 +1,38 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.resolve(__dirname,'..');
+
+test('support database is private and only the trusted server role has table access',()=>{
+ const sql=fs.readFileSync(path.join(root,'supabase/migrations/202611090001_shopmore_ai_customer_support.sql'),'utf8');
+ for(const table of ['support_conversations','support_messages','support_faqs','support_settings'])assert.match(sql,new RegExp('alter table public\\.'+table+' enable row level security'));
+ assert.match(sql,/revoke all on public\.support_conversations, public\.support_messages, public\.support_faqs, public\.support_settings from anon, authenticated/i);
+ assert.match(sql,/grant all on public\.support_conversations, public\.support_messages, public\.support_faqs, public\.support_settings to service_role/i);
+ assert.match(sql,/values\('support-attachments','support-attachments',false/i);
+});
+
+test('customer support APIs enforce conversation ownership and admin allowlisting',()=>{
+ const chat=fs.readFileSync(path.join(root,'api/support/chat.js'),'utf8');
+ const admin=fs.readFileSync(path.join(root,'api/admin/support.js'),'utf8');
+ const upload=fs.readFileSync(path.join(root,'api/support/attachment.js'),'utf8');
+ assert.match(chat,/currentUser\(req\)/);
+ assert.match(chat,/guest_access_hash=eq\./);
+ assert.match(chat,/user_id=eq\./);
+ assert.match(chat,/VERIFIED_ORDER_CONTEXT|verifiedOrder/);
+ assert.match(chat,/Never invent an order status/i);
+ assert.match(admin,/requireAdmin\(req,res\)/);
+ assert.match(upload,/guest_access_hash=eq\./);
+ assert.match(upload,/3\*1024\*1024/);
+});
+
+test('storefront support widget and Cloudflare build assets are wired together',()=>{
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ const build=fs.readFileSync(path.join(root,'scripts/build-cloudflare.js'),'utf8');
+ const config=fs.readFileSync(path.join(root,'.circleci/config.yml'),'utf8');
+ assert.match(html,/support-chat\.css/);
+ assert.match(html,/support-chat\.js/);
+ assert.match(build,/support-chat\.js/);
+ assert.match(build,/support-chat\.css/);
+ assert.match(config,/node --check support-chat\.js/);
+});
