@@ -2451,5 +2451,88 @@ html,body,#app,#view,main,.app,.site-shell {
 }
 </style>
 
+
+<style id="shopmore-validation-errors-red">
+/* Invalid or unmatched fields: show a clear red error state after interaction/validation. */
+#app input[aria-invalid="true"],
+#app select[aria-invalid="true"],
+#app textarea[aria-invalid="true"],
+#app input.is-invalid,
+#app select.is-invalid,
+#app textarea.is-invalid,
+#app .is-invalid input,
+#app .is-invalid select,
+#app .is-invalid textarea,
+#app input:user-invalid,
+#app select:user-invalid,
+#app textarea:user-invalid,
+#app .field-error input,
+#app .field-error select,
+#app .field-error textarea,
+#app .has-error input,
+#app .has-error select,
+#app .has-error textarea {
+  border:1.5px solid #dc2626!important;
+  background:#fff7f7!important;
+  background-color:#fff7f7!important;
+  color:#171717!important;
+  outline-color:#dc2626!important;
+  box-shadow:0 0 0 2px rgba(220,38,38,.10)!important;
+}
+#app input[aria-invalid="true"]:focus,
+#app select[aria-invalid="true"]:focus,
+#app textarea[aria-invalid="true"]:focus,
+#app .is-invalid input:focus,
+#app .is-invalid select:focus,
+#app .is-invalid textarea:focus,
+#app .field-error input:focus,
+#app .field-error select:focus,
+#app .field-error textarea:focus {
+  border-color:#b91c1c!important;
+  box-shadow:0 0 0 3px rgba(220,38,38,.16)!important;
+}
+#app [aria-invalid="true"] + small,
+#app [aria-invalid="true"] ~ .error,
+#app .error,
+#app .field-error,
+#app .form-error,
+#app .input-error,
+#app .validation-error,
+#app .error-message,
+#app .invalid-feedback,
+#app .field-hint.error,
+#app .has-error .help-text,
+#app .has-error .error-text,
+#app .text-error,
+#app [role="alert"],
+#modal-root .error,
+#modal-root .field-error,
+#modal-root .form-error,
+#modal-root .validation-error,
+#modal-root .error-message,
+#modal-root [role="alert"] {
+  color:#dc2626!important;
+}
+#app .error,
+#app .field-error,
+#app .form-error,
+#app .input-error,
+#app .validation-error,
+#app .error-message,
+#app .invalid-feedback,
+#modal-root .error,
+#modal-root .field-error,
+#modal-root .form-error,
+#modal-root .validation-error,
+#modal-root .error-message {
+  font-weight:600!important;
+}
+#app input[aria-invalid="true"]::placeholder,
+#app textarea[aria-invalid="true"]::placeholder {
+  color:#b91c1c!important;
+  opacity:.8!important;
+}
+</style>
+
 </body>
 </html>
