@@ -70,3 +70,12 @@ test('dark-mode switch stays visible in the mobile header without squeezing the 
   assert.match(storefront, /lux-actions #account-link,#app \.lux-actions #wishlist-button\{display:none!important/);
   assert.match(storefront, /querySelectorAll\("\[data-theme-switch\]"\)/);
 });
+
+test('admin dashboard uses the matching white-and-black responsive design with semantic status colors', () => {
+  const admin = fs.readFileSync(path.join(__dirname, '../admin.html'), 'utf8');
+  assert.match(admin, /id="shopmore-admin-monochrome"/);
+  assert.match(admin, /--brand:#111/);
+  assert.match(admin, /status\.status-success\{background:#dcfce7/);
+  assert.match(admin, /status\.status-danger\{background:#fee2e2/);
+  assert.match(admin, /@media\(max-width:767px\)/);
+});
