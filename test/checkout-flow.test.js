@@ -156,11 +156,11 @@ test('mobile checkout ends at the footer without a reserved bottom-nav gap', () 
   assert.match(css, /body\.shopmore-checkout-route \.lux-mobile-nav\{display:none!important\}/);
 });
 
-test('checkout route uses an immediate top position instead of animated scroll jumps', () => {
+test('checkout route does not force the page back to the top during navigation', () => {
   const source = html();
   const css = styles();
   assert.match(source, /document\.documentElement\.style\.scrollBehavior="auto"/);
-  assert.match(source, /if\(shouldScroll\)window\.scrollTo\(0,0\)/);
-  assert.doesNotMatch(source, /window\.scrollTo\(\{top:0,behavior:"smooth"\}\)/);
+  assert.doesNotMatch(source, /window\.scrollTo\(0,0\)/);
+  assert.match(source, /window\.addEventListener\("hashchange",function\(\)\{closeModal\(\);render\(false\)\}\)/);
   assert.match(css, /html\.shopmore-checkout-route,\s*body\.shopmore-checkout-route\{scroll-behavior:auto!important;overflow-anchor:none!important\}/);
 });
