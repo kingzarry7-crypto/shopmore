@@ -2841,5 +2841,37 @@ html,body,#app,#view,main,.app,.site-shell {
 }
 </style>
 
+
+<style id="shopmore-close-x-visibility-fix">
+/* Make close (×) controls consistent and visible on light surfaces. */
+#app button[data-close],
+#app .image-zoom-close,
+#app .product-gallery-close,
+#app .lux-menu-drawer-head button,
+#modal-root button[data-close] {
+  background:#fff!important;
+  background-color:#fff!important;
+  color:#dc2626!important;
+  border:1px solid #e5e7eb!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+#app button[data-close] *,
+#app .image-zoom-close *,
+#app .product-gallery-close *,
+#app .lux-menu-drawer-head button *,
+#modal-root button[data-close] * {
+  color:#dc2626!important;
+}
+#app button[data-close]:hover,
+#app .image-zoom-close:hover,
+#app .product-gallery-close:hover,
+#app .lux-menu-drawer-head button:hover,
+#modal-root button[data-close]:hover {
+  background:#fef2f2!important;
+  color:#b91c1c!important;
+}
+</style>
+
 </body>
 </html>
