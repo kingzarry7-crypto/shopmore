@@ -63,3 +63,10 @@ test('customer theme preference is reapplied after storefront routes are re-rend
   assert.match(storefront, /new MutationObserver\(function\(\)\{apply\(current\(\)\)\}\)\.observe\(document\.body,\{childList:true,subtree:true\}\)/);
   assert.match(storefront, /localStorage\.setItem\(key,next\)/);
 });
+
+test('dark-mode switch stays visible in the mobile header without squeezing the cart', () => {
+  assert.match(storefront, /grid-template-columns:40px minmax\(0,1fr\) 40px 38px!important/);
+  assert.match(storefront, /lux-actions\{display:flex!important;grid-column:4!important/);
+  assert.match(storefront, /lux-actions #account-link,#app \.lux-actions #wishlist-button\{display:none!important/);
+  assert.match(storefront, /querySelectorAll\("\[data-theme-switch\]"\)/);
+});
