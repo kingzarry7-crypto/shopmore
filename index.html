@@ -571,7 +571,7 @@ function normalizePhoneWithCountry(v,c){var s=String(v||"").replace(/[\s\-()]/g,
 function togglePassword(id,button){var input=document.getElementById(id);if(!input)return;var showing=input.type==="text";input.type=showing?"password":"text";button.textContent=showing?"👁":"🙈";button.setAttribute("aria-label",showing?"Show password":"Hide password");button.title=showing?"Show password":"Hide password"}
 function authError(m){var e=document.getElementById("auth-error");if(e){e.hidden=false;e.textContent=m}}
 function loginModal(){authMode=authMode||"login";authMethod=authMethod||"email";var r=document.getElementById("modal-root");r.hidden=false;renderAuthForm();if(authInitError)authError("Sign-in service unavailable: "+authInitError+". Refresh the page and try again.");else if(!sb)authError("Connecting securely to sign-in… please try again in a moment.")}
-async function submitEmailAuth(){if(!sb)return authError("Authentication is temporarily unavailable. Please try again in a moment.");var email=(document.getElementById("auth-email")||{}).value.trim().toLowerCase();var password=(document.getElementById("auth-password")||{}).value;if(!email||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return authError("Enter a valid email address.");if(password.length<6)return authError("Password must be at least 6 characters.");var b=document.getElementById("auth-submit");if(b){b.disabled=true;b.textContent=authMode==="signup"?"Creating account…":"Logging in…"}try{if(authMode==="signup"){var p2=document.getElementById("auth-password2").value;if(p2!==password)throw new Error("Passwords do not match.");var first=(document.getElementById("auth-first")||{}).value.trim();var last=(document.getElementById("auth-last")||{}).value.trim();if(!first||!last)throw new Error("Enter your first and last name.");var marketing=!!document.getElementById("auth-marketing").checked;var sr=await sb.auth.signUp({email:email,password:password,options:{data:{full_name:(first+" "+last).trim(),marketing_opt_in:marketing}}});if(sr.error)throw sr.error;if(sr.data.session){await hydrate(sr.data.session.access_token);closeModal();toast("Account created");render(false)}else{pendingEmailSignup={email:email};var cw=document.getElementById("auth-email-code-wrap");if(cw)cw.hidden=false;startAuthResendCooldown(document.getElementById("auth-email-resend"),"signup");authError("Verification code sent to "+email+". If you do not see it, check your Spam or Junk folder (and Promotions, if available). Enter the 8-digit code to finish creating your account.")}}else{var lr=await sb.auth.signInWithPassword({email:email,password:password});if(lr.error)throw lr.error;if(lr.data.session)await hydrate(lr.data.session.access_token);closeModal();toast("Signed in");render(false)}}catch(e){authError(e.message||"Authentication failed")}finally{if(b){b.disabled=false;b.textContent=authMode==="signup"?"Create account":"Login"} }}
+async function submitEmailAuth(){if(!sb)return authError("Authentication is temporarily unavailable. Please try again in a moment.");var email=(document.getElementById("auth-email")||{}).value.trim().toLowerCase();var password=(document.getElementById("auth-password")||{}).value;if(!email||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return authError("Enter a valid email address.");if(password.length<6)return authError("Password must be at least 6 characters.");var b=document.getElementById("auth-submit");if(b){b.disabled=true;b.textContent=authMode==="signup"?"Creating account…":"Logging in…"}try{if(authMode==="signup"){var p2=document.getElementById("auth-password2").value;if(p2!==password)throw new Error("Passwords do not match.");var first=(document.getElementById("auth-first")||{}).value.trim();var last=(document.getElementById("auth-last")||{}).value.trim();if(!first||!last)throw new Error("Enter your first and last name.");var marketing=!!document.getElementById("auth-marketing").checked;var sr=await sb.auth.signUp({email:email,password:password,options:{data:{full_name:(first+" "+last).trim(),marketing_opt_in:marketing}}});if(sr.error)throw sr.error;if(sr.data.session){await hydrate(sr.data.session.access_token);closeModal();toast("Account created");render(false)}else{pendingEmailSignup={email:email};var cw=document.getElementById("auth-email-code-wrap");if(cw)cw.hidden=false;startAuthResendCooldown(document.getElementById("auth-email-resend"),"signup");authError("Verification code sent to "+email+". If you do not see it, check your Spam or Junk folder (and Promotions, if available). Enter the 8-digit code to finish creating your account.")}}else{var lr=await sb.auth.signInWithPassword({email:email,password:password});if(lr.error)throw lr.error;if(lr.data.session)await hydrate(lr.data.session.access_token);closeModal();toast("Signed in");render(false)}}catch(e){var message=String(e&&e.message||"");if(/invalid login credentials|invalid password|email or password/i.test(message)){authError("Incorrect email or password. Check your details and try again.");}else{authError(message||"We could not sign you in. Please try again.");}}finally{if(b){b.disabled=false;b.textContent=authMode==="signup"?"Create account":"Login"} }}
 var pendingEmailSignup=null;
 var pendingPasswordResetEmail=null;
 var authResendTimers={};
@@ -3024,5 +3024,107 @@ html,body,#app,#view,main,.app,.site-shell {
 #app .footer-social-link,#app .footer-social-link-static{display:inline-flex!important;align-items:center!important;justify-content:center!important;visibility:visible!important;opacity:1!important;flex:0 0 40px!important}
 #app .footer-social-link svg{display:block!important;width:22px!important;height:22px!important;fill:currentColor!important;visibility:visible!important;opacity:1!important}
 </style>
+
+<style id="shopmore-stable-layout-and-readable-login">
+/* Stable responsive layout: prevent horizontal squeeze and avoid hover/route jumps. */
+*,*::before,*::after{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:clip;scroll-behavior:auto}
+#app{width:100%;min-width:0;overflow-x:clip}
+#app img,#app video,#modal-root img{max-width:100%;height:auto}
+#app .container,#app .page,#app .section,#app .panel,#app .card,
+#app .detail,#app .layout,#app .account-grid,#app .products,
+#app .toolbar,#app .section-head,#app .cart-item{min-width:0;max-width:100%}
+#app .products{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+#app .detail,#app .layout,#app .account-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#app :is(h1,h2,h3,p,a,button,label,small,strong,span){overflow-wrap:anywhere}
+#app input,#app select,#app textarea{min-width:0;max-width:100%}
+#app button,#app a{ -webkit-tap-highlight-color:transparent}
+#app .card,#app .panel,#app .category,#app .message,#app .settings-row{transform:none!important}
+#app .card:hover,#app .category:hover{transform:none!important}
+#app .detail-buybox,#app .summary{position:static}
+@media(max-width:760px){
+  #app .detail,#app .layout,#app .account-grid{grid-template-columns:minmax(0,1fr)!important}
+  #app .products{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px}
+  #app .container{width:calc(100% - 24px);max-width:100%}
+  #app .toolbar,#app .section-head{align-items:flex-start;flex-wrap:wrap}
+  #app .cart-item{grid-template-columns:54px minmax(0,1fr)!important;gap:9px}
+  #app .cart-item>:last-child{grid-column:2;justify-self:start}
+  #app .two{grid-template-columns:minmax(0,1fr)!important}
+  #app .detail-media{min-height:0;aspect-ratio:1/1}
+  #app .page-head h1{font-size:clamp(25px,7vw,34px)}
+}
+@media(max-width:380px){
+  #app .products{grid-template-columns:minmax(0,1fr)!important}
+  #app .nav{grid-template-columns:minmax(0,1fr) auto!important}
+  #app .brand-logo{width:min(145px,100%)}
+}
+/* Login and sign-up: white surface, dark readable copy, and visible red errors. */
+#modal-root .modal.auth-modal{
+  width:min(450px,100%)!important;
+  max-width:100%!important;
+  max-height:min(90dvh,760px)!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  background:#fff!important;
+  background-color:#fff!important;
+  color:#111827!important;
+  color-scheme:light!important;
+  border:1px solid #e5e7eb!important;
+  box-shadow:0 20px 60px rgba(15,23,42,.20)!important;
+}
+#modal-root .modal.auth-modal h2,
+#modal-root .modal.auth-modal .field label{color:#111827!important}
+#modal-root .modal.auth-modal>p,
+#modal-root .modal.auth-modal .auth-small{color:#667085!important}
+#modal-root .modal.auth-modal .field input,
+#modal-root .modal.auth-modal .country-select{
+  width:100%!important;min-width:0!important;
+  background:#fff!important;color:#111827!important;
+  border:1px solid #d1d5db!important;
+}
+#modal-root .modal.auth-modal .field input::placeholder{color:#9ca3af!important}
+#modal-root .modal.auth-modal .auth-tabs,
+#modal-root .modal.auth-modal .auth-method button,
+#modal-root .modal.auth-modal .outline{
+  background:#f9fafb!important;color:#111827!important;border-color:#e5e7eb!important;
+}
+#modal-root .modal.auth-modal .auth-tab.active{
+  background:#eaf7ee!important;color:#166534!important;
+}
+#modal-root .modal.auth-modal .auth-method button.active{
+  background:#15803d!important;color:#fff!important;border-color:#15803d!important;
+}
+#modal-root .modal.auth-modal .link-btn{color:#15803d!important}
+#modal-root .modal.auth-modal .auth-note{
+  background:#f3f4f6!important;color:#475569!important;border:1px solid #e5e7eb!important;
+}
+#modal-root .modal.auth-modal #auth-error,
+#modal-root .modal.auth-modal #auth-error.note{
+  display:block!important;
+  margin-top:12px!important;
+  padding:11px 12px!important;
+  border:1px solid #fecaca!important;
+  border-radius:10px!important;
+  background:#fef2f2!important;
+  background-color:#fef2f2!important;
+  color:#b91c1c!important;
+  font-size:12px!important;
+  font-weight:700!important;
+  line-height:1.5!important;
+  overflow-wrap:anywhere!important;
+}
+#modal-root .modal.auth-modal #auth-error[hidden]{display:none!important}
+#modal-root .modal.auth-modal button:disabled{opacity:.65!important;cursor:wait!important}
+@media(max-width:480px){
+  #modal-root{padding:12px!important}
+  #modal-root .modal.auth-modal{padding:17px!important;border-radius:16px!important}
+  #modal-root .modal.auth-modal .country-row{grid-template-columns:minmax(100px,115px) minmax(0,1fr)!important}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto!important}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+
 <script src="/support-chat.js?v=20261109-1" defer></script>\n</body>
 </html>
