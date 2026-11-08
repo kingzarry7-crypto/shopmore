@@ -105,10 +105,18 @@ module.exports=async function(req,res){
    if(!r.ok)throw new Error('Could not load conversation history');
    return json(res,200,{messages:await r.json(),status:conversation.status});
   }
+  if(action==='clear'){
+   const deleted=await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'DELETE'},true);
+   if(!deleted.ok)throw new Error('Could not clear this conversation');
+   return json(res,200,{ok:true});
+  }
   if(action==='escalate'){
    const note=String(body.message||'The customer requested a human support agent.').slice(0,2000);
    await saveMessage(id,'customer',auth?.user.id,note,[]);
-   const upd=await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:'pending_support',priority:'high',updated_at:new Date().toISOString(),last_message_at:new Date().toISOString()})},true);
+   const patch={status:'pending_support',priority:'high',updated_at:new Date().toISOString(),last_message_at:new Date().toISOString()};
+   if(body.name)patch.guest_name=String(body.name).slice(0,120);
+   if(body.orderNumber)patch.order_number=String(body.orderNumber).slice(0,120);
+   const upd=await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(patch)},true);
    if(!upd.ok)throw new Error('Could not request human support');
    return json(res,200,{ok:true,message:'Your request has been sent to the SHOPMORE support team.'});
   }
