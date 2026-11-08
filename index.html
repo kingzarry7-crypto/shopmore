@@ -1896,5 +1896,90 @@ body[data-shopmore-route="track"] #shopmore-install-button {
 }
 </style>
 
+
+<style id="shopmore-white-everywhere">
+/* User-selected visual direction: white surfaces across every customer route,
+   including sign-in, sign-up, password reset and authentication dialogs. */
+:root,html,html[data-shopmore-theme="dark"],body,body.shopmore-account-route,
+body.shopmore-checkout-route,#app,#root,main,.app,.site-shell,
+#modal-root,.modal-root,.modal-backdrop,.overlay,.drawer,.drawer-panel {
+  --sm-bg:#fff!important;
+  --sm-surface:#fff!important;
+  --sm-surface-2:#f7f7f7!important;
+  --sm-text:#171717!important;
+  --sm-muted:#666!important;
+  --sm-border:#e5e5e5!important;
+  --sm-control:#fff!important;
+  background-color:#fff!important;
+  color:#171717!important;
+  color-scheme:light!important;
+}
+#app .page,#app .container,#app .panel,#app .card,#app .modal,
+#app .account-panel,#app .account-sidebar,#app .account-content,
+#app .cart-lines,#app .cart-summary,#app .cart-line,
+#app .saved-product,#app .saved-address,#app .account-order-row,
+#app .detail-buybox,#app .contact-card,#app .why-card,
+#app .checkout-card,#app .orders-card,#app .inbox-panel,
+#modal-root .modal,#modal-root .auth-modal,.modal.auth-modal {
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  color:#171717!important;
+  border-color:#e5e5e5!important;
+  color-scheme:light!important;
+  box-shadow:0 8px 26px rgba(0,0,0,.045)!important;
+}
+.modal.auth-modal,.modal.auth-modal * ,
+#modal-root .auth-modal,.modal.auth-modal h2,
+.modal.auth-modal>p,.modal.auth-modal .field label,
+.modal.auth-modal .auth-tab,.modal.auth-modal .auth-method button {
+  color:#171717!important;
+}
+.modal.auth-modal .field input,
+.modal.auth-modal .country-select,
+.modal.auth-modal .auth-tabs,
+.modal.auth-modal .auth-method button,
+#modal-root .auth-modal input,
+#modal-root .auth-modal select {
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  color:#171717!important;
+  border-color:#dedede!important;
+}
+.modal.auth-modal .auth-tab.active {
+  background:#f2f2f2!important;
+  color:#111!important;
+  box-shadow:none!important;
+}
+#app h1,#app h2,#app h3,#app h4,#app p,#app label,
+#app .muted,#app .meta,#app .cart-heading h1,
+#app .cart-heading p,#app .cart-line-main h3,
+#app .cart-line-options,#app .account-order-row,
+#app .saved-product,#app .saved-address {
+  color:#171717;
+}
+#app input,#app select,#app textarea,
+.modal.auth-modal input,.modal.auth-modal select,
+.modal.auth-modal textarea {
+  background:#fff!important;
+  color:#171717!important;
+  border-color:#dedede!important;
+}
+#app .cart-line-image,#app .cart-line-quantity,
+#app .cart-line-quantity button,#app .cart-line-quantity span {
+  background:#f7f7f7!important;
+  color:#171717!important;
+  border-color:#e5e5e5!important;
+}
+/* Keep meaningful status colors and black primary action buttons; only page,
+   panel, card, and form backgrounds are normalized to white. */
+#app .status-del,#app .status-success,#app .status-paid,
+#app .status-delivered {background:#eaf7ee!important;color:#166534!important}
+#app .status-can,#app .status-danger,#app .status-failed,
+#app .status-cancelled {background:#fceeee!important;color:#991b1b!important}
+#app .status-await,#app .status-pending {background:#f3f4f6!important;color:#333!important}
+</style>
+
 </body>
 </html>
