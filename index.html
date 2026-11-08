@@ -85,7 +85,7 @@ footer{background:#0b0b0e!important}
 
 
 /* Catch remaining white panels created with inline styles by legacy page templates */
-[style*="background:#fff"],[style*="background: #fff"],[style*="background-color:#fff"],[style*="background-color: #fff"],[style*="background:#ffffff"],[style*="background: #ffffff"],[style*="background:white"],[style*="background: white"]{background:#1b1b20!important;background-color:#1b1b20!important;color:#f1efe8!important}
+/* Removed legacy rule that turned every inline white panel dark. */
 .float,.checkout-coupon{background:#24242a!important;color:#eeeae1!important;border-color:#3a3a42!important}
 
 
@@ -2197,6 +2197,149 @@ body.shopmore-checkout-route,#app,#root,main,.app,.site-shell,
 body:has(#app .shopmore-product-page) #shopmore-install-button,
 body:has(#app .product-reviews-section) #shopmore-install-button {
   display:none!important;
+}
+</style>
+
+
+<style id="shopmore-true-white-theme-final">
+/* One authoritative customer theme. Explicit white surfaces + dark readable text.
+   Do not blanket-force descendant text: controls and status/action colors are set below. */
+:root {
+  color-scheme:light!important;
+  --ink:#171717; --muted:#666; --line:#e5e5e5; --soft:#f7f7f7;
+  --dark:#171717; --brand:#15803d; --green:#15803d;
+  --sm-bg:#fff; --sm-surface:#fff; --sm-surface-2:#f7f7f7;
+  --sm-text:#171717; --sm-muted:#666; --sm-border:#e5e5e5;
+}
+html,body,#app,#view,main,.app,.site-shell {
+  background:#fff!important;background-color:#fff!important;
+  background-image:none!important;color:#171717!important;color-scheme:light!important;
+}
+#app .container,#app .page,#app .section,#app .lux-section,
+#app .panel,#app .card,#app .banner,#app .newsletter,
+#app .contact-card,#app .contact-note,#app .why-card,
+#app .detail-buybox,#app .detail-gallery,#app .detail-media,
+#app .detail-trust-panel,#app .cart-item,#app .cart-line,
+#app .cart-lines,#app .cart-summary,#app .summary,#app .form,
+#app .checkout-card,#app .checkout-summary-card,#app .checkout-summary,
+#app .account-panel,#app .account-order-row,#app .settings-group,
+#app .settings-row,#app .saved-product,#app .message,
+#app .shopmore-inbox,#app .inbox-message,#app .inbox-message-open,
+#app .inbox-message-detail,#app .product-reviews-section,
+#app .product-review,#app .product-review-form-wrap,
+#app .shopmore-product-buybox,#app .shopmore-delivery-payment-card,
+#app .product-promotion-offers,#app .product-promotion-row {
+  background:#fff!important;background-color:#fff!important;
+  background-image:none!important;color:#171717!important;
+  border-color:#e5e5e5!important;box-shadow:0 5px 20px rgba(0,0,0,.045)!important;
+}
+#app h1,#app h2,#app h3,#app h4,#app h5,#app p,#app label,
+#app .title,#app .meta,#app .desc,#app .muted,#app .lux-section-head *,
+#app .product-reviews-section *,#app .product-review *,
+#app .account-order-row *,#app .saved-product *,
+#app .inbox-message-open *,#app .inbox-message-detail * {
+  color:#171717!important;
+}
+#app .muted,#app .meta,#app .desc,#app .product-review-meta,
+#app .message small,#app .inbox-message-meta {color:#666!important}
+#app input,#app select,#app textarea,
+#app .field input,#app .field select,#app .field textarea,
+#app .product-review-form-wrap input,#app .product-review-form-wrap select,
+#app .product-review-form-wrap textarea {
+  background:#fff!important;background-color:#fff!important;
+  color:#171717!important;border:1px solid #d9d9d9!important;
+  box-shadow:none!important;color-scheme:light!important;
+}
+#app input::placeholder,#app textarea::placeholder {color:#777!important;opacity:1!important}
+#app header,#app .lux-topbar,#app .lux-header,#app .lux-cats,
+#app .lux-categories,#app .lux-footer,#app footer,
+#app .lux-footer .footer-bottom,#app .lux-menu-drawer,
+#app .lux-mobile-nav,#app .mobile-bottom-nav,
+#app .lux-search,#app .lux-search input,
+#app .lux-cats a,#app .lux-chip {
+  background:#fff!important;background-color:#fff!important;
+  background-image:none!important;color:#171717!important;
+  border-color:#e5e5e5!important;backdrop-filter:none!important;
+}
+#app .lux-footer a,#app .lux-footer p,#app .lux-footer h4,
+#app .lux-mobile-nav a,#app .lux-mobile-nav button,
+#app .lux-mobile-nav small,#app .lux-cats a,#app .lux-chip {
+  color:#171717!important;
+}
+#app .lux-cats a.active,#app .lux-chip.active {
+  background:#171717!important;color:#fff!important;border-color:#171717!important;
+}
+/* Homepage hero: white panel, readable black copy, green highlight and CTA. */
+#app .hero,#app .hero-banner,#app .hero-slider,#app .hero-slide,
+#app .hero-copy,#app .hero-badge {
+  background:#fff!important;background-color:#fff!important;
+  background-image:none!important;color:#171717!important;
+  border-color:#e5e5e5!important;box-shadow:none!important;
+}
+#app .hero-photo {display:none!important}
+#app .hero-copy span,#app .hero-copy h1 b,
+#app .hero-badge strong {color:#15803d!important}
+#app .hero-copy h1,#app .hero-copy p,#app .hero-badge {color:#171717!important}
+#app .hero-real-cta {background:#15803d!important;color:#fff!important;border-color:#15803d!important}
+#app .hero-arrow {background:#f5f5f5!important;color:#171717!important;border:1px solid #ddd!important}
+#app .hero-dot.active {background:#15803d!important}
+/* Product cards: white cards; green current price; red sale badge and old price. */
+#app .products .card,#app .card {background:#fff!important;border:1px solid #e5e5e5!important;color:#171717!important}
+#app .card .media {background:#f7f7f7!important}
+#app .card .info {background:#fff!important;color:#171717!important}
+#app .card .title,#app .card .meta {color:#171717!important}
+#app .card .price,#app .price-row .price,
+#app .detail-buybox .price-row .price,
+#app .shopmore-product-buybox .price-row .price,
+#app .saved-product-price {color:#15803d!important;font-weight:800!important}
+#app .card .old,#app .price-row .old,
+#app .product-promotion-value,#app .shopmore-promo-discount,
+#app .shopmore-promo-countdown,#app [class*="discount"],
+#app [data-discount] {color:#dc2626!important}
+#app .card .badge {
+  background:#dc2626!important;color:#fff!important;
+  border:1px solid #dc2626!important;text-shadow:none!important;
+}
+#app .card .heart {background:#fff!important;color:#dc2626!important;border-color:#e5e5e5!important}
+#app .card .add {background:#171717!important;color:#fff!important;border-color:#171717!important}
+#app .product-promotion-value,#app .product-promotion-value.is-percentage {
+  background:#fef2f2!important;color:#dc2626!important;border:1px solid #fecaca!important;
+}
+#app .shopmore-promo-card {background:#fff!important;color:#171717!important;border:1px solid #e5e5e5!important}
+#app .shopmore-promo-card * {color:#171717!important}
+#app .shopmore-promo-card .shopmore-promo-discount {color:#dc2626!important}
+#app .shopmore-promo-card .shopmore-promo-cta {background:#171717!important;color:#fff!important}
+/* Reviews and inbox/saved content: all nested labels and form fields readable. */
+#app .product-reviews-section .product-reviews-summary,
+#app .product-reviews-section .product-review-form-wrap,
+#app .product-reviews-section .product-review {background:#fff!important;color:#171717!important;border-color:#e5e5e5!important}
+#app .product-reviews-section .product-rating-stars {color:#b78c3e!important}
+#app .verified-review {color:#15803d!important}
+#app .inbox-message-icon,#app .inbox-empty-state>span {background:#f5f5f5!important;color:#171717!important}
+#app .inbox-unread-count,#app .inbox-unread-badge {background:#dc2626!important;color:#fff!important}
+#app .saved-product img {background:#f5f5f5!important}
+#app .saved-product-actions .saved-remove,
+#app button[data-cancel],#app [data-cancel],
+#app .btn.cancel,#app .btn.danger,#app [data-delete-address] {
+  background:#fef2f2!important;color:#dc2626!important;border-color:#fecaca!important;
+}
+#app .status-del,#app .status-success,#app .status-paid,#app .status-delivered {
+  background:#eaf7ee!important;color:#166534!important;border-color:#bbf7d0!important;
+}
+#app .status-can,#app .status-danger,#app .status-failed,#app .status-cancelled {
+  background:#fef2f2!important;color:#b91c1c!important;border-color:#fecaca!important;
+}
+#app .status-await,#app .status-pending {background:#f3f4f6!important;color:#333!important}
+/* Buttons retain contrast and are never made white-on-white. */
+#app .btn.primary,#app .checkout-submit,#app .buy-now-button {
+  background:#171717!important;color:#fff!important;border-color:#171717!important;
+}
+#app .lux-cta,#app .hero-real-cta {background:#15803d!important;color:#fff!important}
+#shopmore-install-button {background:#171717!important;color:#fff!important;border-color:#171717!important}
+@media(max-width:767px) {
+  #app .hero-slider {min-height:250px!important;border-radius:14px!important}
+  #app .hero-copy {padding:22px 18px!important}
+  #app .product-reviews-section {padding:18px!important}
 }
 </style>
 
