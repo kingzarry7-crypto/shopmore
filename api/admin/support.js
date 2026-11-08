@@ -67,8 +67,8 @@ module.exports=async function(req,res){
    if(!r.ok)throw new Error('Could not update conversation');
    return json(res,200,{conversation:(await r.json())[0]||null});
   }
-  if(req.method==='DELETE'&&b.kind==='faq'){
-   const faqId=String(b.id||'');if(!faqId)return json(res,400,{error:'FAQ ID is required'});
+  if(req.method==='DELETE'&&String(req.query?.kind||'')==='faq'){
+   const faqId=String(req.query?.id||'');if(!faqId)return json(res,400,{error:'FAQ ID is required'});
    const fr=await supa('/rest/v1/support_faqs?id=eq.'+encodeURIComponent(faqId),{method:'DELETE'},true);
    if(!fr.ok)throw new Error('Could not delete FAQ');return json(res,200,{ok:true});
   }
