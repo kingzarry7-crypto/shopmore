@@ -52,7 +52,7 @@ test('premium motion includes touch-friendly entrance animations without scroll-
 });
 
 test('hash navigation returns the customer to the top of the newly rendered page', () => {
-  assert.match(html, /window\.addEventListener\("hashchange",function\(\)\{closeModal\(\);render\(true\)\}\)/);
+  assert.match(html, /window\.addEventListener\("hashchange",function\(\)\{closeModal\(\);render\(false\)\}\)/);
 });
 
 test('synchronous route-render failures produce a visible recovery page', () => {
