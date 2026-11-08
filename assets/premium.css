@@ -1185,3 +1185,44 @@ body.shopmore-checkout-route{scroll-behavior:auto!important;overflow-anchor:none
   width:42px!important;
   height:42px!important;
 }
+
+
+/* Customer order history: keep semantic status colors and clear amount hierarchy. */
+#app .orders-page .order-amount,
+#app .order-amount,
+#app .account-order-amount {
+  color:#15803d!important;
+  font-weight:850!important;
+}
+#app .order-grand-total {
+  color:#15803d!important;
+  font-size:18px!important;
+}
+#app .status.status-pending,
+#app .status.status-await {
+  background:#fff7df!important;
+  color:#9a6700!important;
+  border:1px solid #f4d58b!important;
+}
+#app .status.status-danger,
+#app .status.status-can,
+#app .status.status-cancelled {
+  background:#fef2f2!important;
+  color:#b91c1c!important;
+  border:1px solid #fecaca!important;
+}
+#app .status.status-success,
+#app .status.status-del,
+#app .status.status-paid,
+#app .status.status-approved,
+#app .status.status-delivered {
+  background:#eaf7ee!important;
+  color:#166534!important;
+  border:1px solid #bbf7d0!important;
+}
+#app .status.status-info,
+#app .status.status-out {
+  background:#eff6ff!important;
+  color:#1d4ed8!important;
+  border:1px solid #bfdbfe!important;
+}
