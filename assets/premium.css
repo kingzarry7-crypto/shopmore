@@ -828,3 +828,21 @@ body.shopmore-checkout-route{scroll-behavior:auto!important;overflow-anchor:none
  #app .hero-copy{padding-left:17px!important;padding-right:17px!important;padding-bottom:250px!important}
  #app .hero-copy h1{font-size:31px!important}
 }
+
+
+/* Hero visibility and image-source repair: resilient even if one image host fails. */
+#app #view .hero-banner{display:block!important;min-height:0!important;background:#fff!important}
+#app #view .hero-slider{display:block!important;position:relative!important;min-height:470px!important;overflow:hidden!important;background:#f3f4f6!important}
+#app #view .hero-slide{position:relative!important;display:none!important;min-height:470px!important;background:#f3f4f6!important}
+#app #view .hero-slide.active{display:block!important}
+#app #view .hero-photo{display:block!important;position:absolute!important;inset:0 0 0 48%!important;width:52%!important;height:100%!important;min-height:0!important;z-index:1!important;background-color:#e5e7eb!important;background-size:cover!important;background-position:center!important;opacity:1!important;visibility:visible!important}
+#app #view .photo-one{background-image:url("https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1400&q=85")!important}
+#app #view .photo-two{background-image:url("https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=1400&q=85"),linear-gradient(135deg,#e5e7eb,#f9fafb)!important}
+#app #view .photo-three{background-image:url("https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1400&q=85")!important}
+#app #view .hero-copy{position:relative!important;z-index:2!important;display:block!important}
+#app #view .hero-arrow,#app #view .hero-dots,#app #view .hero-badge{z-index:5!important}
+@media(max-width:800px){
+ #app #view .hero-slider,#app #view .hero-slide{min-height:540px!important}
+ #app #view .hero-photo{inset:auto 0 0 0!important;width:100%!important;height:42%!important;min-height:210px!important}
+ #app #view .hero-copy{position:relative!important;z-index:2!important}
+}
