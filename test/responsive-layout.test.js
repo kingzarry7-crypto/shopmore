@@ -29,16 +29,17 @@ test('responsive layout defines mobile, tablet, and desktop behavior with overfl
   assert.match(css, /box-sizing:border-box/);
 });
 
-test('all storefront routes use immediate navigation scrolling instead of animated jumps', () => {
+test('all storefront routes preserve the current scroll position on navigation', () => {
   assert.match(storefront, /document\.documentElement\.style\.scrollBehavior="auto"/);
-  assert.match(storefront, /if\(shouldScroll\)window\.scrollTo\(0,0\)/);
-  assert.doesNotMatch(storefront, /window\.scrollTo\(\{top:0,behavior:"smooth"\}\)/);
+  assert.doesNotMatch(storefront, /window\.scrollTo\(0,0\)/);
+  assert.match(storefront, /window\.addEventListener\("hashchange",function\(\)\{closeModal\(\);render\(false\)\}\)/);
 });
 
-test('mobile pages do not reserve a blank 68px area after the footer', () => {
+test('mobile footer is anchored above the bottom navigation on short pages', () => {
   assert.doesNotMatch(storefront, /padding: 0 0 calc\(68px \+ env\(safe-area-inset-bottom\)\) !important/);
-  assert.match(storefront, /padding: 0 !important;/);
   assert.match(storefront, /id="shopmore-footer-nav-visibility"/);
-  assert.match(storefront, /function bindFooterNavVisibility\(\)/);
-  assert.match(storefront, /nav\.classList\.toggle\("is-footer-visible",entry\.isIntersecting\)/);
+  assert.match(storefront, /#app\{display:flex!important;flex-direction:column!important;min-height:calc\(100dvh - 62px\)!important/);
+  assert.match(storefront, /#app>#view\{display:block!important;flex:1 0 auto!important;min-height:0!important/);
+  assert.match(storefront, /#app>\.lux-footer\{flex:0 0 auto!important;margin-top:auto!important/);
+  assert.doesNotMatch(storefront, /<\\\\n/);
 });
