@@ -25,6 +25,8 @@ const API_ROUTES = {
   '/api/preferences': './api/preferences.js',
   '/api/addresses': './api/addresses.js',
   '/api/messages': './api/messages.js',
+  '/api/support/chat': './api/support/chat.js',
+  '/api/admin/support': './api/admin/support.js',
   '/api/push-subscriptions': './api/push-subscriptions.js',
   '/api/wishlist': './api/wishlist.js',
   '/api/contact': './api/contact.js',
