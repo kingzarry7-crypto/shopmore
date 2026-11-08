@@ -184,7 +184,7 @@ test('checkout submission is intercepted in capture phase before native browser 
   assert.match(source, /e\.stopImmediatePropagation\(\)/);
   assert.match(source, /placeOrderButton\.formNoValidate=true/);
   const start = source.indexOf('async function placeOrder(form)');
-  const end = source.indexOf('\\nasync function showManualTransfer', start);
+  const end = source.indexOf('\nasync function showManualTransfer', start);
   const handler = source.slice(start, end);
   assert.doesNotMatch(handler, /reportValidity|scrollIntoView|scrollTo/);
 });
