@@ -1453,7 +1453,7 @@ img,video,iframe,svg{max-width:100%}
     min-height: 100svh !important;
     height: auto !important;
     margin: 0 !important;
-    padding: 0 0 calc(68px + env(safe-area-inset-bottom)) !important;
+    padding: 0 !important;
     overflow: visible !important;
   }
   #app > .lux-header {
@@ -1568,6 +1568,6 @@ img,video,iframe,svg{max-width:100%}
   }
 }
 </style>
-<script src="/assets/promotion-popup.js?v=20261107-shop-route-fix"></script>
+<style id="shopmore-footer-nav-visibility">\n@media(max-width:767px){#app>.lux-mobile-nav{transition:opacity .18s ease,transform .18s ease,visibility .18s ease}#app>.lux-mobile-nav.is-footer-visible{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:translateY(100%)!important}}\n@media(prefers-reduced-motion:reduce){#app>.lux-mobile-nav{transition:none!important}}\n</style>\n<script src="/assets/promotion-popup.js?v=20261107-shop-route-fix"></script>
 </body>
 </html>
