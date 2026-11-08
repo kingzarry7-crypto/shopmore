@@ -2567,5 +2567,61 @@ html,body,#app,#view,main,.app,.site-shell {
 }
 </style>
 
+
+<style id="shopmore-saved-modal-inner-surfaces-white">
+/* The saved-items popup is mounted outside #app, so explicitly reset every
+   legacy dark surface inside its product cards as well as the account list. */
+#modal-root .saved-product,
+#modal-root .saved-product > *,
+#modal-root .saved-product > a,
+#modal-root .saved-product > div,
+#modal-root .saved-product .media,
+#modal-root .saved-product .info,
+#modal-root .saved-product .saved-product-info,
+#app #saved-items .saved-product,
+#app #saved-items .saved-product > *,
+#app #saved-items .saved-product .media,
+#app #saved-items .saved-product .info {
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  color:#171717!important;
+  border-color:#e5e5e5!important;
+  box-shadow:none!important;
+}
+#modal-root .saved-product img,
+#app #saved-items .saved-product img {
+  background:#f5f5f5!important;
+  background-color:#f5f5f5!important;
+}
+#modal-root .saved-product h3,
+#modal-root .saved-product h3 a,
+#modal-root .saved-product p,
+#modal-root .saved-product .saved-product-info *,
+#app #saved-items .saved-product h3,
+#app #saved-items .saved-product h3 a {
+  color:#171717!important;
+}
+#modal-root .saved-product .saved-product-price,
+#app #saved-items .saved-product .saved-product-price {
+  color:#15803d!important;
+  font-weight:800!important;
+}
+#modal-root .saved-product-actions button:not(.saved-remove),
+#app #saved-items .saved-product-actions button:not(.saved-remove) {
+  background:#fff!important;
+  background-color:#fff!important;
+  color:#171717!important;
+  border:1px solid #dedede!important;
+}
+#modal-root .saved-product-actions .saved-remove,
+#app #saved-items .saved-product-actions .saved-remove {
+  background:#fef2f2!important;
+  background-color:#fef2f2!important;
+  color:#dc2626!important;
+  border:1px solid #fecaca!important;
+}
+</style>
+
 </body>
 </html>
