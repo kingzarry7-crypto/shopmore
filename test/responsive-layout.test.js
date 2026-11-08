@@ -38,8 +38,10 @@ test('all storefront routes preserve the current scroll position on navigation',
 test('mobile footer is anchored above the bottom navigation on short pages', () => {
   assert.doesNotMatch(storefront, /padding: 0 0 calc\(68px \+ env\(safe-area-inset-bottom\)\) !important/);
   assert.match(storefront, /id="shopmore-footer-nav-visibility"/);
-  assert.match(storefront, /#app\{display:flex!important;flex-direction:column!important;min-height:calc\(100dvh - 62px\)!important/);
-  assert.match(storefront, /#app>#view\{display:block!important;flex:1 0 auto!important;min-height:0!important/);
-  assert.match(storefront, /#app>\.lux-footer\{flex:0 0 auto!important;margin-top:auto!important/);
+  assert.match(storefront, /#app\{display:block!important;min-height:0!important;height:auto!important/);
+  assert.match(storefront, /#app>#view\{display:block!important;flex:none!important;min-height:0!important/);
+  assert.match(storefront, /#app>\.lux-footer\{display:block!important;flex:none!important;margin:0!important;margin-top:0!important/);
+  assert.doesNotMatch(storefront, /#app>#view\{[^}]*min-height:45vh!important/);
+  assert.doesNotMatch(storefront, /#app>\.lux-footer\{[^}]*margin-top:auto!important/);
   assert.doesNotMatch(storefront, /<\\\\n/);
 });
