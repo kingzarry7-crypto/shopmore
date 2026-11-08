@@ -2,7 +2,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const sharp = require('sharp');
 const root = path.resolve(__dirname, '..');
-const output = path.join(root, 'dist');
+// Tests can supply an isolated destination so parallel test workers never
+// delete or overwrite one another's build output. Deployments keep using ./dist.
+const output = process.env.CLOUDFLARE_OUTPUT_DIR
+  ? path.resolve(process.env.CLOUDFLARE_OUTPUT_DIR)
+  : path.join(root, 'dist');
 async function build() {
   fs.rmSync(output, { recursive: true, force: true });
   fs.mkdirSync(output, { recursive: true });
