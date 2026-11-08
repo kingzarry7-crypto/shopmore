@@ -110,3 +110,10 @@ test('PWA cache is versioned for the monochrome storefront release', () => {
   const worker = fs.readFileSync(path.join(__dirname, '../service-worker.js'), 'utf8');
   assert.match(worker, /shopmore-pwa-v16-monochrome-theme/);
 });
+
+test('account, orders, and tracking routes show a readable loading state while their data is fetched', () => {
+  assert.match(storefront, /Loading your account…/);
+  assert.match(storefront, /Loading your orders…/);
+  assert.match(storefront, /Loading tracking details…/);
+  assert.match(storefront, /shopmore-route-loading/);
+});
