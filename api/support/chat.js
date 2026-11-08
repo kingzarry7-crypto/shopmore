@@ -13,10 +13,17 @@ function normalizePhone(value) { return String(value || '').replace(/\D/g, ''); 
 function samePhone(a,b) { const x=normalizePhone(a), y=normalizePhone(b); return x.length>=10 && y.length>=10 && x.slice(-10)===y.slice(-10); }
 async function loadConversation(id, auth, guestToken) {
   const base = '/rest/v1/support_conversations?id=eq.' + encodeURIComponent(id) + '&select=*';
-  const filter = auth ? '&user_id=eq.' + encodeURIComponent(auth.user.id) : '&guest_access_hash=eq.' + encodeURIComponent(hash(guestToken || ''));
-  const r = await supa(base + filter + '&limit=1', {}, true);
-  if (!r.ok) throw new Error('Could not verify this conversation');
-  return (await r.json())[0] || null;
+  if (auth) {
+    const own = await supa(base + '&user_id=eq.' + encodeURIComponent(auth.user.id) + '&limit=1', {}, true);
+    if (!own.ok) throw new Error('Could not verify this conversation');
+    const row = (await own.json())[0]; if (row) return row;
+  }
+  if (guestToken) {
+    const guest = await supa(base + '&guest_access_hash=eq.' + encodeURIComponent(hash(guestToken)) + '&limit=1', {}, true);
+    if (!guest.ok) throw new Error('Could not verify this conversation');
+    return (await guest.json())[0] || null;
+  }
+  return null;
 }
 async function saveMessage(conversationId, senderType, senderId, body, attachments) {
   const r = await supa('/rest/v1/support_messages', { method:'POST', headers:{Prefer:'return=representation'}, body:JSON.stringify({
