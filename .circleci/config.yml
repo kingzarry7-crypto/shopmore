@@ -40,7 +40,8 @@ jobs:
             node --check "$tmpdir/index.js"
             node --check "$tmpdir/admin.js"
             node --check assets/promotion-popup.js
-            node --check admin-store-settings.js\n            node --check support-chat.js
+            node --check admin-store-settings.js
+            node --check support-chat.js
       - run:
           name: Run all automated tests
           command: npm test
