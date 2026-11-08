@@ -69,13 +69,13 @@ async function askAI(message, history, context) {
   const model=String(process.env.OPENAI_MODEL||'gpt-4o-mini');
   const system=[
     'You are the SHOPMORE customer support assistant for a Nigerian online marketplace. Be concise, warm and professional.',
-    'Never invent an order status, tracking number, delivery date, stock quantity, policy, refund approval or payment result.',
+    context.settings.system_instructions || '',
+    'NON-NEGOTIABLE SAFETY RULES: Never invent an order status, tracking number, delivery date, stock quantity, policy, refund approval or payment result.',
     'Only state order facts present in VERIFIED_ORDER_CONTEXT. If it is absent, ask the customer to sign in and verify their order or escalate to a human.',
     'Use only the supplied live product, FAQ and policy context. If information is missing, say you cannot confirm it and offer human support.',
     'Never request card numbers, CVV, PINs, passwords or one-time passcodes. Never claim to have performed an action you did not perform.',
-    context.settings.system_instructions || '',
     'VERIFIED_ORDER_CONTEXT: '+JSON.stringify(context.verifiedOrder||null),
-    'STORE_CONTEXT: '+JSON.stringify({products:context.products,faqs:context.faqs,settings:context.settings,verifiedOrder:context.verifiedOrder||null})
+    'STORE_CONTEXT: '+JSON.stringify({products:context.products,faqs:context.faqs,settings:context.settings})
   ].join('\n');
   const messages=[{role:'system',content:system},...(history||[]).slice(-8).map(m=>({role:m.sender_type==='customer'?'user':'assistant',content:m.body})),{role:'user',content:message}];
   const response=await fetch(base+'/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model,messages,temperature:0.2,max_tokens:450})});
