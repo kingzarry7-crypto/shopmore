@@ -9,8 +9,11 @@ module.exports=async function(req,res){
      supa('/rest/v1/support_faqs?select=*&order=sort_order.asc&limit=100',{},true),
      supa('/rest/v1/support_settings?id=eq.1&select=*&limit=1',{},true)
     ]);
+    const mr=await supa('/rest/v1/support_messages?sender_type=eq.customer&select=body,created_at&order=created_at.desc&limit=500',{},true);
     if(!f.ok||!sr.ok)throw new Error('Could not load support configuration');
-    return json(res,200,{faqs:await f.json(),settings:(await sr.json())[0]||{}});
+    const complaintStats={orders:0,delivery:0,payments:0,refunds:0,products:0,accounts:0,other:0};
+    if(mr.ok){(await mr.json()).forEach(m=>{const t=String(m.body||'').toLowerCase();let key='other';if(/track|order|cancel/.test(t))key='orders';else if(/deliver|arriv|shipping|courier/.test(t))key='delivery';else if(/pay|checkout|card|transfer/.test(t))key='payments';else if(/refund|return|damaged|wrong item/.test(t))key='refunds';else if(/product|stock|price/.test(t))key='products';else if(/login|account|password|otp/.test(t))key='accounts';complaintStats[key]++;});}
+    return json(res,200,{faqs:await f.json(),settings:(await sr.json())[0]||{},complaintStats});
    }
    const id=String(req.query?.id||'');
    if(id){
