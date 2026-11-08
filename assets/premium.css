@@ -1083,3 +1083,24 @@ body.shopmore-checkout-route{scroll-behavior:auto!important;overflow-anchor:none
   #app #view .hero-arrow{top:48%!important}
   #app #view .hero-dots{left:50%!important;bottom:17px!important}
 }
+
+
+/* Replace the first campaign hero with a true portrait human shopping photo.
+   Its native 2:3 portrait crop is close to the mobile 9:16 frame, so the
+   subject stays visible instead of leaving a blank band above the copy. */
+@media(max-width:800px){
+  #app #view .hero-slide:first-child .hero-photo,
+  #app #view .photo-one{
+    background-image:url("https://images.pexels.com/photos/29707681/pexels-photo-29707681.jpeg?auto=compress&cs=tinysrgb&w=1200")!important;
+    background-size:cover!important;
+    background-position:center 43%!important;
+  }
+  #app #view .hero-slide:first-child .hero-photo:after,
+  #app #view .photo-one:after{
+    background:linear-gradient(180deg,rgba(0,0,0,.02) 0%,rgba(0,0,0,.04) 35%,rgba(0,0,0,.72) 100%)!important;
+  }
+  #app #view .hero-slide:first-child .hero-copy{
+    padding:0 22px 76px!important;
+    max-width:100%!important;
+  }
+}
