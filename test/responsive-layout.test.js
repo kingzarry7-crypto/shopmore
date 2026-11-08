@@ -79,3 +79,7 @@ test('admin dashboard uses the matching white-and-black responsive design with s
   assert.match(admin, /status\.status-danger\{background:#fee2e2/);
   assert.match(admin, /@media\(max-width:767px\)/);
 });
+
+test('theme observer does not create an endless mutation loop by rewriting an unchanged label', () => {
+  assert.match(storefront, /var labelText=mode==="dark"\?"Light mode":"Dark mode";if\(label&&label\.textContent!==labelText\)label\.textContent=labelText/);
+});
