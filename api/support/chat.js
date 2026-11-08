@@ -1,5 +1,5 @@
 const crypto = require('crypto');
-const { json, currentUser, supa } = require('../_supabase');
+const { json, currentUser, supa, SUPABASE_URL } = require('../_supabase');
 
 const rate = new Map();
 function limited(key) {
@@ -127,6 +127,10 @@ module.exports=async function(req,res){
    return json(res,200,{messages:await r.json(),status:conversation.status});
   }
   if(action==='clear'){
+   try{
+    const listed=await supa('/storage/v1/object/list/support-attachments',{method:'POST',body:JSON.stringify({prefix:id,limit:1000})},true);
+    if(listed.ok){const objects=await listed.json();const prefixes=(objects||[]).filter(x=>x&&x.name).map(x=>id+'/'+x.name);if(prefixes.length)await supa('/storage/v1/object/support-attachments',{method:'DELETE',body:JSON.stringify({prefixes})},true);}
+   }catch(_cleanupError){}
    const deleted=await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'DELETE'},true);
    if(!deleted.ok)throw new Error('Could not clear this conversation');
    return json(res,200,{ok:true});
@@ -144,7 +148,7 @@ module.exports=async function(req,res){
   const message=String(body.message||'').trim();
   if(!message&&!Array.isArray(body.attachments))return json(res,400,{error:'Enter a message'});
   if(message.length>8000)return json(res,400,{error:'Message is too long'});
-  const attachments=Array.isArray(body.attachments)?body.attachments.slice(0,4).map(a=>({name:String(a.name||'Attachment').slice(0,120),url:String(a.url||'').slice(0,1000),type:String(a.type||'').slice(0,80)})):[];
+  const attachments=Array.isArray(body.attachments)?body.attachments.slice(0,4).filter(a=>a&&String(a.path||'').startsWith(id+'/')&&String(a.url||'').startsWith(SUPABASE_URL+'/storage/v1/object/sign/support-attachments/'+id+'/')).map(a=>({name:String(a.name||'Attachment').slice(0,120),path:String(a.path||'').slice(0,500),url:String(a.url||'').slice(0,2000),type:String(a.type||'').slice(0,80)})):[];
   const historyR=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(id)+'&is_internal=eq.false&select=sender_type,body&order=created_at.asc&limit=12',{},true);
   const history=historyR.ok?await historyR.json():[];
   const customerMessage=await saveMessage(id,'customer',auth?.user.id,message,attachments);
