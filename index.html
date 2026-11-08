@@ -456,7 +456,7 @@ function settingsPage(){
  '<p class="settings-note">Order and admin messages are available in your account inbox. Email and push delivery are not configured until the store’s notification services are connected. Payment details are not stored in Settings.</p><div class="settings-foot">SHOP MORE · Nigeria · Version 1.0</div></div>';
 }
 
-function orders(){if(!profile)return '<div class="container empty"><div class="emoji">🔐</div><h2>Login required</h2><button class="btn primary" data-login>Login to view orders</button></div>';return api("/api/orders",undefined,"GET").then(function(j){var os=j.orders||[];window.__shopMoreOrders=os;return '<div class="container page" style="max-width:1000px"><div class="page-head"><h1>Your orders</h1><p>See every item, quantity, payment and delivery update.</p></div>'+(os.length?os.map(function(o){var items=Array.isArray(o.order_items)?o.order_items:[];var st=String(o.status||"pending").toLowerCase(),badgeCls=["approved","delivered","completed","paid"].includes(st)?"status-success":["cancelled","canceled","failed","rejected"].includes(st)?"status-danger":["pending","awaiting_payment"].includes(st)?"status-pending":["processing","shipped","in_transit"].includes(st)?"status-info":"status-new";var itemRows=items.map(function(i){return '<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)"><div><strong>'+esc(i.title||"Product")+'</strong><div class="muted" style="font-size:12px">'+(i.size?"Size: "+esc(i.size)+" · ":"")+(i.color?"Color: "+esc(i.color)+" · ":"")+"Qty: "+Number(i.quantity||1)+'</div></div><strong class="order-amount">'+money(Number(i.price||0)*Number(i.quantity||1))+'</strong></div>'}).join("");return '<div class="panel" style="padding:18px;margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div><strong>Order #'+esc(String(o.id).slice(0,8).toUpperCase())+'</strong><div class="muted" style="font-size:12px;margin-top:4px">'+new Date(o.created_at).toLocaleString("en-NG")+'</div></div><span class="status '+badgeCls+'" style="text-transform:capitalize">'+esc(o.status||"pending")+'</span></div><div style="margin-top:12px">' +(itemRows||'<div class="muted">Order items are being prepared.</div>')+'</div><div style="border-top:1px solid var(--line);padding-top:12px;margin-top:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px"><div><div class="muted" style="font-size:11px">Subtotal</div><strong class="order-amount">'+money(o.subtotal)+'</strong></div><div><div class="muted" style="font-size:11px">Delivery</div><strong class="order-amount">'+money(o.shipping)+'</strong></div><div><div class="muted" style="font-size:11px">Total</div><strong class="order-amount order-grand-total">'+money(o.total)+'</strong></div><div><div class="muted" style="font-size:11px">Payment</div><strong style="text-transform:capitalize">'+esc(o.payment_method||"—")+" · "+esc(o.payment_status||"pending")+'</strong></div></div>'+(o.opay_reference?'<div class="muted" style="margin-top:8px;font-size:12px">OPay reference: '+esc(o.opay_reference)+'</div>':"")+(o.status==="pending"&&o.payment_method==="opay"&&o.payment_status==="pending"&&o.payment_expires_at&&Date.parse(o.payment_expires_at)>Date.now()?'<button class="btn primary" style="margin-top:12px" data-manual-transfer="'+o.id+'">Reopen '+(o.payment_provider==="palmpay"?"PalmPay":"OPay")+' transfer details</button>':"")+(o.payment_reference?'<div class="muted" style="margin-top:8px;font-size:12px">Transfer reference submitted: <strong>'+esc(o.payment_reference)+'</strong> · Awaiting ShopMore verification</div>':"")+'<a class="btn light" style="margin-top:10px" href="#/track?order='+encodeURIComponent(String(o.id).slice(0,8).toUpperCase())+'">Track this order</a></div>'}).join(""):'<div class="empty"><div class="emoji">📦</div><h2>No orders yet</h2><a class="btn primary" href="#/shop">Start shopping</a></div>')+'</div>'}).catch(function(e){return '<div class="container empty"><h2>Could not load orders</h2><p>'+esc(e.message)+'</p></div>'})}
+function orders(){if(!profile)return '<div class="container empty"><div class="emoji">🔐</div><h2>Login required</h2><button class="btn primary" data-login>Login to view orders</button></div>';return api("/api/orders",undefined,"GET").then(function(j){var os=j.orders||[];window.__shopMoreOrders=os;return '<div class="container page orders-page" style="max-width:1000px"><div class="page-head"><h1>Your orders</h1><p>See every item, quantity, payment and delivery update.</p></div>'+(os.length?os.map(function(o){var items=Array.isArray(o.order_items)?o.order_items:[];var st=String(o.status||"pending").toLowerCase(),badgeCls=["approved","delivered","completed","paid"].includes(st)?"status-success":["cancelled","canceled","failed","rejected"].includes(st)?"status-danger":["pending","awaiting_payment"].includes(st)?"status-pending":["processing","shipped","in_transit"].includes(st)?"status-info":"status-new";var itemRows=items.map(function(i){return '<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)"><div><strong>'+esc(i.title||"Product")+'</strong><div class="muted" style="font-size:12px">'+(i.size?"Size: "+esc(i.size)+" · ":"")+(i.color?"Color: "+esc(i.color)+" · ":"")+"Qty: "+Number(i.quantity||1)+'</div></div><strong class="order-amount">'+money(Number(i.price||0)*Number(i.quantity||1))+'</strong></div>'}).join("");return '<div class="panel order-history-card" style="padding:18px;margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div><strong>Order #'+esc(String(o.id).slice(0,8).toUpperCase())+'</strong><div class="muted" style="font-size:12px;margin-top:4px">'+new Date(o.created_at).toLocaleString("en-NG")+'</div></div><span class="status '+badgeCls+'" style="text-transform:capitalize">'+esc(o.status||"pending")+'</span></div><div style="margin-top:12px">' +(itemRows||'<div class="muted">Order items are being prepared.</div>')+'</div><div style="border-top:1px solid var(--line);padding-top:12px;margin-top:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px"><div><div class="muted" style="font-size:11px">Subtotal</div><strong class="order-amount">'+money(o.subtotal)+'</strong></div><div><div class="muted" style="font-size:11px">Delivery</div><strong class="order-amount">'+money(o.shipping)+'</strong></div><div><div class="muted" style="font-size:11px">Total</div><strong class="order-amount order-grand-total">'+money(o.total)+'</strong></div><div><div class="muted" style="font-size:11px">Payment</div><strong style="text-transform:capitalize">'+esc(o.payment_method||"—")+" · "+esc(o.payment_status||"pending")+'</strong></div></div>'+(o.opay_reference?'<div class="muted" style="margin-top:8px;font-size:12px">OPay reference: '+esc(o.opay_reference)+'</div>':"")+(o.status==="pending"&&o.payment_method==="opay"&&o.payment_status==="pending"&&o.payment_expires_at&&Date.parse(o.payment_expires_at)>Date.now()?'<button class="btn primary" style="margin-top:12px" data-manual-transfer="'+o.id+'">Reopen '+(o.payment_provider==="palmpay"?"PalmPay":"OPay")+' transfer details</button>':"")+(o.payment_reference?'<div class="muted" style="margin-top:8px;font-size:12px">Transfer reference submitted: <strong>'+esc(o.payment_reference)+'</strong> · Awaiting ShopMore verification</div>':"")+'<a class="btn light order-track-link" style="margin-top:10px" href="#/track?order='+encodeURIComponent(String(o.id).slice(0,8).toUpperCase())+'">Track this order</a></div>'}).join(""):'<div class="empty"><div class="emoji">📦</div><h2>No orders yet</h2><a class="btn primary" href="#/shop">Start shopping</a></div>')+'</div>'}).catch(function(e){return '<div class="container empty"><h2>Could not load orders</h2><p>'+esc(e.message)+'</p></div>'})}
 
 var renderSettingsPage=settingsPage;
 settingsPage=function(){
@@ -2620,6 +2620,59 @@ html,body,#app,#view,main,.app,.site-shell {
   background-color:#fef2f2!important;
   color:#dc2626!important;
   border:1px solid #fecaca!important;
+}
+</style>
+
+
+<style id="shopmore-order-view-readable">
+/* Keep order history and the account's View action readable on white surfaces. */
+#app .orders-page,
+#app .orders-page .page-head,
+#app .orders-page .page-head h1,
+#app .orders-page .page-head p,
+#app .orders-page .order-history-card,
+#app .orders-page .order-history-card > div,
+#app .orders-page .order-history-card strong,
+#app .orders-page .order-history-card a,
+#app .orders-page .order-history-card .muted,
+#app .account-page .account-order-row,
+#app .account-page .account-order-row strong,
+#app .account-page .account-order-row .muted {
+  color:#171717!important;
+}
+#app .orders-page .order-history-card,
+#app .orders-page .order-history-card > div {
+  background:#fff!important;
+  background-color:#fff!important;
+  border-color:#e5e5e5!important;
+}
+#app .orders-page .order-history-card .order-amount,
+#app .orders-page .order-history-card .order-grand-total,
+#app .account-page .account-order-row .account-order-amount {
+  color:#15803d!important;
+  font-weight:850!important;
+}
+#app .orders-page .order-history-card .order-track-link,
+#app .account-page .account-order-actions a.btn.light {
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:38px!important;
+  padding:9px 14px!important;
+  color:#171717!important;
+  background:#f3f4f6!important;
+  background-color:#f3f4f6!important;
+  border:1px solid #d1d5db!important;
+  border-radius:8px!important;
+  font-weight:750!important;
+  text-decoration:none!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+#app .orders-page .order-history-card .order-track-link:hover,
+#app .account-page .account-order-actions a.btn.light:hover {
+  color:#111!important;
+  background:#e5e7eb!important;
 }
 </style>
 
