@@ -27,6 +27,9 @@ module.exports=async function(req,res){
   const signed=await supa('/storage/v1/object/sign/support-attachments/'+path,{method:'POST',body:JSON.stringify({expiresIn:86400})},true);
   if(!signed.ok)throw new Error('Attachment uploaded but could not create a secure preview');
   const result=await signed.json();
-  return json(res,201,{attachment:{name:String(b.name||'Image').slice(0,120),type:mime,path,url:SUPABASE_URL+(result.signedURL||'')}});
+  let signedPath=String(result.signedURL||result.signedUrl||'');
+  if(signedPath.startsWith('/object/'))signedPath='/storage/v1'+signedPath;
+  const signedUrl=/^https?:\/\//i.test(signedPath)?signedPath:SUPABASE_URL+signedPath;
+  return json(res,201,{attachment:{name:String(b.name||'Image').slice(0,120),type:mime,path,url:signedUrl}});
  }catch(e){return json(res,500,{error:e.message||'Attachment upload failed'});}
 };
