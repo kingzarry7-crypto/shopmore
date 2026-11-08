@@ -151,15 +151,15 @@ test('automatic promotion failures do not delete or block a valid checkout order
 test('mobile checkout ends at the footer without a reserved bottom-nav gap', () => {
   const source = html();
   const css = styles();
-  assert.match(source, /classList\\.toggle\\("shopmore-checkout-route",route\\.route==="checkout"\\)/);
-  assert.match(css, /body\\.shopmore-checkout-route\\{padding-bottom:0!important\\}/);
-  assert.match(css, /body\\.shopmore-checkout-route \\.lux-mobile-nav\\{display:none!important\\}/);
+  assert.match(source, /classList\.toggle\("shopmore-checkout-route",route\.route==="checkout"\)/);
+  assert.match(css, /body\.shopmore-checkout-route\{padding-bottom:0!important\}/);
+  assert.match(css, /body\.shopmore-checkout-route \.lux-mobile-nav\{display:none!important\}/);
 });
 
 test('checkout route uses an immediate top position instead of animated scroll jumps', () => {
   const source = html();
   const css = styles();
-  assert.match(source, /document\\.documentElement\\.style\\.scrollBehavior="auto"/);
-  assert.match(source, /if\\(route\\.route==="checkout"\\)window\\.scrollTo\\(0,0\\)/);
-  assert.match(css, /html\\.shopmore-checkout-route,\\s*body\\.shopmore-checkout-route\\{scroll-behavior:auto!important;overflow-anchor:none!important\\}/);
+  assert.match(source, /document\.documentElement\.style\.scrollBehavior="auto"/);
+  assert.match(source, /if\(route\.route==="checkout"\)window\.scrollTo\(0,0\)/);
+  assert.match(css, /html\.shopmore-checkout-route,\s*body\.shopmore-checkout-route\{scroll-behavior:auto!important;overflow-anchor:none!important\}/);
 });
