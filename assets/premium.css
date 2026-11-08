@@ -1085,15 +1085,13 @@ body.shopmore-checkout-route{scroll-behavior:auto!important;overflow-anchor:none
 }
 
 
-/* Replace the first campaign hero with a true portrait human shopping photo.
-   Its native 2:3 portrait crop is close to the mobile 9:16 frame, so the
-   subject stays visible instead of leaving a blank band above the copy. */
+/* Mobile hero layout: keep the full photo visible behind the copy.
+   The first slide uses the same approved shopping image on every screen size. */
 @media(max-width:800px){
   #app #view .hero-slide:first-child .hero-photo,
   #app #view .photo-one{
-    background-image:url("https://images.pexels.com/photos/29707681/pexels-photo-29707681.jpeg?auto=compress&cs=tinysrgb&w=1200")!important;
     background-size:cover!important;
-    background-position:center 43%!important;
+    background-position:center!important;
   }
   #app #view .hero-slide:first-child .hero-photo:after,
   #app #view .photo-one:after{
@@ -1106,13 +1104,10 @@ body.shopmore-checkout-route{scroll-behavior:auto!important;overflow-anchor:none
 }
 
 
-/* Five polished campaign images: remove the previously rejected portrait and
-   give each slide its own full-bleed fashion/lifestyle photograph. */
+/* Three campaign images for the three original homepage hero slides. */
 #app #view .photo-one{background-image:url("https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1800&q=88")!important}
 #app #view .photo-two{background-image:url("https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=1800&q=88")!important}
 #app #view .photo-three{background-image:url("https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1800&q=88")!important}
-#app #view .photo-four{background-image:url("https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1800&q=88")!important}
-#app #view .photo-five{background-image:url("https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1800&q=88")!important}
 @media(max-width:800px){
  #app #view .hero-photo{background-size:cover!important;background-position:center 35%!important}
  #app #view .photo-four{background-position:center 28%!important}
