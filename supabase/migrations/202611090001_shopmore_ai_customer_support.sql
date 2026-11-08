@@ -1,7 +1,7 @@
 -- SHOPMORE AI customer support: private conversation records, FAQs and assistant settings.
 create table if not exists public.support_conversations (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid references public.profiles(id) on delete set null,
+  user_id uuid references public.profiles(id) on delete cascade,
   guest_access_hash text,
   guest_name text not null default '',
   guest_email text not null default '',
