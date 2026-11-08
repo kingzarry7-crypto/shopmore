@@ -92,3 +92,21 @@ test('final storefront theme overrides legacy green, cream, and gold settings su
   assert.match(storefront, /--brand:#111!important/);
   assert.match(storefront, /settings-theme-control/);
 });
+
+test('final customer theme is consistent across header, account, order history, cards, and bottom navigation', () => {
+  assert.match(storefront, /id="shopmore-final-theme-v2"/);
+  assert.match(storefront, /#app \.lux-topbar\{display:grid!important/);
+  assert.match(storefront, /#app \.lux-header\{background:var\(--sm-surface\)!important/);
+  assert.match(storefront, /#app \.account-order-row\{border-color:var\(--sm-border\)!important/);
+  assert.match(storefront, /#app \.lux-mobile-nav\{background:var\(--sm-surface\)!important/);
+  assert.match(storefront, /#shopmore-install-button\{z-index:90!important/);
+  assert.match(storefront, /html\.shopmore-account-route #shopmore-install-button/);
+  assert.match(storefront, /html\[data-shopmore-theme="dark"\]/);
+  assert.match(storefront, /--sm-positive:#16803c/);
+  assert.match(storefront, /--sm-negative:#c62828/);
+});
+
+test('PWA cache is versioned for the monochrome storefront release', () => {
+  const worker = fs.readFileSync(path.join(__dirname, '../service-worker.js'), 'utf8');
+  assert.match(worker, /shopmore-pwa-v16-monochrome-theme/);
+});
