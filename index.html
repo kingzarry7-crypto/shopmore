@@ -2000,5 +2000,205 @@ body.shopmore-checkout-route,#app,#root,main,.app,.site-shell,
 #app .status-await,#app .status-pending {background:#f3f4f6!important;color:#333!important}
 </style>
 
+
+<style id="shopmore-product-inbox-saved-color-fix">
+/* Product reviews: the previous legacy dark theme explicitly forced these panels
+   dark. Keep the entire review area, including nested cards and form controls, white. */
+#app .product-reviews-section,
+#app .product-reviews-section .product-review,
+#app .product-reviews-section .product-review-list,
+#app .product-reviews-section .product-review-form-wrap {
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  color:#171717!important;
+  border-color:#e5e5e5!important;
+}
+#app .product-reviews-section .lux-section-head h2,
+#app .product-reviews-section h2,
+#app .product-reviews-section h3,
+#app .product-reviews-section strong,
+#app .product-reviews-section label,
+#app .product-reviews-section p,
+#app .product-reviews-section span,
+#app .product-reviews-section .product-review-meta,
+#app .product-reviews-section .product-review-form-wrap label {
+  color:#171717!important;
+}
+#app .product-reviews-section .product-review-meta,
+#app .product-reviews-section .product-review-note,
+#app .product-reviews-section .product-review-signin p {
+  color:#666!important;
+}
+#app .product-reviews-section input,
+#app .product-reviews-section select,
+#app .product-reviews-section textarea {
+  background:#fff!important;
+  background-color:#fff!important;
+  color:#171717!important;
+  border:1px solid #dedede!important;
+  box-shadow:none!important;
+}
+#app .product-reviews-section .product-rating-stars {color:#b78c3e!important}
+#app .product-reviews-section .verified-review {color:#15803d!important}
+
+/* Main selling price is green; crossed-out/discount messaging is red. */
+#app .shopmore-product-buybox .price-row .price,
+#app .detail-buybox .price-row .price,
+#app .price-row .price,
+#app .saved-product-price {color:#15803d!important}
+#app .shopmore-product-buybox .price-row .old,
+#app .detail-buybox .price-row .old,
+#app .price-row .old,
+#app .product-promotion-value,
+#app .product-promotion-value.is-percentage,
+#app .shopmore-promo-discount,
+#app .shopmore-promo-countdown,
+#app .discount,
+#app [class*="discount"],
+#app [data-discount] {
+  color:#dc2626!important;
+}
+#app .product-promotion-value,
+#app .product-promotion-value.is-percentage {
+  background:#fef2f2!important;
+  border:1px solid #fecaca!important;
+}
+#app .shopmore-promo-card {
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  border:1px solid #e5e5e5!important;
+  color:#171717!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.055)!important;
+}
+#app .shopmore-promo-card h3,
+#app .shopmore-promo-card p,
+#app .shopmore-promo-card .shopmore-promo-scope,
+#app .shopmore-promo-card .shopmore-promo-tag {color:#171717!important}
+#app .shopmore-promo-card .shopmore-promo-discount {color:#dc2626!important;text-shadow:none!important}
+#app .shopmore-promo-card .shopmore-promo-tag {background:#f5f5f5!important;border-color:#e5e5e5!important}
+#app .shopmore-promo-card .shopmore-promo-tag:before {background:#16a34a!important}
+#app .shopmore-promo-card .shopmore-promo-cta {background:#171717!important;color:#fff!important}
+
+/* Product page buybox and delivery card must stay inside the white theme. */
+#app .shopmore-product-buybox,
+#app .shopmore-product-buybox .detail-trust-panel,
+#app .shopmore-product-buybox .shopmore-delivery-payment-card,
+#app .shopmore-product-buybox .product-promotion-offers,
+#app .shopmore-product-buybox .product-promotion-row {
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  color:#171717!important;
+  border-color:#e5e5e5!important;
+}
+#app .shopmore-product-buybox .product-promotion-heading strong,
+#app .shopmore-product-buybox .product-promotion-copy strong,
+#app .shopmore-product-buybox .product-promotion-copy small,
+#app .shopmore-product-buybox .product-promotion-heading small,
+#app .shopmore-product-buybox .product-promotion-auto,
+#app .shopmore-product-buybox .shopmore-delivery-payment-title,
+#app .shopmore-product-buybox .shopmore-delivery-payment-card p {
+  color:#171717!important;
+}
+#app .shopmore-product-buybox .shopmore-delivery-payment-icon {
+  background:#f5f5f5!important;color:#171717!important;
+}
+#app .shopmore-product-buybox .shopmore-product-actions .buy-now-button {
+  background:#171717!important;border-color:#171717!important;color:#fff!important;
+}
+#app .shopmore-product-buybox .shopmore-product-actions>a {
+  background:#fff!important;color:#171717!important;border-color:#dedede!important;
+}
+
+/* Hero: white canvas, dark copy, green action/accent. Do not put dark overlays
+   or black photo panels behind the hero text. */
+#app .hero-slider,
+#app .hero-slide,
+#app .hero-copy,
+#app .hero-badge {
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  color:#171717!important;
+  border-color:#e5e5e5!important;
+  box-shadow:none!important;
+}
+#app .hero-photo,
+#app .hero-photo:after {display:none!important;background:none!important}
+#app .hero-copy span,
+#app .hero-copy h1 b {color:#15803d!important}
+#app .hero-copy h1,
+#app .hero-copy p {color:#171717!important}
+#app .hero-real-cta {background:#15803d!important;color:#fff!important}
+#app .hero-badge {border:1px solid #e5e5e5!important}
+#app .hero-badge strong {color:#15803d!important}
+#app .hero-arrow {background:#f5f5f5!important;color:#171717!important;border:1px solid #e5e5e5!important}
+#app .hero-dot.active {background:#15803d!important}
+
+/* Inbox and saved items: white cards with readable text and subtle separators. */
+#app .shopmore-inbox,
+#app .inbox-topbar,
+#app .inbox-message,
+#app .inbox-message-open,
+#app .inbox-message-detail,
+#app .inbox-empty-state {
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  color:#171717!important;
+  border-color:#e5e5e5!important;
+}
+#app .inbox-topbar h2,
+#app .inbox-topbar p,
+#app .inbox-message-open,
+#app .inbox-message-copy strong,
+#app .inbox-message-copy>span,
+#app .inbox-message-meta,
+#app .inbox-message-detail,
+#app .inbox-message-detail time,
+#app .inbox-empty-state strong,
+#app .inbox-empty-state p {color:#171717!important}
+#app .inbox-message-icon,
+#app .inbox-empty-state>span {background:#f5f5f5!important;color:#171717!important}
+#app .inbox-message-meta i {background:#dc2626!important}
+#app .inbox-unread-count,
+#app .inbox-unread-badge {background:#dc2626!important;color:#fff!important}
+#app .inbox-notify-button {background:#171717!important;color:#fff!important;border-color:#171717!important}
+#app .saved-product,
+#app .saved-product img {
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  color:#171717!important;
+  border-color:#e5e5e5!important;
+}
+#app .saved-product h3,
+#app .saved-product * {color:#171717!important}
+#app .saved-product .saved-product-price {color:#15803d!important}
+#app .saved-product-actions button,
+#app .saved-product-actions a {background:#fff!important;color:#171717!important;border-color:#dedede!important}
+#app .saved-product-actions .saved-remove {background:#fef2f2!important;color:#dc2626!important;border-color:#fecaca!important}
+
+/* All explicit cancel/remove actions use red; do not recolor neutral navigation. */
+#app button[data-cancel-address],
+#app [data-cancel],
+#app .btn.cancel,
+#app .btn.danger,
+#app .saved-product-actions .saved-remove,
+#app .address-actions [data-delete-address] {
+  background:#fef2f2!important;
+  color:#dc2626!important;
+  border-color:#fecaca!important;
+}
+
+/* Keep the install prompt away from the product review form and purchase controls. */
+body:has(#app .shopmore-product-page) #shopmore-install-button,
+body:has(#app .product-reviews-section) #shopmore-install-button {
+  display:none!important;
+}
+</style>
+
 </body>
 </html>
