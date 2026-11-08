@@ -88,6 +88,15 @@ module.exports=async function(req,res){
   if(limited(ip))return json(res,429,{error:'You are sending messages too quickly. Please wait a moment.'});
   const auth=await currentUser(req);
   const action=String(body.action||'send');
+  if(action==='resume'&&auth){
+   const latest=await supa('/rest/v1/support_conversations?user_id=eq.'+encodeURIComponent(auth.user.id)+'&status=neq.resolved&select=id,status&order=last_message_at.desc&limit=1',{},true);
+   if(!latest.ok)throw new Error('Could not resume your support conversation');
+   const conversation=(await latest.json())[0];
+   if(!conversation)return json(res,200,{conversationId:null,messages:[]});
+   const history=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(conversation.id)+'&is_internal=eq.false&select=id,sender_type,body,attachments,created_at&order=created_at.asc&limit=100',{},true);
+   if(!history.ok)throw new Error('Could not load your support history');
+   return json(res,200,{conversationId:conversation.id,status:conversation.status,messages:await history.json(),authenticated:true});
+  }
   if(action==='start'){
    const guestToken=auth?null:crypto.randomBytes(32).toString('hex');
    const r=await supa('/rest/v1/support_conversations',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({
