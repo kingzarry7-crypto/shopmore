@@ -92,7 +92,8 @@ module.exports=async function(req,res){
   if(limited(ip))return json(res,429,{error:'You are sending messages too quickly. Please wait a moment.'});
   const auth=await currentUser(req);
   const action=String(body.action||'send');
-  if(action==='resume'&&auth){
+  if(action==='resume'){
+   if(!auth)return json(res,200,{conversationId:null,messages:[],authenticated:false});
    const latest=await supa('/rest/v1/support_conversations?user_id=eq.'+encodeURIComponent(auth.user.id)+'&status=neq.resolved&select=id,status&order=last_message_at.desc&limit=1',{},true);
    if(!latest.ok)throw new Error('Could not resume your support conversation');
    const conversation=(await latest.json())[0];
