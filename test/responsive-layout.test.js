@@ -45,3 +45,21 @@ test('mobile footer is anchored above the bottom navigation on short pages', () 
   assert.doesNotMatch(storefront, /#app>\.lux-footer\{[^}]*margin-top:auto!important/);
   assert.doesNotMatch(storefront, /<\\\\n/);
 });
+
+
+test('storefront has a persistent customer light/dark switch and monochrome theme tokens', () => {
+  assert.match(storefront, /data-theme-switch/);
+  assert.match(storefront, /shopmore_color_mode/);
+  assert.match(storefront, /data-shopmore-theme="dark"/);
+  assert.match(storefront, /--sm-bg:#fff/);
+  assert.match(storefront, /--sm-text:#111/);
+  assert.match(storefront, /--sm-positive:#16803c/);
+  assert.match(storefront, /--sm-negative:#c62828/);
+  assert.match(storefront, /window\.scrollTo\(0,preservedScrollY\)/);
+  assert.doesNotMatch(storefront, /personal\.scrollIntoView\(\{behavior:"smooth"/);
+});
+
+test('customer theme preference is reapplied after storefront routes are re-rendered', () => {
+  assert.match(storefront, /new MutationObserver\(function\(\)\{apply\(current\(\)\)\}\)\.observe\(document\.body,\{childList:true,subtree:true\}\)/);
+  assert.match(storefront, /localStorage\.setItem\(key,next\)/);
+});
