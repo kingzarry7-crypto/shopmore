@@ -60,7 +60,8 @@ test('Railway server mounts the protected admin APIs used by the current dashboa
     '/api/admin/reject-payment',
     '/api/admin/store-settings',
     '/api/admin/verify-payment',
-    '/api/admin/support',\n    '/api/support/attachment'
+    '/api/admin/support',
+    '/api/support/attachment'
   ];
   for (const pathname of paths) {
     const response = await fetch(origin + pathname);
