@@ -6,9 +6,11 @@ module.exports=async function(req,res){
  try{
   const b=typeof req.body==='string'?JSON.parse(req.body):(req.body||{}),auth=await currentUser(req),id=String(b.conversationId||''),guestToken=String(b.guestToken||'');
   if(!id)return json(res,400,{error:'Conversation ID is required'});
-  const filter=auth?'&user_id=eq.'+encodeURIComponent(auth.user.id):'&guest_access_hash=eq.'+encodeURIComponent(hash(guestToken));
-  const check=await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id)+filter+'&select=id&limit=1',{},true);
-  if(!check.ok||!(await check.json()).length)return json(res,404,{error:'Conversation not found'});
+  const base='/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id);
+  let owned=false;
+  if(auth){const check=await supa(base+'&user_id=eq.'+encodeURIComponent(auth.user.id)+'&select=id&limit=1',{},true);if(!check.ok)throw new Error('Could not verify conversation');owned=(await check.json()).length>0;}
+  if(!owned&&guestToken){const check=await supa(base+'&guest_access_hash=eq.'+encodeURIComponent(hash(guestToken))+'&select=id&limit=1',{},true);if(!check.ok)throw new Error('Could not verify conversation');owned=(await check.json()).length>0;}
+  if(!owned)return json(res,404,{error:'Conversation not found'});
   const mime=String(b.type||'').toLowerCase();
   if(!['image/jpeg','image/png','image/webp'].includes(mime))return json(res,400,{error:'Attach a JPG, PNG or WEBP image'});
   const raw=String(b.data||'').replace(/^data:[^,]+,/,''),buffer=Buffer.from(raw,'base64');
