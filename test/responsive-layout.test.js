@@ -28,3 +28,17 @@ test('responsive layout defines mobile, tablet, and desktop behavior with overfl
   assert.match(css, /html,body,#app\{width:100%;max-width:100%;min-width:0;overflow-x:clip\}/);
   assert.match(css, /box-sizing:border-box/);
 });
+
+test('all storefront routes use immediate navigation scrolling instead of animated jumps', () => {
+  assert.match(storefront, /document\.documentElement\.style\.scrollBehavior="auto"/);
+  assert.match(storefront, /if\(shouldScroll\)window\.scrollTo\(0,0\)/);
+  assert.doesNotMatch(storefront, /window\.scrollTo\(\{top:0,behavior:"smooth"\}\)/);
+});
+
+test('mobile pages do not reserve a blank 68px area after the footer', () => {
+  assert.doesNotMatch(storefront, /padding: 0 0 calc\(68px \+ env\(safe-area-inset-bottom\)\) !important/);
+  assert.match(storefront, /padding: 0 !important;/);
+  assert.match(storefront, /id="shopmore-footer-nav-visibility"/);
+  assert.match(storefront, /function bindFooterNavVisibility\(\)/);
+  assert.match(storefront, /nav\.classList\.toggle\("is-footer-visible",entry\.isIntersecting\)/);
+});
