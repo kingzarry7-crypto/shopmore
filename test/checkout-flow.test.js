@@ -160,6 +160,7 @@ test('checkout route uses an immediate top position instead of animated scroll j
   const source = html();
   const css = styles();
   assert.match(source, /document\.documentElement\.style\.scrollBehavior="auto"/);
-  assert.match(source, /if\(route\.route==="checkout"\)window\.scrollTo\(0,0\)/);
+  assert.match(source, /if\(shouldScroll\)window\.scrollTo\(0,0\)/);
+  assert.doesNotMatch(source, /window\.scrollTo\(\{top:0,behavior:"smooth"\}\)/);
   assert.match(css, /html\.shopmore-checkout-route,\s*body\.shopmore-checkout-route\{scroll-behavior:auto!important;overflow-anchor:none!important\}/);
 });
