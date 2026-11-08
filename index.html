@@ -2343,5 +2343,113 @@ html,body,#app,#view,main,.app,.site-shell {
 }
 </style>
 
+
+<style id="shopmore-final-order-logo-saved-overrides">
+/* Saved products: force light cards in both the account page and wishlist modal. */
+#app .saved-product-grid,
+#app .saved-product,
+#app .saved-product > a,
+#app .saved-product > div,
+#modal-root .saved-product-grid,
+#modal-root .saved-product,
+#modal-root .saved-product > a,
+#modal-root .saved-product > div,
+#modal-root .modal .saved-product {
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  color:#171717!important;
+  border-color:#e5e5e5!important;
+}
+#app .saved-product h3,
+#app .saved-product h3 a,
+#app .saved-product-actions button:not(.saved-remove),
+#modal-root .saved-product h3,
+#modal-root .saved-product h3 a,
+#modal-root .saved-product-actions button:not(.saved-remove) {
+  color:#171717!important;
+}
+#app .saved-product .saved-product-price,
+#modal-root .saved-product .saved-product-price {
+  color:#15803d!important;
+}
+#app .saved-product-actions button:not(.saved-remove),
+#app .saved-product-actions a,
+#modal-root .saved-product-actions button:not(.saved-remove),
+#modal-root .saved-product-actions a {
+  background:#fff!important;
+  color:#171717!important;
+  border:1px solid #dedede!important;
+}
+#app .saved-product-actions .saved-remove,
+#modal-root .saved-product-actions .saved-remove {
+  background:#fef2f2!important;
+  color:#dc2626!important;
+  border:1px solid #fecaca!important;
+}
+
+/* Logo mark stays transparent: no white tile, border, or internal padding. */
+#app .lux-brand .header-logo-symbol,
+#app .lux-footer .footer-logo-symbol,
+#app .footer-brand .footer-logo-symbol {
+  display:block!important;
+  object-fit:contain!important;
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  border-radius:0!important;
+  padding:0!important;
+  box-shadow:none!important;
+}
+
+/* Order amounts are green and status labels retain clear semantic colors. */
+#app .order-amount,
+#app .account-order-amount,
+#app .orders-page .order-amount,
+#app .account-order-row .account-order-amount {
+  color:#15803d!important;
+  font-weight:850!important;
+}
+#app .order-grand-total {color:#15803d!important;font-size:18px!important}
+#app .status.status-pending,
+#app .status.status-await,
+#app .status-await,
+#app .status-pending,
+#app [data-status="pending"] {
+  background:#fff7df!important;
+  color:#9a6700!important;
+  border:1px solid #f4d58b!important;
+}
+#app .status.status-danger,
+#app .status.status-can,
+#app .status-can,
+#app .status-danger,
+#app .status-cancelled,
+#app .status-failed {
+  background:#fef2f2!important;
+  color:#b91c1c!important;
+  border:1px solid #fecaca!important;
+}
+#app .status.status-success,
+#app .status.status-del,
+#app .status-del,
+#app .status-success,
+#app .status-paid,
+#app .status-delivered {
+  background:#eaf7ee!important;
+  color:#166534!important;
+  border:1px solid #bbf7d0!important;
+}
+#app .status.status-info,
+#app .status.status-out,
+#app .status-out,
+#app .status-info {
+  background:#eff6ff!important;
+  color:#1d4ed8!important;
+  border:1px solid #bfdbfe!important;
+}
+</style>
+
 </body>
 </html>
