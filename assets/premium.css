@@ -1113,3 +1113,53 @@ body.shopmore-checkout-route{scroll-behavior:auto!important;overflow-anchor:none
  #app #view .photo-four{background-position:center 28%!important}
  #app #view .photo-five{background-position:center 30%!important}
 }
+
+/* Saved items: keep the wishlist area and every saved product card clean white. */
+#app .saved-product-grid,
+#modal-root .saved-product-grid {
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+}
+#app .saved-product,
+#app .saved-product > a,
+#app .saved-product > div,
+#modal-root .saved-product,
+#modal-root .saved-product > a,
+#modal-root .saved-product > div {
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  color:#171717!important;
+  border-color:#e5e5e5!important;
+}
+#app .saved-product img,
+#modal-root .saved-product img {
+  background:#f5f5f5!important;
+  background-color:#f5f5f5!important;
+}
+#app .saved-product h3,
+#app .saved-product h3 a,
+#app .saved-product-actions button:not(.saved-remove),
+#modal-root .saved-product h3,
+#modal-root .saved-product h3 a,
+#modal-root .saved-product-actions button:not(.saved-remove) {
+  color:#171717!important;
+}
+#app .saved-product .saved-product-price,
+#modal-root .saved-product .saved-product-price {
+  color:#15803d!important;
+}
+#app .saved-product-actions button:not(.saved-remove),
+#app .saved-product-actions a,
+#modal-root .saved-product-actions button:not(.saved-remove),
+#modal-root .saved-product-actions a {
+  background:#fff!important;
+  border:1px solid #dedede!important;
+}
+#app .saved-product-actions .saved-remove,
+#modal-root .saved-product-actions .saved-remove {
+  background:#fef2f2!important;
+  color:#dc2626!important;
+  border:1px solid #fecaca!important;
+}
