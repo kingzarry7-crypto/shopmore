@@ -178,6 +178,44 @@ footer .footer-grid h4{font-size:11px}
   .total{font-size:16px}
 }
 
+
+/* Product purchase actions: clear, solid backgrounds and readable contrast */
+.shopmore-product-actions button[data-detail-add]{
+  background:#15803d!important;
+  color:#fff!important;
+  border:1px solid #15803d!important;
+  box-shadow:0 2px 5px rgba(21,128,61,.16)!important;
+}
+.shopmore-product-actions button.buy-now-button{
+  background:#171719!important;
+  color:#fff!important;
+  border:1px solid #171719!important;
+  box-shadow:0 2px 5px rgba(23,23,25,.14)!important;
+}
+.shopmore-product-actions a[href*="wa.me"],
+.shopmore-product-actions a[href*="whatsapp"]{
+  background:#25D366!important;
+  color:#fff!important;
+  border:1px solid #25D366!important;
+  box-shadow:0 2px 5px rgba(37,211,102,.16)!important;
+}
+.shopmore-product-actions button,
+.shopmore-product-actions a{
+  opacity:1!important;
+  text-decoration:none!important;
+  transition:background-color .15s ease,border-color .15s ease!important;
+}
+.shopmore-product-actions button:focus-visible,
+.shopmore-product-actions a:focus-visible{
+  outline:3px solid rgba(21,128,61,.28)!important;
+  outline-offset:3px!important;
+}
+@media(hover:hover){
+  .shopmore-product-actions button[data-detail-add]:hover{background:#166534!important;border-color:#166534!important}
+  .shopmore-product-actions button.buy-now-button:hover{background:#303036!important;border-color:#303036!important}
+  .shopmore-product-actions a[href*="wa.me"]:hover,
+  .shopmore-product-actions a[href*="whatsapp"]:hover{background:#1fba59!important;border-color:#1fba59!important}
+}
 </style>
 <link rel="stylesheet" href="/assets/premium.css?v=20261108-checkout-footer-scroll-fix">
 <link rel="stylesheet" href="/assets/product-detail.css?v=20261107-review-contrast-fix">
