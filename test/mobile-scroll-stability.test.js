@@ -41,10 +41,10 @@ test('checkout disables native scroll anchoring so validation and payment update
 
 test('checkout scroll anchoring stays disabled after final CSS and inline route overrides', () => {
   const checkoutRules = premium.slice(premium.lastIndexOf('/* Keep mobile taps and cart mutations anchored'));
-  assert.match(checkoutRules, /#app \\.checkout-page,#app \\.checkout-layout,#app \\.checkout-card,#app \\.checkout-summary-card\\{overflow-anchor:none!important\\}/);
-  assert.match(checkoutRules, /html\\.shopmore-checkout-route,body\\.shopmore-checkout-route\\{overflow-anchor:none!important\\}/);
-  assert.doesNotMatch(checkoutRules, /#app \\.checkout-page[^}]*overflow-anchor:auto!important/);
-  assert.match(storefront, /var checkoutRoute=route&&route\\.route==="checkout";document\\.body\\.style\\.overflowAnchor=checkoutRoute\\?"none":"auto";document\\.documentElement\\.style\\.overflowAnchor=checkoutRoute\\?"none":"auto"/);
+  assert.ok(checkoutRules.includes('#app .checkout-page,#app .checkout-layout,#app .checkout-card,#app .checkout-summary-card{overflow-anchor:none!important}'));
+  assert.ok(checkoutRules.includes('html.shopmore-checkout-route,body.shopmore-checkout-route{overflow-anchor:none!important}'));
+  assert.doesNotMatch(checkoutRules, /#app \.checkout-page[^}]*overflow-anchor:auto!important/);
+  assert.ok(storefront.includes('var checkoutRoute=route&&route.route==="checkout";document.body.style.overflowAnchor=checkoutRoute?"none":"auto";document.documentElement.style.overflowAnchor=checkoutRoute?"none":"auto"'));
 });
 
 test('fixed mobile navigation remains fixed and retains device safe-area padding', () => {
