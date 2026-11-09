@@ -64,6 +64,8 @@ test('checkout styles use the approved Shop More palette and stack on mobile', (
   }
   assert.match(css, /@media\s*\(max-width:\s*640px\)/);
   assert.match(css, /checkout-layout|checkout-grid/);
+  assert.match(css, /html:has\(\.checkout-page\),body:has\(\.checkout-page\)\{scroll-behavior:auto!important;overflow-anchor:none!important\}/);
+  assert.match(css, /html\.shopmore-checkout-route,body\.shopmore-checkout-route\{overflow-anchor:none!important\}/);
 });
 
 test('manual transfer keeps admin verification as the only payment confirmation path', () => {
