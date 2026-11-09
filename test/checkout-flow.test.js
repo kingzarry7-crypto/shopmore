@@ -168,7 +168,7 @@ test('placing an incomplete checkout order does not trigger browser auto-scroll'
   assert.match(handler, /Please enter a valid email address/);
   assert.match(handler, /couponCode/);
   assert.match(checkout(), /id="checkout-form" class="checkout-layout" novalidate/);
-  assert.match(checkout(), /class="btn primary checkout-submit" type="submit"/);
+  assert.match(checkout(), /class="btn primary checkout-submit" type="button"/);
   assert.match(source, /if\(cf\)\{cf\.noValidate=true;var placeOrderButton=cf\.querySelector\("\.checkout-submit"\);if\(placeOrderButton\)\{placeOrderButton\.type="button";placeOrderButton\.addEventListener\("click"/);
   assert.match(source, /cf\.addEventListener\("keydown",function\(e\)\{if\(e\.key==="Enter"/);
   assert.doesNotMatch(source, /cf\.addEventListener\("submit"|placeOrderSubmit/);
