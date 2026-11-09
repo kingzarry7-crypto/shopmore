@@ -7,6 +7,7 @@ const originalLoad = Module._load;
 let calls = [];
 let configuredDeliveryAreas = [];
 let couponResponse = { ok: true, async json() { return { coupon_code: 'SAVE10', discount_amount: 100, total: 2400 }; } };
+let promotionResponse = { ok: false, async text() { return 'No automatic promotion'; } };
 
 Module._load = function (request, parent, isMain) {
   if (parent && parent.filename === routePath && request === './_supabase') {
@@ -19,6 +20,7 @@ Module._load = function (request, parent, isMain) {
         if (path.startsWith('/rest/v1/products?')) return { ok: true, async json() { return [{ id: 'p1', title: 'Bag', price: 1000, stock: 5 }]; } };
         if (path === '/rest/v1/orders' && options.method === 'POST') return { ok: true, async json() { return [{ id: '22222222-2222-4222-8222-222222222222', total: 2500 }]; } };
         if (path === '/rest/v1/rpc/apply_discount_code') return couponResponse;
+        if (path === '/rest/v1/rpc/apply_automatic_promotion') return promotionResponse;
         if (path === '/rest/v1/order_items') return { ok: true };
         if (path === '/rest/v1/rpc/reserve_order_stock') return { ok: true };
         if (path.startsWith('/rest/v1/abandoned_carts?') && options.method === 'PATCH') return { ok: true };
@@ -99,4 +101,16 @@ test('checkout accepts a configured city and state regardless of capitalization'
   }));
   assert.equal(result.statusCode, 201);
   configuredDeliveryAreas = [];
+});
+
+
+test('checkout with a blank optional coupon skips coupon redemption and still creates the order', async () => {
+  promotionResponse = { ok: false, async text() { return 'Promotion lookup unavailable'; } };
+  const result = await call(Object.assign({}, orderBody, { couponCode: '' }));
+  assert.equal(result.statusCode, 201);
+  assert.equal(result.payload.order.total, 2500);
+  assert.equal(result.calls.some(call => call.path === '/rest/v1/rpc/apply_discount_code'), false);
+  assert.ok(result.calls.some(call => call.path === '/rest/v1/rpc/apply_automatic_promotion'));
+  assert.ok(result.calls.some(call => call.path === '/rest/v1/order_items'));
+  assert.ok(result.calls.some(call => call.path === '/rest/v1/rpc/reserve_order_stock'));
 });
