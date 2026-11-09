@@ -144,6 +144,74 @@ html,body{max-width:100%;overflow-x:hidden}
   .panel{padding:10px}
 }
 
+
+/* Admin light theme: make the complete dashboard and every content surface white. */
+:root{
+  color-scheme:light!important;
+  --ink:#111827!important;
+  --muted:#667085!important;
+  --line:#e5e7eb!important;
+  --soft:#f8fafc!important;
+  --dark:#ffffff!important;
+  --brand:#ff5a36!important;
+  --green:#147a5a!important;
+}
+html,body,#dashboard,#admin-view,.main,.wrap{
+  background:#fff!important;
+  color:#111827!important;
+}
+.top{
+  background:#fff!important;
+  color:#111827!important;
+  border-bottom:1px solid #e5e7eb!important;
+  box-shadow:0 2px 10px rgba(15,23,42,.04)!important;
+}
+.brand{color:#111827!important}
+.brand em{color:#ff5a36!important}
+.stat,.panel,.auth,.order-card,.order-delivery,.order-activity,
+.product-row,.thumb,.promotion-product-list,.promotion-product-option,
+.order-grid>div,.activity-entry,.message,.float,.checkout-coupon{
+  background:#fff!important;
+  background-color:#fff!important;
+  color:#111827!important;
+  border-color:#e5e7eb!important;
+  box-shadow:none!important;
+}
+.field input,.field textarea,.field select,
+.status-control select,.delivery-form input,.delivery-form select,
+.order-activity textarea{
+  background:#fff!important;
+  background-color:#fff!important;
+  color:#111827!important;
+  border-color:#d1d5db!important;
+}
+.field input::placeholder,.field textarea::placeholder{color:#98a2b3!important}
+.muted,.stat span,.table th,.auth p,.field label,.activity-entry,
+.small,.order-grid>div,.order-card small,.promotion-product-option small{
+  color:#667085!important;
+}
+.table th,.table td,.order-content,.order-item,.order-delivery,.order-activity{
+  border-color:#e5e7eb!important;
+}
+.tab,.light,.order-card summary{
+  background:#fff!important;
+  background-color:#fff!important;
+  color:#111827!important;
+  border:1px solid #e5e7eb!important;
+}
+.tab.active{
+  background:#fff!important;
+  color:#147a5a!important;
+  border:1px solid #147a5a!important;
+}
+.top .btn.light{background:#fff!important;color:#111827!important;border:1px solid #d1d5db!important}
+.primary{background:#147a5a!important;color:#fff!important}
+.notice{background:#fff8e9!important;color:#72570a!important;border-color:#ffe4a6!important}
+.status.status-success{background:#dcfce7!important;color:#166534!important}
+.status.status-pending{background:#fef3c7!important;color:#92400e!important}
+.status.status-danger{background:#fee2e2!important;color:#991b1b!important}
+.status.status-info{background:#dbeafe!important;color:#1e40af!important}
+
 </style>
 </head>
 <body>
