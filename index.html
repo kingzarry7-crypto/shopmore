@@ -1515,11 +1515,6 @@ img,video,iframe,svg{max-width:100%}
   }
 }
 </style>
-<style id="shopmore-mobile-sitewide-layout">
-/* Single source of truth for phone layout. This intentionally comes after
-   older mobile overrides so the page shell behaves the same on every route. */
-/* Removed conflicting legacy mobile viewport-stretch rules. The natural-height mobile layout above is authoritative. */
-</style>
 <style id="shopmore-account-footer-background">
 @media(max-width:767px){
   html.shopmore-account-route,
@@ -1531,10 +1526,8 @@ img,video,iframe,svg{max-width:100%}
 </style>
 <style id="shopmore-footer-nav-visibility">
 @media(max-width:767px){
-  /* Natural document flow: never stretch short route content to fill the viewport. */
   #app{min-width:0!important;margin:0!important}
   #app>#view{min-width:0!important;margin:0!important}
-  #app>.lux-footer{display:block!important;flex:none!important;margin:0!important;margin-top:0!important}
   #app>.lux-mobile-nav{position:fixed!important;bottom:0!important;left:0!important;right:0!important}
 }
 </style>
