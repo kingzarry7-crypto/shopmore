@@ -167,8 +167,8 @@ test('placing an incomplete checkout order does not trigger browser auto-scroll'
   assert.match(handler, /Please enter your first name/);
   assert.match(handler, /Please enter a valid email address/);
   assert.match(handler, /couponCode/);
-  assert.match(source, /if\(cf\)\{cf\.noValidate=true;var placeOrderSubmit=function\(e\)\{e\.preventDefault\(\);e\.stopImmediatePropagation\(\);placeOrder\(cf\)\};cf\.addEventListener\("submit",placeOrderSubmit,true\)/);
-  assert.match(source, /placeOrderButton\.formNoValidate=true/);
+  assert.match(source, /if\(cf\)\{cf\.noValidate=true;var placeOrderButton=cf\.querySelector\("\.checkout-submit"\);if\(placeOrderButton\)\{placeOrderButton\.type="button";placeOrderButton\.addEventListener\("click",function\(e\)\{e\.preventDefault\(\);placeOrder\(cf\)\}\)\}/);
+  assert.match(source, /placeOrderButton\.type="button"/);
 });
 
 test('checkout route does not force the page back to the top during navigation', () => {
@@ -183,7 +183,7 @@ test('checkout route does not force the page back to the top during navigation',
 
 test('checkout submission is intercepted in capture phase before native browser validation can scroll', () => {
   const source = html();
-  assert.match(source, /cf\.addEventListener\("submit",placeOrderSubmit,true\)/);
+  assert.match(source, /placeOrderButton\.addEventListener\("click",function\(e\)\{e\.preventDefault\(\);placeOrder\(cf\)\}\)/);\n  assert.match(checkout(), /id="checkout-form" class="checkout-layout" novalidate/);\n  assert.match(checkout(), /class="btn primary checkout-submit" type="button"/);
   assert.match(source, /e\.stopImmediatePropagation\(\)/);
   assert.match(source, /placeOrderButton\.formNoValidate=true/);
   const start = source.indexOf('async function placeOrder(form)');
