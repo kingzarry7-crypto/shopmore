@@ -250,6 +250,7 @@ test('ShopMore AI avatar stays clear of the mobile account navigation', () => {
   const chat = read('support-chat.js');
   const css = read('support-chat.css');
   assert.match(chat, /assets\/shop-more-app-icon-v2\.svg/);
+  assert.ok(read('assets/shop-more-app-icon-v2.svg'), 'the support avatar image must exist in the deployed assets');
   assert.match(chat, /if\(img\.complete\)\{if\(img\.naturalWidth>0\)loaded\(\);else missing\(\)\}/);
   assert.match(source, /function restoreShopMoreViewport\(previousY,routeChanged\)/);
   assert.match(chat, /sm-chat-launch-avatar/);
