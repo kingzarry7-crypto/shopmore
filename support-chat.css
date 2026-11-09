@@ -32,3 +32,27 @@
 .sm-chat-form{display:grid;gap:8px;width:100%;max-width:100%}.sm-chat-form input,.sm-chat-form textarea{width:100%;min-width:0;border:1px solid var(--sm-chat-line);border-radius:10px;padding:9px 10px;font:inherit;font-size:12px;background:#fff;color:var(--sm-chat-ink)}.sm-chat-form button{background:var(--sm-chat-orange);color:#fff;border-radius:10px;padding:9px 12px;font-weight:700;font-size:11px}
 .sm-chat-attachment{display:flex;align-items:center;gap:6px;color:#667085;font-size:10px;margin-top:6px}.sm-chat-attachment input{max-width:175px;font-size:10px}
 @media(max-width:520px){#shopmore-support-root{right:12px;bottom:max(14px,env(safe-area-inset-bottom))}#shopmore-support-panel{position:fixed;inset:0;width:100%;height:100dvh;min-height:0;border-radius:0;border:0;bottom:0}#shopmore-support-panel.is-open{animation:sm-chat-mobile-enter .18s ease-out}@keyframes sm-chat-mobile-enter{from{opacity:.6;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}#shopmore-support-launch{width:56px;height:56px}.sm-chat-head{padding-top:calc(12px + env(safe-area-inset-top))}.sm-chat-composer{padding-bottom:calc(12px + env(safe-area-inset-bottom))}}
+
+/* Keep the AI support launcher clear of ShopMore's fixed mobile navigation. */
+@media(max-width:767px){
+  #shopmore-support-root{
+    right:12px!important;
+    bottom:calc(82px + env(safe-area-inset-bottom))!important;
+    z-index:95!important;
+  }
+  #shopmore-support-launch{
+    width:48px!important;
+    height:48px!important;
+    font-size:21px!important;
+    box-shadow:0 5px 16px rgba(249,115,22,.28)!important;
+  }
+  #shopmore-support-launch:hover{transform:none!important}
+  #shopmore-support-panel{
+    bottom:0!important;
+    max-height:calc(100dvh - 150px - env(safe-area-inset-bottom))!important;
+  }
+}
+@media(max-width:380px){
+  #shopmore-support-root{right:10px!important;bottom:calc(78px + env(safe-area-inset-bottom))!important}
+  #shopmore-support-launch{width:44px!important;height:44px!important}
+}
