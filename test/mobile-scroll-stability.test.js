@@ -7,19 +7,19 @@ const storefront = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8'
 const premium = fs.readFileSync(path.join(__dirname, '../assets/premium.css'), 'utf8');
 
 test('mobile pages use natural content height without viewport filler or forced footer spacing', () => {
-  assert.doesNotMatch(storefront, /#view\\{min-height:45vh\\}/);
+  assert.doesNotMatch(storefront, /#view\{min-height:45vh\}/);
   assert.doesNotMatch(storefront, /shopmore-route-loading[^}]*min-height:38vh/);
   assert.doesNotMatch(premium, /Mobile page-shell repair/);
-  assert.doesNotMatch(premium, /min-height:\\s*45vh\\s*!important/);
-  assert.doesNotMatch(premium, /padding:\\s*0 0 calc\\(64px \\+ env\\(safe-area-inset-bottom\\)\\)/);
-  assert.doesNotMatch(premium, /margin:\\s*auto 0 0\\s*!important/);
-  assert.match(premium, /#app\\{min-height:0!important;height:auto!important;padding-bottom:0!important/);
+  assert.doesNotMatch(premium, /min-height:\s*45vh\s*!important/);
+  assert.doesNotMatch(premium, /padding:\s*0 0 calc\(64px \+ env\(safe-area-inset-bottom\)\)/);
+  assert.doesNotMatch(premium, /margin:\s*auto 0 0\s*!important/);
+  assert.match(premium, /#app\{min-height:0!important;height:auto!important;padding-bottom:0!important/);
 });
 
 test('route changes replace only the page view and preserve the existing header, footer, and navigation', () => {
-  assert.match(storefront, /if\\(currentView\\)currentView\\.innerHTML=view;else if\\(appRoot\\)appRoot\\.innerHTML=shell\\(view\\)/);
-  assert.match(storefront, /if\\(currentView\\)currentView\\.innerHTML=loadingView;else if\\(appRoot\\)appRoot\\.innerHTML=shell\\(loadingView\\)/);
-  assert.doesNotMatch(storefront, /document\\.getElementById\\("app"\\)\\.innerHTML=shell\\(view\\)/);
+  assert.match(storefront, /if\(currentView\)currentView\.innerHTML=view;else if\(appRoot\)appRoot\.innerHTML=shell\(view\)/);
+  assert.match(storefront, /if\(currentView\)currentView\.innerHTML=loadingView;else if\(appRoot\)appRoot\.innerHTML=shell\(loadingView\)/);
+  assert.doesNotMatch(storefront, /document\.getElementById\("app"\)\.innerHTML=shell\(view\)/);
 });
 
 test('scroll restoration preserves the prior viewport position without relocating to duplicate tap selectors', () => {
@@ -28,18 +28,18 @@ test('scroll restoration preserves the prior viewport position without relocatin
   assert.notEqual(start, -1);
   assert.notEqual(end, -1);
   const restore = storefront.slice(start, end);
-  assert.match(restore, /window\\.scrollTo\\(\\{top:Math\\.max\\(0,previousY\\),left:0,behavior:"auto"\\}\\)/);
-  assert.doesNotMatch(restore, /getBoundingClientRect|querySelectorAll|tap\\.key|tap\\.href/);
-  assert.match(restore, /requestAnimationFrame\\(function\\(\\)\\{requestAnimationFrame\\(/);
+  assert.match(restore, /window\.scrollTo\(\{top:Math\.max\(0,previousY\),left:0,behavior:"auto"\}\)/);
+  assert.doesNotMatch(restore, /getBoundingClientRect|querySelectorAll|tap\.key|tap\.href/);
+  assert.match(restore, /requestAnimationFrame\(function\(\)\{requestAnimationFrame\(/);
 });
 
 test('checkout keeps native scroll anchoring enabled while validation and payment details update', () => {
-  assert.doesNotMatch(premium, /overflow-anchor\\s*:\\s*none/i);
+  assert.doesNotMatch(premium, /overflow-anchor\s*:\s*none/i);
   assert.match(premium, /overflow-anchor:auto!important/);
 });
 
 test('fixed mobile navigation remains fixed and retains device safe-area padding', () => {
   assert.match(storefront, /class="lux-mobile-nav"/);
-  assert.match(premium, /\\.lux-mobile-nav\\s*\\{[^}]*position:\\s*fixed/is);
+  assert.match(premium, /\.lux-mobile-nav\s*\{[^}]*position:\s*fixed/is);
   assert.match(premium, /safe-area-inset-bottom/);
 });
