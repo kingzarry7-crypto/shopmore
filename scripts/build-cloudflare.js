@@ -14,6 +14,10 @@ async function build() {
   fs.cpSync(path.join(root, 'assets'), path.join(output, 'assets'), { recursive: true });
   const logo = fs.readFileSync(path.join(root, 'assets', 'shop-more-mark.svg'));
   for (const size of [192, 512]) await sharp(logo, { density: 192 }).resize(size, size, { fit: 'contain' }).flatten({ background: '#050505' }).png().toFile(path.join(output, 'assets', 'shop-more-icon-' + size + '.png'));
+  // Guard all public files referenced by the storefront so they are present in the Worker asset bundle.
+  for (const required of ['index.html', 'storefront-settings.js', 'support-chat.js', 'support-chat.css', 'manifest.webmanifest', 'service-worker.js', 'assets/premium.css', 'assets/product-detail.css', 'assets/promotions-showcase.css', 'assets/promotion-countdown.js', 'assets/promotions-showcase.js', 'assets/promotion-popup.js', 'assets/shop-more-mark.svg']) {
+    if (!fs.existsSync(path.join(output, required))) throw new Error('Required public storefront asset missing from Cloudflare output: ' + required);
+  }
   for (const forbidden of ['admin.html', '.env', '.env.example', 'server.js']) if (fs.existsSync(path.join(output, forbidden))) throw new Error('Private file leaked into Cloudflare output: ' + forbidden);
   for (const required of ['shopmore-assistant-avatar.jpg', 'manifest.webmanifest', 'service-worker.js', 'assets/shop-more-mark.svg', 'assets/shop-more-icon-192.png', 'assets/shop-more-icon-512.png']) if (!fs.existsSync(path.join(output, required))) throw new Error('Required PWA install asset missing: ' + required);
   console.log('Cloudflare storefront built with ShopMore gold/teal logo icons.');
