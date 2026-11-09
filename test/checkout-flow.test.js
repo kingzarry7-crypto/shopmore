@@ -205,7 +205,8 @@ test('checkout payment choices and summary remain white with readable text', () 
   assert.match(source, /body\.shopmore-checkout-route #app \.checkout-summary,[\s\S]*?position:static!important/);
 });
 
-\ntest('checkout final surface override keeps every checkout panel white on the dark storefront theme', () => {
+
+test('checkout final surface override keeps every checkout panel white on the dark storefront theme', () => {
   const source = html();
   assert.match(source, /shopmore-checkout-final-white-mobile-stability-v2/);
   assert.match(source, /#app \.checkout-page \.checkout-card,[\s\S]*?background:#fff!important/);
