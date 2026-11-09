@@ -59,11 +59,11 @@
 
 /* ShopMore assistant avatar and clean white header treatment. */
 .sm-chat-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;overflow:hidden;background:#fff;border:1px solid #e5e7eb;display:grid;place-items:center}
-.sm-chat-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.sm-chat-avatar img{width:100%;height:100%;object-fit:cover;display:none}
 .sm-chat-head{background:#fff!important}
 .sm-chat-logo{background:#fff!important}
 #shopmore-support-launch{padding:0!important;overflow:hidden;background:#fff!important;border:2px solid #fff!important;box-shadow:0 5px 18px rgba(16,24,40,.22)!important}
-#shopmore-support-launch .sm-chat-launch-avatar{width:100%;height:100%;display:block;object-fit:cover;border-radius:50%}
+#shopmore-support-launch .sm-chat-launch-avatar{width:100%;height:100%;display:none;object-fit:cover;border-radius:50%}
 @media(max-width:767px){#shopmore-support-launch{width:52px!important;height:52px!important}}
 
 
@@ -83,7 +83,7 @@
 }
 .sm-chat-avatar,.sm-chat-launch-fallback{position:relative}
 .sm-chat-avatar-fallback,.sm-chat-launch-fallback{
-  display:none;
+  display:flex;
   align-items:center;
   justify-content:center;
   width:100%;
@@ -97,6 +97,8 @@
 .sm-chat-avatar-missing .sm-chat-avatar-fallback,
 #shopmore-support-launch.sm-chat-avatar-missing .sm-chat-launch-fallback{display:flex}
 .sm-chat-avatar-missing img{display:none!important}
+.sm-chat-avatar-loaded img,#shopmore-support-launch.sm-chat-avatar-loaded .sm-chat-launch-avatar{display:block!important}
+.sm-chat-avatar-loaded .sm-chat-avatar-fallback,#shopmore-support-launch.sm-chat-avatar-loaded .sm-chat-launch-fallback{display:none!important}
 #shopmore-support-launch .sm-chat-launch-fallback{
   position:absolute;
   inset:0;
