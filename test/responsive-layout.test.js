@@ -127,3 +127,14 @@ test('cart quantity and remove actions update in place without replacing the sto
   assert.match(storefront, /data-cart-line-total/);
   assert.match(css, /html\{scroll-behavior:auto!important;overflow-anchor:auto!important\}/);
 });
+
+
+test('wishlist heart taps update their controls in place without re-rendering the page', () => {
+  const start = storefront.indexOf("function toggleWish(id)");
+  const end = storefront.indexOf("\nfunction showWishlist()", start);
+  assert.ok(start >= 0 && end > start);
+  const handler = storefront.slice(start, end);
+  assert.doesNotMatch(handler, /render\(false\)/);
+  assert.match(handler, /button\.classList\.toggle\("active",adding\)/);
+  assert.match(handler, /button\.setAttribute\("aria-pressed"/);
+});
