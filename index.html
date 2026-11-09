@@ -909,32 +909,41 @@ body.lux-menu-open{overflow:hidden}
   button.style.cursor="grab";
   button.style.touchAction="none";
   button.style.userSelect="none";
-  button.addEventListener("pointerdown",function(event){
-    if(event.button!==undefined&&event.button!==0)return;
-    dragState={pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,left:button.getBoundingClientRect().left,top:button.getBoundingClientRect().top,moved:false};
-    try{button.setPointerCapture(event.pointerId)}catch(_){}
-  });
-  button.addEventListener("pointermove",function(event){
+  button.style.webkitUserSelect="none";
+  button.draggable=false;
+  function moveInstallButton(event){
     if(!dragState||event.pointerId!==dragState.pointerId)return;
     var dx=event.clientX-dragState.startX,dy=event.clientY-dragState.startY;
-    if(!dragState.moved&&Math.hypot(dx,dy)<6)return;
+    if(!dragState.moved&&Math.hypot(dx,dy)<5)return;
     dragState.moved=true;
-    event.preventDefault();
+    if(event.cancelable)event.preventDefault();
     button.style.cursor="grabbing";
     placeInstallButton(dragState.left+dx,dragState.top+dy,false);
-  });
+  }
   function finishInstallDrag(event){
     if(!dragState||event.pointerId!==dragState.pointerId)return;
-    if(dragState.moved){
+    var wasMoved=dragState.moved;
+    if(wasMoved){
       var rect=button.getBoundingClientRect();
       placeInstallButton(rect.left,rect.top,true);
-      skipInstallClick=true;
+      if(event.type==="pointerup")skipInstallClick=true;
     }
     dragState=null;
     button.style.cursor="grab";
   }
-  button.addEventListener("pointerup",finishInstallDrag);
-  button.addEventListener("pointercancel",finishInstallDrag);
+  button.addEventListener("pointerdown",function(event){
+    if(!event.isPrimary)return;
+    if(event.pointerType==="mouse"&&event.button!==0)return;
+    var rect=button.getBoundingClientRect();
+    dragState={pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,left:rect.left,top:rect.top,moved:false};
+    try{button.setPointerCapture(event.pointerId)}catch(_){}
+  });
+  window.addEventListener("pointermove",moveInstallButton,{passive:false});
+  window.addEventListener("pointerup",finishInstallDrag);
+  window.addEventListener("pointercancel",finishInstallDrag);
+  button.addEventListener("lostpointercapture",function(event){
+    if(dragState&&event.pointerId===dragState.pointerId)finishInstallDrag(event);
+  });
   window.addEventListener("resize",function(){
     if(button.hidden)return;
     var rect=button.getBoundingClientRect();
@@ -3172,5 +3181,40 @@ html,body{max-width:100%;overflow-x:clip;scroll-behavior:auto}
 </style>
 
 <script src="/support-chat.js?v=20261109-1" defer></script>
+
+<style id="shopmore-recently-viewed-white-cards">
+/* Recently viewed: clean white cards with readable text and prices. */
+#app .shopmore-recently-viewed{
+  background:#fff!important;color:#171717!important;
+  border:1px solid #e5e7eb!important;border-radius:18px!important;
+  padding:18px!important;margin:28px 0!important;
+  box-shadow:0 4px 16px rgba(15,23,42,.045)!important;
+}
+#app .shopmore-recently-viewed .shopmore-recent-heading h2{color:#171717!important;margin:0!important}
+#app .shopmore-recently-viewed .shopmore-recent-heading span{color:#667085!important}
+#app .shopmore-recently-viewed .shopmore-recent-track{gap:12px!important}
+#app .shopmore-recently-viewed .shopmore-recent-item{
+  display:flex!important;flex-direction:column!important;min-width:0!important;
+  overflow:hidden!important;background:#fff!important;color:#171717!important;
+  border:1px solid #e5e7eb!important;border-radius:14px!important;
+  box-shadow:0 2px 8px rgba(15,23,42,.04)!important;
+}
+#app .shopmore-recently-viewed .shopmore-recent-item img,
+#app .shopmore-recently-viewed .shopmore-recent-placeholder{background:#f8fafc!important}
+#app .shopmore-recently-viewed .shopmore-recent-info{
+  background:#fff!important;color:#171717!important;padding:10px 11px 12px!important;
+}
+#app .shopmore-recently-viewed .shopmore-recent-info strong{
+  display:block!important;color:#171717!important;overflow-wrap:anywhere!important;
+}
+#app .shopmore-recently-viewed .shopmore-recent-info b{
+  display:block!important;color:#15803d!important;margin-top:6px!important;
+}
+@media(max-width:600px){
+  #app .shopmore-recently-viewed{padding:14px!important;border-radius:15px!important}
+  #app .shopmore-recently-viewed .shopmore-recent-track{gap:10px!important}
+  #app .shopmore-recently-viewed .shopmore-recent-item{border-radius:12px!important}
+}
+</style>
 </body>
 </html>
