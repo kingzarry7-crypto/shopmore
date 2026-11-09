@@ -64,6 +64,8 @@ test('checkout styles use the approved Shop More palette and stack on mobile', (
   }
   assert.match(css, /@media\s*\(max-width:\s*640px\)/);
   assert.match(css, /checkout-layout|checkout-grid/);
+  assert.match(css, /html:has\(\.checkout-page\),body:has\(\.checkout-page\)\{scroll-behavior:auto!important;overflow-anchor:none!important\}/);
+  assert.match(css, /html\.shopmore-checkout-route,body\.shopmore-checkout-route\{overflow-anchor:none!important\}/);
 });
 
 test('manual transfer keeps admin verification as the only payment confirmation path', () => {
@@ -171,7 +173,10 @@ test('placing an incomplete checkout order does not trigger browser auto-scroll'
   assert.match(checkout(), /class="btn primary checkout-submit" type="submit"/);
   assert.match(source, /if\(cf\)\{cf\.noValidate=true;var placeOrderButton=cf\.querySelector\("\.checkout-submit"\);if\(placeOrderButton\)placeOrderButton\.type="submit";cf\.addEventListener\("submit"/);
   assert.doesNotMatch(source, /cf\.addEventListener\("keydown"/);
-  assert.match(source, /cf\.addEventListener\("submit",function\(e\)\{e\.preventDefault\(\);e\.stopImmediatePropagation\(\);placeOrder\(cf\)\},true\)/);
+  assert.match(source, /cf\.addEventListener\("submit",function\(e\)\{var checkoutSubmitScrollY=window\.scrollY\|\|window\.pageYOffset\|\|0;e\.preventDefault\(\);e\.stopImmediatePropagation\(\);placeOrder\(cf\);requestAnimationFrame/);
+  assert.match(source, /var checkoutSubmitScrollY=window\.scrollY\|\|window\.pageYOffset\|\|0/);
+  assert.match(source, /requestAnimationFrame\(function\(\)\{requestAnimationFrame\(function\(\)\{if\(document\.getElementById\("checkout-form"\)===cf\)/);
+  assert.match(source, /window\.scrollTo\(\{top:checkoutSubmitScrollY,left:0,behavior:"auto"\}\)/);
   assert.match(checkout(), /class="btn primary checkout-submit" type="submit"/);
 });
 
@@ -182,7 +187,7 @@ test('checkout navigation avoids native hash scrolling and keeps the current vie
   assert.match(source, /save\(\);navigateToCheckout\(\)/);
   assert.doesNotMatch(source, /checkoutY|window\.scrollTo\(0,checkoutY/);
   assert.doesNotMatch(source, /placeOrderButton\.addEventListener\("click"/);
-  assert.match(source, /cf\.addEventListener\("submit",function\(e\)\{e\.preventDefault\(\);e\.stopImmediatePropagation\(\);placeOrder\(cf\)\},true\)/);
+  assert.match(source, /cf\.addEventListener\("submit",function\(e\)\{var checkoutSubmitScrollY=window\.scrollY\|\|window\.pageYOffset\|\|0;e\.preventDefault\(\);e\.stopImmediatePropagation\(\);placeOrder\(cf\);requestAnimationFrame/);
 });
 
 test('checkout payment choices and summary remain white with readable text', () => {

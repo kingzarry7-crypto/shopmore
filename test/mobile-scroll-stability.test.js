@@ -34,9 +34,9 @@ test('scroll restoration preserves the prior viewport position without relocatin
   assert.match(restore, /requestAnimationFrame\(function\(\)\{requestAnimationFrame\(/);
 });
 
-test('checkout keeps native scroll anchoring enabled while validation and payment details update', () => {
-  assert.doesNotMatch(premium, /overflow-anchor\s*:\s*none/i);
-  assert.match(premium, /overflow-anchor:auto!important/);
+test('checkout disables native scroll anchoring so validation and payment updates cannot move the viewport', () => {
+  assert.match(premium, /html:has\(\.checkout-page\),body:has\(\.checkout-page\)\{scroll-behavior:auto!important;overflow-anchor:none!important\}/);
+  assert.match(premium, /html\.shopmore-checkout-route,body\.shopmore-checkout-route\{overflow-anchor:none!important\}/);
 });
 
 test('fixed mobile navigation remains fixed and retains device safe-area padding', () => {
