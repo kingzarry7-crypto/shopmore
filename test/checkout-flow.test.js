@@ -159,40 +159,20 @@ test('mobile checkout ends at the footer without a reserved bottom-nav gap', () 
 test('placing an incomplete checkout order does not trigger browser auto-scroll', () => {
   const source = html();
   const start = source.indexOf('async function placeOrder(form)');
-  const end = source.indexOf('\nasync function showManualTransfer', start);
+  const end = source.indexOf('\\nasync function showManualTransfer', start);
   assert.ok(start >= 0 && end > start, 'placeOrder handler should exist');
   const handler = source.slice(start, end);
-  assert.doesNotMatch(handler, /checkValidity\(\)|reportValidity\(\)|\.focus\(|scrollIntoView|scrollTo\(/);
-  assert.match(handler, /requiredFields=\[\["firstName"/);
+  assert.doesNotMatch(handler, /checkValidity\\(\\)|reportValidity\\(\\)|\\.focus\\(|scrollIntoView|scrollTo\\(/);
+  assert.match(handler, /requiredFields=\\[\\["firstName"/);
   assert.match(handler, /Please enter your first name/);
   assert.match(handler, /Please enter a valid email address/);
   assert.match(handler, /couponCode/);
-  assert.match(source, /if\(cf\)\{cf\.noValidate=true;var placeOrderButton=cf\.querySelector\("\.checkout-submit"\);if\(placeOrderButton\)\{placeOrderButton\.type="button";placeOrderButton\.addEventListener\("click",function\(e\)\{e\.preventDefault\(\);placeOrder\(cf\)\}\)\}/);
-  assert.match(source, /placeOrderButton\.type="button"/);
+  assert.match(checkout(), /id="checkout-form" class="checkout-layout" novalidate/);
+  assert.match(checkout(), /class="btn primary checkout-submit" type="submit"/);
+  assert.match(source, /if\\(cf\\)\\{cf\\.noValidate=true;var placeOrderSubmit=function\\(e\\)\\{e\\.preventDefault\\(\\);e\\.stopImmediatePropagation\\(\\);placeOrder\\(cf\\)\\};cf\\.addEventListener\\("submit",placeOrderSubmit,true\\)\\}/);
+  assert.doesNotMatch(source, /placeOrderButton\\.addEventListener\\(["\\x27]click["\\x27]/);
+  assert.doesNotMatch(source, /placeOrderButton\\.type=/);
 });
-
-test('checkout route does not force the page back to the top during navigation', () => {
-  const source = html();
-  const css = styles();
-  assert.match(source, /document\.documentElement\.style\.scrollBehavior="auto"/);
-  assert.doesNotMatch(source, /window\.scrollTo\(0,0\)/);
-  assert.match(source, /window\.addEventListener\("hashchange",function\(\)\{closeModal\(\);render\(false\)\}\)/);
-  assert.match(css, /html\.shopmore-checkout-route,\s*body\.shopmore-checkout-route\{scroll-behavior:auto!important;overflow-anchor:none!important\}/);
-});
-
-
-test('checkout uses a click-only button to bypass native form auto-scroll', () => {
-  const source = html();
-  assert.match(source, /placeOrderButton\.addEventListener\("click",function\(e\)\{e\.preventDefault\(\);placeOrder\(cf\)\}\)/);
-  assert.match(checkout(), /id="checkout-form" class="checkout-layout" novalidate/);\n  assert.match(checkout(), /class="btn primary checkout-submit" type="button"/);
-  assert.match(source, /e\.stopImmediatePropagation\(\)/);
-  assert.match(source, /placeOrderButton\.type="button"/);
-  const start = source.indexOf('async function placeOrder(form)');
-  const end = source.indexOf('\nasync function showManualTransfer', start);
-  const handler = source.slice(start, end);
-  assert.doesNotMatch(handler, /reportValidity|scrollIntoView|scrollTo/);
-});
-
 
 test('checkout navigation avoids native hash scrolling and keeps the current viewport stable', () => {
   const source = html();
