@@ -159,19 +159,19 @@ test('mobile checkout ends at the footer without a reserved bottom-nav gap', () 
 test('placing an incomplete checkout order does not trigger browser auto-scroll', () => {
   const source = html();
   const start = source.indexOf('async function placeOrder(form)');
-  const end = source.indexOf('\\nasync function showManualTransfer', start);
+  const end = source.indexOf('\nasync function showManualTransfer', start);
   assert.ok(start >= 0 && end > start, 'placeOrder handler should exist');
   const handler = source.slice(start, end);
-  assert.doesNotMatch(handler, /checkValidity\\(\\)|reportValidity\\(\\)|\\.focus\\(|scrollIntoView|scrollTo\\(/);
-  assert.match(handler, /requiredFields=\\[\\["firstName"/);
+  assert.doesNotMatch(handler, /checkValidity\(\)|reportValidity\(\)|\.focus\(|scrollIntoView|scrollTo\(\)/);
+  assert.match(handler, /requiredFields=\[\["firstName"/);
   assert.match(handler, /Please enter your first name/);
   assert.match(handler, /Please enter a valid email address/);
   assert.match(handler, /couponCode/);
   assert.match(checkout(), /id="checkout-form" class="checkout-layout" novalidate/);
   assert.match(checkout(), /class="btn primary checkout-submit" type="submit"/);
-  assert.match(source, /if\\(cf\\)\\{cf\\.noValidate=true;var placeOrderSubmit=function\\(e\\)\\{e\\.preventDefault\\(\\);e\\.stopImmediatePropagation\\(\\);placeOrder\\(cf\\)\\};cf\\.addEventListener\\("submit",placeOrderSubmit,true\\)\\}/);
-  assert.doesNotMatch(source, /placeOrderButton\\.addEventListener\\(["\\x27]click["\\x27]/);
-  assert.doesNotMatch(source, /placeOrderButton\\.type=/);
+  assert.match(source, /if\(cf\)\{cf\.noValidate=true;var placeOrderSubmit=function\(e\)\{e\.preventDefault\(\);e\.stopImmediatePropagation\(\);placeOrder\(cf\)\};cf\.addEventListener\("submit",placeOrderSubmit,true\)\}/);
+  assert.doesNotMatch(source, /placeOrderButton\.addEventListener\(["']click["']/);
+  assert.doesNotMatch(source, /placeOrderButton\.type=/);
 });
 
 test('checkout navigation avoids native hash scrolling and keeps the current viewport stable', () => {
