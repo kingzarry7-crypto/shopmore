@@ -45,8 +45,8 @@ test('ShopMore assistant avatar is shipped, cache-busted, and has a visible fall
  const css=fs.readFileSync(path.join(root,'support-chat.css'),'utf8');
  const build=fs.readFileSync(path.join(root,'scripts/build-cloudflare.js'),'utf8');
  assert.ok(fs.existsSync(path.join(root,'shopmore-assistant-avatar.svg')),'assistant avatar image must exist');
- assert.match(build,/shopmore-assistant-avatar\.svg/);
- assert.match(widget,/shopmore-assistant-avatar\.svg\?v=20261109-human1/);
+ assert.match(build,/shopmore-assistant-avatar\.jpg/);
+ assert.match(widget,/shopmore-assistant-avatar\.jpg\?v=20261109-human1/);
  assert.match(widget,/sm-chat-avatar-missing/);
  assert.match(widget,/addEventListener\('load'/);
  assert.match(widget,/sm-chat-avatar-loaded/);
