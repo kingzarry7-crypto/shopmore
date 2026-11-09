@@ -172,6 +172,9 @@ test('placing an incomplete checkout order does not trigger browser auto-scroll'
   assert.match(source, /if\(cf\)\{cf\.noValidate=true;var placeOrderButton=cf\.querySelector\("\.checkout-submit"\);if\(placeOrderButton\)placeOrderButton\.type="submit";cf\.addEventListener\("submit"/);
   assert.doesNotMatch(source, /cf\.addEventListener\("keydown"/);
   assert.match(source, /cf\.addEventListener\("submit",function\(e\)\{e\.preventDefault\(\);e\.stopImmediatePropagation\(\);placeOrder\(cf\)\},true\)/);
+  assert.match(source, /var checkoutSubmitScrollY=window\.scrollY\|\|window\.pageYOffset\|\|0/);
+  assert.match(source, /requestAnimationFrame\(function\(\)\{requestAnimationFrame\(function\(\)\{if\(document\.getElementById\("checkout-form"\)===cf\)/);
+  assert.match(source, /window\.scrollTo\(\{top:checkoutSubmitScrollY,left:0,behavior:"auto"\}\)/);
   assert.match(checkout(), /class="btn primary checkout-submit" type="submit"/);
 });
 
