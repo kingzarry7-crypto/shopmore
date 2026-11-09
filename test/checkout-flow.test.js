@@ -169,7 +169,7 @@ test('placing an incomplete checkout order does not trigger browser auto-scroll'
   assert.match(handler, /couponCode/);
   assert.match(checkout(), /id="checkout-form" class="checkout-layout" novalidate/);
   assert.match(checkout(), /class="btn primary checkout-submit" type="submit"/);
-  assert.match(source, /if\(cf\)\{cf\.noValidate=true;var placeOrderSubmit=function\(e\)\{e\.preventDefault\(\);e\.stopImmediatePropagation\(\);placeOrder\(cf\)\};cf\.addEventListener\("submit",placeOrderSubmit,true\)\}/);
+  assert.match(source, /if\(cf\)\{cf\.noValidate=true;var placeOrderSubmit=function\(e\)\{e\.preventDefault\(\);e\.stopImmediatePropagation\(\);placeOrder\(cf\)\};cf\.addEventListener\("submit",placeOrderSubmit,true\);var clearCheckoutFieldError/);
   assert.doesNotMatch(source, /placeOrderButton\.addEventListener\(["']click["']/);
   assert.doesNotMatch(source, /placeOrderButton\.type=/);
 });
@@ -198,4 +198,47 @@ test('checkout final surface override keeps every checkout panel white on the da
   assert.match(source, /color-scheme:light!important/);
   assert.match(source, /#app \.checkout-page \.checkout-submit[\s\S]*?touch-action:manipulation!important/);
   assert.match(source, /@media\(max-width:767px\)[\s\S]*?\.checkout-layout\{display:grid!important;grid-template-columns:minmax\(0,1fr\)/);
+});
+
+
+test('checkout exposes inline accessible errors for required customer and payment fields', () => {
+  const source = html();
+  const view = checkout();
+  for (const field of ['firstName', 'lastName', 'phone', 'email', 'state', 'city', 'address', 'payment', 'couponCode']) {
+    assert.ok(view.includes('data-checkout-error-for="' + field + '"'), 'missing inline error target for ' + field);
+  }
+  assert.match(source, /function setCheckoutFieldError\(form,name,message\)/);
+  const start = source.indexOf('async function placeOrder(form)');
+  const end = source.indexOf('\nasync function showManualTransfer', start);
+  const handler = source.slice(start, end);
+  assert.match(handler, /setCheckoutFieldError\(form,fieldName/);
+  assert.match(handler, /setCheckoutFieldError\(form,"email"/);
+  assert.match(handler, /setCheckoutFieldError\(form,"couponCode"/);
+  assert.doesNotMatch(handler, /\.focus\(|scrollIntoView|scrollTo\(/);
+});
+
+
+test('checkout prevents repeated taps and retries failed Flutterwave initialization on the same order', () => {
+  const source = html();
+  const start = source.indexOf('async function placeOrder(form)');
+  const end = source.indexOf('\nasync function showManualTransfer', start);
+  const handler = source.slice(start, end);
+  assert.match(handler, /form\.dataset\.orderSubmitting==="true"/);
+  assert.match(handler, /submitButton&&submitButton\.disabled/);
+  assert.match(handler, /form\.dataset\.pendingCardOrderId/);
+  assert.match(handler, /Retry card payment/);
+  assert.match(handler, /api\("\/api\/flutterwave\/create",\{orderId:j\.order\.id\}\)/);
+  assert.match(handler, /You already have a card order awaiting payment/);
+  assert.doesNotMatch(handler, /cart=\[\]/);
+});
+
+test('failed order creation preserves the cart and shows a retryable checkout error', () => {
+  const source = html();
+  const start = source.indexOf('async function placeOrder(form)');
+  const end = source.indexOf('\nasync function showManualTransfer', start);
+  const handler = source.slice(start, end);
+  assert.match(handler, /catch\(e\)\{form\.dataset\.orderSubmitting="false"/);
+  assert.match(handler, /toast\(e\.message\|\|"Checkout failed"\)/);
+  assert.doesNotMatch(handler, /cart=\[\]/);
+  assert.match(handler, /btn\.disabled=false/);
 });

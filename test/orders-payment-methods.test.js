@@ -108,3 +108,13 @@ test('Flutterwave card payment is accepted without requiring a manual-transfer a
   assert.equal(result.statusCode, 201);
   assert.equal(result.orderCreated, true);
 });
+
+
+test('database schema baseline supports Flutterwave customer card orders', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const schema = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'schema.sql'), 'utf8');
+  assert.match(schema, /payment_method text not null check \(payment_method in \('opay','cod','flutterwave'\)\)/);
+  assert.match(schema, /payment_provider text check \(payment_provider is null or payment_provider in \('opay','palmpay','flutterwave'\)\)/);
+  assert.match(schema, /flutterwave_tx_ref text/);
+});

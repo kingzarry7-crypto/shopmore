@@ -1226,3 +1226,25 @@ body.shopmore-checkout-route{scroll-behavior:auto!important;overflow-anchor:none
   color:#1d4ed8!important;
   border:1px solid #bfdbfe!important;
 }
+
+
+/* Accessible checkout validation: show field errors in place without moving focus or scroll. */
+#app .checkout-page .checkout-field-error {
+  display:block;
+  color:#b42318;
+  font-size:12px;
+  line-height:1.4;
+  font-weight:650;
+  margin-top:2px;
+}
+#app .checkout-page .checkout-field-error:empty {
+  display:none;
+}
+#app .checkout-page input[aria-invalid="true"],
+#app .checkout-page select[aria-invalid="true"] {
+  border-color:#d92d20!important;
+  box-shadow:0 0 0 2px rgba(217,45,32,.10)!important;
+}
+#app .checkout-page .checkout-payment-list[aria-invalid="true"] .checkout-payment {
+  border-color:#d92d20!important;
+}
