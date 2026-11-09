@@ -188,3 +188,19 @@ test('checkout submission is intercepted in capture phase before native browser 
   const handler = source.slice(start, end);
   assert.doesNotMatch(handler, /reportValidity|scrollIntoView|scrollTo/);
 });
+
+
+test('checkout navigation avoids native hash scrolling and keeps the current viewport stable', () => {
+  const source = html();
+  assert.match(source, /function navigateToCheckout\(\).*history\.pushState/);
+  assert.match(source, /a\.cart-checkout\[href="#\\/checkout"\]/);
+  assert.match(source, /save\(\);navigateToCheckout\(\)/);
+  assert.match(source, /placeOrderButton\.addEventListener\("click"/);
+});
+
+test('checkout payment choices and summary remain white with readable text', () => {
+  const source = html();
+  assert.match(source, /shopmore-checkout-white-and-no-jump-v1/);
+  assert.match(source, /#app \.checkout-payment\.active\{border:2px solid #15803d!important;background:#f0fdf4!important\}/);
+  assert.match(source, /body\.shopmore-checkout-route #app \.checkout-summary,[\s\S]*?position:static!important/);
+});
