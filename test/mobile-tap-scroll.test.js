@@ -12,7 +12,8 @@ test('viewport restoration preserves the exact prior scroll position instead of 
   assert.notEqual(end, -1);
   const restore = storefront.slice(start, end);
   assert.match(restore, /var restoreY=tap&&Number\.isFinite\(tap\.scrollY\)\?tap\.scrollY:previousY/);
-  assert.match(restore, /window\.scrollTo\(\{top:Math\.max\(0,restoreY\),left:0,behavior:"auto"\}\)/);\n  assert.match(restore, /tap\.scrollY/);
+  assert.match(restore, /window\.scrollTo\(\{top:Math\.max\(0,restoreY\),left:0,behavior:"auto"\}\)/);
+  assert.match(restore, /tap\.scrollY/);
   assert.doesNotMatch(restore, /getBoundingClientRect|querySelectorAll|tap\.key|tap\.href/);
   assert.match(restore, /requestAnimationFrame\(function\(\)\{requestAnimationFrame\(/);
 });
