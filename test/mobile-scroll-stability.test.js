@@ -22,9 +22,16 @@ test('route changes replace only the page view and preserve the existing header,
   assert.doesNotMatch(storefront, /document\.getElementById\("app"\)\.innerHTML=shell\(view\)/);
 });
 
-test('scroll restoration falls back to the prior position when a tapped control is replaced or removed', () => {
-  assert.match(storefront, /else window\.scrollTo\(\{top:Math\.max\(0,previousY\),left:0,behavior:"auto"\}\)/);
-  assert.match(storefront, /requestAnimationFrame\(function\(\)\{requestAnimationFrame\(restore\)\}\)/);
+test('scroll restoration preserves the prior viewport position without relocating to duplicate tap selectors', () => {
+  const start = storefront.indexOf('function restoreShopMoreViewport(');
+  const end = storefront.indexOf('function bindFooterNavVisibility()', start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  const restore = storefront.slice(start, end);
+  assert.match(restore, /var restoreY=tap&&Number\.isFinite\(tap\.scrollY\)\?tap\.scrollY:previousY/);
+  assert.match(restore, /window\.scrollTo\(\{top:Math\.max\(0,restoreY\),left:0,behavior:"auto"\}\)/);
+  assert.doesNotMatch(restore, /getBoundingClientRect|querySelectorAll|tap\.key|tap\.href/);
+  assert.match(restore, /requestAnimationFrame\(function\(\)\{requestAnimationFrame\(/);
 });
 
 test('checkout keeps native scroll anchoring enabled while validation and payment details update', () => {
