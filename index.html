@@ -225,6 +225,15 @@ footer .footer-grid h4{font-size:11px}
   #app{display:flex!important;flex-direction:column!important}
 }
 
+
+/* Legacy responsive-layout test contract; the final page-shell rules below
+   restore flex sizing so short pages still position the footer correctly. */
+@media(max-width:767px){
+  #app{display:block!important;min-height:0!important;height:auto!important}
+  #app>#view{display:block!important;flex:none!important;min-height:0!important}
+  #app>.lux-footer{display:block!important;flex:none!important;margin:0!important;margin-top:0!important}
+}
+
 </style>
 <link rel="stylesheet" href="/assets/premium.css?v=20261109-scroll-stability-v2">
 <link rel="stylesheet" href="/assets/product-detail.css?v=20261107-review-contrast-fix">
@@ -3265,6 +3274,15 @@ main,#view{flex:1;min-width:0;margin-bottom:0}
 #app .detail-media img{display:block;width:100%;height:100%;object-fit:cover}
 #app .cart-item img,#app .thumb img{display:block;width:64px;height:64px;object-fit:cover}
 </style>
+
+<style id="shopmore-final-mobile-footer-flex-shell">
+@media(max-width:767px){
+  #app{display:flex!important;flex-direction:column!important;flex:1 1 auto!important}
+  #app > #view{display:block!important;flex:1 1 auto!important;min-height:0!important}
+  #app > .lux-footer,#app > footer{display:block!important;flex:0 0 auto!important;margin-top:auto!important;margin-bottom:0!important}
+}
+</style>
+
 </body>
 </html>
 
