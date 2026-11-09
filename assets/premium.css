@@ -1192,6 +1192,7 @@ body.shopmore-checkout-route{scroll-behavior:auto!important;overflow-anchor:auto
 }
 
 
+/* Keep mobile taps and cart mutations anchored; avoid implicit smooth-scroll animations. */
 /* Canonical storefront page shell: natural content height, footer at the bottom,
    and only the fixed mobile navigation's own height reserved in the main view. */
 html,body{margin:0;padding:0;scroll-behavior:auto!important;overflow-anchor:auto!important}
