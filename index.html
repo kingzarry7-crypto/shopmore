@@ -3424,3 +3424,53 @@ body {
 
 </body>
 </html>
+
+
+<style id="shopmore-footer-end-all-descendants-v1">
+/* Apply the page-end reset to route wrappers at any nesting depth.
+   Earlier footer patches only matched direct children of #view, so a route
+   that wraps its page in another container could retain its trailing space. */
+@media (max-width: 767px) {
+  #app > #view,
+  #app > #view > * {
+    height: auto !important;
+    min-height: 0 !important;
+    margin-bottom: 0 !important;
+  }
+  #app > #view :is(
+    .page,
+    .container.page,
+    .info-page,
+    .account-page,
+    .checkout-page,
+    .orders-page,
+    .cart-page,
+    .settings-page,
+    .track-page
+  ) {
+    height: auto !important;
+    min-height: 0 !important;
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  #app > .lux-footer {
+    display: block !important;
+    position: relative !important;
+    inset: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  #app > .lux-footer .footer-bottom {
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  #app > .lux-mobile-nav {
+    position: fixed !important;
+    inset: auto 0 0 !important;
+  }
+}
+</style>
