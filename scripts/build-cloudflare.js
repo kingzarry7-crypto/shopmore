@@ -10,12 +10,12 @@ const output = process.env.CLOUDFLARE_OUTPUT_DIR
 async function build() {
   fs.rmSync(output, { recursive: true, force: true });
   fs.mkdirSync(output, { recursive: true });
-  for (const file of ['index.html', 'storefront-settings.js', 'support-chat.js', 'support-chat.css', 'manifest.webmanifest', 'service-worker.js']) fs.copyFileSync(path.join(root, file), path.join(output, file));
+  for (const file of ['index.html', 'storefront-settings.js', 'support-chat.js', 'support-chat.css', 'shopmore-assistant-avatar.jpg', 'manifest.webmanifest', 'service-worker.js']) fs.copyFileSync(path.join(root, file), path.join(output, file));
   fs.cpSync(path.join(root, 'assets'), path.join(output, 'assets'), { recursive: true });
   const logo = fs.readFileSync(path.join(root, 'assets', 'shop-more-mark.svg'));
   for (const size of [192, 512]) await sharp(logo, { density: 192 }).resize(size, size, { fit: 'contain' }).flatten({ background: '#050505' }).png().toFile(path.join(output, 'assets', 'shop-more-icon-' + size + '.png'));
   for (const forbidden of ['admin.html', '.env', '.env.example', 'server.js']) if (fs.existsSync(path.join(output, forbidden))) throw new Error('Private file leaked into Cloudflare output: ' + forbidden);
-  for (const required of ['manifest.webmanifest', 'service-worker.js', 'assets/shop-more-mark.svg', 'assets/shop-more-icon-192.png', 'assets/shop-more-icon-512.png']) if (!fs.existsSync(path.join(output, required))) throw new Error('Required PWA install asset missing: ' + required);
+  for (const required of ['shopmore-assistant-avatar.jpg', 'manifest.webmanifest', 'service-worker.js', 'assets/shop-more-mark.svg', 'assets/shop-more-icon-192.png', 'assets/shop-more-icon-512.png']) if (!fs.existsSync(path.join(output, required))) throw new Error('Required PWA install asset missing: ' + required);
   console.log('Cloudflare storefront built with ShopMore gold/teal logo icons.');
 }
 build().catch(error => { console.error(error); process.exitCode = 1; });
