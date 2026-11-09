@@ -725,7 +725,7 @@ html:has(.checkout-page),body:has(.checkout-page){scroll-behavior:auto!important
 body.shopmore-checkout-route{padding-bottom:0!important}
 body.shopmore-checkout-route .lux-mobile-nav{display:none!important}
 html.shopmore-checkout-route,
-body.shopmore-checkout-route{scroll-behavior:auto!important;overflow-anchor:none!important}
+body.shopmore-checkout-route{scroll-behavior:auto!important;overflow-anchor:auto!important}
 
 
 /* ShopMore homepage human-photo hero: bright, readable, white-first design. */
