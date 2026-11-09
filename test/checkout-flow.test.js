@@ -168,11 +168,11 @@ test('placing an incomplete checkout order does not trigger browser auto-scroll'
   assert.match(handler, /Please enter a valid email address/);
   assert.match(handler, /couponCode/);
   assert.match(checkout(), /id="checkout-form" class="checkout-layout" novalidate/);
-  assert.match(checkout(), /class="btn primary checkout-submit" type="button"/);
-  assert.match(source, /if\(cf\)\{cf\.noValidate=true;var placeOrderButton=cf\.querySelector\("\.checkout-submit"\);if\(placeOrderButton\)\{placeOrderButton\.type="button";placeOrderButton\.addEventListener\("click"/);
+  assert.match(checkout(), /class="btn primary checkout-submit" type="submit"/);
+  assert.match(source, /if\(cf\)\{cf\.noValidate=true;var placeOrderButton=cf\.querySelector\("\.checkout-submit"\);if\(placeOrderButton\)placeOrderButton\.type="submit";cf\.addEventListener\("submit"/);
   assert.doesNotMatch(source, /cf\.addEventListener\("keydown"/);
   assert.doesNotMatch(source, /cf\.addEventListener\("submit"|placeOrderSubmit/);
-  assert.match(checkout(), /class="btn primary checkout-submit" type="button"/);
+  assert.match(checkout(), /class="btn primary checkout-submit" type="submit"/);
 });
 
 test('checkout navigation avoids native hash scrolling and keeps the current viewport stable', () => {
