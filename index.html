@@ -432,7 +432,7 @@ return '<div class="container page shopmore-product-page" style="max-width:1180p
 +((p.options&&p.options.length)||(p.colors&&p.colors.length)?'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:14px">'+(p.options&&p.options.length?'<div class="field"><label style="font-size:12px;font-weight:700">Size (optional)</label><select data-opt-select="size" data-p="'+p.id+'" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px"><option value="">Choose size (optional)</option>'+p.options.map(function(v){return '<option value="'+esc(v)+'" '+(c.size===v?"selected":"")+'>'+esc(v)+'</option>'}).join("")+'</select></div>':'')+(p.colors&&p.colors.length?'<div class="field"><label style="font-size:12px;font-weight:700">Color (optional)</label><select data-opt-select="color" data-p="'+p.id+'" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px"><option value="">Choose color (optional)</option>'+p.colors.map(function(v){return '<option value="'+esc(v)+'" '+(c.color===v?"selected":"")+'>'+esc(v)+'</option>'}).join("")+'</select></div>':'')+'</div>':'')
 +'<div class="field" style="margin-bottom:16px;max-width:100px"><label style="font-size:12px;font-weight:700">Quantity</label><input type="number" min="1" value="'+(c.qty||1)+'" data-dqty-input="'+p.id+'" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;text-align:center;font-weight:700"></div>'
 +'<div class="shopmore-product-actions" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px">'
-+'<button class="btn primary" data-detail-add="'+p.id+'" style="flex:1;min-width:140px;padding:14px;font-size:15px">Add to cart</button>'
++'<button class="btn primary shopmore-detail-add-button" data-detail-add="'+p.id+'" style="flex:1;min-width:140px;padding:14px;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:9px"><svg class="shopmore-cart-action-icon" viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg><span>Add to cart</span></button>'
 +'<button class="btn buy-now-button" type="button" data-buy-now="'+p.id+'" style="flex:1;min-width:140px;padding:14px;font-size:15px;background:#d4af6a;color:#111;border:1px solid #d4af6a;font-weight:800">Buy now →</button>'
 +'<a class="btn" href="'+wa+'" target="_blank" rel="noopener" style="flex:1;min-width:140px;padding:14px;border:1.5px solid var(--brand);color:var(--brand);background:#fff;text-align:center;border-radius:12px;font-weight:700">Order on WhatsApp</a>'
 +'</div>'
@@ -2993,19 +2993,21 @@ html,body,#app,#view,main,.app,.site-shell {
 <style id="shopmore-compact-product-save-badge">
 /* Keep the red SAVE percentage badge compact on product cards. */
 #app .card .media .badge.discount-badge {
-  font-size:9px!important;
-  line-height:1.15!important;
-  padding:4px 6px!important;
+  font-size:7px!important;
+  line-height:1!important;
+  padding:3px 4px!important;
   min-height:0!important;
   width:max-content!important;
   max-width:fit-content!important;
-  border-radius:5px!important;
+  border-radius:4px!important;
   letter-spacing:.01em!important;
   font-weight:800!important;
 }
 </style>
 
-<style id="shopmore-social-icons-always-visible">
+<
+<style id="shopmore-product-cart-action-icon">#app .shopmore-detail-add-button .shopmore-cart-action-icon{flex:0 0 21px;display:block}#app .shopmore-detail-add-button{white-space:nowrap}</style>
+style id="shopmore-social-icons-always-visible">
 #app .footer-social-links{display:flex!important;visibility:visible!important;opacity:1!important}
 #app .footer-social-links[hidden]{display:flex!important}
 #app .footer-social-link,#app .footer-social-link-static{display:inline-flex!important;align-items:center!important;justify-content:center!important;visibility:visible!important;opacity:1!important;flex:0 0 40px!important}
