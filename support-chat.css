@@ -109,3 +109,27 @@
   #shopmore-support-root{z-index:1000000!important}
   #shopmore-support-launch{display:grid!important}
 }
+
+
+/* Keep the AI assistant avatar clear of the fixed four-item account navigation. */
+@media(max-width:767px){
+  #shopmore-support-root{
+    right:14px!important;
+    bottom:calc(108px + env(safe-area-inset-bottom))!important;
+    z-index:95!important;
+  }
+  #shopmore-support-launch{
+    width:48px!important;
+    height:48px!important;
+  }
+}
+@media(max-width:380px){
+  #shopmore-support-root{
+    right:12px!important;
+    bottom:calc(102px + env(safe-area-inset-bottom))!important;
+  }
+  #shopmore-support-launch{
+    width:44px!important;
+    height:44px!important;
+  }
+}

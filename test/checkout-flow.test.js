@@ -168,11 +168,11 @@ test('placing an incomplete checkout order does not trigger browser auto-scroll'
   assert.match(handler, /Please enter a valid email address/);
   assert.match(handler, /couponCode/);
   assert.match(checkout(), /id="checkout-form" class="checkout-layout" novalidate/);
-  assert.match(checkout(), /class="btn primary checkout-submit" type="button"/);
-  assert.match(source, /if\(cf\)\{cf\.noValidate=true;var placeOrderButton=cf\.querySelector\("\.checkout-submit"\);if\(placeOrderButton\)\{placeOrderButton\.type="button";placeOrderButton\.addEventListener\("click"/);
+  assert.match(checkout(), /class="btn primary checkout-submit" type="submit"/);
+  assert.match(source, /if\(cf\)\{cf\.noValidate=true;var placeOrderButton=cf\.querySelector\("\.checkout-submit"\);if\(placeOrderButton\)placeOrderButton\.type="submit";cf\.addEventListener\("submit"/);
   assert.doesNotMatch(source, /cf\.addEventListener\("keydown"/);
-  assert.doesNotMatch(source, /cf\.addEventListener\("submit"|placeOrderSubmit/);
-  assert.match(checkout(), /class="btn primary checkout-submit" type="button"/);
+  assert.match(source, /cf\.addEventListener\("submit",function\(e\)\{e\.preventDefault\(\);e\.stopImmediatePropagation\(\);placeOrder\(cf\)\},true\)/);
+  assert.match(checkout(), /class="btn primary checkout-submit" type="submit"/);
 });
 
 test('checkout navigation avoids native hash scrolling and keeps the current viewport stable', () => {
@@ -181,8 +181,8 @@ test('checkout navigation avoids native hash scrolling and keeps the current vie
   assert.match(source, new RegExp(String.raw`a\.cart-checkout\[href="#/checkout"\]`));
   assert.match(source, /save\(\);navigateToCheckout\(\)/);
   assert.doesNotMatch(source, /checkoutY|window\.scrollTo\(0,checkoutY/);
-  assert.match(source, /placeOrderButton\.addEventListener\("click"/);
-  assert.doesNotMatch(source, /cf\.addEventListener\("submit"/);
+  assert.doesNotMatch(source, /placeOrderButton\.addEventListener\("click"/);
+  assert.match(source, /cf\.addEventListener\("submit",function\(e\)\{e\.preventDefault\(\);e\.stopImmediatePropagation\(\);placeOrder\(cf\)\},true\)/);
 });
 
 test('checkout payment choices and summary remain white with readable text', () => {
@@ -243,4 +243,14 @@ test('failed order creation preserves the cart and shows a retryable checkout er
   assert.match(handler, /toast\(e\.message\|\|"Checkout failed"\)/);
   assert.doesNotMatch(handler, /cart=\[\]/);
   assert.match(handler, /btn\.disabled=false/);
+});
+
+test('ShopMore AI avatar stays clear of the mobile account navigation', () => {
+  const source = html();
+  const chat = read('support-chat.js');
+  const css = read('support-chat.css');
+  assert.match(chat, /shopmore-assistant-avatar\.jpg/);
+  assert.match(chat, /sm-chat-launch-avatar/);
+  assert.match(css, /@media\(max-width:767px\)[\s\S]*?#shopmore-support-root\{[^}]*bottom:calc\(108px \+ env\(safe-area-inset-bottom\)\)!important;[^}]*z-index:95!important/);
+  assert.match(css, /#shopmore-support-launch\{width:48px!important;height:48px!important\}/);
 });
