@@ -1252,3 +1252,22 @@ body {
 #app > footer .footer-bottom {
   margin-bottom: 0 !important;
 }
+
+
+/* Mobile scroll performance: keep native scrolling responsive and avoid repaint-heavy effects. */
+@media (max-width: 767px) {
+  html, body { scroll-behavior: auto !important; }
+  #app .hero-slide.active .hero-photo,
+  #app .hero-slide.active .hero-copy > *,
+  #app .hero-badge,
+  #app .promo-marquee-track { animation: none !important; }
+  #app .card, #app .category, #app .why-card,
+  #app .hero-slider, #app .hero-slide,
+  #app .lux-mobile-nav, #app .lux-header {
+    transition: none !important;
+    transform: none;
+    backdrop-filter: none !important;
+  }
+  #app .card:hover, #app .category:hover { transform: none !important; }
+  #app img { content-visibility: auto; }
+}
