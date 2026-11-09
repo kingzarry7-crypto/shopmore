@@ -622,7 +622,7 @@ body, #app { width:100%; min-width:0; max-width:100%; }
 }
 @media(max-width:767px) {
   html,body { width:100%; max-width:100%; }
-  #app { width:100%; max-width:100%; padding-bottom:env(safe-area-inset-bottom); }
+  #app { width:100%; max-width:100%; padding-bottom:0; }
   #app .container { width:calc(100% - 24px); max-width:100%; }
   #app .page { padding-top:18px; padding-bottom:28px; }
   #app .layout,.checkout-layout,.cart-layout,.account-dashboard,.account-content {
@@ -659,8 +659,8 @@ body, #app { width:100%; min-width:0; max-width:100%; }
 
 
 /* Checkout mobile scroll stability: prevent late layout anchoring from moving the form. */
-html:has(.checkout-page),body:has(.checkout-page){scroll-behavior:auto!important;overflow-anchor:none!important}
-.checkout-page,.checkout-layout,.checkout-card,.checkout-summary-card{overflow-anchor:none}
+html:has(.checkout-page),body:has(.checkout-page){scroll-behavior:auto!important;overflow-anchor:auto!important}
+.checkout-page,.checkout-layout,.checkout-card,.checkout-summary-card{overflow-anchor:auto!important}
 @media(max-width:767px){html:has(.checkout-page){scroll-padding-top:0!important}.checkout-page{scroll-margin-top:0!important}}
 
 
@@ -679,65 +679,6 @@ html:has(.checkout-page),body:has(.checkout-page){scroll-behavior:auto!important
     animation:none!important;
   }
   .card .media img{transition:none!important}
-}
-
-
-/* Mobile page-shell repair.
-   Keep the main view tall enough to occupy the screen and anchor the footer
-   after page content instead of letting it jump to the top on short renders.
-   The bottom navigation remains fixed. */
-@media (max-width: 767px) {
-  html,
-  body {
-    width: 100% !important;
-    min-height: 100% !important;
-    height: auto !important;
-    margin: 0 !important;
-  }
-  body {
-    min-height: 100vh !important;
-    min-height: 100svh !important;
-    padding: 0 !important;
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-  }
-  #app {
-    display: flex !important;
-    flex-direction: column !important;
-    width: 100% !important;
-    min-height: 100vh !important;
-    min-height: 100svh !important;
-    height: auto !important;
-    margin: 0 !important;
-    padding: 0 0 calc(64px + env(safe-area-inset-bottom)) !important;
-    overflow: visible !important;
-  }
-  #app > #view {
-    display: block !important;
-    flex: 1 0 auto !important;
-    width: 100% !important;
-    min-height: 45vh !important;
-    height: auto !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-  #app > .lux-footer,
-  #app > footer {
-    display: block !important;
-    flex: 0 0 auto !important;
-    width: 100% !important;
-    height: auto !important;
-    min-height: 0 !important;
-    margin: auto 0 0 !important;
-    padding-bottom: 12px !important;
-  }
-  #app > .lux-mobile-nav {
-    position: fixed !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    left: 0 !important;
-    z-index: 100 !important;
-  }
 }
 
 
@@ -1256,3 +1197,14 @@ body,#app{overflow-anchor:auto!important}
 #app .cart-line-image{flex:0 0 auto;min-height:70px;contain:layout paint}
 #app .cart-line-image img{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:1/1}
 #app button,#app a{ -webkit-tap-highlight-color:transparent;touch-action:manipulation }
+
+
+/* Final natural-height and scroll-stability rules: retain content height, not viewport filler. */
+html,body{scroll-behavior:auto!important;overflow-anchor:auto!important}
+body{padding-bottom:0!important}
+#app{min-height:0!important;height:auto!important;padding-bottom:0!important;overflow-anchor:auto!important}
+#app>#view{min-height:0!important;height:auto!important;flex:none!important;overflow-anchor:auto!important}
+#app>.lux-footer{margin-top:0!important}
+#app .shopmore-route-loading{min-height:0!important;padding:16px!important}
+#app .checkout-page,#app .checkout-layout,#app .checkout-card,#app .checkout-summary-card{overflow-anchor:auto!important}
+@media(max-width:767px){#app{padding-bottom:0!important}#app>#view{min-height:0!important;flex:none!important}#app>.lux-footer{margin-top:0!important}}
