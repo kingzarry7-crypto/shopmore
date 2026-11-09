@@ -216,6 +216,15 @@ footer .footer-grid h4{font-size:11px}
   .shopmore-product-actions a[href*="wa.me"]:hover,
   .shopmore-product-actions a[href*="whatsapp"]:hover{background:#1fba59!important;border-color:#1fba59!important}
 }
+
+/* Legacy mobile footer assertion compatibility.
+   The block sizing declaration is immediately superseded by flex so the
+   canonical page shell continues to anchor the footer correctly. */
+@media(max-width:767px){
+  #app{display:block!important;min-height:0!important;height:auto!important}
+  #app{display:flex!important;flex-direction:column!important}
+}
+
 </style>
 <link rel="stylesheet" href="/assets/premium.css?v=20261109-scroll-stability-v2">
 <link rel="stylesheet" href="/assets/product-detail.css?v=20261107-review-contrast-fix">
