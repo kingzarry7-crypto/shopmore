@@ -28,7 +28,7 @@ test('scroll restoration preserves the prior viewport position without relocatin
   assert.notEqual(start, -1);
   assert.notEqual(end, -1);
   const restore = storefront.slice(start, end);
-  assert.match(restore, /window\.scrollTo\(\{top:Math\.max\(0,previousY\),left:0,behavior:"auto"\}\)/);
+  assert.match(restore, /var restoreY=tap&&Number\.isFinite\(tap\.scrollY\)\?tap\.scrollY:previousY/);\n  assert.match(restore, /window\.scrollTo\(\{top:Math\.max\(0,restoreY\),left:0,behavior:"auto"\}\)/);
   assert.doesNotMatch(restore, /getBoundingClientRect|querySelectorAll|tap\.key|tap\.href/);
   assert.match(restore, /requestAnimationFrame\(function\(\)\{requestAnimationFrame\(/);
 });
