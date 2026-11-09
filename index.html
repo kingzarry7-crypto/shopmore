@@ -16,7 +16,7 @@
 <title>Shop More — Quality products. Clear prices. Simple shopping.</title>
 <style>
 :root{--ink:#111827;--muted:#667085;--line:#e5e7eb;--soft:#f8f6f1;--dark:#0f2e1f;--brand:#15803d;--green:#15803d;--shadow:0 18px 50px rgba(16,24,40,.08)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:#f8f6f1;color:var(--ink)}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}a{text-decoration:none;color:inherit}.hidden{display:none!important}.container{width:min(1180px,calc(100% - 30px));margin:auto}
+*{box-sizing:border-box}html{scroll-behavior:auto}body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:#f8f6f1;color:var(--ink)}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}a{text-decoration:none;color:inherit}.hidden{display:none!important}.container{width:min(1180px,calc(100% - 30px));margin:auto}
 .promo{background:var(--dark);color:#fff;font-size:11px;text-align:center;padding:8px}.promo strong{color:#86efac}header{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.97);backdrop-filter:blur(9px);border-bottom:1px solid var(--line)}.nav{display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:center;padding:13px 0}.brand{display:flex;align-items:center;gap:9px;line-height:0}.brand-logo{display:block;width:196px;height:auto}.footer-brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:950;letter-spacing:-.04em}.footer-mark{width:36px;height:36px;display:block}.footer-brand strong{color:#fff}.footer-brand em{font-style:normal;color:#22c55e}.search{display:flex;gap:6px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px}.search input{min-width:0;flex:1;border:0;outline:0;background:transparent;padding:10px 12px}.search button,.cart{background:var(--dark);color:#fff;border-radius:999px;padding:10px 13px;font-weight:850}.actions{display:flex;gap:5px;align-items:center}.action{position:relative;background:#fff;border-radius:10px;padding:9px 10px;font-weight:800}.action:hover{background:var(--soft)}.count{position:absolute;right:0;top:0;background:var(--brand);color:#fff;border-radius:999px;font-size:9px;padding:3px 5px}.cats{display:flex;gap:7px;overflow:auto;padding-bottom:10px;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}.cats button{white-space:nowrap;background:#fff;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:11px;font-weight:800}.cats button.active,.cats button:hover{background:var(--dark);color:#fff;border-color:var(--dark)}
 .hero{background:radial-gradient(circle at 80% 20%,#14532d,#1a2940 40%,#0b1220 78%);color:#fff}.hero-inner{display:grid;grid-template-columns:1.1fr .9fr;gap:25px;align-items:center;padding:60px 0}.eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:.15em;color:#86efac;font-weight:950}.hero h1{font-size:clamp(43px,6vw,72px);line-height:.96;letter-spacing:-.06em;margin:13px 0 18px}.hero p{max-width:590px;color:#d3dae4;line-height:1.65;font-size:15px}.hero-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:24px}.btn{display:inline-flex;justify-content:center;align-items:center;padding:12px 16px;border-radius:12px;font-weight:900}.primary{background:var(--brand);color:#fff}.ghost{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff}.hero-banner{padding:18px 0 0}.hero-banner-wrap{position:relative}.shopmore-hero-img{display:block;width:100%;height:auto;border-radius:24px;box-shadow:0 24px 65px rgba(15,23,42,.16)}.hero-image-cta{position:absolute;left:4%;top:56%;width:250px;height:66px;border-radius:34px;display:block}@media(max-width:800px){.hero-banner{padding-top:10px}.shopmore-hero-img{border-radius:16px}.hero-image-cta{left:4%;top:56%;width:28%;height:11%}}.hero-banner{padding:18px 0 0}.hero-slider{position:relative;overflow:hidden;border-radius:24px;min-height:500px;box-shadow:0 24px 65px rgba(15,23,42,.16);background:#111827}.hero-slide{display:none;position:relative;min-height:500px;overflow:hidden}.hero-slide.active{display:block;animation:shopmoreHeroIn .45s ease}.hero-photo{position:absolute;inset:0;background-size:cover;background-position:center}.hero-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,18,30,.84) 0%,rgba(10,18,30,.62) 42%,rgba(10,18,30,.08) 76%)}.photo-one{background-image:url("https://images.pexels.com/photos/5585793/pexels-photo-5585793.jpeg?auto=compress&cs=tinysrgb&w=1200&q=75")}.photo-two{background-image:url("https://images.pexels.com/photos/7620626/pexels-photo-7620626.jpeg?auto=compress&cs=tinysrgb&w=1200&q=75")}.photo-three{background-image:url("https://images.pexels.com/photos/5868277/pexels-photo-5868277.jpeg?auto=compress&cs=tinysrgb&w=1200&q=75")}.hero-copy{position:relative;z-index:2;max-width:620px;padding:78px 48px 100px;color:#fff}.hero-copy span{font-weight:800;font-size:18px;letter-spacing:.08em;color:#4ade80}.hero-copy h1{font-size:clamp(42px,5vw,72px);line-height:1.02;margin:18px 0 20px;font-weight:900}.hero-copy h1 b{color:#22c55e}.hero-copy p{font-size:20px;line-height:1.5;max-width:510px;color:#eef2f7;margin-bottom:30px}.hero-real-cta{display:inline-flex;align-items:center;padding:15px 26px;border-radius:999px;background:#16a34a;color:#fff;font-weight:800;text-decoration:none;box-shadow:0 12px 30px rgba(0,0,0,.22)}.hero-badge{position:absolute;right:42px;top:38px;z-index:2;background:#16a34a;color:#fff;border-radius:18px;padding:14px 20px;font-size:13px;line-height:1.35;box-shadow:0 12px 30px rgba(0,0,0,.2)}.hero-badge strong{font-size:16px}.hero-arrow{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border:0;border-radius:50%;background:rgba(17,24,39,.72);color:#fff;font-size:35px;line-height:40px;cursor:pointer;z-index:4}.hero-prev{left:18px}.hero-next{right:18px}.hero-dots{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px;z-index:4}.hero-dot{width:9px;height:9px;border:0;border-radius:50%;padding:0;background:rgba(255,255,255,.55);cursor:pointer}.hero-dot.active{width:25px;border-radius:8px;background:#fff}@keyframes shopmoreHeroIn{from{opacity:.55;transform:scale(1.01)}to{opacity:1;transform:scale(1)}}@media(max-width:800px){.hero-banner{padding-top:10px}.hero-slider,.hero-slide{border-radius:16px;min-height:520px}.hero-photo{background-position:68% center}.hero-photo:after{background:linear-gradient(90deg,rgba(10,18,30,.88),rgba(10,18,30,.55) 65%,rgba(10,18,30,.2))}.hero-copy{padding:54px 28px 90px;max-width:90%}.hero-copy h1{font-size:42px}.hero-copy p{font-size:16px}.hero-badge{right:18px;top:18px;font-size:11px}.hero-badge strong{font-size:13px}.hero-real-cta{padding:13px 21px}.hero-arrow{width:34px;height:34px;font-size:25px;line-height:30px}.hero-prev{left:9px}.hero-next{right:9px}.hero-dots{bottom:8px}.hero-dot{width:7px;height:7px}.hero-dot.active{width:18px}}.hero-art{position:relative;display:grid;place-items:center;min-height:320px}.hero-card{width:min(360px,90%);aspect-ratio:1/1.02;border-radius:30px;background:linear-gradient(145deg,#ffd6c8,#dcfce7);display:grid;place-items:center;transform:rotate(5deg);box-shadow:0 35px 85px rgba(0,0,0,.3)}.bag{width:170px;height:195px;border-radius:20px 20px 30px 30px;background:linear-gradient(145deg,#1a2437,#3d4b61);position:relative}.bag:before{content:"";position:absolute;left:36px;top:-43px;width:98px;height:65px;border:12px solid #1a2437;border-bottom:0;border-radius:70px 70px 0 0}.bag:after{content:"SHOP MORE";position:absolute;inset:0;display:grid;place-items:center;color:#86efac;font-weight:950}.float{position:absolute;background:#fff;color:var(--ink);padding:9px 11px;border-radius:10px;box-shadow:0 17px 38px rgba(0,0,0,.2);font-size:9px;font-weight:900}.f1{left:0;top:17%}.f2{right:0;bottom:14%}
 .trust{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}.trust>div{padding:17px 9px;font-size:12px;font-weight:850}.trust small{display:block;color:var(--muted);font-weight:500;margin-top:3px}.section{padding:43px 0}.section-head{display:flex;justify-content:space-between;gap:15px;align-items:end;margin-bottom:18px}.section-head h2{margin:0;font-size:28px;letter-spacing:-.04em}.section-head p{margin:5px 0 0;color:var(--muted);font-size:12px}.text-link{font-weight:900}.category-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.category{background:var(--soft);border:1px solid transparent;border-radius:17px;padding:15px;min-height:118px;display:flex;flex-direction:column;justify-content:space-between}.category:hover{background:#fff;border-color:var(--line);box-shadow:var(--shadow)}.category-art{font-size:32px}.category h3{margin:0;font-size:13px}.category p{margin:3px 0 0;color:var(--muted);font-size:10px}.products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.card{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff;display:flex;flex-direction:column}.card:hover{box-shadow:var(--shadow)}.media{position:relative;aspect-ratio:1/1.03;background:var(--soft);display:grid;place-items:center;overflow:hidden}.media img{width:100%;height:100%;object-fit:cover}.fallback{font-size:72px}.badge{position:absolute;top:9px;left:9px;background:var(--brand);color:#fff;padding:6px 7px;border-radius:8px;font-size:9px;font-weight:900}.heart{position:absolute;top:9px;right:9px;width:33px;height:33px;border-radius:9px;background:rgba(255,255,255,.92);font-size:17px}.heart.active{color:var(--brand)}.info{display:flex;flex-direction:column;gap:6px;padding:11px;flex:1}.meta{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:900}.title{font-size:13px;font-weight:900;line-height:1.35}.rating{font-size:10px;color:#a66b00}.rating span{color:var(--muted)}.price-row{display:flex;gap:8px;align-items:center;margin-top:auto}.price{font-size:16px;font-weight:950}.old{text-decoration:line-through;color:#98a2b3;font-size:10px}.add{margin-top:5px;background:var(--dark);color:#fff;padding:9px;border-radius:10px;font-size:11px;font-weight:900}.add:hover{background:var(--brand)}.banner{border:1px solid var(--line);background:linear-gradient(135deg,#f0fdf4,#f3f7fb);border-radius:20px;padding:22px;display:flex;justify-content:space-between;gap:10px;align-items:center}.banner h3{margin:0}.banner p{margin:4px 0 0;font-size:11px;color:var(--muted)}.pill{background:var(--dark);color:#fff;padding:10px 13px;border-radius:999px;font-weight:900;font-size:11px}
@@ -358,7 +358,7 @@ body,#app,#root,main,.app,.site-shell{background-color:#0e0e10!important;color:#
 <script>
 "use strict";
 // Prevent mobile browsers restoring an old footer scroll position on storefront reloads.
-if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+if ("scrollRestoration" in history) history.scrollRestoration = "auto";
 var CATS=[["Fashion","👕","Style for every day"],["Electronics","📱","Smart picks"],["Home","🏠","Make home yours"],["Beauty","🧴","Care & glow"],["Grocery","🥫","Everyday essentials"],["Sports & Fitness","🏋️","Active living"],["Phones & Accessories","🎧","Mobile essentials"],["Baby & Kids","🧸","Little ones"],["Toys & Games","🎮","Play time"],["Automotive","🚗","For your drive"],["Kitchen & Dining","🍽️","Kitchen essentials"],["Books & Stationery","📚","Read and create"],["Health & Personal Care","🩹","Everyday care"]];
 var products=[],cart=read("shopmore_cart",[]),wishIds=read("shopmore_wishlist",[]),profile=null,sb=null,pending="",picked={},route={},authInitError="",galleryImages=[],galleryIndex=0,galleryTouchX=null;var authMode="login",authMethod="email",authCountry="+234";
 function read(k,f){try{var x=JSON.parse(localStorage.getItem(k)||"null");return x==null?f:x}catch(e){return f}}
@@ -530,7 +530,7 @@ function openSettingsPanel(action){
  root.hidden=false;
  root.innerHTML='<div class="modal settings-action-modal" role="dialog" aria-modal="true" aria-labelledby="settings-action-title"><button class="image-zoom-close" type="button" data-close aria-label="Close settings">×</button><h2 id="settings-action-title">'+esc(title)+'</h2><div class="settings-action-content">'+body+'</div><div class="modal-actions"><button class="outline" type="button" data-close>Close</button></div></div>';
  var reset=root.querySelector("[data-settings-reset]");if(reset)reset.onclick=async function(){if(!sb||!profile.user||!profile.user.email){toast("A verified email address is needed to reset your password");return}reset.disabled=true;try{var result=await sb.auth.resetPasswordForEmail(profile.user.email);if(result.error)throw result.error;toast("Password reset email requested. Check your inbox.")}catch(error){toast(error.message||"Could not request password reset")}finally{reset.disabled=false}};
- var inbox=root.querySelector("[data-settings-inbox]");if(inbox)inbox.onclick=function(){closeModal();if(route.route==="account")render(false);else location.hash="#/account";setTimeout(function(){var target=document.getElementById("customer-messages");if(target)target.scrollIntoView({behavior:"smooth",block:"start"})},900)};
+ var inbox=root.querySelector("[data-settings-inbox]");if(inbox)inbox.onclick=function(){closeModal();if(route.route==="account")render(false);else location.hash="#/account";setTimeout(function(){var target=document.getElementById("customer-messages");if(target)target.scrollIntoView({behavior:"auto",block:"start"})},900)};
  var checkout=root.querySelector("[data-settings-checkout]");if(checkout)checkout.onclick=function(){closeModal();location.hash="#/checkout"};
 }
 async function saveSettingsPreference(input){
@@ -629,11 +629,10 @@ function loadFooterSocialLinks(){
 }
 function shell(view){return '<header class="lux-header"><div class="container lux-topbar"><button class="lux-menu" type="button" data-menu-toggle aria-label="Open navigation menu" aria-controls="lux-menu-drawer" aria-expanded="false">☰</button><a class="brand lux-brand" href="#/" aria-label="ShopMore home"><img class="header-logo-symbol" src="/assets/shop-more-mark.svg?v=20261107-gold-teal-sm" alt="" width="34" height="34" fetchpriority="high" decoding="async"><span class="header-brand-name">ShopMore</span></a><a class="cart lux-bag" id="cart-link" href="#/cart" aria-label="Open shopping bag"><svg class="lux-bag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.35" fill="currentColor"/><circle cx="18" cy="20" r="1.35" fill="currentColor"/></svg><span id="cart-count" hidden>0</span></a><div class="lux-search"><input id="search-box" type="search" placeholder="Search products" value="'+esc(route.query||"")+'"><button id="search-button" aria-label="Search">⌕</button></div><div class="actions lux-actions"><a class="action" id="account-link" href="#/account">Login</a><button class="action" id="wishlist-button" aria-label="Saved items">♡<span id="wish-count" class="count">0</span></button></div></div><nav class="container cats lux-cats" aria-label="Categories">'+["All"].concat(CATS.map(function(x){return x[0]})).map(function(c){return '<a href="#/shop'+(c==="All"?"":"?category="+encodeURIComponent(c))+'" class="'+(route.route==="shop"&&(route.category||"All")===c?"active":"")+'">'+c+'</a>'}).join("")+'</nav></header><div class="lux-menu-backdrop" id="lux-menu-backdrop" hidden></div><aside class="lux-menu-drawer" id="lux-menu-drawer" aria-label="Main navigation" aria-hidden="true" inert><div class="lux-menu-drawer-head"><strong>SHOP <em>MORE</em></strong><button type="button" data-menu-close aria-label="Close navigation menu">×</button></div><nav class="lux-menu-links"><a href="#/">Home</a><a href="#/shop">Shop all products</a><a href="#/shop?category=Fashion">Fashion</a><a href="#/shop?category=Electronics">Electronics</a><a href="#/account" data-menu-link="account">My account</a><a href="#/orders">My orders</a><button type="button" data-menu-wishlist>Saved items</button><a href="#/cart">Shopping cart</a><a href="#/settings">Settings</a><a href="#/contact">Contact &amp; support</a></nav></aside><main id="view">'+view+'</main><footer class="lux-footer"><div class="container footer-grid"><div><div class="footer-brand"><img class="footer-logo-symbol" src="/assets/shop-more-mark.svg?v=20261107-gold-teal-sm" alt="Shop More" width="42" height="42" loading="lazy" decoding="async"></div><p>Good products, clear prices, simple delivery.</p><div class="footer-social-links" id="footer-social-links" aria-label="ShopMore social media" hidden></div></div><div><h4>Shop</h4><a href="#/shop">All products</a><a href="#/shop?category=Fashion">Fashion</a><a href="#/shop?category=Electronics">Electronics</a><a href="#/shop?category=Home">Home</a></div><div><h4>Company</h4><a href="#/about">About Shop More</a><a href="#/why">Why Shop More</a><a href="#/contact">Contact us</a></div><div><h4>Help</h4><a href="#/orders">Track an order</a><a href="#/account">My account</a></div></div><div class="footer-bottom"><span>© 2026 Shop More</span><span>Secure checkout · Nigeria</span></div></footer><nav class="lux-mobile-nav" aria-label="Quick navigation"><a href="#/">⌂<small>Home</small></a><a href="#/shop">⌕<small>Search</small></a><button type="button" data-bottom-wishlist>♡<small>Saved</small></button><a href="#/account">◎<small>Account</small></a></nav>'}
 
-var navigationRenderId=0;var footerNavObserver=null;var shopMoreLastTap=null;var shopMoreLastRoute=null;
-document.addEventListener("click",function(e){var target=e.target&&e.target.closest&&e.target.closest("#app button,#app a,#app [role=button],#app input,#app select,#app textarea");if(!target)return;var attrs=["data-opt","data-dqty","data-cqty","data-filter","data-top","data-thumb","data-add","data-wish","data-detail-add","data-buy-now","data-remove","data-saved-add","data-saved-remove","data-bottom-wishlist"];var key=null;for(var i=0;i<attrs.length;i++){if(target.hasAttribute(attrs[i])){key={name:attrs[i],value:target.getAttribute(attrs[i])};break}}shopMoreLastTap={id:target.id||"",href:target.getAttribute("href")||"",key:key,top:target.getBoundingClientRect().top,scrollY:window.scrollY||window.pageYOffset||0,wasFocused:document.activeElement===target,at:Date.now()};},true);
-function restoreShopMoreViewport(previousY){var tap=shopMoreLastTap;shopMoreLastTap=null;var restoreY=tap&&Number.isFinite(tap.scrollY)?tap.scrollY:previousY;document.documentElement.style.scrollBehavior="auto";var checkoutRoute=route&&route.route==="checkout";document.body.style.overflowAnchor=checkoutRoute?"none":"auto";document.documentElement.style.overflowAnchor=checkoutRoute?"none":"auto";requestAnimationFrame(function(){requestAnimationFrame(function(){window.scrollTo({top:Math.max(0,restoreY),left:0,behavior:"auto"})})})}function bindFooterNavVisibility(){var footer=document.querySelector(".lux-footer");var nav=document.querySelector(".lux-mobile-nav");if(footerNavObserver){footerNavObserver.disconnect();footerNavObserver=null}if(!footer||!nav||!("IntersectionObserver" in window))return;footerNavObserver=new IntersectionObserver(function(entries){entries.forEach(function(entry){nav.classList.toggle("is-footer-visible",entry.isIntersecting)})},{threshold:0.01,rootMargin:"0px 0px -8% 0px"});footerNavObserver.observe(footer)}function setNavigationLoading(visible){var loader=document.getElementById("navigation-loading");if(loader){loader.hidden=!visible;loader.setAttribute("aria-hidden",visible?"false":"true")}}
+var navigationRenderId=0;
+function setNavigationLoading(visible){var loader=document.getElementById("navigation-loading");if(loader){loader.hidden=!visible;loader.setAttribute("aria-hidden",visible?"false":"true")}}
 function navigateToCheckout(){if(location.hash!=="#/checkout")history.pushState({shopMoreRoute:"checkout"},"","#/checkout");render(false)}
-function render(scroll){var shouldScroll=scroll!==false;var preservedScrollY=window.scrollY||window.pageYOffset||0;route=parse();var routeChanged=!!shopMoreLastRoute&&(shopMoreLastRoute.route!==route.route||(route.route==="product"&&shopMoreLastRoute.slug!==route.slug));shopMoreLastRoute={route:route.route,slug:route.slug||""};document.documentElement.classList.toggle("shopmore-account-route",route.route==="account");document.body.classList.toggle("shopmore-account-route",route.route==="account");document.documentElement.classList.toggle("shopmore-checkout-route",route.route==="checkout");document.body.classList.toggle("shopmore-checkout-route",route.route==="checkout");document.documentElement.dataset.shopmoreRoute=route.route;document.body.dataset.shopmoreRoute=route.route;var renderId=++navigationRenderId;var isAsyncRoute=route.route==="orders"||route.route==="account"||route.route==="track";var promise;try{promise=isAsyncRoute?(route.route==="orders"?orders():route.route==="account"?account():track()):Promise.resolve(route.route==="home"?home():route.route==="shop"?shop():route.route==="product"?detail():route.route==="cart"?cartPage():route.route==="checkout"?checkout():route.route==="about"?about():route.route==="contact"?contact():route.route==="why"?why():route.route==="settings"?settingsPage():route.route==="success"?success():notFound())}catch(error){console.error("Shop More route rendering failed:",error);promise=Promise.resolve('<div class="container empty"><h2>This page could not be loaded</h2><p>Please try again or return home.</p><button class="btn primary" type="button" onclick="render(true)">Retry</button> <a class="btn light" href="#/">Return home</a></div>')}setNavigationLoading(isAsyncRoute);if(isAsyncRoute){var loadingLabel=route.route==="account"?"Loading your account…":route.route==="orders"?"Loading your orders…":"Loading tracking details…";var loadingView='<div class="container empty shopmore-route-loading" role="status" aria-live="polite"><div class="emoji">◌</div><h2>'+loadingLabel+'</h2><p>Your ShopMore information is on its way.</p></div>';var appRoot=document.getElementById("app");var currentView=appRoot&&appRoot.querySelector("#view");if(currentView)currentView.innerHTML=loadingView;else if(appRoot)appRoot.innerHTML=shell(loadingView);}Promise.resolve(promise).then(function(view){if(navigationRenderId!==renderId)return;document.documentElement.style.scrollBehavior="auto";var checkoutRoute=route&&route.route==="checkout";document.body.style.overflowAnchor=checkoutRoute?"none":"auto";document.documentElement.style.overflowAnchor=checkoutRoute?"none":"auto";var appRoot=document.getElementById("app");var currentView=appRoot&&appRoot.querySelector("#view");if(currentView)currentView.innerHTML=view;else if(appRoot)appRoot.innerHTML=shell(view);if(!shouldScroll)restoreShopMoreViewport(preservedScrollY,routeChanged);loadFooterSocialLinks();bindFooterNavVisibility();updateHeader();bind();initHeroSlider();if(route.route==="product")loadProductReviews();if(route.route==="checkout")syncAbandonedCart();setNavigationLoading(false)}).catch(function(error){if(navigationRenderId!==renderId)return;setNavigationLoading(false);console.error("Shop More route rendering failed:",error);var errorView='<div class="container empty"><h2>This page could not be loaded</h2><p>Please try again or return home.</p><button class="btn primary" type="button" onclick="render(true)">Retry</button> <a class="btn light" href="#/">Return home</a></div>';var appRoot=document.getElementById("app");var currentView=appRoot&&appRoot.querySelector("#view");if(currentView)currentView.innerHTML=errorView;else if(appRoot)appRoot.innerHTML=shell(errorView);})}
+function render(scroll){route=parse();document.documentElement.classList.toggle("shopmore-account-route",route.route==="account");document.body.classList.toggle("shopmore-account-route",route.route==="account");document.documentElement.classList.toggle("shopmore-checkout-route",route.route==="checkout");document.body.classList.toggle("shopmore-checkout-route",route.route==="checkout");document.documentElement.dataset.shopmoreRoute=route.route;document.body.dataset.shopmoreRoute=route.route;var renderId=++navigationRenderId;var isAsyncRoute=route.route==="orders"||route.route==="account"||route.route==="track";var promise;try{promise=isAsyncRoute?(route.route==="orders"?orders():route.route==="account"?account():track()):Promise.resolve(route.route==="home"?home():route.route==="shop"?shop():route.route==="product"?detail():route.route==="cart"?cartPage():route.route==="checkout"?checkout():route.route==="about"?about():route.route==="contact"?contact():route.route==="why"?why():route.route==="settings"?settingsPage():route.route==="success"?success():notFound())}catch(error){console.error("Shop More route rendering failed:",error);promise=Promise.resolve('<div class="container empty"><h2>This page could not be loaded</h2><p>Please try again or return home.</p><button class="btn primary" type="button" onclick="render(true)">Retry</button> <a class="btn light" href="#/">Return home</a></div>')}setNavigationLoading(isAsyncRoute);Promise.resolve(promise).then(function(view){if(navigationRenderId!==renderId)return;var appRoot=document.getElementById("app");var currentView=appRoot&&appRoot.querySelector("#view");if(currentView)currentView.innerHTML=view;else if(appRoot)appRoot.innerHTML=shell(view);loadFooterSocialLinks();updateHeader();bind();initHeroSlider();if(route.route==="product")loadProductReviews();if(route.route==="checkout")syncAbandonedCart();setNavigationLoading(false)}).catch(function(error){if(navigationRenderId!==renderId)return;setNavigationLoading(false);console.error("Shop More route rendering failed:",error);var errorView='<div class="container empty"><h2>This page could not be loaded</h2><p>Please try again or return home.</p><button class="btn primary" type="button" onclick="render(true)">Retry</button> <a class="btn light" href="#/">Return home</a></div>';var appRoot=document.getElementById("app");var currentView=appRoot&&appRoot.querySelector("#view");if(currentView)currentView.innerHTML=errorView;else if(appRoot)appRoot.innerHTML=shell(errorView);})}
 var abandonedCartSyncKey="";
 async function syncAbandonedCart(){if(!profile||!cart.length)return;var key=JSON.stringify(cart.map(function(item){return{id:item.id,qty:item.qty,size:item.size||"",color:item.color||""}}));if(key===abandonedCartSyncKey)return;abandonedCartSyncKey=key;try{await api("/api/abandoned-cart",{items:JSON.parse(key)},"PUT")}catch(error){abandonedCartSyncKey="";console.warn("ShopMore checkout cart capture unavailable:",error&&error.message||error)}}
 function refreshCartPageTotals(){var subtotal=money(sub()),summary=document.querySelector(".cart-summary");if(!summary)return;var subtotalValue=summary.querySelector(".sum strong"),totalValue=summary.querySelector(".total span:last-child");if(subtotalValue)subtotalValue.textContent=subtotal;if(totalValue)totalValue.textContent=subtotal;}function updateCartLineQuantity(index,delta){var item=cart[index];if(!item)return;item.qty=Math.min(20,Math.max(1,Number(item.qty||1)+delta));save();var line=document.querySelector('.cart-line[data-cart-line="'+index+'"]');if(line){var quantity=line.querySelector(".cart-line-quantity span"),amount=line.querySelector(".cart-line-total");if(quantity)quantity.textContent=item.qty;if(amount)amount.textContent=money(item.price*item.qty);}refreshCartPageTotals();}function removeCartLine(index){if(!cart[index])return;cart.splice(index,1);save();if(!cart.length){render(false);return;}var line=document.querySelector('.cart-line[data-cart-line="'+index+'"]');if(line)line.remove();document.querySelectorAll(".cart-line").forEach(function(el,i){el.dataset.cartLine=String(i);el.querySelectorAll("[data-i],[data-remove]").forEach(function(control){if(control.hasAttribute("data-i"))control.dataset.i=String(i);if(control.hasAttribute("data-remove"))control.dataset.remove=String(i);});});var heading=document.querySelector(".cart-heading p");if(heading)heading.textContent=cart.length+" "+(cart.length===1?"item":"items")+" in your bag";refreshCartPageTotals();}
@@ -644,7 +643,7 @@ var detailsForm=document.getElementById("account-details-form");if(detailsForm)d
 var phoneForm=document.getElementById("account-phone-form"),pendingAccountPhone="";if(phoneForm)phoneForm.onsubmit=async function(e){e.preventDefault();var input=document.getElementById("account-new-phone"),status=document.getElementById("account-phone-status"),button=document.getElementById("account-phone-send"),raw=String(input.value||"").trim(),normalized=raw.replace(/[\s()-]/g,"");if(/^0\d{10}$/.test(normalized))normalized="+234"+normalized.slice(1);else if(/^\d{10,15}$/.test(normalized))normalized="+"+normalized;if(!/^\+\d{9,15}$/.test(normalized)){if(status)status.textContent="Enter a valid phone number with country code, e.g. +2348012345678.";return}if(!sb){if(status)status.textContent="Phone verification is temporarily unavailable.";return}button.disabled=true;button.textContent="Sending code…";try{var sent=await sb.auth.updateUser({phone:normalized});if(sent.error)throw sent.error;pendingAccountPhone=normalized;document.getElementById("account-phone-code-wrap").hidden=false;if(status)status.textContent="A verification code has been sent. Enter it below to finish changing your number.";toast("Verification code sent")}catch(error){if(status)status.textContent=error.message||"Could not send verification code"}finally{button.disabled=false;button.textContent="Send verification code"}};var verifyAccountPhone=document.getElementById("account-phone-verify");if(verifyAccountPhone)verifyAccountPhone.onclick=async function(){var code=String((document.getElementById("account-phone-code")||{}).value||"").trim(),status=document.getElementById("account-phone-status");if(!pendingAccountPhone){if(status)status.textContent="Request a verification code first.";return}if(!/^\d{6}$/.test(code)){if(status)status.textContent="Enter the 6-digit verification code.";return}verifyAccountPhone.disabled=true;verifyAccountPhone.textContent="Verifying…";try{var verified=await sb.auth.verifyOtp({phone:pendingAccountPhone,token:code,type:"phone_change"});if(verified.error)throw verified.error;if(verified.data.user){profile.user=verified.data.user;toast("Phone number updated and verified");if(status)status.textContent="Your phone number has been updated.";render(false)}else throw new Error("Phone verification did not return an updated account.")}catch(error){if(status)status.textContent=error.message||"Could not verify phone number"}finally{verifyAccountPhone.disabled=false;verifyAccountPhone.textContent="Verify and save phone number"}};
 var addressForm=document.getElementById("customer-address-form");
 function resetAddressForm(){if(!addressForm)return;addressForm.reset();addressForm.elements.id.value="";addressForm.elements.label.value="Home";document.getElementById("address-form-title").textContent="Add a delivery address";addressForm.hidden=true}
-document.querySelectorAll("[data-show-address-form]").forEach(function(b){b.onclick=function(){if(addressForm){addressForm.hidden=false;addressForm.scrollIntoView({behavior:"smooth",block:"center"})}}});
+document.querySelectorAll("[data-show-address-form]").forEach(function(b){b.onclick=function(){if(addressForm){addressForm.hidden=false;addressForm.scrollIntoView({behavior:"auto",block:"center"})}}});
 document.querySelectorAll("[data-cancel-address]").forEach(function(b){b.onclick=resetAddressForm});
 document.querySelectorAll("[data-edit-address]").forEach(function(b){b.onclick=async function(){try{var result=await api("/api/addresses",undefined,"GET"),a=(result.addresses||[]).find(function(x){return String(x.id)===String(b.dataset.editAddress)});if(!a)throw new Error("Address not found");addressForm.hidden=false;["id","label","recipient_name","phone","address","city","state"].forEach(function(k){addressForm.elements[k].value=a[k]||""});addressForm.elements.is_default.checked=!!a.is_default;document.getElementById("address-form-title").textContent="Edit delivery address";addressForm.scrollIntoView({behavior:"smooth",block:"center"})}catch(error){toast(error.message)}}});
 document.querySelectorAll("[data-delete-address]").forEach(function(b){b.onclick=async function(){if(!confirm("Delete this saved address?"))return;b.disabled=true;try{await api("/api/addresses?id="+encodeURIComponent(b.dataset.deleteAddress),undefined,"DELETE");toast("Address deleted");render(false)}catch(error){b.disabled=false;toast(error.message)}}});
@@ -801,7 +800,7 @@ html,body{background:#0e0e10!important;color:#f2efe8!important;font-family:Inter
 body{padding-bottom:0}a{color:inherit}button,input,select,textarea{font-family:inherit}
 .container{width:min(1180px,calc(100% - 32px))}
 .promo{display:none!important}.promo.has-promotion{display:block!important;position:relative;overflow:hidden;background:#d4af6a;color:#0e0e10;padding:0;border-bottom:1px solid rgba(14,14,16,.16);font-size:11px;font-weight:800;letter-spacing:.07em;line-height:1.35}.promo-inner{display:flex;align-items:center;justify-content:center;gap:14px;min-height:40px;padding:8px 14px}.promo-marquee{min-width:0;flex:1;overflow:hidden;white-space:nowrap}.promo-marquee-track{display:inline-flex;align-items:center;gap:42px;min-width:max-content;animation:shopmorePromoMarquee 24s linear infinite}.promo-countdown{display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;font-variant-numeric:tabular-nums;border-left:1px solid rgba(14,14,16,.25);padding-left:14px}.promo-countdown strong{font-size:13px;letter-spacing:.04em}.promo-countdown-label{font-size:9px;opacity:.8}@keyframes shopmorePromoMarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}@media(prefers-reduced-motion:reduce){.promo-marquee-track{animation:none!important;white-space:normal;min-width:0;flex-wrap:wrap;justify-content:center}.promo-inner{flex-wrap:wrap}.promo-countdown{border-left:0;padding-left:0}}@media(max-width:560px){.promo-inner{justify-content:space-between;gap:8px;min-height:44px;padding:7px 10px}.promo-marquee-track{gap:28px;animation-duration:20s}.promo-countdown{gap:3px;padding-left:8px}.promo-countdown strong{font-size:12px}.promo-countdown-label{font-size:8px}}
-.lux-header{position:sticky;top:0;z-index:60;background:rgba(14,14,16,.96);backdrop-filter:blur(16px);border-bottom:1px solid #2e2e33}
+.lux-header{position:sticky;top:0;z-index:60;background:rgba(14,14,16,.96);border-bottom:1px solid #2e2e33}
 .lux-topbar{min-height:66px;display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;position:relative}
 .lux-menu{font-size:22px;color:#d4af6a;min-width:44px;min-height:44px;display:grid;place-items:center}
 .lux-brand{justify-self:center;display:flex;align-items:center;justify-content:center;gap:5px;width:auto;height:auto;overflow:visible;border-radius:0;font-size:20px;line-height:1;font-weight:750;letter-spacing:.13em;color:#f2efe8;white-space:nowrap}.footer-logo-symbol{display:block;width:42px;height:42px;object-fit:cover;border-radius:8px}.footer-brand{display:flex;align-items:center;min-height:42px}
@@ -871,7 +870,7 @@ body{padding-bottom:0}a{color:inherit}button,input,select,textarea{font-family:i
 .footer-social-link:hover{background:#d4af6a;color:#171719!important;border-color:#d4af6a;transform:translateY(-2px)}
 .footer-social-link svg{width:19px;height:19px;display:block;fill:currentColor}
 .lux-footer .footer-bottom{border-top:1px solid #2e2e33;color:#a9a59b}
-.lux-mobile-nav{position:fixed;z-index:100;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(26,26,29,.97);border-top:1px solid #2e2e33;padding:7px 8px max(7px,env(safe-area-inset-bottom));backdrop-filter:blur(16px)}
+.lux-mobile-nav{position:fixed;z-index:100;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(26,26,29,.97);border-top:1px solid #2e2e33;padding:7px 8px max(7px,env(safe-area-inset-bottom))}
 .lux-mobile-nav a,.lux-mobile-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:46px;background:none;color:#a9a59b;font-size:19px}
 .lux-mobile-nav small{font-size:9px;color:inherit}
 .lux-mobile-nav a[href="#/"]{color:#d4af6a}
@@ -3266,211 +3265,7 @@ html.shopmore-checkout-route,body.shopmore-checkout-route,body:has(#app .checkou
 @media(prefers-reduced-motion:reduce){html.shopmore-checkout-route,body.shopmore-checkout-route{scroll-behavior:auto!important}}
 </style>
 
-<style id="shopmore-final-page-end-cleanup-v1">
-/* Every route must finish at the ShopMore Nigeria © 2026 footer.
-   Remove viewport-height stretching and trailing page margins/padding that
-   create an empty scroll area after the footer. Keep content's own spacing. */
-html,body{
-  height:auto!important;
-  min-height:0!important;
-  margin:0!important;
-  padding:0!important;
-}
-body{
-  display:block!important;
-  overflow-x:hidden!important;
-  overflow-y:auto!important;
-}
-#app{
-  display:block!important;
-  height:auto!important;
-  min-height:0!important;
-  margin:0!important;
-  padding:0!important;
-  flex:none!important;
-}
-#app>#view,
-#app>#view>main,
-#app>#view>.page,
-#app>#view>.container.page{
-  height:auto!important;
-  min-height:0!important;
-  margin-bottom:0!important;
-}
-#app>.lux-footer,
-#app>footer,
-#app footer.lux-footer{
-  display:block!important;
-  height:auto!important;
-  min-height:0!important;
-  margin:0!important;
-  flex:none!important;
-}
-#app>.lux-footer .footer-bottom,
-#app>footer .footer-bottom{
-  margin-bottom:0!important;
-  padding-bottom:max(8px,env(safe-area-inset-bottom))!important;
-}
-#app>.lux-mobile-nav{
-  position:fixed!important;
-  bottom:0!important;
-}
-</style>
-
-<style id="shopmore-footer-copyright-exact-end-v2">
-/* The copyright row is the final pixel row of the document.
-   Do not reserve safe-area or mobile-navigation space below the footer. */
-#app>.lux-footer,
-#app>footer.lux-footer{
-  margin:0!important;
-  padding-bottom:0!important;
-}
-#app>.lux-footer .footer-bottom,
-#app>footer.lux-footer .footer-bottom{
-  margin:0!important;
-  padding-bottom:0!important;
-  min-height:0!important;
-}
-#app>.lux-footer .footer-bottom:last-child,
-#app>footer.lux-footer .footer-bottom:last-child{
-  border-bottom:0!important;
-}
-</style>
-
-
-
-<style id="shopmore-all-routes-document-end">
-/*
- * One document-flow rule for every SPA route.
- * The mobile quick-nav is a fixed overlay, never a document-flow row.
- * Route wrappers must size to their real content; the copyright row is the
- * final in-flow element and no route reserves a viewport-sized tail below it.
- */
-html, body {
-  min-height: 0 !important;
-  height: auto !important;
-  margin: 0 !important;
-}
-body {
-  display: block !important;
-  padding-bottom: 0 !important;
-}
-#app {
-  display: flow-root !important;
-  height: auto !important;
-  min-height: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  flex: none !important;
-}
-#app > #view {
-  display: flow-root !important;
-  height: auto !important;
-  min-height: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  flex: none !important;
-}
-#app > #view > * {
-  min-height: 0;
-}
-#app > #view > .page,
-#app > #view > .container.page,
-#app > #view > .info-page,
-#app > #view > .account-page,
-#app > #view > .checkout-page,
-#app > #view > .orders-page,
-#app > #view > .cart-page,
-#app > #view > .settings-page,
-#app > #view > .track-page {
-  height: auto !important;
-  min-height: 0 !important;
-  margin-bottom: 0 !important;
-  padding-bottom: 0 !important;
-}
-#app > .lux-footer,
-#app > footer.lux-footer {
-  display: block !important;
-  position: relative !important;
-  inset: auto !important;
-  height: auto !important;
-  min-height: 0 !important;
-  margin: 0 !important;
-  padding-bottom: 0 !important;
-  flex: none !important;
-}
-#app > .lux-footer .footer-bottom {
-  min-height: 0 !important;
-  height: auto !important;
-  margin: 0 !important;
-  padding-bottom: 0 !important;
-}
-#app > .lux-mobile-nav {
-  position: fixed !important;
-  inset: auto 0 0 !important;
-  z-index: 100 !important;
-  margin: 0 !important;
-}
-#navigation-loading,
-#modal-root,
-#toast-root {
-  position: fixed;
-}
-#navigation-loading[hidden],
-#modal-root[hidden] {
-  display: none !important;
-}
-</style>
-
 </body>
 </html>
 
 
-<style id="shopmore-footer-end-all-descendants-v1">
-/* Apply the page-end reset to route wrappers at any nesting depth.
-   Earlier footer patches only matched direct children of #view, so a route
-   that wraps its page in another container could retain its trailing space. */
-@media (max-width: 767px) {
-  #app > #view,
-  #app > #view > * {
-    height: auto !important;
-    min-height: 0 !important;
-    margin-bottom: 0 !important;
-  }
-  #app > #view :is(
-    .page,
-    .container.page,
-    .info-page,
-    .account-page,
-    .checkout-page,
-    .orders-page,
-    .cart-page,
-    .settings-page,
-    .track-page
-  ) {
-    height: auto !important;
-    min-height: 0 !important;
-    margin-bottom: 0 !important;
-    padding-bottom: 0 !important;
-  }
-  #app > .lux-footer {
-    display: block !important;
-    position: relative !important;
-    inset: auto !important;
-    height: auto !important;
-    min-height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-  #app > .lux-footer .footer-bottom {
-    height: auto !important;
-    min-height: 0 !important;
-    margin: 0 !important;
-    padding-bottom: 0 !important;
-  }
-  #app > .lux-mobile-nav {
-    position: fixed !important;
-    inset: auto 0 0 !important;
-  }
-}
-</style>
