@@ -81,7 +81,7 @@ header{background:rgba(255,255,255,.96);border-bottom:1px solid rgba(20,37,29,.0
 .modal{border:1px solid #e5ebe3;border-radius:24px;box-shadow:0 28px 90px rgba(10,30,20,.24)}
 .modal h2{letter-spacing:-.035em;color:var(--dark)}
 .modal-actions{gap:10px}
-footer{margin-top:64px;background:#102f24;color:#e6eee8}
+footer{margin-top:0;background:#102f24;color:#e6eee8}
 .footer-grid{padding-top:42px;padding-bottom:34px;gap:28px}
 .footer-brand strong{color:#fff}
 .footer-brand em{color:#d7b477}
@@ -1210,3 +1210,45 @@ body{padding-bottom:0!important}
 #app .checkout-page,#app .checkout-layout,#app .checkout-card,#app .checkout-summary-card{overflow-anchor:none!important}
 html.shopmore-checkout-route,body.shopmore-checkout-route{overflow-anchor:none!important}
 @media(max-width:767px){#app{padding-bottom:0!important}#app>#view{min-height:0!important;flex:none!important}#app>.lux-footer{margin-top:0!important}}
+
+
+/* Natural document height on every route and screen size.
+   Keep all page content and its internal spacing; remove only artificial
+   viewport stretching and the oversized gap before the site footer. */
+html, body {
+  height: auto !important;
+  min-height: 0 !important;
+}
+body {
+  margin: 0 !important;
+  padding-bottom: 0 !important;
+}
+#app {
+  display: block !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+#app > #view {
+  display: block !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding-bottom: 0 !important;
+  flex: none !important;
+}
+#app > .lux-footer,
+#app > footer {
+  display: block !important;
+  position: relative !important;
+  inset: auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  flex: none !important;
+}
+#app > .lux-footer .footer-bottom,
+#app > footer .footer-bottom {
+  margin-bottom: 0 !important;
+}
