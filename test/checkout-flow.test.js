@@ -199,3 +199,20 @@ test('checkout final surface override keeps every checkout panel white on the da
   assert.match(source, /#app \.checkout-page \.checkout-submit[\s\S]*?touch-action:manipulation!important/);
   assert.match(source, /@media\(max-width:767px\)[\s\S]*?\.checkout-layout\{display:grid!important;grid-template-columns:minmax\(0,1fr\)/);
 });
+
+
+test('checkout exposes inline accessible errors for required customer and payment fields', () => {
+  const source = html();
+  const view = checkout();
+  for (const field of ['firstName', 'lastName', 'phone', 'email', 'state', 'city', 'address', 'payment', 'couponCode']) {
+    assert.ok(view.includes('data-checkout-error-for="' + field + '"'), 'missing inline error target for ' + field);
+  }
+  assert.match(source, /function setCheckoutFieldError\(form,name,message\)/);
+  const start = source.indexOf('async function placeOrder(form)');
+  const end = source.indexOf('\nasync function showManualTransfer', start);
+  const handler = source.slice(start, end);
+  assert.match(handler, /setCheckoutFieldError\(form,fieldName/);
+  assert.match(handler, /setCheckoutFieldError\(form,"email"/);
+  assert.match(handler, /setCheckoutFieldError\(form,"couponCode"/);
+  assert.doesNotMatch(handler, /\.focus\(|scrollIntoView|scrollTo\(/);
+});
