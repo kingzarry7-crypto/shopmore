@@ -39,6 +39,14 @@ test('checkout disables native scroll anchoring so validation and payment update
   assert.match(premium, /html\.shopmore-checkout-route,body\.shopmore-checkout-route\{overflow-anchor:none!important\}/);
 });
 
+test('checkout scroll anchoring stays disabled after final CSS and inline route overrides', () => {
+  const checkoutRules = premium.slice(premium.lastIndexOf('/* Keep mobile taps and cart mutations anchored'));
+  assert.ok(checkoutRules.includes('#app .checkout-page,#app .checkout-layout,#app .checkout-card,#app .checkout-summary-card{overflow-anchor:none!important}'));
+  assert.ok(checkoutRules.includes('html.shopmore-checkout-route,body.shopmore-checkout-route{overflow-anchor:none!important}'));
+  assert.doesNotMatch(checkoutRules, /#app \.checkout-page[^}]*overflow-anchor:auto!important/);
+  assert.ok(storefront.includes('var checkoutRoute=route&&route.route==="checkout";document.body.style.overflowAnchor=checkoutRoute?"none":"auto";document.documentElement.style.overflowAnchor=checkoutRoute?"none":"auto"'));
+});
+
 test('fixed mobile navigation remains fixed and retains device safe-area padding', () => {
   assert.match(storefront, /class="lux-mobile-nav"/);
   assert.match(premium, /\.lux-mobile-nav\s*\{[^}]*position:\s*fixed/is);
