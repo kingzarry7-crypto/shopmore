@@ -3256,13 +3256,13 @@ html.shopmore-checkout-route,body.shopmore-checkout-route,body:has(#app .checkou
 #app .checkout-page .checkout-submit{display:flex!important;width:100%!important;min-height:52px!important;align-items:center!important;justify-content:center!important;white-space:normal!important;touch-action:manipulation!important;background:#15803d!important;color:#fff!important;border:0!important;border-radius:12px!important}
 #app .checkout-page .checkout-back{color:#15803d!important}
 #app .checkout-page .checkout-fields .field label,#app .checkout-page .checkout-coupon label{color:#333!important}
-html.shopmore-checkout-route,body.shopmore-checkout-route,body:has(#app .checkout-page){scroll-behavior:auto!important;overflow-anchor:auto!important}
-#app .checkout-page,#app .checkout-layout,#app .checkout-card,#app .checkout-summary-card,#app .checkout-main,#app .checkout-summary{overflow-anchor:auto!important}
+html.shopmore-checkout-route,body.shopmore-checkout-route,body:has(#app .checkout-page){scroll-behavior:auto!important;overflow-anchor:none!important}
+#app .checkout-page,#app .checkout-layout,#app .checkout-card,#app .checkout-summary-card,#app .checkout-main,#app .checkout-summary{overflow-anchor:none!important}
 /* Keep validation messages from changing checkout geometry and shifting the viewport. */
-#app .checkout-page .checkout-field-error{display:block!important;min-height:16px!important;line-height:16px!important;margin:3px 0 0!important;color:#b42318!important;font-size:12px!important;overflow-wrap:anywhere!important}
-#app .checkout-page .checkout-coupon .checkout-field-error:empty{visibility:hidden!important}
-#app .checkout-page .checkout-coupon{overflow-anchor:auto!important;contain:layout style!important}
-@media(max-width:767px){#app .checkout-layout{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important}#app .checkout-main,#app .checkout-summary{width:100%!important;min-width:0!important;position:static!important;inset:auto!important}#app .checkout-card,#app .checkout-summary-card{padding:16px!important}#app .checkout-fields{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}#app .checkout-fields .field.full{grid-column:auto!important}#app .checkout-submit{min-height:54px!important;margin-top:12px!important;margin-bottom:8px!important;font-size:16px!important}}
+#app .checkout-page .checkout-field-error{display:block!important;min-height:0!important;line-height:16px!important;margin:2px 0 0!important;color:#b42318!important;font-size:12px!important;overflow-wrap:anywhere!important}
+#app .checkout-page .checkout-field-error:empty{display:none!important}
+#app .checkout-page .checkout-coupon{overflow-anchor:none!important;contain:none!important}
+@media(max-width:767px){#app .checkout-layout{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important}#app .checkout-main,#app .checkout-summary{width:100%!important;min-width:0!important;position:static!important;inset:auto!important}#app .checkout-card,#app .checkout-summary-card{padding:12px!important;margin:0!important}#app .checkout-fields{grid-template-columns:minmax(0,1fr)!important;gap:9px!important}#app .checkout-fields .field.full{grid-column:auto!important}#app .checkout-submit{min-height:50px!important;margin-top:8px!important;margin-bottom:4px!important;font-size:16px!important}}
 @media(prefers-reduced-motion:reduce){html.shopmore-checkout-route,body.shopmore-checkout-route{scroll-behavior:auto!important}}
 </style></body>
 </html>
