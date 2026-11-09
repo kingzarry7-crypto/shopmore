@@ -282,7 +282,45 @@ body,#app,#root,main,.app,.site-shell{background-color:#0e0e10!important;color:#
 .page p,.detail-buybox .desc,.muted{color:#a9a59b}
 .detail-buybox .price-row .price,.detail-buybox .price,.shopmore-product-buybox .price-row .price,.price-row .price{color:#d4af6a!important}
 .detail-buybox .price-row .old,.shopmore-product-buybox .price-row .old,.price-row .old{color:#aaa39a!important}
-</style></head>
+</style>
+<style id="shopmore-product-action-colors-v2">
+/* Product page action colors requested: white surfaces, distinct text colors. */
+#app .shopmore-product-actions button[data-detail-add]{
+  background:#fff!important;
+  background-color:#fff!important;
+  color:#111827!important;
+  border:1px solid #d1d5db!important;
+  box-shadow:none!important;
+}
+#app .shopmore-product-actions button.buy-now-button{
+  background:#fff!important;
+  background-color:#fff!important;
+  color:#dc2626!important;
+  border:1px solid #d1d5db!important;
+  box-shadow:none!important;
+}
+#app .shopmore-product-actions a[href*="wa.me"],
+#app .shopmore-product-actions a[href*="whatsapp"]{
+  background:#fff!important;
+  background-color:#fff!important;
+  color:#15803d!important;
+  border:1.5px solid var(--brand,#15803d)!important;
+  box-shadow:none!important;
+}
+@media(hover:hover){
+  #app .shopmore-product-actions button[data-detail-add]:hover{
+    background:#f9fafb!important;background-color:#f9fafb!important;color:#111827!important;
+  }
+  #app .shopmore-product-actions button.buy-now-button:hover{
+    background:#fef2f2!important;background-color:#fef2f2!important;color:#b91c1c!important;
+  }
+  #app .shopmore-product-actions a[href*="wa.me"]:hover,
+  #app .shopmore-product-actions a[href*="whatsapp"]:hover{
+    background:#f0fdf4!important;background-color:#f0fdf4!important;color:#15803d!important;
+  }
+}
+</style>
+</head>
 <body>
 <button id="shopmore-install-button" type="button" aria-label="Add ShopMore to Home Screen" hidden>Add ShopMore to Home Screen</button>
 <div id="app"></div><div id="navigation-loading" class="shopmore-navigation-loading" role="status" aria-live="polite" aria-label="Loading page" aria-hidden="true" hidden><div class="shopmore-navigation-loading-card"><svg class="shopmore-navigation-spinner" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="15" fill="none" stroke="#d1fae5" stroke-width="4"/><path d="M20 5a15 15 0 0 1 15 15" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round"/></svg></div></div><div id="modal-root" class="modal-root" hidden></div><div id="toast-root"></div>
