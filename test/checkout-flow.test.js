@@ -195,7 +195,8 @@ test('checkout navigation avoids native hash scrolling and keeps the current vie
   assert.match(source, /function navigateToCheckout\(\).*history\.pushState/);
   assert.match(source, new RegExp(String.raw`a\.cart-checkout\[href="#/checkout"\]`));
   assert.match(source, /save\(\);navigateToCheckout\(\)/);
-  assert.match(source, /requestAnimationFrame\(function\(\)\{requestAnimationFrame\(function\(\)\{window\.scrollTo\(0,checkoutY\)/);\n  assert.doesNotMatch(source, /placeOrderButton\.addEventListener\(\x22click\x22/);
+  assert.match(source, /requestAnimationFrame\(function\(\)\{requestAnimationFrame\(function\(\)\{window\.scrollTo\(0,checkoutY\)/);
+  assert.doesNotMatch(source, /placeOrderButton\.addEventListener\(["\x27]click["\x27]/);
 });
 
 test('checkout payment choices and summary remain white with readable text', () => {
