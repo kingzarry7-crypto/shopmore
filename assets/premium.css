@@ -1193,136 +1193,27 @@ body.shopmore-checkout-route{scroll-behavior:auto!important;overflow-anchor:auto
 
 
 /* Keep mobile taps and cart mutations anchored; avoid implicit smooth-scroll animations. */
-html{scroll-behavior:auto!important;overflow-anchor:auto!important}
-body,#app{overflow-anchor:auto!important}
-#app .cart-line-image{flex:0 0 auto;min-height:70px;contain:layout paint}
-#app .cart-line-image img{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:1/1}
-#app button,#app a{ -webkit-tap-highlight-color:transparent;touch-action:manipulation }
-
-
-/* Final natural-height and scroll-stability rules: retain content height, not viewport filler. */
-html,body{scroll-behavior:auto!important;overflow-anchor:auto!important}
-body{padding-bottom:0!important}
-#app{min-height:0!important;height:auto!important;padding-bottom:0!important;overflow-anchor:auto!important}
-#app>#view{min-height:0!important;height:auto!important;flex:none!important;overflow-anchor:auto!important}
-#app>.lux-footer{margin-top:0!important}
-#app .shopmore-route-loading{min-height:0!important;padding:16px!important}
+/* Canonical storefront page shell: natural content height, footer at the bottom,
+   and only the fixed mobile navigation's own height reserved in the main view. */
+html,body{margin:0;padding:0;scroll-behavior:auto!important;overflow-anchor:auto!important}
+body{min-height:100dvh;display:flex;flex-direction:column;overflow-anchor:auto!important}
+#app{min-height:0!important;height:auto!important;padding-bottom:0!important}
+#app{display:flex;flex:1;flex-direction:column;width:100%;min-width:0;margin:0;overflow-anchor:auto!important}
+#app>#view{display:block;flex:1;min-width:0;min-height:0;height:auto;margin:0;padding-bottom:calc(53px + max(7px,env(safe-area-inset-bottom)));overflow-anchor:auto!important}
+#app>.lux-footer,#app>footer{display:block;position:relative;inset:auto;height:auto;min-height:0;flex:0 0 auto;margin-top:auto;margin-bottom:0}
+#app>.lux-mobile-nav{position:fixed;inset:auto 0 0;z-index:100}
+body.shopmore-checkout-route #app>#view{padding-bottom:0}
+#app .shopmore-route-loading{min-height:0;padding:16px}
 #app .checkout-page,#app .checkout-layout,#app .checkout-card,#app .checkout-summary-card{overflow-anchor:none!important}
 html.shopmore-checkout-route,body.shopmore-checkout-route{overflow-anchor:none!important}
-@media(max-width:767px){#app{padding-bottom:0!important}#app>#view{min-height:0!important;flex:none!important}#app>.lux-footer{margin-top:0!important}}
+html.shopmore-checkout-route,body.shopmore-checkout-route{scroll-behavior:auto!important}
+#app .cart-line-image{flex:0 0 auto;min-height:70px;contain:layout paint}
+#app .cart-line-image img{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:1/1}
+#app button,#app a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#app img{content-visibility:visible!important}
+#app .media{aspect-ratio:1/1.03;overflow:hidden}
+#app .media img{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:1/1.03}
+@media(max-width:767px){#app>.lux-mobile-nav{position:fixed!important;inset:auto 0 0!important}}
 
-
-/* Natural document height on every route and screen size.
-   Keep all page content and its internal spacing; remove only artificial
-   viewport stretching and the oversized gap before the site footer. */
-html, body {
-  height: auto !important;
-  min-height: 0 !important;
-}
-body {
-  margin: 0 !important;
-  padding-bottom: 0 !important;
-}
-#app {
-  display: block !important;
-  height: auto !important;
-  min-height: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-#app > #view {
-  display: block !important;
-  height: auto !important;
-  min-height: 0 !important;
-  margin: 0 !important;
-  padding-bottom: 0 !important;
-  flex: none !important;
-}
-#app > .lux-footer,
-#app > footer {
-  display: block !important;
-  position: relative !important;
-  inset: auto !important;
-  height: auto !important;
-  min-height: 0 !important;
-  margin: 0 !important;
-  flex: none !important;
-}
-#app > .lux-footer .footer-bottom,
-#app > footer .footer-bottom {
-  margin-bottom: 0 !important;
-}
-
-
-/* Mobile scroll performance: keep native scrolling responsive and avoid repaint-heavy effects. */
-@media (max-width: 767px) {
-  html, body { scroll-behavior: auto !important; }
-  #app .hero-slide.active .hero-photo,
-  #app .hero-slide.active .hero-copy > *,
-  #app .hero-badge,
-  #app .promo-marquee-track { animation: none !important; }
-  #app .card, #app .category, #app .why-card,
-  #app .hero-slider, #app .hero-slide,
-  #app .lux-mobile-nav, #app .lux-header {
-    transition: none !important;
-    transform: none;
-    backdrop-filter: none !important;
-  }
-  #app .card:hover, #app .category:hover { transform: none !important; }
-  #app img { content-visibility: auto; }
-}
-
-/* Final storefront stability pass: natural page flow and no deferred image layout shifts. */
-html, body {
-  height: auto !important;
-  min-height: 0 !important;
-  scroll-behavior: auto !important;
-}
-body {
-  margin: 0 !important;
-  padding-bottom: 0 !important;
-}
-#app {
-  display: block !important;
-  height: auto !important;
-  min-height: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-#app > #view {
-  display: flow-root !important;
-  height: auto !important;
-  min-height: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  flex: none !important;
-}
-#app > .lux-footer,
-#app > footer {
-  display: block !important;
-  position: relative !important;
-  inset: auto !important;
-  height: auto !important;
-  min-height: 0 !important;
-  margin: 0 !important;
-  flex: none !important;
-}
-#app > .lux-mobile-nav {
-  position: fixed !important;
-  inset: auto 0 0 !important;
-}
-/* Do not defer image rendering: intrinsic image sizing can otherwise change
-   document height while the user is scrolling on mobile browsers. */
-#app img {
-  content-visibility: visible !important;
-}
-#app .media {
-  aspect-ratio: 1 / 1;
-  overflow: hidden;
-}
-#app .media img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
+/* Cart mutations: disable smooth scroll and keep native anchoring predictable. */
+html{scroll-behavior:auto!important;overflow-anchor:auto!important}
