@@ -631,24 +631,39 @@ function loadFooterSocialLinks(){
 function shell(view){return '<header class="lux-header"><div class="container lux-topbar"><button class="lux-menu" type="button" data-menu-toggle aria-label="Open navigation menu" aria-controls="lux-menu-drawer" aria-expanded="false">☰</button><a class="brand lux-brand" href="#/" aria-label="ShopMore home"><img class="header-logo-symbol" src="/assets/shop-more-mark.svg?v=20261107-gold-teal-sm" alt="" width="34" height="34" fetchpriority="high" decoding="async"><span class="header-brand-name">ShopMore</span></a><a class="cart lux-bag" id="cart-link" href="#/cart" aria-label="Open shopping bag"><svg class="lux-bag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.35" fill="currentColor"/><circle cx="18" cy="20" r="1.35" fill="currentColor"/></svg><span id="cart-count" hidden>0</span></a><div class="lux-search"><input id="search-box" type="search" placeholder="Search products" value="'+esc(route.query||"")+'"><button id="search-button" aria-label="Search">⌕</button></div><div class="actions lux-actions"><a class="action" id="account-link" href="#/account">Login</a><button class="action" id="wishlist-button" aria-label="Saved items">♡<span id="wish-count" class="count">0</span></button></div></div><nav class="container cats lux-cats" aria-label="Categories">'+["All"].concat(CATS.map(function(x){return x[0]})).map(function(c){return '<a href="#/shop'+(c==="All"?"":"?category="+encodeURIComponent(c))+'" class="'+(route.route==="shop"&&(route.category||"All")===c?"active":"")+'">'+c+'</a>'}).join("")+'</nav></header><div class="lux-menu-backdrop" id="lux-menu-backdrop" hidden></div><aside class="lux-menu-drawer" id="lux-menu-drawer" aria-label="Main navigation" aria-hidden="true" inert><div class="lux-menu-drawer-head"><strong>SHOP <em>MORE</em></strong><button type="button" data-menu-close aria-label="Close navigation menu">×</button></div><nav class="lux-menu-links"><a href="#/">Home</a><a href="#/shop">Shop all products</a><a href="#/shop?category=Fashion">Fashion</a><a href="#/shop?category=Electronics">Electronics</a><a href="#/account" data-menu-link="account">My account</a><a href="#/orders">My orders</a><button type="button" data-menu-wishlist>Saved items</button><a href="#/cart">Shopping cart</a><a href="#/settings">Settings</a><a href="#/contact">Contact &amp; support</a></nav></aside><main id="view">'+view+'</main><footer class="lux-footer"><div class="container footer-grid"><div><div class="footer-brand"><img class="footer-logo-symbol" src="/assets/shop-more-mark.svg?v=20261107-gold-teal-sm" alt="Shop More" width="42" height="42" loading="lazy" decoding="async"></div><p>Good products, clear prices, simple delivery.</p><div class="footer-social-links" id="footer-social-links" aria-label="ShopMore social media" hidden></div></div><div><h4>Shop</h4><a href="#/shop">All products</a><a href="#/shop?category=Fashion">Fashion</a><a href="#/shop?category=Electronics">Electronics</a><a href="#/shop?category=Home">Home</a></div><div><h4>Company</h4><a href="#/about">About Shop More</a><a href="#/why">Why Shop More</a><a href="#/contact">Contact us</a></div><div><h4>Help</h4><a href="#/orders">Track an order</a><a href="#/account">My account</a></div></div><div class="footer-bottom"><span>© 2026 Shop More</span><span>Secure checkout · Nigeria</span></div></footer><nav class="lux-mobile-nav" aria-label="Quick navigation"><a href="#/">⌂<small>Home</small></a><a href="#/shop">⌕<small>Search</small></a><button type="button" data-bottom-wishlist>♡<small>Saved</small></button><a href="#/account">◎<small>Account</small></a></nav>'}
 
 var navigationRenderId=0;
+var shopMoreViewportTap=null;
 function restoreShopMoreViewport(previousY){
-  if(previousY!==undefined&&previousY!==null&&Number.isFinite(Number(previousY))){window.scrollTo(0,previousY);return previousY;}
+  var tap=shopMoreViewportTap;
+  var restoreY=tap&&Number.isFinite(tap.scrollY)?tap.scrollY:previousY;
+  if(restoreY!==undefined&&restoreY!==null&&Number.isFinite(Number(restoreY))){
+    requestAnimationFrame(function(){requestAnimationFrame(function(){window.scrollTo({top:Math.max(0,restoreY),left:0,behavior:"auto"});});});
+    shopMoreViewportTap=null;
+    return restoreY;
+  }
   return -1;
+}
+function bindFooterNavVisibility(){
+  var nav=document.querySelector(".lux-mobile-nav");
+  if(nav){nav.hidden=false;nav.setAttribute("aria-hidden","false");}
+}
+function setNavigationLoading(isLoading){
+  var loader=document.getElementById("navigation-loading");
+  if(loader){loader.hidden=!isLoading;loader.setAttribute("aria-hidden",isLoading?"false":"true");}
 }
 function routeLoadingView(routeName){
   var messages={account:"Loading your account…",orders:"Loading your orders…",track:"Loading tracking details…"};
   return '<section class="container shopmore-route-loading" role="status" aria-live="polite"><h2>'+(messages[routeName]||"Loading page…")+'</h2><p>Please wait a moment.</p></section>';
 }
 function navigateToCheckout(){if(location.hash!=="#/checkout")history.pushState({shopMoreRoute:"checkout"},"","#/checkout");render(false)}
-function render(preserveViewport){
+function render(scroll){
   var previousY=window.scrollY||window.pageYOffset||0;
   document.documentElement.style.scrollBehavior="auto";
   route=parse();
   var checkoutRoute=route&&route.route==="checkout";document.body.style.overflowAnchor=checkoutRoute?"none":"auto";document.documentElement.style.overflowAnchor=checkoutRoute?"none":"auto";
   document.documentElement.classList.toggle("shopmore-account-route",route.route==="account");
   document.body.classList.toggle("shopmore-account-route",route.route==="account");
-  document.documentElement.classList.toggle("shopmore-checkout-route",checkoutRoute);
-  document.body.classList.toggle("shopmore-checkout-route",checkoutRoute);
+  document.documentElement.classList.toggle("shopmore-checkout-route",route.route==="checkout");
+  document.body.classList.toggle("shopmore-checkout-route",route.route==="checkout");
   document.documentElement.dataset.shopmoreRoute=route.route;document.body.dataset.shopmoreRoute=route.route;
   var renderId=++navigationRenderId,isAsyncRoute=route.route==="orders"||route.route==="account"||route.route==="track";
   var appRoot=document.getElementById("app"),currentView=appRoot&&appRoot.querySelector("#view");
@@ -664,13 +679,13 @@ function render(preserveViewport){
     loadFooterSocialLinks();updateHeader();bind();initHeroSlider();
     if(route.route==="product")loadProductReviews();if(route.route==="checkout")syncAbandonedCart();
     setNavigationLoading(false);
-    if(preserveViewport)requestAnimationFrame(function(){requestAnimationFrame(function(){restoreShopMoreViewport(previousY);});});
+    if(scroll)restoreShopMoreViewport(previousY);
   }).catch(function(error){
     if(navigationRenderId!==renderId)return;setNavigationLoading(false);console.error("Shop More route rendering failed:",error);
     var errorView='<div class="container empty"><h2>This page could not be loaded</h2><p>Please try again or return home.</p><button class="btn primary" onclick="render(true)">Retry</button> <a class="btn light" href="#/">Return home</a></div>';
     appRoot=document.getElementById("app");currentView=appRoot&&appRoot.querySelector("#view");
     if(currentView)currentView.innerHTML=errorView;else if(appRoot)appRoot.innerHTML=shell(errorView);
-    if(preserveViewport)requestAnimationFrame(function(){restoreShopMoreViewport(previousY);});
+    if(scroll)restoreShopMoreViewport(previousY);
   });
 }
 var abandonedCartSyncKey="";
