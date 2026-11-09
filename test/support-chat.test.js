@@ -48,7 +48,11 @@ test('ShopMore assistant avatar is shipped, cache-busted, and has a visible fall
  assert.match(build,/shopmore-assistant-avatar\.jpg/);
  assert.match(widget,/shopmore-assistant-avatar\.jpg\?v=20261109-avatar2/);
  assert.match(widget,/sm-chat-avatar-missing/);
+ assert.match(widget,/addEventListener\('load'/);
+ assert.match(widget,/sm-chat-avatar-loaded/);
  assert.match(css,/z-index:1000000!important/);
  assert.match(css,/sm-chat-avatar-fallback/);
+ assert.match(css,/sm-chat-avatar-loaded img/);
+ assert.match(css,/display:flex/);
  assert.match(html,/support-chat\.js\?v=/);
 });
