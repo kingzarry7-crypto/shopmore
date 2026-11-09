@@ -660,6 +660,7 @@ function render(scroll){
     loadFooterSocialLinks();updateHeader();bind();initHeroSlider();
     if(route.route==="product")loadProductReviews();if(route.route==="checkout")syncAbandonedCart();
     setNavigationLoading(false);
+    if(scroll&&!routeChanged)restoreShopMoreViewport(previousY);
 
   }).catch(function(error){
     if(navigationRenderId!==renderId)return;setNavigationLoading(false);console.error("Shop More route rendering failed:",error);
