@@ -388,7 +388,8 @@ window.shopmoreUploadPromotionImage = async function(file){
 
 init();
 </script>
-<script src="/admin-store-settings.js?v=20261107-popup-ad">
+<script src="/admin-store-settings.js?v=20261107-popup-ad"></script>
+<script>
 document.addEventListener('click',async function(e){
  const open=e.target.closest('[data-support-open]');if(open){openSupport(open.dataset.supportOpen);return}
  const refresh=e.target.closest('#support-refresh');if(refresh){loadSupport();return}
