@@ -3264,5 +3264,58 @@ html.shopmore-checkout-route,body.shopmore-checkout-route,body:has(#app .checkou
 #app .checkout-page .checkout-coupon{overflow-anchor:none!important;contain:none!important}
 @media(max-width:767px){#app .checkout-layout{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important}#app .checkout-main,#app .checkout-summary{width:100%!important;min-width:0!important;position:static!important;inset:auto!important}#app .checkout-card,#app .checkout-summary-card{padding:12px!important;margin:0!important}#app .checkout-fields{grid-template-columns:minmax(0,1fr)!important;gap:9px!important}#app .checkout-fields .field.full{grid-column:auto!important}#app .checkout-submit{min-height:50px!important;margin-top:8px!important;margin-bottom:4px!important;font-size:16px!important}}
 @media(prefers-reduced-motion:reduce){html.shopmore-checkout-route,body.shopmore-checkout-route{scroll-behavior:auto!important}}
-</style></body>
+</style>
+
+<style id="shopmore-final-page-end-cleanup-v1">
+/* Every route must finish at the ShopMore Nigeria © 2026 footer.
+   Remove viewport-height stretching and trailing page margins/padding that
+   create an empty scroll area after the footer. Keep content's own spacing. */
+html,body{
+  height:auto!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+}
+body{
+  display:block!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+}
+#app{
+  display:block!important;
+  height:auto!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  flex:none!important;
+}
+#app>#view,
+#app>#view>main,
+#app>#view>.page,
+#app>#view>.container.page{
+  height:auto!important;
+  min-height:0!important;
+  margin-bottom:0!important;
+}
+#app>.lux-footer,
+#app>footer,
+#app footer.lux-footer{
+  display:block!important;
+  height:auto!important;
+  min-height:0!important;
+  margin:0!important;
+  flex:none!important;
+}
+#app>.lux-footer .footer-bottom,
+#app>footer .footer-bottom{
+  margin-bottom:0!important;
+  padding-bottom:max(8px,env(safe-area-inset-bottom))!important;
+}
+#app>.lux-mobile-nav{
+  position:fixed!important;
+  bottom:0!important;
+}
+</style>
+
+</body>
 </html>
