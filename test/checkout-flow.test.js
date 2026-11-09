@@ -169,9 +169,10 @@ test('placing an incomplete checkout order does not trigger browser auto-scroll'
   assert.match(handler, /couponCode/);
   assert.match(checkout(), /id="checkout-form" class="checkout-layout" novalidate/);
   assert.match(checkout(), /class="btn primary checkout-submit" type="submit"/);
-  assert.match(source, /if\(cf\)\{cf\.noValidate=true;var placeOrderSubmit=function\(e\)\{e\.preventDefault\(\);e\.stopImmediatePropagation\(\);placeOrder\(cf\)\};cf\.addEventListener\("submit",placeOrderSubmit,true\);var clearCheckoutFieldError/);
-  assert.doesNotMatch(source, /placeOrderButton\.addEventListener\(["']click["']/);
-  assert.doesNotMatch(source, /placeOrderButton\.type=/);
+  assert.match(source, /if\(cf\)\{cf\.noValidate=true;var placeOrderButton=cf\.querySelector\("\.checkout-submit"\);if\(placeOrderButton\)\{placeOrderButton\.type="button";placeOrderButton\.addEventListener\("click"/);
+  assert.match(source, /cf\.addEventListener\("keydown",function\(e\)\{if\(e\.key==="Enter"/);
+  assert.doesNotMatch(source, /cf\.addEventListener\("submit"|placeOrderSubmit/);
+  assert.match(checkout(), /class="btn primary checkout-submit" type="button"/);
 });
 
 test('checkout navigation avoids native hash scrolling and keeps the current viewport stable', () => {
@@ -180,7 +181,8 @@ test('checkout navigation avoids native hash scrolling and keeps the current vie
   assert.match(source, new RegExp(String.raw`a\.cart-checkout\[href="#/checkout"\]`));
   assert.match(source, /save\(\);navigateToCheckout\(\)/);
   assert.doesNotMatch(source, /checkoutY|window\.scrollTo\(0,checkoutY/);
-  assert.doesNotMatch(source, /placeOrderButton\.addEventListener\(["\x27]click["\x27]/);
+  assert.match(source, /placeOrderButton\.addEventListener\("click"/);
+  assert.doesNotMatch(source, /cf\.addEventListener\("submit"/);
 });
 
 test('checkout payment choices and summary remain white with readable text', () => {
