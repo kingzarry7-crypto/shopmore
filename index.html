@@ -3,7 +3,8 @@
 <html lang="en-NG">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<link rel="stylesheet" href="/support-chat.css?v=20261109-2">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="/support-chat.css?v=20261109-2">
 <meta name="theme-color" content="#050505">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/assets/shop-more-mark.svg?v=20261107-gold-teal-brand" type="image/svg+xml">
@@ -1232,7 +1233,10 @@ body.lux-menu-open{overflow:hidden}
 /* The badge uses display:flex!important, so explicitly hide it when the cart is empty. */
 .lux-bag#cart-link #cart-count[hidden]{display:none!important}
 
-\n/* Add-to-cart flight: a small gold item travels from the tapped button to the header bag */\n.shopmore-add-flip{transform-origin:center!important;animation:shopmoreAddFlip .48s cubic-bezier(.2,.8,.25,1) both!important}\n@keyframes shopmoreAddFlip{0%{transform:perspective(500px) rotateX(0) translateY(0)}45%{transform:perspective(500px) rotateX(-62deg) translateY(-5px)}100%{transform:perspective(500px) rotateX(0) translateY(0)}}\n.shopmore-flying-item{position:fixed!important;z-index:2147483000!important;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#d4af6a;color:#171719;font-size:11px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.32);pointer-events:none;will-change:transform,opacity}\n@media(prefers-reduced-motion:reduce){.shopmore-add-flip{animation:none!important}.shopmore-flying-item{display:none!important}}\n
+\n/* Add-to-cart flight: a small gold item travels from the tapped button to the header bag */\n.shopmore-add-flip{transform-origin:center!important;animation:shopmoreAddFlip .48s cubic-bezier(.2,.8,.25,1) both!important}
+@keyframes shopmoreAddFlip{0%{transform:perspective(500px) rotateX(0) translateY(0)}45%{transform:perspective(500px) rotateX(-62deg) translateY(-5px)}100%{transform:perspective(500px) rotateX(0) translateY(0)}}
+.shopmore-flying-item{position:fixed!important;z-index:2147483000!important;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#d4af6a;color:#171719;font-size:11px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.32);pointer-events:none;will-change:transform,opacity}
+@media(prefers-reduced-motion:reduce){.shopmore-add-flip{animation:none!important}.shopmore-flying-item{display:none!important}}\n
 /* ShopMore premium promotional modal */
 .sm-promo-overlay{position:fixed;inset:0;z-index:999990;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.76);backdrop-filter:blur(0);opacity:0;visibility:hidden;transition:opacity .42s ease,visibility .42s ease,backdrop-filter .42s ease}
 .sm-promo-overlay.is-open{opacity:1;visibility:visible;backdrop-filter:blur(7px)}
@@ -3126,5 +3130,6 @@ html,body{max-width:100%;overflow-x:clip;scroll-behavior:auto}
 }
 </style>
 
-<script src="/support-chat.js?v=20261109-1" defer></script>\n</body>
+<script src="/support-chat.js?v=20261109-1" defer></script>
+</body>
 </html>
