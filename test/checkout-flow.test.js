@@ -193,7 +193,7 @@ test('checkout submission is intercepted in capture phase before native browser 
 test('checkout navigation avoids native hash scrolling and keeps the current viewport stable', () => {
   const source = html();
   assert.match(source, /function navigateToCheckout\(\).*history\.pushState/);
-  assert.match(source, /a\.cart-checkout\[href="#\\/checkout"\]/);
+  assert.match(source, new RegExp(String.raw`a\.cart-checkout\[href="#/checkout"\]`));
   assert.match(source, /save\(\);navigateToCheckout\(\)/);
   assert.match(source, /placeOrderButton\.addEventListener\("click"/);
 });
