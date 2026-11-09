@@ -253,7 +253,8 @@ test('ShopMore AI avatar stays clear of the mobile account navigation', () => {
   assert.ok(read('shopmore-assistant-avatar.jpg'), 'the support avatar JPEG must exist in the deployed root assets');
   assert.match(chat, /if\(img\.complete\)\{if\(img\.naturalWidth>0\)loaded\(\);else missing\(\)\}/);
   assert.match(source, /function restoreShopMoreViewport\(previousY,routeChanged\)/);
-  assert.match(source, /window\.scrollTo\(0,preservedScrollY\)/);
+  assert.match(source, /requestAnimationFrame\(function\(\)\{requestAnimationFrame\(restore\)\}\)/);
+  assert.match(source, /document\.documentElement\.style\.scrollBehavior="auto"/);
   assert.match(chat, /sm-chat-launch-avatar/);
   assert.match(css, /@media\(max-width:767px\)[\s\S]*?#shopmore-support-root\{[^}]*bottom:calc\(108px \+ env\(safe-area-inset-bottom\)\)!important;[^}]*z-index:95!important/);
   assert.match(css, /#shopmore-support-launch\{width:48px!important;height:48px!important\}/);
