@@ -615,6 +615,10 @@ function restoreShopMoreViewport(previousY){
   }
   return -1;
 }
+document.addEventListener("click",function(e){
+  if(e.target&&e.target.closest&&e.target.closest("#shopmore-support-launch"))shopMoreViewportTap={scrollY:window.scrollY||window.pageYOffset||0};
+  if(e.target&&e.target.closest&&e.target.closest("#sm-chat-close"))restoreShopMoreViewport(shopMoreViewportTap?shopMoreViewportTap.scrollY:(window.scrollY||window.pageYOffset||0));
+},true);
 function bindFooterNavVisibility(){
   var nav=document.querySelector(".lux-mobile-nav");
   if(nav){nav.hidden=false;nav.setAttribute("aria-hidden","false");}
