@@ -55,7 +55,8 @@ test('storefront has a persistent customer light/dark switch and monochrome them
   assert.match(storefront, /--sm-text:#111/);
   assert.match(storefront, /--sm-positive:#16803c/);
   assert.match(storefront, /--sm-negative:#c62828/);
-  assert.match(storefront, /window\.scrollTo\(0,preservedScrollY\)/);
+  assert.match(storefront, /requestAnimationFrame\(function\(\)\{requestAnimationFrame\(restore\)\}\)/);
+  assert.match(storefront, /document\.documentElement\.style\.scrollBehavior="auto"/);
   assert.doesNotMatch(storefront, /personal\.scrollIntoView\(\{behavior:"smooth"/);
 });
 
@@ -116,4 +117,13 @@ test('account, orders, and tracking routes show a readable loading state while t
   assert.match(storefront, /Loading your orders…/);
   assert.match(storefront, /Loading tracking details…/);
   assert.match(storefront, /shopmore-route-loading/);
+});
+
+
+test('cart quantity and remove actions update in place without replacing the storefront or resetting scroll', () => {
+  assert.match(storefront, /function updateCartLineQuantity\(index,delta\)[\s\S]*?refreshCartPageTotals\(\);\}/);
+  assert.match(storefront, /function removeCartLine\(index\)[\s\S]*?refreshCartPageTotals\(\);\}/);
+  assert.doesNotMatch(storefront, /function updateCartLineQuantity\(index,delta\)[^}]*render\(false\)/);
+  assert.match(storefront, /data-cart-line-total/);
+  assert.match(css, /html\{scroll-behavior:auto!important;overflow-anchor:auto!important\}/);
 });
