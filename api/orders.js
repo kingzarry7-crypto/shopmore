@@ -286,7 +286,9 @@ module.exports = async function (req, res) {
     // Notify only the configured store administrators; push delivery is best-effort
     // and must never turn a successfully placed customer order into a checkout error.
     try {
-      const emails = adminEmails();
+      const emails = typeof adminEmails === 'function'
+        ? adminEmails()
+        : String(process.env.ADMIN_EMAILS || '').split(',').map(function (email) { return email.trim().toLowerCase(); }).filter(Boolean);
       if (emails.length) {
         const emailFilter = emails.map(function (email) {
           return '"' + email.replace(/"/g, '\\"') + '"';
