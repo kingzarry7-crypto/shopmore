@@ -195,7 +195,7 @@ test('checkout navigation avoids native hash scrolling and keeps the current vie
   assert.match(source, /function navigateToCheckout\(\).*history\.pushState/);
   assert.match(source, new RegExp(String.raw`a\.cart-checkout\[href="#/checkout"\]`));
   assert.match(source, /save\(\);navigateToCheckout\(\)/);
-  assert.match(source, /placeOrderButton\.addEventListener\("click"/);
+  assert.match(source, /requestAnimationFrame\(function\(\)\{requestAnimationFrame\(function\(\)\{window\.scrollTo\(0,checkoutY\)/);\n  assert.doesNotMatch(source, /placeOrderButton\.addEventListener\("click"/);
 });
 
 test('checkout payment choices and summary remain white with readable text', () => {
@@ -203,4 +203,13 @@ test('checkout payment choices and summary remain white with readable text', () 
   assert.match(source, /shopmore-checkout-white-and-no-jump-v1/);
   assert.match(source, /#app \.checkout-payment\.active\{border:2px solid #15803d!important;background:#f0fdf4!important\}/);
   assert.match(source, /body\.shopmore-checkout-route #app \.checkout-summary,[\s\S]*?position:static!important/);
+});
+
+\ntest('checkout final surface override keeps every checkout panel white on the dark storefront theme', () => {
+  const source = html();
+  assert.match(source, /shopmore-checkout-final-white-mobile-stability-v2/);
+  assert.match(source, /#app \.checkout-page \.checkout-card,[\s\S]*?background:#fff!important/);
+  assert.match(source, /color-scheme:light!important/);
+  assert.match(source, /#app \.checkout-page \.checkout-submit[\s\S]*?touch-action:manipulation!important/);
+  assert.match(source, /@media\(max-width:767px\)[\s\S]*?\.checkout-layout\{display:grid!important;grid-template-columns:minmax\(0,1fr\)/);
 });
