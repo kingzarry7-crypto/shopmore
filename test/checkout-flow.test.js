@@ -181,11 +181,12 @@ test('checkout route does not force the page back to the top during navigation',
 });
 
 
-test('checkout submission is intercepted in capture phase before native browser validation can scroll', () => {
+test('checkout uses a click-only button to bypass native form auto-scroll', () => {
   const source = html();
-  assert.match(source, /placeOrderButton\.addEventListener\("click",function\(e\)\{e\.preventDefault\(\);placeOrder\(cf\)\}\)/);\n  assert.match(checkout(), /id="checkout-form" class="checkout-layout" novalidate/);\n  assert.match(checkout(), /class="btn primary checkout-submit" type="button"/);
+  assert.match(source, /placeOrderButton\.addEventListener\("click",function\(e\)\{e\.preventDefault\(\);placeOrder\(cf\)\}\)/);
+  assert.match(checkout(), /id="checkout-form" class="checkout-layout" novalidate/);\n  assert.match(checkout(), /class="btn primary checkout-submit" type="button"/);
   assert.match(source, /e\.stopImmediatePropagation\(\)/);
-  assert.match(source, /placeOrderButton\.formNoValidate=true/);
+  assert.match(source, /placeOrderButton\.type="button"/);
   const start = source.indexOf('async function placeOrder(form)');
   const end = source.indexOf('\nasync function showManualTransfer', start);
   const handler = source.slice(start, end);
