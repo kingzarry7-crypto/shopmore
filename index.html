@@ -319,6 +319,36 @@ body,#app,#root,main,.app,.site-shell{background-color:#0e0e10!important;color:#
     background:#f0fdf4!important;background-color:#f0fdf4!important;color:#15803d!important;
   }
 }
+
+/* Remove artificial viewport-filling space on Android and iOS.
+   Short pages should end after their real content, not stretch to a blank screen. */
+#view { min-height: 0 !important; }
+@media (max-width: 767px) {
+  html, body {
+    min-height: 0 !important;
+    height: auto !important;
+  }
+  body { padding-bottom: 0 !important; }
+  #app {
+    display: block !important;
+    min-height: 0 !important;
+    height: auto !important;
+    padding-bottom: 0 !important;
+  }
+  #app > #view, #view {
+    display: block !important;
+    flex: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  #app > .lux-footer {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+  }
+}
 </style>
 </head>
 <body>
