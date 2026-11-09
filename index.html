@@ -632,7 +632,7 @@ function shell(view){return '<header class="lux-header"><div class="container lu
 
 var navigationRenderId=0;
 function restoreShopMoreViewport(previousY){
-  if(previousY!==undefined&&previousY!==null&&Number.isFinite(Number(previousY))){window.scrollTo(0,Number(previousY));return Number(previousY);}
+  if(previousY!==undefined&&previousY!==null&&Number.isFinite(Number(previousY))){window.scrollTo(0,previousY);return previousY;}
   return -1;
 }
 function routeLoadingView(routeName){
@@ -644,9 +644,7 @@ function render(preserveViewport){
   var previousY=window.scrollY||window.pageYOffset||0;
   document.documentElement.style.scrollBehavior="auto";
   route=parse();
-  var checkoutRoute=route&&route.route==="checkout";
-  document.body.style.overflowAnchor=checkoutRoute?"none":"auto";
-  document.documentElement.style.overflowAnchor=checkoutRoute?"none":"auto";
+  var checkoutRoute=route&&route.route==="checkout";document.body.style.overflowAnchor=checkoutRoute?"none":"auto";document.documentElement.style.overflowAnchor=checkoutRoute?"none":"auto";
   document.documentElement.classList.toggle("shopmore-account-route",route.route==="account");
   document.body.classList.toggle("shopmore-account-route",route.route==="account");
   document.documentElement.classList.toggle("shopmore-checkout-route",checkoutRoute);
