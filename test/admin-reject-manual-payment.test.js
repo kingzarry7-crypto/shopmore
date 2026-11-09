@@ -15,6 +15,20 @@ Module._load = function (request, parent, isMain) {
       json(res, status, payload) { res.statusCode = status; res.payload = payload; return payload; },
       async requireAdmin() { return adminSession; },
       async supa(path, options = {}) {
+        if (path.startsWith('/rest/v1/orders?')) {
+          return {
+            ok: true,
+            async json() {
+              return [{
+                id: '22222222-2222-4222-8222-222222222222',
+                payment_method: 'opay',
+                payment_provider: 'opay',
+                payment_status: 'pending',
+                status: 'pending'
+              }];
+            }
+          };
+        }
         assert.equal(path, '/rest/v1/rpc/reject_manual_transfer_payment');
         rpcArgs = JSON.parse(options.body || '{}');
         return rpcResponse;
