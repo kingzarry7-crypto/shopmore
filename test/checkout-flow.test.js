@@ -216,3 +216,29 @@ test('checkout exposes inline accessible errors for required customer and paymen
   assert.match(handler, /setCheckoutFieldError\(form,"couponCode"/);
   assert.doesNotMatch(handler, /\.focus\(|scrollIntoView|scrollTo\(/);
 });
+
+
+test('checkout prevents repeated taps and retries failed Flutterwave initialization on the same order', () => {
+  const source = html();
+  const start = source.indexOf('async function placeOrder(form)');
+  const end = source.indexOf('\nasync function showManualTransfer', start);
+  const handler = source.slice(start, end);
+  assert.match(handler, /form\.dataset\.orderSubmitting==="true"/);
+  assert.match(handler, /submitButton&&submitButton\.disabled/);
+  assert.match(handler, /form\.dataset\.pendingCardOrderId/);
+  assert.match(handler, /Retry card payment/);
+  assert.match(handler, /api\("\/api\/flutterwave\/create",\{orderId:j\.order\.id\}\)/);
+  assert.match(handler, /You already have a card order awaiting payment/);
+  assert.doesNotMatch(handler, /cart=\[\]/);
+});
+
+test('failed order creation preserves the cart and shows a retryable checkout error', () => {
+  const source = html();
+  const start = source.indexOf('async function placeOrder(form)');
+  const end = source.indexOf('\nasync function showManualTransfer', start);
+  const handler = source.slice(start, end);
+  assert.match(handler, /catch\(e\)\{form\.dataset\.orderSubmitting="false"/);
+  assert.match(handler, /toast\(e\.message\|\|"Checkout failed"\)/);
+  assert.doesNotMatch(handler, /cart=\[\]/);
+  assert.match(handler, /btn\.disabled=false/);
+});
