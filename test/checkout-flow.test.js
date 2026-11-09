@@ -162,7 +162,8 @@ test('placing an incomplete checkout order does not trigger browser auto-scroll'
   const end = source.indexOf('\nasync function showManualTransfer', start);
   assert.ok(start >= 0 && end > start, 'placeOrder handler should exist');
   const handler = source.slice(start, end);
-  assert.match(handler, /if\(!form\.checkValidity\(\)\)\{var invalidField=form\.querySelector\(":invalid"\);toast\([\s\S]*?return\}/);\n  assert.doesNotMatch(handler, /\.focus\(/);
+  assert.match(handler, /if\(!form\.checkValidity\(\)\)\{var invalidField=form\.querySelector\(":invalid"\);toast\([\s\S]*?return\}/);
+  assert.doesNotMatch(handler, /\.focus\(/);
   assert.doesNotMatch(handler, /reportValidity\(\)/);
   assert.match(source, /if\(cf\)\{cf\.noValidate=true;var placeOrderSubmit=function\(e\)\{e\.preventDefault\(\);e\.stopImmediatePropagation\(\);placeOrder\(cf\)\};cf\.addEventListener\("submit",placeOrderSubmit,true\)/);
   assert.match(source, /placeOrderButton\.formNoValidate=true/);
