@@ -36,3 +36,19 @@ test('storefront support widget and Cloudflare build assets are wired together',
  assert.match(build,/support-chat\.css/);
  assert.match(config,/node --check support-chat\.js/);
 });
+
+
+test('ShopMore assistant avatar is shipped, cache-busted, and has a visible fallback',()=>{
+ const fs=require('node:fs');
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ const widget=fs.readFileSync(path.join(root,'support-chat.js'),'utf8');
+ const css=fs.readFileSync(path.join(root,'support-chat.css'),'utf8');
+ const build=fs.readFileSync(path.join(root,'scripts/build-cloudflare.js'),'utf8');
+ assert.ok(fs.existsSync(path.join(root,'shopmore-assistant-avatar.jpg')),'assistant avatar image must exist');
+ assert.match(build,/shopmore-assistant-avatar\.jpg/);
+ assert.match(widget,/shopmore-assistant-avatar\.jpg\?v=20261109-avatar2/);
+ assert.match(widget,/sm-chat-avatar-missing/);
+ assert.match(css,/z-index:1000000!important/);
+ assert.match(css,/sm-chat-avatar-fallback/);
+ assert.match(html,/support-chat\.js\?v=/);
+});
