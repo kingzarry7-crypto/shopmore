@@ -1257,3 +1257,6 @@ html,body{
   overscroll-behavior-y:auto!important;
 }
 #app{touch-action:pan-y pinch-zoom}
+
+/* Preserve native document scrolling; do not create a nested app scroller. */
+html,body{overscroll-behavior-y:auto!important}
