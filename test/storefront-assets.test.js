@@ -32,7 +32,7 @@ test('homepage restores the original realistic shopping-photo hero only', () => 
   assert.match(home, /class="container hero-slider"/);
   assert.match(home, /class="hero-slide active"/);
   assert.match(home, /class="hero-photo photo-one"/);
-  assert.match(home, /Your weekends<br>are made for <b>shopping\.<\/b>/);
+  assert.match(home, /class="sm-liquid-headline">More to Love\. More to Discover\.<\/h1>/);
   assert.match(home, /hero-prev/);
   assert.match(home, /hero-next/);
   assert.equal((home.match(/class="hero-slide(?: active)?"/g) || []).length, 3);
