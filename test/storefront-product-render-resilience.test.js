@@ -41,5 +41,8 @@ test('mobile shopping header stays fixed while the document scrolls beneath it',
   assert.match(css, /right:0!important/);
   assert.match(css, /z-index:1000!important/);
   assert.match(css, /#app \.lux-header \.lux-cats/);
+  assert.match(css, /#app \.lux-header\{[\s\S]*?touch-action:pan-y pinch-zoom!important/);
+  assert.match(css, /#app \.lux-header\{[\s\S]*?overscroll-behavior-y:auto!important/);
+  assert.doesNotMatch(css, /Mobile: let the storefront header travel with the document/);
   assert.match(css, /#app #view\{[\s\S]*?padding-top:calc\(154px \+ env\(safe-area-inset-top,0px\)\)!important/);
 });
