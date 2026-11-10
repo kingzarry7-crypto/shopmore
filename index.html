@@ -3279,10 +3279,10 @@ main,#view{flex:1;min-width:0;margin-bottom:0}
 
 <style id="shopmore-final-mobile-footer-flex-shell">
 @media(max-width:767px){
-  body{min-height:0!important}
-  #app{display:flex!important;flex-direction:column!important;flex:0 0 auto!important;padding-bottom:calc(54px + max(7px,env(safe-area-inset-bottom, 0px)) + env(safe-area-inset-bottom, 0px) + 8px)!important}
-  #app > #view{display:block!important;flex:0 0 auto!important;min-height:0!important}
-  #app > .lux-footer,#app > footer{display:block!important;flex:0 0 auto!important;margin-top:0!important;margin-bottom:0!important}
+  body{min-height:100dvh!important;display:flex!important;flex-direction:column!important}
+  #app{display:flex!important;flex-direction:column!important;flex:1 0 auto!important;padding-bottom:calc(54px + max(7px,env(safe-area-inset-bottom, 0px)) + env(safe-area-inset-bottom, 0px) + 8px)!important}
+  #app > #view{display:block!important;flex:1 0 auto!important;min-height:0!important}
+  #app > .lux-footer,#app > footer{display:block!important;flex:0 0 auto!important;margin-top:auto!important;margin-bottom:0!important}
 }
 </style>
 
