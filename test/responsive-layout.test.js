@@ -39,7 +39,7 @@ test('mobile footer follows content without trailing flex space and clears the b
   assert.doesNotMatch(storefront, /padding: 0 0 calc\(68px \+ env\(safe-area-inset-bottom\)\) !important/);
   assert.match(storefront, /id="shopmore-unified-responsive-layout-v2"/);
   assert.match(css, /--nav-h:54px/);
-  assert.match(storefront, /#app\{padding-bottom:calc\(var\(--nav-h\) \+ env\(safe-area-inset-bottom, 0px\)\)\}#app>#view\{padding-bottom:0!important\}/);
+  assert.match(storefront, /#app\{padding-bottom:0!important\}\.lux-footer\{padding-bottom:calc\(18px \+ var\(--nav-h\) \+ env\(safe-area-inset-bottom, 0px\)\)!important\}#app>#view\{padding-bottom:0!important\}/);
   assert.match(storefront, /\.lux-mobile-nav\{[^}]*height:var\(--nav-h\);min-height:calc\(var\(--nav-h\) \+ env\(safe-area-inset-bottom,0px\)\)/);
   assert.match(storefront, /\.lux-footer \.footer-bottom\{display:flex!important;position:static!important;margin-bottom:0!important;transform:none!important\}/);
   assert.match(storefront, /\.lux-mobile-nav-copyright\{display:none!important\}/);
