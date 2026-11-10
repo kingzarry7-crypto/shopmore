@@ -14,7 +14,7 @@ test('mobile pages use natural content height without viewport filler or forced 
   assert.doesNotMatch(premium, /padding:\s*0 0 calc\(64px \+ env\(safe-area-inset-bottom\)\)/);
   assert.doesNotMatch(premium, /margin:\s*auto 0 0\s*!important/);
   assert.match(storefront, /#app\{display:flex;flex:0 0 auto;flex-direction:column;min-width:0;width:100%;max-width:100%;margin:0;padding:0\}/);
-  assert.match(storefront, /#app\{padding-bottom:calc\(var\(--nav-h\) \+ env\(safe-area-inset-bottom, 0px\)\)\}/);
+  assert.match(storefront, /#app\{padding-bottom:0!important\}\.lux-footer\{padding-bottom:calc\(18px \+ var\(--nav-h\) \+ env\(safe-area-inset-bottom, 0px\)\)!important\}/);
   assert.doesNotMatch(premium, /#app\{min-height:0!important;height:auto!important;padding-bottom:0!important/);
 });
 
