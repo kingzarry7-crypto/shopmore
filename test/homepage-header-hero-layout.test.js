@@ -33,7 +33,7 @@ test('menu backdrop and drawer cannot create an empty block between header and h
   assert.match(storefront, /view\.style\.setProperty\('--shopmore-header-height'/);
 });
 
-test('homepage repair does not add a fixed or sticky header or a guessed spacer', () => {
+test('desktop header stays in flow and mobile header uses measured clearance', () => {
   const start = storefront.indexOf('<style id="shopmore-homepage-header-hero-layout">');
   const end = storefront.indexOf('</style>', start);
   const css = storefront.slice(start, end);
