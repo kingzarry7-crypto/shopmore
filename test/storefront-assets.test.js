@@ -64,3 +64,9 @@ test('synchronous route-render failures produce a visible recovery page', () => 
   assert.match(render, /route rendering failed/);
   assert.match(render, /This page could not be loaded/);
 });
+
+
+test('homepage renders before authentication initialization finishes', () => {
+  assert.match(html, /render\(true\);config\(\)\.then\(function\(\)\{if\(route\.route===\"account\"\)render\(false\)\}\);loadProducts\(\)\.then\(function\(\)\{render\(false\)/);
+  assert.doesNotMatch(html, /Promise\.all\(\[config\(\),loadProducts\(\)\]\)\.then/);
+});
