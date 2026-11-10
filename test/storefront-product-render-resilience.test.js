@@ -21,3 +21,13 @@ test('header cart and saved-item number badges are hidden without disabling navi
   assert.match(html, /\.lux-topbar #cart-count,\.lux-topbar #wish-count\{display:none!important\}/);
   assert.match(html, /id="cart-link"/);
 });
+
+
+test('storefront keeps native document scrolling on touch devices and desktop', () => {
+  const css = fs.readFileSync(path.join(__dirname, '..', 'assets', 'premium.css'), 'utf8');
+  assert.match(css, /Final cross-device native scrolling baseline/);
+  assert.match(css, /html,body\{[\s\S]*?overflow-y:auto!important/);
+  assert.match(css, /#app,#app>\#view,#view\{[\s\S]*?overflow-y:visible!important/);
+  assert.match(css, /touch-action:pan-y pinch-zoom!important/);
+  assert.doesNotMatch(css, /(?:html|body|#app|#view)\s*\{[^}]*overflow-y\s*:\s*(?:hidden|scroll)\s*!important/i);
+});
