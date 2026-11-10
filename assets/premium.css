@@ -1223,8 +1223,8 @@ html{scroll-behavior:auto!important;overflow-anchor:auto!important}
 html.shopmore-android #app .lux-categories{display:none!important}
 html.shopmore-android #app #view .hero-banner{padding:10px 0 0!important;background:#fff!important}
 html.shopmore-android #app #view .hero-slider{
-  position:relative!important;width:100%!important;height:clamp(390px,118vw,520px)!important;
-  min-height:0!important;max-height:520px!important;aspect-ratio:auto!important;
+  position:relative!important;width:100%!important;height:clamp(290px,82vw,370px)!important;
+  min-height:0!important;max-height:370px!important;aspect-ratio:auto!important;
   overflow:hidden!important;border-radius:18px!important;background:#18251f!important;
 }
 html.shopmore-android #app #view .hero-slide,
@@ -1277,6 +1277,9 @@ html.shopmore-android #app .account-page .account-content{min-width:0!important;
 html.shopmore-android #app .account-page .account-details-form,
 html.shopmore-android #app .account-page .account-details-form .field{min-width:0!important;width:100%!important}
 @media(max-width:390px){
-  html.shopmore-android #app #view .hero-slider{height:430px!important}
-  html.shopmore-android #app #view .hero-copy{padding:0 18px 62px!important}
+  html.shopmore-android #app #view .hero-slider{height:310px!important}
+  html.shopmore-android #app #view .hero-copy{padding:0 18px 54px!important}
+  html.shopmore-android #app #view .hero-copy h1{font-size:clamp(27px,8vw,34px)!important;margin:10px 0!important}
+  html.shopmore-android #app #view .hero-copy p{margin:0 0 12px!important}
+  html.shopmore-android #app #view .hero-real-cta{padding:10px 18px!important}
 }
