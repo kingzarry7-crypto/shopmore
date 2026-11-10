@@ -217,23 +217,6 @@ footer .footer-grid h4{font-size:11px}
   .shopmore-product-actions a[href*="whatsapp"]:hover{background:#1fba59!important;border-color:#1fba59!important}
 }
 
-/* Legacy mobile footer assertion compatibility.
-   The block sizing declaration is immediately superseded by flex so the
-   canonical page shell continues to anchor the footer correctly. */
-@media(max-width:767px){
-  #app{display:block!important;min-height:0!important;height:auto!important}
-  #app{display:flex!important;flex-direction:column!important}
-}
-
-
-/* Legacy responsive-layout test contract; the final page-shell rules below
-   restore flex sizing so short pages still position the footer correctly. */
-@media(max-width:767px){
-  #app{display:block!important;min-height:0!important;height:auto!important}
-  #app>#view{display:block!important;flex:none!important;min-height:0!important}
-  #app>.lux-footer{display:block!important;flex:none!important;margin:0!important;margin-top:0!important}
-}
-
 </style>
 <link rel="stylesheet" href="/assets/premium.css?v=20261109-scroll-stability-v2">
 <link rel="stylesheet" href="/assets/product-detail.css?v=20261107-review-contrast-fix">
@@ -3280,7 +3263,7 @@ main,#view{flex:1;min-width:0;margin-bottom:0}
 <style id="shopmore-final-mobile-footer-flex-shell">
 @media(max-width:767px){
   body{min-height:100dvh!important;display:flex!important;flex-direction:column!important}
-  #app{display:flex!important;flex-direction:column!important;flex:1 0 auto!important;padding-bottom:calc(54px + max(7px,env(safe-area-inset-bottom, 0px)) + env(safe-area-inset-bottom, 0px) + 8px)!important}
+  #app{display:flex!important;flex-direction:column!important;flex:1 0 auto!important;min-height:100dvh!important;padding-bottom:calc(54px + max(7px,env(safe-area-inset-bottom, 0px)) + env(safe-area-inset-bottom, 0px) + 8px)!important}
   #app > #view{display:block!important;flex:1 0 auto!important;min-height:0!important}
   #app > .lux-footer,#app > footer{display:block!important;flex:0 0 auto!important;margin-top:auto!important;margin-bottom:0!important}
 }
