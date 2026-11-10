@@ -3343,6 +3343,35 @@ main,#view{flex:1;min-width:0;margin-bottom:0}
 })();
 </script>
 
+
+<style id="shopmore-temporary-footer-debug">
+* { outline: 1px solid rgba(255,0,0,.4) !important; }
+</style>
+<script id="shopmore-temporary-footer-diagnostic">
+setTimeout(function(){
+  var f=document.querySelector('#app > .lux-footer')||document.querySelector('.lux-footer');
+  if(!f){console.error('ShopMore footer diagnostic: .lux-footer not found');return;}
+  var nav=document.querySelector('#app > .lux-mobile-nav')||document.querySelector('.lux-mobile-nav');
+  var fr=f.getBoundingClientRect(), nr=nav?nav.getBoundingClientRect():null;
+  var out=['VIEWPORT: '+innerWidth+'x'+innerHeight+' scrollY:'+Math.round(scrollY)+' documentScrollHeight:'+document.documentElement.scrollHeight,
+    'FOOTER: top:'+Math.round(fr.top)+' bottom:'+Math.round(fr.bottom)+' height:'+Math.round(fr.height),
+    'BOTTOM NAV: '+(nr?'top:'+Math.round(nr.top)+' bottom:'+Math.round(nr.bottom)+' height:'+Math.round(nr.height):'not found'),
+    'FOOTER-TO-NAV GAP: '+(nr?Math.round(nr.top-fr.bottom)+'px (viewport coordinates)':'not measurable')];
+  var out=[];
+  var e=f;
+  while(e && e!==document.documentElement){
+    var cs=getComputedStyle(e), r=e.getBoundingClientRect();
+    out.push(e.tagName+'#'+e.id+'.'+e.className+' h:'+Math.round(r.height)+' minH:'+cs.minHeight+' padB:'+cs.paddingBottom+' marB:'+cs.marginBottom);
+    e=e.parentElement;
+  }
+  var n=f.nextElementSibling;
+  while(n){ out.push('AFTER: '+n.tagName+'#'+n.id+'.'+n.className+' h:'+Math.round(n.getBoundingClientRect().height)); n=n.nextElementSibling; }
+  var d=document.createElement('pre');
+  d.style.cssText='position:fixed;top:60px;left:0;right:0;z-index:99999;background:#fff;color:red;font-size:10px;max-height:50vh;overflow:auto;white-space:pre-wrap';
+  d.textContent=out.join('\n');
+  document.body.appendChild(d);
+},1000);
+</script>
 </body>
 </html>
 
