@@ -1280,3 +1280,18 @@ body{touch-action:pan-y pinch-zoom!important}
   overscroll-behavior-y:auto!important;
   touch-action:pan-y pinch-zoom!important;
 }
+
+/* Mobile: let the storefront header travel with the document.
+   Sticky + translucent compositing can cause intermittent touch-scroll catches
+   on mobile browsers; desktop keeps its existing header behavior. */
+@media(max-width:767px){
+  #app .lux-header{
+    position:static!important;
+    top:auto!important;
+    z-index:auto!important;
+    backdrop-filter:none!important;
+    -webkit-backdrop-filter:none!important;
+    transform:none!important;
+    will-change:auto!important;
+  }
+}
