@@ -57,6 +57,6 @@ test('fixed mobile navigation remains fixed and retains device safe-area padding
 });
 
 test('native document scrolling is not replaced with a nested app scroller', () => {
-  assert.match(premium, /html,body\\{[\\s\\S]*?overscroll-behavior-y:auto!important/);
-  assert.doesNotMatch(premium, /html,body\\{[^}]*overflow-y:hidden/);
+  assert.match(premium, /html,body\{[\\s\\S]*?overscroll-behavior-y:auto!important/);
+  assert.doesNotMatch(premium, /html,body\{[^}]*overflow-y:hidden/);
 });
