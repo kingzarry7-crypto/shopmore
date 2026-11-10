@@ -43,3 +43,9 @@ test('admin dashboard uses fluid cards and keeps wide data tables inside a scrol
   assert.ok(admin.includes('.table-wrap{width:100%;max-width:100%;overflow-x:auto'));
   assert.ok(admin.includes('@media(max-width:360px)'));
 });
+
+
+test('mobile account descendants cannot expand the page beyond the viewport', () => {
+  assert.match(css, /#app \.account-page \*\s*\{[^}]*min-width:0\s*!important;[^}]*max-width:100%\s*!important/);
+  assert.doesNotMatch(css, /@media\(max-width:767px\)\{\s*html,body\{overflow-x:hidden\}/);
+});
