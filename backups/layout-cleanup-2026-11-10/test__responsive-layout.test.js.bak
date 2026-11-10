@@ -1,0 +1,140 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const css = fs.readFileSync(path.join(__dirname, '../assets/premium.css'), 'utf8');
+const storefront = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+
+test('tracking form stacks order number, phone, and full-width action on mobile', () => {
+  assert.match(storefront, /id="track-form"/);
+  assert.match(css, /#track-form\s*\{[\s\S]*?grid-template-columns:minmax\(0,1fr\)!important/);
+  assert.match(css, /#track-form button\[type="submit"\][\s\S]*?width:100%/);
+  assert.match(css, /#track-form \.field input\{min-height:46px\}/);
+});
+
+test('tracking result stacks progress, delivery, and help cards without changing markup or behavior', () => {
+  assert.match(storefront, /Order Progress|Order '\+esc\(String\(o\.id\)/i);
+  assert.match(storefront, /Delivery details/);
+  assert.match(storefront, /Need help\?/);
+  assert.match(css, /#track-result>div\s*\{\s*grid-template-columns:minmax\(0,1fr\)!important/);
+  assert.match(css, /#track-result>div>div:last-child\{display:grid;grid-template-columns:minmax\(0,1fr\)!important/);
+});
+
+test('responsive layout defines mobile, tablet, and desktop behavior with overflow guards', () => {
+  assert.match(css, /@media\(max-width:767px\)/);
+  assert.match(css, /@media\(min-width:768px\) and \(max-width:1023px\)/);
+  assert.match(css, /@media\(max-width:380px\)/);
+  assert.match(css, /html,body,#app\{width:100%;max-width:100%;min-width:0;overflow-x:clip\}/);
+  assert.match(css, /box-sizing:border-box/);
+});
+
+test('all storefront routes preserve the current scroll position on navigation', () => {
+  assert.match(storefront, /document\.documentElement\.style\.scrollBehavior="auto"/);
+  assert.doesNotMatch(storefront, /window\.scrollTo\(0,0\)/);
+  assert.match(storefront, /window\.addEventListener\("hashchange",function\(\)\{closeModal\(\);render\(false\)\}\)/);
+});
+
+test('mobile footer is anchored above the bottom navigation on short pages', () => {
+  assert.doesNotMatch(storefront, /padding: 0 0 calc\(68px \+ env\(safe-area-inset-bottom\)\) !important/);
+  assert.match(storefront, /id="shopmore-footer-nav-visibility"/);
+  assert.match(storefront, /#app\{display:block!important;min-height:0!important;height:auto!important/);
+  assert.match(storefront, /#app>#view\{display:block!important;flex:none!important;min-height:0!important/);
+  assert.match(storefront, /#app>\.lux-footer\{display:block!important;flex:none!important;margin:0!important;margin-top:0!important/);
+  assert.doesNotMatch(storefront, /#app>#view\{[^}]*min-height:45vh!important/);
+  assert.doesNotMatch(storefront, /#app>\.lux-footer\{[^}]*margin-top:auto!important/);
+  assert.doesNotMatch(storefront, /<\\\\n/);
+});
+
+
+test('storefront has a persistent customer light/dark switch and monochrome theme tokens', () => {
+  assert.match(storefront, /data-theme-switch/);
+  assert.match(storefront, /shopmore_color_mode/);
+  assert.match(storefront, /data-shopmore-theme="dark"/);
+  assert.match(storefront, /--sm-bg:#fff/);
+  assert.match(storefront, /--sm-text:#111/);
+  assert.match(storefront, /--sm-positive:#16803c/);
+  assert.match(storefront, /--sm-negative:#c62828/);
+  assert.match(storefront, /requestAnimationFrame\(function\(\)\{requestAnimationFrame\(restore\)\}\)/);
+  assert.match(storefront, /document\.documentElement\.style\.scrollBehavior="auto"/);
+  assert.doesNotMatch(storefront, /personal\.scrollIntoView\(\{behavior:"smooth"/);
+});
+
+test('customer theme preference is reapplied after storefront routes are re-rendered', () => {
+  assert.match(storefront, /new MutationObserver\(function\(\)\{apply\(current\(\)\)\}\)\.observe\(document\.body,\{childList:true,subtree:true\}\)/);
+  assert.match(storefront, /localStorage\.setItem\(key,next\)/);
+});
+
+test('theme control is in customer settings rather than the header and the cart is compact', () => {
+  assert.doesNotMatch(storefront, /class="action theme-switch"[^>]*data-theme-switch/);
+  assert.match(storefront, /settings-appearance[\s\S]*?data-theme-switch/);
+  assert.match(storefront, /settings-theme-control/);
+  assert.match(storefront, /lux-bag#cart-link\{width:34px!important;height:34px!important;min-width:34px!important/);
+  assert.match(storefront, /lux-bag#cart-link \.lux-bag-icon\{width:19px!important;height:19px!important/);
+});
+
+test('admin dashboard uses the matching white-and-black responsive design with semantic status colors', () => {
+  const admin = fs.readFileSync(path.join(__dirname, '../admin.html'), 'utf8');
+  assert.match(admin, /id="shopmore-admin-monochrome"/);
+  assert.match(admin, /--brand:#111/);
+  assert.match(admin, /status\.status-success\{background:#dcfce7/);
+  assert.match(admin, /status\.status-danger\{background:#fee2e2/);
+  assert.match(admin, /@media\(max-width:767px\)/);
+});
+
+test('theme observer does not create an endless mutation loop by rewriting an unchanged label', () => {
+  assert.match(storefront, /var labelText=mode==="dark"\?"Light mode":"Dark mode";if\(label&&label\.textContent!==labelText\)label\.textContent=labelText/);
+});
+
+test('final storefront theme overrides legacy green, cream, and gold settings surfaces', () => {
+  assert.match(storefront, /id="shopmore-final-monochrome"/);
+  assert.match(storefront, /settings-page \.settings-security\{background:var\(--sm-surface-2/);
+  assert.match(storefront, /settings-page \.settings-row\{background:var\(--sm-surface/);
+  assert.match(storefront, /--brand:#111!important/);
+  assert.match(storefront, /settings-theme-control/);
+});
+
+test('final customer theme is consistent across header, account, order history, cards, and bottom navigation', () => {
+  assert.match(storefront, /id="shopmore-final-theme-v2"/);
+  assert.match(storefront, /#app \.lux-topbar\{display:grid!important/);
+  assert.match(storefront, /#app \.lux-header\{background:var\(--sm-surface\)!important/);
+  assert.match(storefront, /#app \.account-order-row\{border-color:var\(--sm-border\)!important/);
+  assert.match(storefront, /#app \.lux-mobile-nav\{background:var\(--sm-surface\)!important/);
+  assert.match(storefront, /#shopmore-install-button\{z-index:90!important/);
+  assert.match(storefront, /html\.shopmore-account-route #shopmore-install-button/);
+  assert.match(storefront, /html\[data-shopmore-theme="dark"\]/);
+  assert.match(storefront, /--sm-positive:#16803c/);
+  assert.match(storefront, /--sm-negative:#c62828/);
+});
+
+test('PWA cache is versioned for the monochrome storefront release', () => {
+  const worker = fs.readFileSync(path.join(__dirname, '../service-worker.js'), 'utf8');
+  assert.match(worker, /const CACHE_NAME = "shopmore-pwa-v\d+-[a-z0-9-]+"/);
+});
+
+test('account, orders, and tracking routes show a readable loading state while their data is fetched', () => {
+  assert.match(storefront, /Loading your account…/);
+  assert.match(storefront, /Loading your orders…/);
+  assert.match(storefront, /Loading tracking details…/);
+  assert.match(storefront, /shopmore-route-loading/);
+});
+
+
+test('cart quantity and remove actions update in place without replacing the storefront or resetting scroll', () => {
+  assert.match(storefront, /function updateCartLineQuantity\(index,delta\)[\s\S]*?refreshCartPageTotals\(\);\}/);
+  assert.match(storefront, /function removeCartLine\(index\)[\s\S]*?refreshCartPageTotals\(\);\}/);
+  assert.doesNotMatch(storefront, /function updateCartLineQuantity\(index,delta\)[^}]*render\(false\)/);
+  assert.match(storefront, /data-cart-line-total/);
+  assert.match(css, /html\{scroll-behavior:auto!important;overflow-anchor:auto!important\}/);
+});
+
+
+test('wishlist heart taps update their controls in place without re-rendering the page', () => {
+  const start = storefront.indexOf("function toggleWish(id)");
+  const end = storefront.indexOf("\nfunction showWishlist()", start);
+  assert.ok(start >= 0 && end > start);
+  const handler = storefront.slice(start, end);
+  assert.doesNotMatch(handler, /render\(false\)/);
+  assert.match(handler, /button\.classList\.toggle\("active",adding\)/);
+  assert.match(handler, /button\.setAttribute\("aria-pressed"/);
+});

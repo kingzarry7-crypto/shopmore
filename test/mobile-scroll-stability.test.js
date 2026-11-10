@@ -13,7 +13,9 @@ test('mobile pages use natural content height without viewport filler or forced 
   assert.doesNotMatch(premium, /min-height:\s*45vh\s*!important/);
   assert.doesNotMatch(premium, /padding:\s*0 0 calc\(64px \+ env\(safe-area-inset-bottom\)\)/);
   assert.doesNotMatch(premium, /margin:\s*auto 0 0\s*!important/);
-  assert.match(premium, /#app\{min-height:0!important;height:auto!important;padding-bottom:0!important/);
+  assert.match(storefront, /#app\{display:flex;flex:1 0 auto;flex-direction:column;min-width:0;width:100%;max-width:100%/);
+  assert.match(storefront, /padding-bottom:calc\(var\(--nav-h\) \+ env\(safe-area-inset-bottom,0px\) \+ 8px\)/);
+  assert.doesNotMatch(premium, /#app\{min-height:0!important;height:auto!important;padding-bottom:0!important/);
 });
 
 test('route changes replace only the page view and preserve the existing header, footer, and navigation', () => {
@@ -49,6 +51,7 @@ test('checkout scroll anchoring stays disabled after final CSS and inline route 
 
 test('fixed mobile navigation remains fixed and retains device safe-area padding', () => {
   assert.match(storefront, /class="lux-mobile-nav"/);
-  assert.match(premium, /\.lux-mobile-nav\s*\{[^}]*position:\s*fixed/is);
-  assert.match(premium, /safe-area-inset-bottom/);
+  assert.match(storefront, /\.lux-mobile-nav\{[^}]*position:fixed/);
+  assert.match(storefront, /height:var\(--nav-h\);min-height:calc\(var\(--nav-h\) \+ env\(safe-area-inset-bottom,0px\)\)/);
+  assert.match(storefront, /padding:7px 8px env\(safe-area-inset-bottom,0px\)/);
 });
