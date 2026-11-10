@@ -41,6 +41,10 @@ test('mobile footer is anchored above the bottom navigation on short pages', () 
   assert.match(css, /--nav-h:54px/);
   assert.match(storefront, /padding-bottom:calc\(var\(--nav-h\) \+ env\(safe-area-inset-bottom,0px\) \+ 8px\)/);
   assert.match(storefront, /\.lux-mobile-nav\{[^}]*height:var\(--nav-h\);min-height:calc\(var\(--nav-h\) \+ env\(safe-area-inset-bottom,0px\)\)/);
+  assert.match(storefront, /lux-mobile-nav-copyright/);
+  assert.match(storefront, /\.lux-footer \.footer-bottom\{display:none!important\}/);
+  assert.match(storefront, /\.lux-mobile-nav-copyright\{display:block;grid-column:1\/-1/);
+  assert.match(css, /--nav-h:54px/);
   assert.match(storefront, /#app>\.lux-footer,#app>footer\{flex-shrink:0;margin:0;margin-top:auto\}/);
   assert.doesNotMatch(storefront, /display:block!important;min-height:0!important;height:auto!important/);
   assert.doesNotMatch(storefront, /shopmore-temporary-footer-(debug|diagnostic)/);
