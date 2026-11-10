@@ -32,9 +32,11 @@ test('storefront keeps native document scrolling on touch devices and desktop', 
   assert.doesNotMatch(css, /(?:html|body|#app|#view)\s*\{[^}]*overflow-y\s*:\s*(?:hidden|scroll)\s*!important/i);
 });
 
-test('mobile storefront header does not use sticky compositing that can catch touch scrolling', () => {
+test('mobile shopping header keeps search and category navigation pinned during page scroll', () => {
   const css = fs.readFileSync(path.join(__dirname, '..', 'assets', 'premium.css'), 'utf8');
-  assert.match(css, /@media\(max-width:767px\)\{[\s\S]*?#app \.lux-header\{[\s\S]*?position:static!important/);
-  assert.match(css, /backdrop-filter:none!important/);
-  assert.match(css, /-webkit-backdrop-filter:none!important/);
+  assert.match(css, /Keep the complete mobile shopping control panel pinned/);
+  assert.match(css, /#app \.lux-header\{[\s\S]*?position:sticky!important/);
+  assert.match(css, /top:0!important/);
+  assert.match(css, /z-index:1000!important/);
+  assert.match(css, /#app \.lux-header \.lux-cats/);
 });
