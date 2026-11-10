@@ -44,5 +44,8 @@ test('mobile shopping header stays fixed while the document scrolls beneath it',
   assert.match(css, /#app \.lux-header\{[\s\S]*?touch-action:pan-y pinch-zoom!important/);
   assert.match(css, /#app \.lux-header\{[\s\S]*?overscroll-behavior-y:auto!important/);
   assert.doesNotMatch(css, /Mobile: let the storefront header travel with the document/);
-  assert.match(css, /#app #view\{[\s\S]*?padding-top:calc\(154px \+ env\(safe-area-inset-top,0px\)\)!important/);
+  assert.match(css, /#app #view\{[\s\S]*?padding-top:var\(--shopmore-header-height,154px\)!important/);
+  assert.match(html, /id="shopmore-dynamic-header-clearance"/);
+  assert.match(html, /new ResizeObserver\(schedule\)/);
+  assert.match(html, /getBoundingClientRect\(\)\.height/);
 });
