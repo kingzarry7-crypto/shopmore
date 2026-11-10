@@ -242,7 +242,6 @@ body{background:#fff}
 
 
 /* Responsive layout hardening — preserve existing components and behavior. */
-html,body,#app{width:100%;max-width:100%;min-width:0;overflow-x:clip}
 *,*::before,*::after{box-sizing:border-box}
 img,video,iframe,svg,canvas{max-width:100%}
 .container,.page,.panel,.card,.checkout-card,.checkout-summary-card,.checkout-main,.checkout-summary,
