@@ -3332,3 +3332,67 @@ html.shopmore-checkout-route,body.shopmore-checkout-route,body:has(#app .checkou
   padding-top:0!important;
 }
 </style>
+
+<script id="shopmore-home-layout-debug-3">
+/* Temporary homepage layout diagnostic. Only runs when ?debug=3 is present. */
+(function(){
+  if(new URLSearchParams(location.search).get('debug')!=='3')return;
+  function run(){
+    var header=document.querySelector('#app .lux-header, .lux-header, header');
+    var hero=document.querySelector('#app .hero.hero-banner, #view .hero.hero-banner, .hero.hero-banner');
+    var panel=document.createElement('pre');
+    panel.id='shopmore-layout-debug-panel';
+    panel.setAttribute('role','status');
+    panel.style.cssText='position:fixed;top:60px;left:8px;right:8px;max-height:calc(100dvh - 70px);overflow:auto;z-index:2147483647;background:#b00020;color:#fff;border:2px solid #fff;padding:10px;margin:0;font:11px/1.35 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 4px 24px rgba(0,0,0,.45);';
+    document.body.appendChild(panel);
+    function css(el){return el?getComputedStyle(el):null}
+    function box(el){return el?el.getBoundingClientRect():null}
+    function styleLine(label,el){
+      if(!el)return label+': NOT FOUND';
+      var s=css(el),r=box(el);
+      return label+': padding-top='+s.paddingTop+'; margin-top='+s.marginTop+'; height='+Math.round(r.height*10)/10+'px; position='+s.position+'; display='+s.display;
+    }
+    function details(el){
+      var s=css(el),r=box(el);
+      return '<'+el.tagName.toLowerCase()+'> id="'+(el.id||'')+'" class="'+(typeof el.className==='string'?el.className:'')+'" top='+Math.round(r.top*10)/10+' height='+Math.round(r.height*10)/10+' margin='+s.margin+' padding='+s.padding+' position='+s.position+' display='+s.display;
+    }
+    var hr=box(header),br=box(hero),lines=[];
+    lines.push('SHOPMORE HOMEPAGE LAYOUT DEBUG (?debug=3)');
+    lines.push('viewport='+innerWidth+'x'+innerHeight+'; scrollY='+scrollY);
+    lines.push('header bottom='+(hr?Math.round(hr.bottom*10)/10:'NOT FOUND')+'; header height='+(hr?Math.round(hr.height*10)/10+'px':'NOT FOUND'));
+    lines.push('hero top='+(br?Math.round(br.top*10)/10:'NOT FOUND')+'; gap='+(hr&&br?Math.round((br.top-hr.bottom)*10)/10+'px':'NOT MEASURABLE'));
+    lines.push('');
+    ['body','#app','#view','main','#app .hero.hero-banner'].forEach(function(sel){
+      lines.push(styleLine(sel,document.querySelector(sel)));
+    });
+    lines.push('');
+    lines.push('ELEMENTS WITH TOP EDGE BETWEEN HEADER BOTTOM AND HERO TOP:');
+    if(hr&&br){
+      var all=document.body.querySelectorAll('*'),count=0;
+      all.forEach(function(el){
+        if(el===panel||panel.contains(el))return;
+        var r=box(el);
+        if(r.top>=hr.bottom-0.5&&r.top<br.top-0.5){
+          lines.push(details(el));count++;
+        }
+      });
+      if(!count)lines.push('(none)');
+    }else lines.push('(cannot compare: header or hero not found)');
+    lines.push('');
+    lines.push('HEADER / SPACER / PLACEHOLDER CANDIDATES:');
+    var candidates=document.querySelectorAll('[id*="spacer" i],[class*="spacer" i],[id*="placeholder" i],[class*="placeholder" i],[id*="header" i],[class*="header" i]');
+    var found=0;
+    candidates.forEach(function(el){
+      if(el===header||el===panel||panel.contains(el))return;
+      var r=box(el);
+      if(!hr||Math.abs(r.top-hr.bottom)<500||Math.abs(r.bottom-hr.bottom)<500){
+        lines.push(details(el));found++;
+      }
+    });
+    if(!found)lines.push('(none near header)');
+    panel.textContent=lines.join('\n');
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(run,800)},{once:true});
+  else setTimeout(run,800);
+})();
+</script>
