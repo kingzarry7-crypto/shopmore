@@ -35,7 +35,7 @@ test('all storefront routes preserve the current scroll position on navigation',
   assert.match(storefront, /window\.addEventListener\("hashchange",function\(\)\{closeModal\(\);render\(false\)\}\)/);
 });
 
-test('mobile footer is anchored above the bottom navigation on short pages', () => {
+test('mobile footer follows content without trailing flex space and clears the bottom navigation', () => {
   assert.doesNotMatch(storefront, /padding: 0 0 calc\(68px \+ env\(safe-area-inset-bottom\)\) !important/);
   assert.match(storefront, /id="shopmore-unified-responsive-layout-v2"/);
   assert.match(css, /--nav-h:54px/);
@@ -44,7 +44,11 @@ test('mobile footer is anchored above the bottom navigation on short pages', () 
   assert.match(storefront, /\.lux-footer \.footer-bottom\{display:flex!important;position:static!important;margin-bottom:0!important;transform:none!important\}/);
   assert.match(storefront, /\.lux-mobile-nav-copyright\{display:none!important\}/);
   assert.match(css, /--nav-h:54px/);
-  assert.match(storefront, /#app>\.lux-footer,#app>footer\{flex-shrink:0;margin:0;margin-top:auto\}/);
+  assert.match(storefront, /#app\{display:flex;flex:0 0 auto;flex-direction:column;min-width:0;width:100%;max-width:100%;margin:0;padding:0\}/);
+  assert.match(storefront, /#app>#view,main\{flex:0 0 auto;min-width:0;margin:0\}/);
+  assert.match(storefront, /#app>\.lux-footer,#app>footer\{flex:0 0 auto;margin:0\}/);
+  assert.doesNotMatch(storefront, /#app\{display:flex;flex:1 0 auto;/);
+  assert.doesNotMatch(storefront, /#app>\.lux-footer,#app>footer\{flex-shrink:0;margin:0;margin-top:auto\}/);
   assert.doesNotMatch(storefront, /display:block!important;min-height:0!important;height:auto!important/);
   assert.doesNotMatch(storefront, /shopmore-temporary-footer-(debug|diagnostic)/);
   assert.doesNotMatch(storefront, /<\\\\n/);

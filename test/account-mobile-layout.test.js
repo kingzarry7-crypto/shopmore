@@ -24,7 +24,7 @@ test('mobile bottom navigation fits the viewport in four equal columns', () => {
 });
 
 test('storefront routes share fluid sizing and safe media/control constraints', () => {
-  assert.match(storefront, /#app\{display:flex;flex:1 0 auto;flex-direction:column;min-width:0;width:100%;max-width:100%/);
+  assert.match(storefront, /#app\{display:flex;flex:0 0 auto;flex-direction:column;min-width:0;width:100%;max-width:100%;margin:0;padding:0\}/);
   assert.ok(css.includes('#app img, #app video, #app canvas, #app iframe { max-width:100%; }'));
   assert.ok(css.includes('.checkout-page,.checkout-layout,.checkout-main,.checkout-summary'));
   assert.ok(css.includes('#track-form,#track-result'));

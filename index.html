@@ -326,9 +326,9 @@ body,#app,#root,main,.app,.site-shell{background-color:#0e0e10!important;color:#
 *,*::before,*::after{box-sizing:border-box}
 html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:hidden;scroll-behavior:auto}
 body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
-#app{display:flex;flex:1 0 auto;flex-direction:column;min-width:0;width:100%;max-width:100%;margin:0;padding:0}
-#app>#view,main{flex:1 0 auto;min-width:0;margin:0}
-#app>.lux-footer,#app>footer{flex-shrink:0;margin:0;margin-top:auto}
+#app{display:flex;flex:0 0 auto;flex-direction:column;min-width:0;width:100%;max-width:100%;margin:0;padding:0}
+#app>#view,main{flex:0 0 auto;min-width:0;margin:0}
+#app>.lux-footer,#app>footer{flex:0 0 auto;margin:0}
 img{max-width:100%;height:auto}
 .lux-mobile-nav{position:fixed;z-index:100;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:var(--nav-h);min-height:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));box-sizing:border-box;padding:7px 8px env(safe-area-inset-bottom,0px);background:rgba(26,26,29,.97);border-top:1px solid #2e2e33}
 .lux-mobile-nav-copyright{display:none}
