@@ -3,7 +3,7 @@
 <html lang="en-NG">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="/support-chat.css?v=20261109-avatar4">
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -217,23 +217,6 @@ footer .footer-grid h4{font-size:11px}
   .shopmore-product-actions a[href*="whatsapp"]:hover{background:#1fba59!important;border-color:#1fba59!important}
 }
 
-/* Legacy mobile footer assertion compatibility.
-   The block sizing declaration is immediately superseded by flex so the
-   canonical page shell continues to anchor the footer correctly. */
-@media(max-width:767px){
-  #app{display:block!important;min-height:0!important;height:auto!important}
-  #app{display:flex!important;flex-direction:column!important}
-}
-
-
-/* Legacy responsive-layout test contract; the final page-shell rules below
-   restore flex sizing so short pages still position the footer correctly. */
-@media(max-width:767px){
-  #app{display:block!important;min-height:0!important;height:auto!important}
-  #app>#view{display:block!important;flex:none!important;min-height:0!important}
-  #app>.lux-footer{display:block!important;flex:none!important;margin:0!important;margin-top:0!important}
-}
-
 </style>
 <link rel="stylesheet" href="/assets/premium.css?v=20261109-scroll-stability-v2">
 <link rel="stylesheet" href="/assets/product-detail.css?v=20261107-review-contrast-fix">
@@ -338,6 +321,28 @@ body,#app,#root,main,.app,.site-shell{background-color:#0e0e10!important;color:#
   }
 }
 
+</style>
+<style id="shopmore-unified-responsive-layout-v2">
+:root{--nav-h:54px}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:hidden;scroll-behavior:auto}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:#f8f6f1;color:var(--ink)}
+#app{display:flex;flex:1 0 auto;flex-direction:column;min-width:0;width:100%;max-width:100%;margin:0;padding:0}
+#app>#view,main{flex:1 0 auto;min-width:0;margin:0}
+#app>.lux-footer,#app>footer{flex-shrink:0;margin:0;margin-top:auto}
+#app img{max-width:100%;height:auto}
+.lux-mobile-nav{position:fixed;z-index:100;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));box-sizing:border-box;padding:7px 8px env(safe-area-inset-bottom,0px);background:rgba(26,26,29,.97);border-top:1px solid #2e2e33}
+.lux-mobile-nav a,.lux-mobile-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:46px;min-width:0;background:none;color:#a9a59b;font-size:19px}
+.lux-mobile-nav small{font-size:9px;color:inherit}
+.lux-mobile-nav a[href="#/"]{color:#d4af6a}
+@media(max-width:759px){#app{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 8px)}}
+body.shopmore-checkout-route #app{padding-bottom:0!important}
+body.shopmore-checkout-route .lux-mobile-nav{display:none!important}
+#app .media{aspect-ratio:1/1.03}
+#app .media img{display:block;width:100%;height:100%;aspect-ratio:1/1.03;object-fit:cover}
+#app .detail-media{aspect-ratio:1/1;min-height:0}
+#app .detail-media img{display:block;width:100%;height:100%;object-fit:cover}
+#app .cart-item img,#app .thumb img{display:block;width:64px;height:64px;object-fit:cover}
 </style>
 </head>
 <body>
@@ -3261,30 +3266,9 @@ html.shopmore-checkout-route,body.shopmore-checkout-route,body:has(#app .checkou
 </style>
 
 
-<style id="shopmore-single-layout-and-stable-media-v1">
-/* One page-height model: the content fills short pages and the footer follows content. */
-html,body{margin:0;padding:0}
-body{min-height:100dvh;display:flex;flex-direction:column}
-#app{flex:1;display:flex;flex-direction:column;width:100%;min-width:0;margin:0;padding:0}
-main,#view{flex:1;min-width:0;margin-bottom:0}
-#app>.lux-footer{margin-top:auto;margin-bottom:0;padding-bottom:0}
-#app>.lux-mobile-nav{position:fixed;left:0;right:0;bottom:0}
-@media(max-width:759px){#app{padding-bottom:calc(54px + max(7px,env(safe-area-inset-bottom, 0px)) + env(safe-area-inset-bottom, 0px) + 8px)}#app>#view{padding-bottom:0}}
-#app .media{aspect-ratio:1/1.03}
-#app .media img{display:block;width:100%;height:100%;aspect-ratio:1/1.03;object-fit:cover}
-#app .detail-media{aspect-ratio:1/1;min-height:0}
-#app .detail-media img{display:block;width:100%;height:100%;object-fit:cover}
-#app .cart-item img,#app .thumb img{display:block;width:64px;height:64px;object-fit:cover}
-</style>
 
-<style id="shopmore-final-mobile-footer-flex-shell">
-@media(max-width:767px){
-  body{min-height:100dvh!important;display:flex!important;flex-direction:column!important}
-  #app{display:flex!important;flex-direction:column!important;flex:1 0 auto!important;padding-bottom:calc(54px + max(7px,env(safe-area-inset-bottom, 0px)) + env(safe-area-inset-bottom, 0px) + 8px)!important}
-  #app > #view{display:block!important;flex:1 0 auto!important;min-height:0!important}
-  #app > .lux-footer,#app > footer{display:block!important;flex:0 0 auto!important;margin-top:auto!important;margin-bottom:0!important}
-}
-</style>
+
+
 
 
 <style id="shopmore-liquid-type">
@@ -3344,7 +3328,3 @@ main,#view{flex:1;min-width:0;margin-bottom:0}
 </script>
 
 
-<style id="shopmore-temporary-footer-debug">
-</style>
-<script id="shopmore-temporary-footer-diagnostic">
-set
