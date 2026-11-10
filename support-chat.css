@@ -114,6 +114,7 @@
 @media(max-width:767px){
   #shopmore-support-root{
     right:14px!important;
+    bottom:calc(var(--nav-h,54px) + env(safe-area-inset-bottom,0px) + 44px)!important;
     z-index:95!important;
   }
   #shopmore-support-launch{
