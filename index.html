@@ -356,14 +356,14 @@ if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 document.documentElement.style.scrollBehavior="auto";
 if(/Android/i.test(navigator.userAgent||""))document.documentElement.classList.add("shopmore-android");
 var CATS=[["Fashion","👕","Style for every day"],["Electronics","📱","Smart picks"],["Home","🏠","Make home yours"],["Beauty","🧴","Care & glow"],["Grocery","🥫","Everyday essentials"],["Sports & Fitness","🏋️","Active living"],["Phones & Accessories","🎧","Mobile essentials"],["Baby & Kids","🧸","Little ones"],["Toys & Games","🎮","Play time"],["Automotive","🚗","For your drive"],["Kitchen & Dining","🍽️","Kitchen essentials"],["Books & Stationery","📚","Read and create"],["Health & Personal Care","🩹","Everyday care"]];
-var products=[],productsLoadError="",cart=read("shopmore_cart",[]),wishIds=read("shopmore_wishlist",[]),profile=null,sb=null,pending="",picked={},route={},authInitError="",galleryImages=[],galleryIndex=0,galleryTouchX=null;var authMode="login",authMethod="email",authCountry="+234";
-function read(k,f){try{var x=JSON.parse(localStorage.getItem(k)||"null");return x==null?f:x}catch(e){return f}}
+var products=[],productsLoadError="",cart=read("shopmore_cart",[]).filter(function(item){return item&&typeof item==="object"&&!Array.isArray(item)}),wishIds=read("shopmore_wishlist",[]).filter(function(id){return typeof id==="string"||typeof id==="number"}),profile=null,sb=null,pending="",picked={},route={},authInitError="",galleryImages=[],galleryIndex=0,galleryTouchX=null;var authMode="login",authMethod="email",authCountry="+234";
+function read(k,f){try{var x=JSON.parse(localStorage.getItem(k)||"null");if(x==null)return f;if(Array.isArray(f)&&!Array.isArray(x))return f;return x}catch(e){return f}}
 function save(){try{localStorage.setItem("shopmore_cart",JSON.stringify(cart));localStorage.setItem("shopmore_wishlist",JSON.stringify(wishIds))}catch(e){}updateHeader()}
 function P(id){return products.find(function(x){return x.id===id})}
 function money(n){return new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:0}).format(Number(n)||0)}
 function esc(s){return String(s==null?"":s).replace(/[&<>'"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;","\"":"&quot;"}[c]})}
-function count(){return cart.reduce(function(s,x){return s+Number(x.qty||0)},0)}
-function sub(){return cart.reduce(function(s,x){return s+Number(x.price||0)*Number(x.qty||0)},0)}
+function count(){return cart.reduce(function(s,x){return s+Number(x&&x.qty||0)},0)}
+function sub(){return cart.reduce(function(s,x){return s+Number(x&&x.price||0)*Number(x&&x.qty||0)},0)}
 function ship(){var settings=window.__shopMoreSettings||{};var threshold=Number(settings.free_shipping_from??75000),fee=Number(settings.shipping_fee??1500);return sub()===0?0:(sub()>=threshold?0:fee)}
 function total(){return sub()+ship()}
 function parse(){var raw=location.hash||"#/",a=raw.split("?"),parts=a[0].replace(/^#\/?/,"").split("/").filter(Boolean),q=new URLSearchParams(a[1]||"");if(!parts.length)return{route:"home"};if(parts[0]==="shop")return{route:"shop",category:q.get("category")||"All",query:q.get("q")||"",sort:q.get("sort")||"featured"};if(parts[0]==="product")return{route:"product",slug:decodeURIComponent(parts[1]||"")};if(parts[0]==="cart")return{route:"cart"};if(parts[0]==="checkout")return{route:"checkout"};if(parts[0]==="account")return{route:"account"};if(parts[0]==="settings")return{route:"settings"};if(parts[0]==="about")return{route:"about"};if(parts[0]==="contact")return{route:"contact"};if(parts[0]==="why")return{route:"why"};if(parts[0]==="orders")return{route:"orders"};if(parts[0]==="success")return{route:"success",order:q.get("order")||parts[1]||"",tracking:q.get("tracking")||""};if(parts[0]==="track")return{route:"track",order:q.get("order")||parts[1]||"",phone:q.get("phone")||""};return{route:"404"}}
@@ -3315,3 +3315,8 @@ html.shopmore-checkout-route,body.shopmore-checkout-route,body:has(#app .checkou
 })();
 </script>
 
+
+<style id="shopmore-hide-header-count-numbers">
+/* Keep the header clean: cart and saved-item counts remain available internally but are not shown as floating number badges. */
+.lux-topbar #cart-count,.lux-topbar #wish-count{display:none!important}
+</style>
