@@ -3315,3 +3315,58 @@ html.shopmore-checkout-route,body.shopmore-checkout-route,body:has(#app .checkou
 })();
 </script>
 
+<!-- Temporary footer diagnostic: only enabled with ?debug=2; remove after diagnosis. -->
+<script id="shopmore-footer-debug-v2">
+(function(){
+  if(new URLSearchParams(location.search).get('debug')!=='2') return;
+  function run(){
+    var panel=document.createElement('pre');
+    panel.id='shopmore-footer-debug-panel';
+    panel.setAttribute('role','status');
+    panel.style.cssText='position:fixed;top:60px;left:0;right:0;z-index:99999;background:#fff;color:red;font-size:10px;margin:0;max-height:70vh;overflow:auto;white-space:pre-wrap;word-break:break-all';
+    function metrics(el){
+      var s=getComputedStyle(el),r=el.getBoundingClientRect();
+      return {
+        tag:el.tagName,id:el.id||'',className:typeof el.className==='string'?el.className:'',
+        top:Math.round(r.top+window.scrollY),bottom:Math.round(r.bottom+window.scrollY),
+        height:Math.round(r.height),marginTop:s.marginTop,marginBottom:s.marginBottom,
+        paddingTop:s.paddingTop,paddingBottom:s.paddingBottom,minHeight:s.minHeight,
+        heightStyle:s.height,position:s.position,display:s.display,flex:s.flex
+      };
+    }
+    function report(){
+      var app=document.querySelector('#app');
+      var view=app&&app.querySelector('#view');
+      var footers=Array.from(document.querySelectorAll('footer,.lux-footer,[class*="footer"],[id*="footer"]'));
+      var lines=[];
+      lines.push('SHOPMORE FOOTER DEBUG v2');
+      lines.push('url: '+location.href);
+      lines.push('viewport: '+innerWidth+'x'+innerHeight+' scrollY:'+Math.round(scrollY));
+      lines.push('document: '+document.documentElement.scrollHeight+' body: '+document.body.scrollHeight);
+      lines.push('app: '+(app?JSON.stringify(metrics(app)): 'NOT FOUND'));
+      lines.push('view: '+(view?JSON.stringify(metrics(view)): 'NOT FOUND'));
+      lines.push('ALL FOOTERS ('+footers.length+'):');
+      footers.forEach(function(el,i){lines.push('['+i+'] '+JSON.stringify(metrics(el)));});
+      if(app){
+        lines.push('APP DIRECT CHILDREN ('+app.children.length+'):');
+        Array.from(app.children).forEach(function(el,i){lines.push('['+i+'] '+JSON.stringify(metrics(el)));});
+      }
+      var footer=footers.find(function(el){return el.classList.contains('lux-footer')||el.tagName==='FOOTER';});
+      if(footer){
+        var r=footer.getBoundingClientRect();
+        lines.push('PRIMARY FOOTER BOTTOM: '+Math.round(r.bottom+scrollY));
+        lines.push('GAP TO DOCUMENT END: '+Math.round(document.documentElement.scrollHeight-(r.bottom+scrollY)));
+      }
+      panel.textContent=lines.join('\n');
+    }
+    document.body.appendChild(panel);
+    report();
+    window.addEventListener('resize',report,{passive:true});
+    window.addEventListener('scroll',report,{passive:true});
+    if(window.MutationObserver){
+      new MutationObserver(report).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});
+    }
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run,{once:true});else run();
+})();
+</script>
