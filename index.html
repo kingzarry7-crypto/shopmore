@@ -3257,3 +3257,53 @@ html.shopmore-checkout-route,body.shopmore-checkout-route,body:has(#app .checkou
 /* Keep the header clean: cart and saved-item counts remain available internally but are not shown as floating number badges. */
 .lux-topbar #cart-count,.lux-topbar #wish-count{display:none!important}
 </style>
+
+
+<script id="shopmore-dynamic-header-clearance">
+/* Measure the complete fixed shopping panel so it never covers the first content row.
+   Keep native document scrolling; this only reserves the exact space occupied by the header. */
+(function(){
+  var header=null, resizeObserver=null, scheduled=false, lastHeight=0;
+  var mobile=window.matchMedia ? window.matchMedia('(max-width: 767px)') : null;
+  function measure(){
+    scheduled=false;
+    if(!mobile || !mobile.matches){
+      document.documentElement.style.removeProperty('--shopmore-header-height');
+      lastHeight=0;
+      return;
+    }
+    var next=document.querySelector('#app .lux-header');
+    if(!next)return;
+    var height=Math.ceil(next.getBoundingClientRect().height);
+    if(height>0 && height!==lastHeight){
+      document.documentElement.style.setProperty('--shopmore-header-height',height+'px');
+      lastHeight=height;
+    }
+  }
+  function schedule(){
+    if(scheduled)return;
+    scheduled=true;
+    window.requestAnimationFrame(measure);
+  }
+  function attach(){
+    var next=document.querySelector('#app .lux-header');
+    if(next===header){schedule();return;}
+    if(resizeObserver)resizeObserver.disconnect();
+    header=next;
+    if(header && window.ResizeObserver){
+      resizeObserver=new ResizeObserver(schedule);
+      resizeObserver.observe(header);
+    }
+    schedule();
+  }
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded',attach,{once:true});
+  }else attach();
+  if(window.MutationObserver){
+    new MutationObserver(attach).observe(document.documentElement,{childList:true,subtree:true});
+  }
+  window.addEventListener('resize',schedule,{passive:true});
+  window.addEventListener('orientationchange',schedule,{passive:true});
+  if(mobile && mobile.addEventListener)mobile.addEventListener('change',schedule);
+})();
+</script>
