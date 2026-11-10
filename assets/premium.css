@@ -1248,3 +1248,12 @@ html.shopmore-android #app .account-page .account-details-form .field{min-width:
   html.shopmore-android #app #view .hero-slider{aspect-ratio:9 / 16!important;height:auto!important;max-height:none!important}
   html.shopmore-android #app #view .hero-copy{padding:0 18px 76px!important}
 }
+
+
+/* Native document scrolling on iOS, Android, and desktop browsers.
+   Avoid smooth-scroll animation and preserve normal touch, wheel, and trackpad input. */
+html,body{
+  scroll-behavior:auto!important;
+  overscroll-behavior-y:auto!important;
+}
+#app{touch-action:pan-y pinch-zoom}
