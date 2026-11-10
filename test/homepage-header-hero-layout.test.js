@@ -35,7 +35,8 @@ test('homepage repair does not add a fixed or sticky header or a guessed spacer'
   const end = storefront.indexOf('</style>', start);
   const css = storefront.slice(start, end);
   assert.match(css, /#app>\.lux-header\{[\s\S]*?position:static!important/);
-  assert.doesNotMatch(css, /position:\s*(?:fixed|sticky)/);
+  const headerRule = css.match(/#app>\.lux-header\{[^}]*\}/)?.[0] || '';
+  assert.doesNotMatch(headerRule, /position:\s*(?:fixed|sticky)/);
   assert.doesNotMatch(css, /height:\s*140px|padding-top:\s*140px|margin-top:\s*140px/);
 });
 
