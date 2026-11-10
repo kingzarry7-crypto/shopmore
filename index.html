@@ -1040,75 +1040,7 @@ body.lux-menu-open{overflow:hidden}
   var isSafariIOS=isIOS&&/safari/i.test(agent)&&!/crios|fxios|edgios/i.test(agent);
   button.style.cssText="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99999;display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 12px;max-width:calc(100vw - 24px);border:1px solid #d4af6a;border-radius:999px;background:#171719;color:#f2efe8;font:700 12px system-ui,sans-serif;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.22);";
   function show(label){button.textContent=label||"＋ Install ShopMore";button.hidden=false}
-  // Let shoppers move the floating install control away from Account or other content.
-  var installPositionKey="shopmore-install-button-position-v1";
-  var dragState=null;
-  var skipInstallClick=false;
-  function clampInstallPosition(x,y){
-    var maxX=Math.max(0,window.innerWidth-button.offsetWidth);
-    var maxY=Math.max(0,window.innerHeight-button.offsetHeight);
-    return {x:Math.max(0,Math.min(maxX,x)),y:Math.max(0,Math.min(maxY,y))};
-  }
-  function placeInstallButton(x,y,save){
-    var point=clampInstallPosition(x,y);
-    button.style.left=point.x+"px";
-    button.style.top=point.y+"px";
-    button.style.right="auto";
-    button.style.bottom="auto";
-    if(save){
-      try{localStorage.setItem(installPositionKey,JSON.stringify(point))}catch(_){}
-    }
-  }
-  try{
-    var savedInstallPosition=JSON.parse(localStorage.getItem(installPositionKey)||"null");
-    if(savedInstallPosition&&Number.isFinite(savedInstallPosition.x)&&Number.isFinite(savedInstallPosition.y)){
-      placeInstallButton(savedInstallPosition.x,savedInstallPosition.y,false);
-    }
-  }catch(_){}
-  button.style.cursor="grab";
-  button.style.touchAction="none";
-  button.style.userSelect="none";
-  button.style.webkitUserSelect="none";
-  button.draggable=false;
-  function moveInstallButton(event){
-    if(!dragState||event.pointerId!==dragState.pointerId)return;
-    var dx=event.clientX-dragState.startX,dy=event.clientY-dragState.startY;
-    if(!dragState.moved&&Math.hypot(dx,dy)<5)return;
-    dragState.moved=true;
-    if(event.cancelable)event.preventDefault();
-    button.style.cursor="grabbing";
-    placeInstallButton(dragState.left+dx,dragState.top+dy,false);
-  }
-  function finishInstallDrag(event){
-    if(!dragState||event.pointerId!==dragState.pointerId)return;
-    var wasMoved=dragState.moved;
-    if(wasMoved){
-      var rect=button.getBoundingClientRect();
-      placeInstallButton(rect.left,rect.top,true);
-      if(event.type==="pointerup")skipInstallClick=true;
-    }
-    dragState=null;
-    button.style.cursor="grab";
-  }
-  button.addEventListener("pointerdown",function(event){
-    if(!event.isPrimary)return;
-    if(event.pointerType==="mouse"&&event.button!==0)return;
-    var rect=button.getBoundingClientRect();
-    dragState={pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,left:rect.left,top:rect.top,moved:false};
-    try{button.setPointerCapture(event.pointerId)}catch(_){}
-  });
-  window.addEventListener("pointermove",moveInstallButton,{passive:false});
-  window.addEventListener("pointerup",finishInstallDrag);
-  window.addEventListener("pointercancel",finishInstallDrag);
-  button.addEventListener("lostpointercapture",function(event){
-    if(dragState&&event.pointerId===dragState.pointerId)finishInstallDrag(event);
-  });
-  window.addEventListener("resize",function(){
-    if(button.hidden)return;
-    var rect=button.getBoundingClientRect();
-    if(button.style.left&&button.style.top)placeInstallButton(rect.left,rect.top,true);
-  });
-  window.addEventListener("beforeinstallprompt",function(event){
+  // Keep the install prompt clickable without capturing touch gestures or disabling page scrolling. button.style.cursor="pointer"; button.style.touchAction="manipulation"; button.style.userSelect="none"; button.style.webkitUserSelect="none"; button.draggable=false; window.addEventListener("beforeinstallprompt",function(event){
     event.preventDefault();
     installPrompt=event;
     show("＋ Install ShopMore");
