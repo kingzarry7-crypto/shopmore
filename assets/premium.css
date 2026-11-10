@@ -1313,6 +1313,7 @@ body{touch-action:pan-y pinch-zoom!important}
     position:relative!important;
   }
   #app #view{
-    padding-top:calc(154px + env(safe-area-inset-top,0px))!important;
+    /* Reserve the measured height of the complete header, including safe-area padding. */
+    padding-top:var(--shopmore-header-height,154px)!important;
   }
 }
