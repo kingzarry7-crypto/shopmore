@@ -1040,7 +1040,13 @@ body.lux-menu-open{overflow:hidden}
   var isSafariIOS=isIOS&&/safari/i.test(agent)&&!/crios|fxios|edgios/i.test(agent);
   button.style.cssText="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99999;display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 12px;max-width:calc(100vw - 24px);border:1px solid #d4af6a;border-radius:999px;background:#171719;color:#f2efe8;font:700 12px system-ui,sans-serif;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.22);";
   function show(label){button.textContent=label||"＋ Install ShopMore";button.hidden=false}
-  // Keep the install prompt clickable without capturing touch gestures or disabling page scrolling. button.style.cursor="pointer"; button.style.touchAction="manipulation"; button.style.userSelect="none"; button.style.webkitUserSelect="none"; button.draggable=false; window.addEventListener("beforeinstallprompt",function(event){
+  // Keep the install prompt clickable without capturing touch gestures or disabling page scrolling.
+  button.style.cursor="pointer";
+  button.style.touchAction="manipulation";
+  button.style.userSelect="none";
+  button.style.webkitUserSelect="none";
+  button.draggable=false;
+  window.addEventListener("beforeinstallprompt",function(event){
     event.preventDefault();
     installPrompt=event;
     show("＋ Install ShopMore");
@@ -1049,7 +1055,6 @@ body.lux-menu-open{overflow:hidden}
   if(isIOS)show("＋ Add to Home");
   else if(isAndroid)show("＋ Install ShopMore");
   button.addEventListener("click",async function(){
-    if(skipInstallClick){skipInstallClick=false;return}
     if(installPrompt){
       var promptEvent=installPrompt;
       button.disabled=true;
