@@ -154,8 +154,8 @@ test('mobile checkout ends at the footer without a reserved bottom-nav gap', () 
   const source = html();
   const css = styles();
   assert.match(source, /classList\.toggle\("shopmore-checkout-route",route\.route==="checkout"\)/);
-  assert.match(css, /body\.shopmore-checkout-route\{padding-bottom:0!important\}/);
-  assert.match(css, /body\.shopmore-checkout-route \.lux-mobile-nav\{display:none!important\}/);
+  assert.match(source, /body\.shopmore-checkout-route #app\{padding-bottom:0!important\}/);
+  assert.match(source, /body\.shopmore-checkout-route \.lux-mobile-nav\{display:none!important\}/);
 });
 
 test('placing an incomplete checkout order does not trigger browser auto-scroll', () => {
@@ -261,6 +261,7 @@ test('ShopMore AI avatar stays clear of the mobile account navigation', () => {
   assert.match(source, /requestAnimationFrame\(function\(\)\{requestAnimationFrame\(function\(\)/);
   assert.match(source, /document\.documentElement\.style\.scrollBehavior="auto"/);
   assert.match(chat, /sm-chat-launch-avatar/);
-  assert.match(css, /@media\(max-width:767px\)[\s\S]*?#shopmore-support-root\{[^}]*bottom:calc\(108px \+ env\(safe-area-inset-bottom\)\)!important;[^}]*z-index:95!important/);
+  assert.match(css, /#shopmore-support-root\{[^}]*bottom:calc\(var\(--nav-h,54px\) \+ env\(safe-area-inset-bottom,0px\) \+ 12px\);z-index:9998/);
+  assert.match(css, /@media\(max-width:767px\)[\s\S]*?#shopmore-support-root\{[^}]*z-index:1000000!important/);
   assert.match(css, /#shopmore-support-launch\{width:48px!important;height:48px!important\}/);
 });
