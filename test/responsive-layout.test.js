@@ -25,7 +25,7 @@ test('responsive layout defines mobile, tablet, and desktop behavior with overfl
   assert.match(css, /@media\(max-width:767px\)/);
   assert.match(css, /@media\(min-width:768px\) and \(max-width:1023px\)/);
   assert.match(css, /@media\(max-width:380px\)/);
-  assert.match(css, /html,body,#app\{width:100%;max-width:100%;min-width:0;overflow-x:clip\}/);
+  assert.match(storefront, /html,body\{margin:0;padding:0;width:100%;max-width:100%;overflow-x:hidden/);
   assert.match(css, /box-sizing:border-box/);
 });
 
@@ -37,12 +37,13 @@ test('all storefront routes preserve the current scroll position on navigation',
 
 test('mobile footer is anchored above the bottom navigation on short pages', () => {
   assert.doesNotMatch(storefront, /padding: 0 0 calc\(68px \+ env\(safe-area-inset-bottom\)\) !important/);
-  assert.match(storefront, /id="shopmore-footer-nav-visibility"/);
-  assert.match(storefront, /#app\{display:block!important;min-height:0!important;height:auto!important/);
-  assert.match(storefront, /#app>#view\{display:block!important;flex:none!important;min-height:0!important/);
-  assert.match(storefront, /#app>\.lux-footer\{display:block!important;flex:none!important;margin:0!important;margin-top:0!important/);
-  assert.doesNotMatch(storefront, /#app>#view\{[^}]*min-height:45vh!important/);
-  assert.doesNotMatch(storefront, /#app>\.lux-footer\{[^}]*margin-top:auto!important/);
+  assert.match(storefront, /id="shopmore-unified-responsive-layout-v2"/);
+  assert.match(css, /--nav-h:54px/);
+  assert.match(storefront, /padding-bottom:calc\(var\(--nav-h\) \+ env\(safe-area-inset-bottom,0px\) \+ 8px\)/);
+  assert.match(storefront, /\.lux-mobile-nav\{[^}]*height:var\(--nav-h\);min-height:calc\(var\(--nav-h\) \+ env\(safe-area-inset-bottom,0px\)\)/);
+  assert.match(storefront, /#app>\.lux-footer,#app>footer\{flex-shrink:0;margin:0;margin-top:auto\}/);
+  assert.doesNotMatch(storefront, /display:block!important;min-height:0!important;height:auto!important/);
+  assert.doesNotMatch(storefront, /shopmore-temporary-footer-(debug|diagnostic)/);
   assert.doesNotMatch(storefront, /<\\\\n/);
 });
 
