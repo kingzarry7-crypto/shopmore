@@ -1,0 +1,54 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const storefront = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+const supportCss = fs.readFileSync(path.join(__dirname, '../support-chat.css'), 'utf8');
+
+test('homepage shell places the hero immediately after the shared header and menu layers', () => {
+  assert.match(storefront, /<header class="lux-header"[\s\S]*?<\/header><div id="shopmore-dynamic-header-clearance" aria-hidden="true"><\/div><div class="lux-menu-backdrop"[^>]*><\/div><aside class="lux-menu-drawer"[\s\S]*?<\/aside><main id="view">/);
+  assert.match(storefront, /function home\(\)\{return '<section class="hero hero-banner">/);
+});
+
+test('final homepage layout rule removes every top offset from the first hero section', () => {
+  const start = storefront.indexOf('<style id="shopmore-homepage-header-hero-layout">');
+  const end = storefront.indexOf('</style>', start);
+  assert.ok(start >= 0 && end > start, 'final homepage layout stylesheet exists');
+  const css = storefront.slice(start, end);
+  assert.match(css, /#app>#view\{[\s\S]*?margin:0!important;[\s\S]*?padding:0!important/);
+  assert.match(css, /#app>#view>\.hero\.hero-banner:first-child\{[\s\S]*?margin:0!important;[\s\S]*?padding:0!important/);
+  assert.match(css, /#app>#view>\.hero\.hero-banner:first-child>\.hero-slider\{\s*margin-block-start:0!important/);
+});
+
+test('menu backdrop and drawer cannot create an empty block between header and homepage', () => {
+  const start = storefront.indexOf('<style id="shopmore-homepage-header-hero-layout">');
+  const end = storefront.indexOf('</style>', start);
+  const css = storefront.slice(start, end);
+  assert.match(css, /#app>\.lux-menu-backdrop\[hidden\]\{display:none!important\}/);
+  assert.match(css, /#app>\.lux-menu-drawer\{[\s\S]*?position:fixed!important/);
+  assert.match(storefront, /id="shopmore-dynamic-header-clearance"/);
+  assert.match(storefront, /new ResizeObserver\(schedule\)/);
+  assert.match(storefront, /getBoundingClientRect\(\)\.height/);
+  assert.match(storefront, /view\.style\.setProperty\('--shopmore-header-height'/);
+});
+
+test('desktop header stays in flow and mobile header uses measured clearance', () => {
+  const start = storefront.indexOf('<style id="shopmore-homepage-header-hero-layout">');
+  const end = storefront.indexOf('</style>', start);
+  const css = storefront.slice(start, end);
+  assert.match(css, /#app>\.lux-header\{[\s\S]*?position:static!important/);
+  const desktopHeaderRule = css.match(/#app>\.lux-header\{[^}]*\}/)?.[0] || '';
+  assert.match(desktopHeaderRule, /position:\s*static!important/);
+  const mobileHeaderRule = css.match(/@media\(max-width:767px\)\{[\s\S]*?#app>\.lux-header\{[^}]*\}/)?.[0] || '';
+  assert.match(mobileHeaderRule, /position:fixed!important/);
+  assert.doesNotMatch(desktopHeaderRule, /position:\s*(?:fixed|sticky)/);
+  assert.doesNotMatch(css, /height:\s*140px|padding-top:\s*140px|margin-top:\s*140px/);
+});
+
+test('homepage and support launcher retain mobile width, safe-area, and bottom-nav guards', () => {
+  assert.match(storefront, /html,body\{margin:0;padding:0;width:100%;max-width:100%;overflow-x:hidden/);
+  assert.match(storefront, /#app\{overflow-x:clip\}/);
+  assert.match(storefront, /img\{max-width:100%;height:auto\}/);
+  assert.match(supportCss, /bottom:calc\(var\(--nav-h,54px\) \+ env\(safe-area-inset-bottom,0px\) \+ 44px\)!important/);
+});
