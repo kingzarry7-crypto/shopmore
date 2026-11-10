@@ -3361,7 +3361,7 @@ setTimeout(function(){
   while(n){ out.push('AFTER: '+n.tagName+'#'+n.id+'.'+n.className+' h:'+Math.round(n.getBoundingClientRect().height)); n=n.nextElementSibling; }
   var d=document.createElement('pre');
   d.style.cssText='position:fixed;top:60px;left:0;right:0;z-index:99999;background:#fff;color:red;font-size:10px;max-height:50vh;overflow:auto;white-space:pre-wrap';
-  d.textContent=out.join('\\n');
+  d.textContent=out.join('\n');
   document.body.appendChild(d);
 },1000);
 </script>
