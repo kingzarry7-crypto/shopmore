@@ -146,3 +146,13 @@ test('wishlist heart taps update their controls in place without re-rendering th
   assert.match(handler, /button\.classList\.toggle\("active",adding\)/);
   assert.match(handler, /button\.setAttribute\("aria-pressed"/);
 });
+
+
+test('temporary homepage gap diagnostic overlay is removed from the public storefront', () => {
+  assert.doesNotMatch(storefront, /var q=new URLSearchParams\(location\.search\)[\s\S]*?d\.id='dbg'/);
+  assert.doesNotMatch(storefront, /id='dbg'/);
+});
+test('document scrolling stays native across touch, wheel, and trackpad devices', () => {
+  assert.match(css, /html,body\{\s*scroll-behavior:auto!important;\s*overscroll-behavior-y:auto!important;\s*\}/);
+  assert.match(css, /#app\{touch-action:pan-y pinch-zoom\}/);
+});
