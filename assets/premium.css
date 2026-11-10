@@ -1260,3 +1260,23 @@ html,body{
 
 /* Preserve native document scrolling; do not create a nested app scroller. */
 html,body{overscroll-behavior-y:auto!important}
+
+
+/* Final cross-device native scrolling baseline.
+   The document is the only vertical scroller; app shells must grow with content. */
+html,body{
+  height:auto!important;
+  min-height:100%!important;
+  overflow-y:auto!important;
+  scroll-behavior:auto!important;
+  overscroll-behavior-y:auto!important;
+  -webkit-overflow-scrolling:touch;
+}
+body{touch-action:pan-y pinch-zoom!important}
+#app,#app>#view,#view{
+  height:auto!important;
+  max-height:none!important;
+  overflow-y:visible!important;
+  overscroll-behavior-y:auto!important;
+  touch-action:pan-y pinch-zoom!important;
+}
