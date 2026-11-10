@@ -136,3 +136,8 @@
 
 
 @media(max-width:767px){#shopmore-support-launch{width:48px!important;height:48px!important}}
+
+/* Green online presence badge on the homepage assistant avatar and chat avatar. */
+.sm-chat-online-indicator{position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:#22c55e;border:2px solid #fff;box-shadow:0 0 0 2px rgba(34,197,94,.16);z-index:3}
+#shopmore-support-launch .sm-chat-online-indicator{width:13px;height:13px;right:1px;bottom:1px}
+.sm-chat-avatar .sm-chat-online-indicator{right:-1px;bottom:-1px}
