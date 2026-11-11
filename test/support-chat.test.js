@@ -62,7 +62,7 @@ test('support assistant launcher is draggable, greets briefly, and has a transpa
  const widget=fs.readFileSync(path.join(root,'support-chat.js'),'utf8');
  const css=fs.readFileSync(path.join(root,'support-chat.css'),'utf8');
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
- assert.match(widget,/pointerdown/);
+ assert.match(widget,/const panel=root\\.querySelector\\('#shopmore-support-panel'\\),launch=root\\.querySelector\\('#shopmore-support-launch'/);\n assert.ok(widget.indexOf('const panel=root.querySelector')<widget.indexOf(\"launch.addEventListener('pointerdown'\"),'launcher must be initialized before drag handlers');\n assert.match(widget,/pointerdown/);
  assert.match(widget,/pointermove/);
  assert.match(widget,/pointerup/);
  assert.match(widget,/Hi! I'm ShopMore\. How can I help you\?/);
