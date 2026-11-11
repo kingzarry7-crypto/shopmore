@@ -56,3 +56,20 @@ test('ShopMore assistant avatar is shipped, cache-busted, and has a visible fall
  assert.match(css,/display:flex/);
  assert.match(html,/support-chat\.js\?v=/);
 });
+
+
+test('support assistant launcher is draggable, greets briefly, and has a transparent avatar',()=>{
+ const widget=fs.readFileSync(path.join(root,'support-chat.js'),'utf8');
+ const css=fs.readFileSync(path.join(root,'support-chat.css'),'utf8');
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ assert.match(widget,/pointerdown/);
+ assert.match(widget,/pointermove/);
+ assert.match(widget,/pointerup/);
+ assert.match(widget,/Hi! I'm ShopMore\. How can I help you\?/);
+ assert.match(widget,/setTimeout\(\(\)=>\{greeting\.classList\.add\('is-hidden'\)/);
+ assert.match(css,/#shopmore-support-launch\.sm-chat-avatar-loaded\{background:transparent!important;border:0!important;box-shadow:none!important\}/);
+ assert.match(css,/\.sm-chat-avatar\{background:transparent!important;border:0!important/);
+ assert.match(css,/\.sm-chat-greeting/);
+ assert.match(html,/support-chat\.js\?v=20261111-agent-drag1/);
+ assert.match(html,/support-chat\.css\?v=20261111-agent-drag1/);
+});
