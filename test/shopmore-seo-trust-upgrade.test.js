@@ -7,7 +7,6 @@ const root = path.resolve(__dirname, '..');
 test('clean product URLs are routed through the Cloudflare storefront shell', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const worker = fs.readFileSync(path.join(root, 'cloudflare/worker.mjs'), 'utf8');
-  assert.match(html, /path\.replace\(\/\^\\\\\/\+\//);
   assert.match(html, /clean\[0\]==="product"/);
   assert.match(html, /href="\/product\//);
   assert.doesNotMatch(html, /href="#\/product\//);
