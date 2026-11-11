@@ -216,7 +216,10 @@ export default {
       const headers = new Headers(response.headers);
       headers.set('Cache-Control', isReleaseCritical ? 'no-store, no-cache, must-revalidate, max-age=0' : (url.pathname.startsWith('/assets/') ? 'public, max-age=0, must-revalidate' : 'no-store'));
       headers.set('X-Content-Type-Options', 'nosniff');
-      return injectProductDetailStyles(new Response(response.body, { status: 200, headers }));
+      const styledResponse = await injectProductDetailStyles(new Response(response.body, { status: 200, headers }));
+      // Keep product metadata consistent when the Worker serves the repository fallback.
+      // Search engines receive Product JSON-LD in the initial HTML response, not after SPA hydration.
+      return injectProductDetailMetadata(styledResponse, request, env);
     } catch {
       return new Response('Storefront temporarily unavailable', { status: 502 });
     }
