@@ -182,3 +182,33 @@
 .sm-chat-greeting{position:absolute;right:70px;bottom:8px;max-width:min(250px,calc(100vw - 100px));padding:9px 13px;border-radius:14px 14px 4px 14px;background:#fff;color:#17202b;border:1px solid #e7e9ee;box-shadow:0 8px 24px rgba(16,24,40,.16);font-size:12px;font-weight:650;line-height:1.35;white-space:normal;opacity:1;transform:translateY(0);transition:opacity .2s ease,transform .2s ease;pointer-events:none;z-index:2}
 .sm-chat-greeting.is-hidden{opacity:0;transform:translateY(5px)}
 @media(max-width:767px){.sm-chat-greeting{right:58px;bottom:5px;font-size:11px}}
+
+
+/* Restore the real human assistant image in the floating homepage launcher. */
+#shopmore-support-launch{
+  padding:0!important;overflow:visible!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  position:relative!important;isolation:isolate!important;
+}
+#shopmore-support-launch .sm-chat-launch-avatar{
+  display:block!important;width:100%!important;height:100%!important;
+  object-fit:contain!important;border-radius:50%!important;
+  background:transparent!important;position:relative!important;z-index:1!important;
+}
+#shopmore-support-launch .sm-chat-launch-fallback{display:none!important}
+#shopmore-support-launch.sm-chat-avatar-missing .sm-chat-launch-fallback{display:flex!important}
+#shopmore-support-launch.sm-chat-avatar-missing .sm-chat-launch-avatar{display:none!important}
+#shopmore-support-launch .sm-chat-online-indicator{z-index:3!important}
+.sm-chat-greeting{
+  right:72px!important;bottom:7px!important;
+  width:max-content!important;max-width:min(225px,calc(100vw - 112px))!important;
+  min-width:0!important;padding:10px 13px!important;
+  font-size:13px!important;line-height:1.45!important;
+  white-space:normal!important;overflow-wrap:normal!important;
+  word-break:normal!important;text-align:left!important;
+}
+@media(max-width:767px){
+ .sm-chat-greeting{right:62px!important;bottom:5px!important;
+  max-width:min(215px,calc(100vw - 100px))!important;
+  font-size:12px!important;line-height:1.45!important}
+}
