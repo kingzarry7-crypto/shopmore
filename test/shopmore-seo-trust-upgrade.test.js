@@ -30,7 +30,7 @@ test('product pages publish canonical metadata and Product structured data', () 
   assert.match(html, /function syncShopMoreSEO\(\)/);
   assert.match(html, /rel="canonical"/);
   assert.match(html, /"@type":"Product"/);
-  assert.match(html, /"priceCurrency":"NGN"/);
+  assert.match(html, /priceCurrency:"NGN"/);
   assert.match(worker, /async function injectProductDetailMetadata\(response, request, env\)/);
   assert.match(worker, /priceCurrency: 'NGN'/);
   assert.match(worker, /shopmore-product-jsonld/);
