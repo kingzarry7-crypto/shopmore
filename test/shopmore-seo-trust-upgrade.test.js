@@ -11,7 +11,12 @@ test('clean product URLs are routed through the Cloudflare storefront shell', ()
   assert.match(html, /href="\/product\//);
   assert.doesNotMatch(html, /href="#\/product\//);
   assert.match(worker, /const isAppRoute = !url\.pathname\.startsWith\('\/assets\/'\)/);
-  assert.match(worker, /new URL\('\/index\.html', url\.origin\)/);
+  // SPA routes must use the canonical root asset: Workers Static Assets
+  // redirects /index.html to / under default HTML handling, which can loop
+  // when the Worker rewrites / back to /index.html on every request.
+  assert.match(worker, /const assetRequest = isAppRoute \? new Request\(new URL\('\/', url\.origin\), request\) : request;/);
+  assert.match(worker, /env\.ASSETS\.fetch\(assetRequest\)/);
+  assert.doesNotMatch(worker, /new URL\('\/index\.html', url\.origin\)/);
 });
 
 test('ShopMore publishes a dynamic product sitemap and crawler rules', () => {

@@ -181,7 +181,10 @@ export default {
     if (env.ASSETS) {
       // Route clean storefront URLs through the SPA shell while leaving real assets untouched.
       const isAppRoute = !url.pathname.startsWith('/assets/') && !url.pathname.startsWith('/api/') && !/\.[a-z0-9]{2,8}$/i.test(url.pathname);
-      const assetRequest = isAppRoute ? new Request(new URL('/index.html', url.origin), request) : request;
+      // Request the canonical root URL for SPA routes. Cloudflare Static Assets
+      // redirects /index.html to / under its default html_handling mode; fetching
+      // /index.html here would send / -> /index.html -> / forever.
+      const assetRequest = isAppRoute ? new Request(new URL('/', url.origin), request) : request;
       // Apply the stylesheet injection directly to the original asset response.
       // Product routes use the SPA shell; direct file requests retain their original asset path.
       const styledResponse = isAppRoute
