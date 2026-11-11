@@ -69,6 +69,13 @@ jobs:
             npm run check
             npm test
       - run:
+          name: Verify Cloudflare deployment credentials
+          command: |
+            set -eu
+            : "${CLOUDFLARE_API_TOKEN:?Missing CircleCI environment variable CLOUDFLARE_API_TOKEN}"
+            : "${CLOUDFLARE_ACCOUNT_ID:?Missing CircleCI environment variable CLOUDFLARE_ACCOUNT_ID}"
+            npx wrangler@4.160.1 whoami --account "$CLOUDFLARE_ACCOUNT_ID" --config wrangler.jsonc
+      - run:
           name: Deploy ShopMore to Cloudflare Workers
           command: npm run deploy:cloudflare
 
