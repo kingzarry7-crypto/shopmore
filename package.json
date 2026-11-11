@@ -9,7 +9,7 @@
     "check": "node --check server.js && node --check cloudflare/worker.mjs && node --check scripts/build-cloudflare.js",
     "test": "node --test",
     "build:cloudflare": "node scripts/build-cloudflare.js",
-    "deploy:cloudflare": "npm run build:cloudflare && npx wrangler@4.148.0 deploy"
+    "deploy:cloudflare": "npm run build:cloudflare && npx wrangler@4.160.1 deploy --config wrangler.jsonc"
   },
   "dependencies": {
     "web-push": "^3.6.7",
