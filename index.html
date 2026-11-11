@@ -1411,8 +1411,8 @@ body.lux-menu-open{overflow:hidden}
 .sm-promo-overlay.is-open .sm-promo-dialog{animation:smPromoLanding .72s cubic-bezier(.18,.89,.32,1.18) both}
 @keyframes smPromoLanding{0%{opacity:0;transform:translateY(34px) scale(.94)}62%{opacity:1;transform:translateY(-7px) scale(1.015)}82%{transform:translateY(2px) scale(.997)}100%{opacity:1;transform:translateY(0) scale(1)}}
 .sm-promo-close{position:absolute;right:12px;top:12px;z-index:3;width:38px;height:38px;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:rgba(10,10,12,.82);color:#fff;font-size:23px;line-height:1;display:grid;place-items:center}
-.sm-promo-image-wrap{width:100%;height:clamp(180px,34vw,300px);background:#242329;overflow:hidden}
-.sm-promo-image{display:block;width:100%;height:100%;object-fit:cover}
+.sm-promo-image-wrap{display:flex;align-items:center;justify-content:center;width:100%;max-height:42dvh;background:#242329;overflow:hidden}
+.sm-promo-image{display:block;width:100%;height:auto;max-height:42dvh;object-fit:contain;object-position:center}
 .sm-promo-copy{padding:25px 30px 28px;text-align:center}
 .sm-promo-eyebrow{margin:0 0 9px;color:#d4af6a;font-size:10px;font-weight:900;letter-spacing:.17em;text-transform:uppercase}
 .sm-promo-title{margin:0 auto 10px;max-width:560px;color:#f5e5c2;font-size:clamp(23px,4vw,34px);line-height:1.12;letter-spacing:-.035em}
@@ -1420,7 +1420,7 @@ body.lux-menu-open{overflow:hidden}
 .sm-promo-cta{display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin-top:20px;padding:0 25px;border-radius:999px;background:#d4af6a;color:#171411;font-size:12px;font-weight:900;text-decoration:none;transition:transform .2s ease,filter .2s ease}
 .sm-promo-cta:hover{transform:translateY(-2px);filter:brightness(1.06)}
 .sm-promo-dismiss{display:block;margin:13px auto 0;padding:6px 10px;background:transparent;color:#aaa39a;font-size:11px}
-@media(max-width:560px){.sm-promo-overlay{padding:13px}.sm-promo-dialog{border-radius:17px;max-height:88dvh}.sm-promo-image-wrap{height:190px}.sm-promo-copy{padding:19px 17px 20px}.sm-promo-title{font-size:23px}.sm-promo-description{font-size:12px;line-height:1.55}.sm-promo-cta{min-height:42px;margin-top:15px}}
+@media(max-width:560px){.sm-promo-overlay{padding:13px}.sm-promo-dialog{border-radius:17px;max-height:88dvh}.sm-promo-image-wrap{max-height:42dvh}.sm-promo-image{max-height:42dvh}.sm-promo-copy{padding:19px 17px 20px}.sm-promo-title{font-size:23px}.sm-promo-description{font-size:12px;line-height:1.55}.sm-promo-cta{min-height:42px;margin-top:15px}}
 @media(prefers-reduced-motion:reduce){.sm-promo-overlay,.sm-promo-dialog,.sm-promo-cta{transition:none;animation:none!important}.sm-promo-overlay.is-open .sm-promo-dialog{opacity:1;transform:none}}
 
 
@@ -1458,8 +1458,6 @@ img,video,iframe,svg{max-width:100%}
 }
 
 
-
-/* iPhone layout is handled by the iOS-only viewport rules above. Android is unchanged. */
 
 </style>
 <style id="shopmore-account-mobile-fix">
