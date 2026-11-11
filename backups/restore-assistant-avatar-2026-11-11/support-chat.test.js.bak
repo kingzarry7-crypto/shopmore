@@ -1,0 +1,75 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.resolve(__dirname,'..');
+
+test('support database is private and only the trusted server role has table access',()=>{
+ const sql=fs.readFileSync(path.join(root,'supabase/migrations/202611090001_shopmore_ai_customer_support.sql'),'utf8');
+ for(const table of ['support_conversations','support_messages','support_faqs','support_settings'])assert.match(sql,new RegExp('alter table public\\.'+table+' enable row level security'));
+ assert.match(sql,/revoke all on public\.support_conversations, public\.support_messages, public\.support_faqs, public\.support_settings from anon, authenticated/i);
+ assert.match(sql,/grant all on public\.support_conversations, public\.support_messages, public\.support_faqs, public\.support_settings to service_role/i);
+ assert.match(sql,/values\('support-attachments','support-attachments',false/i);
+});
+
+test('customer support APIs enforce conversation ownership and admin allowlisting',()=>{
+ const chat=fs.readFileSync(path.join(root,'api/support/chat.js'),'utf8');
+ const admin=fs.readFileSync(path.join(root,'api/admin/support.js'),'utf8');
+ const upload=fs.readFileSync(path.join(root,'api/support/attachment.js'),'utf8');
+ assert.match(chat,/currentUser\(req\)/);
+ assert.match(chat,/guest_access_hash=eq\./);
+ assert.match(chat,/user_id=eq\./);
+ assert.match(chat,/VERIFIED_ORDER_CONTEXT|verifiedOrder/);
+ assert.match(chat,/Never invent an order status/i);
+ assert.match(admin,/requireAdmin\(req,res\)/);
+ assert.match(upload,/guest_access_hash=eq\./);
+ assert.match(upload,/3\*1024\*1024/);
+});
+
+test('storefront support widget and Cloudflare build assets are wired together',()=>{
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ const build=fs.readFileSync(path.join(root,'scripts/build-cloudflare.js'),'utf8');
+ const config=fs.readFileSync(path.join(root,'.circleci/config.yml'),'utf8');
+ assert.match(html,/support-chat\.css/);
+ assert.match(html,/support-chat\.js/);
+ assert.match(build,/support-chat\.js/);
+ assert.match(build,/support-chat\.css/);
+ assert.match(config,/node --check support-chat\.js/);
+});
+
+
+test('ShopMore assistant avatar is shipped, cache-busted, and has a visible fallback',()=>{
+ const fs=require('node:fs');
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ const widget=fs.readFileSync(path.join(root,'support-chat.js'),'utf8');
+ const css=fs.readFileSync(path.join(root,'support-chat.css'),'utf8');
+ const build=fs.readFileSync(path.join(root,'scripts/build-cloudflare.js'),'utf8');
+ assert.ok(fs.existsSync(path.join(root,'shopmore-assistant-avatar.svg')),'assistant avatar image must exist');
+ assert.match(build,/shopmore-assistant-avatar\.jpg/);
+ assert.match(widget,/shopmore-assistant-avatar\.svg\?v=20261109-human1/);
+ assert.match(widget,/sm-chat-avatar-missing/);
+ assert.match(widget,/addEventListener\('load'/);
+ assert.match(widget,/sm-chat-avatar-loaded/);
+ assert.match(css,/z-index:1000000!important/);
+ assert.match(css,/sm-chat-avatar-fallback/);
+ assert.match(css,/sm-chat-avatar-loaded img/);
+ assert.match(css,/display:flex/);
+ assert.match(html,/support-chat\.js\?v=/);
+});
+
+
+test('support assistant launcher is draggable, greets briefly, and has a transparent avatar',()=>{
+ const widget=fs.readFileSync(path.join(root,'support-chat.js'),'utf8');
+ const css=fs.readFileSync(path.join(root,'support-chat.css'),'utf8');
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ assert.match(widget,/pointerdown/);
+ assert.match(widget,/pointermove/);
+ assert.match(widget,/pointerup/);
+ assert.match(widget,/Hi! I'm ShopMore\. How can I help you\?/);
+ assert.match(widget,/setTimeout\(\(\)=>\{greeting\.classList\.add\('is-hidden'\)/);
+ assert.match(css,/#shopmore-support-launch\.sm-chat-avatar-loaded\{background:transparent!important;border:0!important;box-shadow:none!important\}/);
+ assert.match(css,/\.sm-chat-avatar\{background:transparent!important;border:0!important/);
+ assert.match(css,/\.sm-chat-greeting/);
+ assert.match(html,/support-chat\.js\?v=20261111-agent-drag1/);
+ assert.match(html,/support-chat\.css\?v=20261111-agent-drag1/);
+});
