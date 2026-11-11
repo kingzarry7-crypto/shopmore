@@ -167,3 +167,18 @@
  .sm-chat-messages{padding-block:8px!important;gap:7px!important}
  .sm-chat-composer{padding-block:6px!important;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))!important}
 }
+
+
+/* Draggable ShopMore assistant launcher, transparent avatar and brief greeting. */
+#shopmore-support-root{touch-action:pan-y}
+#shopmore-support-launch{touch-action:none;cursor:grab;background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important}
+#shopmore-support-launch:active{cursor:grabbing}
+#shopmore-support-launch .sm-chat-launch-avatar{display:block!important;object-fit:contain!important;border-radius:50%;background:transparent!important}
+#shopmore-support-launch.sm-chat-avatar-loaded{background:transparent!important;border:0!important;box-shadow:none!important}
+.sm-chat-avatar{background:transparent!important;border:0!important;box-shadow:none!important}
+.sm-chat-avatar img{object-fit:contain!important;background:transparent!important}
+.sm-chat-avatar-loaded .sm-chat-avatar-fallback,
+#shopmore-support-launch.sm-chat-avatar-loaded .sm-chat-launch-fallback{display:none!important}
+.sm-chat-greeting{position:absolute;right:70px;bottom:8px;max-width:min(250px,calc(100vw - 100px));padding:9px 13px;border-radius:14px 14px 4px 14px;background:#fff;color:#17202b;border:1px solid #e7e9ee;box-shadow:0 8px 24px rgba(16,24,40,.16);font-size:12px;font-weight:650;line-height:1.35;white-space:normal;opacity:1;transform:translateY(0);transition:opacity .2s ease,transform .2s ease;pointer-events:none;z-index:2}
+.sm-chat-greeting.is-hidden{opacity:0;transform:translateY(5px)}
+@media(max-width:767px){.sm-chat-greeting{right:58px;bottom:5px;font-size:11px}}

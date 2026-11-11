@@ -3,7 +3,38 @@
 if(document.getElementById('shopmore-support-root'))return;
 const root=document.createElement('div');root.id='shopmore-support-root';
 root.innerHTML=`<section id="shopmore-support-panel" role="dialog" aria-label="ShopMore customer support" aria-modal="false"><header class="sm-chat-head"><div class="sm-chat-avatar"><img src="/shopmore-assistant-avatar.svg?v=20261109-human1" alt="ShopMore assistant avatar"><span class="sm-chat-avatar-fallback" aria-hidden="true">SM</span><span class="sm-chat-online-indicator" role="img" aria-label="Online"></span></div><div class="sm-chat-brand"><strong>SHOPMORE ASSISTANT</strong><small><i class="sm-chat-dot"></i> AI assistant · Here to help</small></div><div class="sm-chat-head-actions"><button class="sm-chat-icon" type="button" id="sm-chat-new" title="New conversation" aria-label="New conversation">↻</button><button class="sm-chat-icon" type="button" id="sm-chat-close" title="Close chat" aria-label="Close chat">×</button></div></header><nav class="sm-chat-tools"><button type="button" id="sm-chat-clear">Clear conversation</button><button type="button" id="sm-chat-whatsapp">WhatsApp support</button><button type="button" id="sm-chat-email">Email support</button><button type="button" id="sm-chat-human">Speak to a Human</button></nav><div class="sm-chat-messages" id="sm-chat-messages" aria-live="polite"></div><div class="sm-chat-composer"><form id="sm-chat-form"><div class="sm-chat-compose-row"><textarea id="sm-chat-input" rows="1" placeholder="Type your message…" aria-label="Type your message"></textarea><button class="sm-chat-send" id="sm-chat-send" type="submit" aria-label="Send message">➤</button></div><label class="sm-chat-attachment">Attach screenshot or product photo <input id="sm-chat-file" type="file" accept="image/png,image/jpeg,image/webp"></label></form><div class="sm-chat-footnote">SHOPMORE support · Never share your card PIN or OTP</div></div></section><button id="shopmore-support-launch" type="button" aria-label="Open SHOPMORE customer support"><img class="sm-chat-launch-avatar" src="/shopmore-assistant-avatar.svg?v=20261109-human1" alt=""><span class="sm-chat-launch-fallback" aria-hidden="true">SM</span><span class="sm-chat-online-indicator" role="img" aria-label="Online"></span></button>`;
-document.body.appendChild(root);root.querySelectorAll('.sm-chat-avatar img,#shopmore-support-launch img').forEach(function(img){var holder=img.parentElement;function loaded(){if(holder){holder.classList.add('sm-chat-avatar-loaded');holder.classList.remove('sm-chat-avatar-missing')}}function missing(){if(holder){holder.classList.remove('sm-chat-avatar-loaded');holder.classList.add('sm-chat-avatar-missing')}}img.addEventListener('load',loaded);img.addEventListener('error',missing);if(img.complete){if(img.naturalWidth>0)loaded();else missing()}});
+document.body.appendChild(root);
+const greeting=document.createElement('div');greeting.className='sm-chat-greeting';greeting.setAttribute('role','status');greeting.textContent="Hi! I'm ShopMore. How can I help you?";root.appendChild(greeting);
+window.setTimeout(()=>{greeting.classList.add('is-hidden');window.setTimeout(()=>greeting.remove(),220)},1000);
+let dragState=null,dragMoved=false,suppressLaunchClick=false;
+launch.addEventListener('pointerdown',function(e){
+ if(e.button!==undefined&&e.button!==0)return;
+ dragMoved=false;
+ const rect=root.getBoundingClientRect();
+ dragState={id:e.pointerId,startX:e.clientX,startY:e.clientY,left:rect.left,top:rect.top};
+ try{launch.setPointerCapture(e.pointerId)}catch(_){}
+});
+launch.addEventListener('pointermove',function(e){
+ if(!dragState||dragState.id!==e.pointerId)return;
+ const dx=e.clientX-dragState.startX,dy=e.clientY-dragState.startY;
+ if(Math.abs(dx)+Math.abs(dy)>5)dragMoved=true;
+ if(!dragMoved)return;
+ const maxLeft=Math.max(0,window.innerWidth-root.offsetWidth);
+ const maxTop=Math.max(0,window.innerHeight-launch.offsetHeight);
+ const left=Math.min(maxLeft,Math.max(0,dragState.left+dx));
+ const top=Math.min(maxTop,Math.max(0,dragState.top+dy));
+ root.style.left=left+'px';root.style.top=top+'px';root.style.right='auto';root.style.bottom='auto';
+ panel.style.right='auto';panel.style.left='0';
+});
+function finishDrag(e){
+ if(!dragState||dragState.id!==e.pointerId)return;
+ if(dragMoved){suppressLaunchClick=true;window.setTimeout(()=>{suppressLaunchClick=false},0)}
+ dragState=null;
+}
+launch.addEventListener('pointerup',finishDrag);
+launch.addEventListener('pointercancel',finishDrag);
+launch.addEventListener('click',function(e){if(suppressLaunchClick){e.preventDefault();e.stopImmediatePropagation()}},true);
+root.querySelectorAll('.sm-chat-avatar img,#shopmore-support-launch img').forEach(function(img){var holder=img.parentElement;function loaded(){if(holder){holder.classList.add('sm-chat-avatar-loaded');holder.classList.remove('sm-chat-avatar-missing')}}function missing(){if(holder){holder.classList.remove('sm-chat-avatar-loaded');holder.classList.add('sm-chat-avatar-missing')}}img.addEventListener('load',loaded);img.addEventListener('error',missing);if(img.complete){if(img.naturalWidth>0)loaded();else missing()}});
 const panel=root.querySelector('#shopmore-support-panel'),launch=root.querySelector('#shopmore-support-launch'),feed=root.querySelector('#sm-chat-messages'),input=root.querySelector('#sm-chat-input'),sendButton=root.querySelector('#sm-chat-send'),form=root.querySelector('#sm-chat-form'),fileInput=root.querySelector('#sm-chat-file');
 const KEY='shopmore_support_v1';
 let state={id:'',guestToken:'',busy:false,settings:{},faqs:[],pendingOrder:false,orderNumber:'',phone:'',humanMode:false};
