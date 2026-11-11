@@ -75,6 +75,14 @@ test('support assistant launcher restores the human avatar, opens on tap, and sh
  assert.match(css,/#shopmore-support-launch \.sm-chat-launch-avatar\{display:block!important/);
  assert.match(css,/sm-chat-launch-fallback\{display:none!important/);
  assert.match(css,/sm-chat-greeting/);
- assert.match(html,/support-chat\.js\?v=20261111-agent-restore2/);
- assert.match(html,/support-chat\.css\?v=20261111-agent-restore2/);
+ assert.match(html,/support-chat\.js\?v=20261111-profile-toggle1/);
+ assert.match(html,/support-chat\.css\?v=20261111-profile-toggle1/);
+});
+
+test('assistant profile avatar toggles the dashboard closed and supports Escape',()=>{
+ const widget=fs.readFileSync(path.join(root,'support-chat.js'),'utf8');
+ assert.match(widget,/<button class="sm-chat-avatar" id="sm-chat-avatar-toggle"/);
+ assert.match(widget,/aria-label="Close assistant dashboard"/);
+ assert.match(widget,/sm-chat-avatar-toggle.*addEventListener\('click',closeAssistant\)/);
+ assert.match(widget,/document\.addEventListener\('keydown'.*e\.key==='Escape'.*closeAssistant\(\)/);
 });

@@ -212,3 +212,17 @@
   max-width:min(215px,calc(100vw - 100px))!important;
   font-size:12px!important;line-height:1.45!important}
 }
+
+
+/* Make the assistant's in-panel profile avatar a clear, accessible close toggle. */
+#sm-chat-avatar-toggle{
+  appearance:none;
+  -webkit-appearance:none;
+  padding:0;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+#sm-chat-avatar-toggle:focus-visible{
+  outline:2px solid #f97316;
+  outline-offset:3px;
+}
