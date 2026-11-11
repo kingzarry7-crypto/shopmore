@@ -3,7 +3,7 @@ version: 2.1
 jobs:
   validate:
     docker:
-      - image: cimg/node:22.11
+      - image: cimg/node:22.12.0
     working_directory: ~/project
     steps:
       - checkout
@@ -11,6 +11,11 @@ jobs:
           keys:
             - node-deps-v1-{{ checksum "package.json" }}
             - node-deps-v1-
+      - run:
+          name: Verify supported Node.js version
+          command: |
+            node --version
+            node -e "const [major,minor]=process.versions.node.split('.').map(Number); if (major < 22 || (major === 22 && minor < 12)) { console.error('Node.js 22.12.0 or newer is required for Wrangler.'); process.exit(1); }"
       - run:
           name: Install dependencies
           command: |
@@ -51,10 +56,15 @@ jobs:
 
   deploy-production:
     docker:
-      - image: cimg/node:22.11
+      - image: cimg/node:22.12.0
     working_directory: ~/project
     steps:
       - checkout
+      - run:
+          name: Verify supported Node.js version
+          command: |
+            node --version
+            node -e "const [major,minor]=process.versions.node.split('.').map(Number); if (major < 22 || (major === 22 && minor < 12)) { console.error('Node.js 22.12.0 or newer is required for Wrangler.'); process.exit(1); }"
       - run:
           name: Install dependencies
           command: |
