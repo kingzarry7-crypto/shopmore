@@ -26,6 +26,79 @@ async function injectProductDetailStyles(response) {
     .transform(response);
 }
 
+async function injectProductDetailMetadata(response, request, env) {
+  const url = new URL(request.url);
+  const match = url.pathname.match(/^\/product\/([^/]+)\/?$/);
+  const contentType = response.headers.get('content-type') || '';
+  if (!match || !contentType.includes('text/html')) return response;
+
+  let slug;
+  try { slug = decodeURIComponent(match[1]); } catch { return response; }
+  if (!slug || slug.length > 240) return response;
+
+  try {
+    const origin = getBackendOrigin(env.API_ORIGIN);
+    const feed = await fetch(new URL('/api/products', origin).toString(), {
+      headers: { Accept: 'application/json' },
+      cf: { cacheTtl: 60, cacheEverything: true }
+    });
+    if (!feed.ok) return response;
+    const payload = await feed.json();
+    const products = Array.isArray(payload.products) ? payload.products : [];
+    const product = products.find(item => item && String(item.slug || '') === slug);
+    if (!product) return response;
+
+    const cleanText = value => String(value == null ? '' : value)
+      .replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 500);
+    const title = cleanText(product.title) || 'Product';
+    const description = cleanText(product.description) ||
+      ('Shop ' + title + ' on ShopMore. View product details and price.');
+    const canonical = 'https://shopmore.best/product/' + encodeURIComponent(slug);
+    const images = (Array.isArray(product.images) ? product.images : [])
+      .concat(product.image_url ? [product.image_url] : [])
+      .filter(value => typeof value === 'string' && /^https:\/\//i.test(value))
+      .slice(0, 8);
+    const price = Number(product.price);
+    if (!Number.isFinite(price) || price < 0) return response;
+    const structuredData = {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: title,
+      description,
+      image: images,
+      sku: String(product.id || slug),
+      url: canonical,
+      offers: {
+        '@type': 'Offer',
+        url: canonical,
+        priceCurrency: 'NGN',
+        price: String(price),
+        availability: Number(product.stock) > 0
+          ? 'https://schema.org/InStock'
+          : 'https://schema.org/OutOfStock'
+      }
+    };
+    const jsonLd = JSON.stringify(structuredData)
+      .replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
+
+    return new HTMLRewriter()
+      .on('head', {
+        element(element) {
+          element.append('<title>' + title.replace(/[&<>"]/g, '') + ' | ShopMore</title>', { html: true });
+          element.append('<meta name="description" content="' +
+            description.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;') + '">', { html: true });
+          element.append('<link rel="canonical" href="' + canonical + '">', { html: true });
+          element.append('<script id="shopmore-worker-product-jsonld" type="application/ld+json">' +
+            jsonLd + '</script>', { html: true });
+        }
+      })
+      .transform(response);
+  } catch {
+    // Keep the storefront available if the product feed is temporarily unavailable.
+    return response;
+  }
+}
+
 export default {
   async scheduled(_controller, env, context) {
     const task = async () => {
@@ -105,7 +178,8 @@ export default {
       const isAppRoute = !url.pathname.startsWith('/assets/') && !url.pathname.startsWith('/api/') && !/\.[a-z0-9]{2,8}$/i.test(url.pathname);
       const assetRequest = isAppRoute ? new Request(new URL('/index.html', url.origin), request) : request;
       // Apply the stylesheet injection directly to the original asset response.
-      const transformedResponse = await injectProductDetailStyles(await env.ASSETS.fetch(assetRequest));
+      const styledResponse = await injectProductDetailStyles(await env.ASSETS.fetch(assetRequest));
+      const transformedResponse = await injectProductDetailMetadata(styledResponse, request, env);
       const headers = new Headers(transformedResponse.headers);
       if (isReleaseCritical) headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
       else if (url.pathname.startsWith('/assets/')) headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
