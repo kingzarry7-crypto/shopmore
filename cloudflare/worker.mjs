@@ -102,7 +102,7 @@ export default {
     // Keep this direct call explicit so the product stylesheet is injected into every HTML response.
     if (env.ASSETS) {
       // Route clean storefront URLs through the SPA shell while leaving real assets untouched.
-      const isAppRoute = !url.pathname.startsWith('/assets/') && !url.pathname.startsWith('/api/') && !/\\.[a-z0-9]{2,8}$/i.test(url.pathname);
+      const isAppRoute = !url.pathname.startsWith('/assets/') && !url.pathname.startsWith('/api/') && !/\.[a-z0-9]{2,8}$/i.test(url.pathname);
       const assetRequest = isAppRoute ? new Request(new URL('/index.html', url.origin), request) : request;
       // Apply the stylesheet injection directly to the original asset response.
       const transformedResponse = await injectProductDetailStyles(await env.ASSETS.fetch(assetRequest));
@@ -122,7 +122,7 @@ export default {
     if (url.pathname.includes('..') || url.pathname.includes('\\') || url.pathname.startsWith('//')) {
       return new Response('Not found', { status: 404 });
     }
-    const isAppRoute = !url.pathname.startsWith('/assets/') && !url.pathname.startsWith('/api/') && !/\\.[a-z0-9]{2,8}$/i.test(url.pathname);
+      const isAppRoute = !url.pathname.startsWith('/assets/') && !url.pathname.startsWith('/api/') && !/\.[a-z0-9]{2,8}$/i.test(url.pathname);
     const path = isAppRoute ? 'index.html' : (url.pathname === '/' ? 'index.html' : url.pathname.replace(/^\\/+/, ''));
     if (path.split('/').some(part => !part || part.startsWith('.') || part === 'admin.html' || part === 'server.js')) {
       return new Response('Not found', { status: 404 });
