@@ -66,11 +66,11 @@ test('support assistant launcher restores the human avatar, opens on tap, and sh
  assert.match(widget,/pointerdown/);
  assert.match(widget,/pointermove/);
  assert.match(widget,/pointerup/);
- assert.match(widget,/Hi, I'm your assistant\\. How can I help you\\?/);
- assert.match(widget,/greeting\\.classList\\.add\\('is-hidden'\\).*4000/);
- assert.match(css,/#shopmore-support-launch \\.sm-chat-launch-avatar\\{display:block!important/);
- assert.match(css,/sm-chat-launch-fallback\\{display:none!important/);
+ assert.match(widget,/Hi, I'm your assistant\. How can I help you\?/);
+ assert.match(widget,/greeting\.classList\.add\('is-hidden'\).*4000/);
+ assert.match(css,/#shopmore-support-launch \.sm-chat-launch-avatar\{display:block!important/);
+ assert.match(css,/sm-chat-launch-fallback\{display:none!important/);
  assert.match(css,/sm-chat-greeting/);
- assert.match(html,/support-chat\\.js\\?v=20261111-agent-restore2/);
- assert.match(html,/support-chat\\.css\\?v=20261111-agent-restore2/);
+ assert.match(html,/support-chat\.js\?v=20261111-agent-restore2/);
+ assert.match(html,/support-chat\.css\?v=20261111-agent-restore2/);
 });
