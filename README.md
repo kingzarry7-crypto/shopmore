@@ -1,6 +1,6 @@
 # Shop More — Real Store Starter
 
-Shop More is a production-oriented ecommerce store for Nigeria. It contains the customer storefront, customer authentication, secure server-side order creation, OPay checkout hooks, an admin dashboard, product image uploads, in-app customer messaging, and email broadcasting hooks.
+Shop More is a production-oriented ecommerce store for Nigeria. It contains the customer storefront, customer authentication, secure server-side order creation, Flutterwave card checkout, OPay and PalmPay transfer checkout, an admin dashboard, product image uploads, in-app customer messaging, and email broadcasting hooks.
 
 ## Included
 
@@ -8,8 +8,9 @@ Shop More is a production-oriented ecommerce store for Nigeria. It contains the 
 - Customer login with email/password or phone SMS verification, plus email signup and password reset using Supabase Auth.
 - Customer account page with messages, marketing preference and secure order history.
 - Server-side order pricing so the browser cannot choose its own price.
-- OPay payment creation, status polling and callback verification.
-- Pay on delivery option.
+- Flutterwave card checkout with server-side transaction verification and signed webhook handling.
+- OPay and PalmPay manual bank-transfer submission and administrator verification.
+- Expired pending payments are reconciled automatically; inventory release and order expiry are performed atomically in Supabase.
 - Admin OTP login with server-side admin authorization.
 - Admin dashboard for orders, product publishing/editing/hiding, product image upload, customer messages and email broadcasts.
 - Supabase Storage bucket for product images.
@@ -110,7 +111,7 @@ The public frontend is built into `dist/`; the build deliberately copies `index.
 4. Deploy with `npm run deploy:cloudflare`, then attach the desired public hostname to the Worker in Cloudflare.
 5. Set Railway `SITE_URL` and `OPAY_RETURN_URL` to the public Cloudflare hostname. Keep the OPay callback routed to `https://YOUR-CLOUDFLARE-DOMAIN/api/opay/callback`.
 
-The Worker returns 503 for API calls until `API_ORIGIN` is configured. It also runs the protected payment-expiry cleanup every five minutes; this scheduled task fails closed if the same strong `CRON_SECRET` is not set in both Railway and Cloudflare. Do not switch production traffic or DNS until the branch tests, Cloudflare build, Supabase migration, and OPay sandbox flow have all been verified.
+The Worker returns 503 for API calls until `API_ORIGIN` is configured. It also runs protected payment-expiry cleanup every five minutes; this scheduled task fails closed if the same strong `CRON_SECRET` is not set in both Railway and Cloudflare. The Worker also requires the same private `ADMIN_PATH` value configured on Railway. Do not switch production traffic or DNS until the branch tests, Cloudflare build, Supabase migration, and Flutterwave plus manual-transfer payment flows have all been verified.
 
 ## Run locally
 
@@ -128,11 +129,12 @@ python3 -m http.server 4173
 - Configure email OTP and an SMS provider.
 - Set exactly one owner email in `ADMIN_EMAILS`, configure a private `ADMIN_PATH`, and apply `supabase/admin-allowlist.sql` to existing projects.
 - Put all secrets in Railway service Variables.
-- Confirm OPay has enabled the intended country/currency/payment method for the merchant account and run sandbox tests before production.
-- Configure the OPay callback URL.
+- Confirm Flutterwave card checkout, transaction verification and signed webhook handling in sandbox before production.
+- Confirm OPay and PalmPay transfer details and test the manual verification workflow.
+- Configure the OPay callback URL if OPay payment initiation is enabled.
 - Verify the Resend sender/domain.
 - Replace sample catalog data and product images through the private administrator page.
-- Review privacy, refund, shipping, terms, tax and consumer-protection requirements before taking live orders.
+- Publish and link the privacy policy, terms and conditions, shipping policy, and returns/refunds policy before taking live orders.
 
 ## Security notes
 
