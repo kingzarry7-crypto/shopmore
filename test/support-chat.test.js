@@ -86,3 +86,13 @@ test('assistant profile avatar toggles the dashboard closed and supports Escape'
  assert.match(widget,/sm-chat-avatar-toggle.*addEventListener\('click',closeAssistant\)/);
  assert.match(widget,/document\.addEventListener\('keydown'.*e\.key==='Escape'.*closeAssistant\(\)/);
 });
+
+
+test('iOS assistant panel overlays the fixed storefront header and bottom navigation',()=>{
+ const css=fs.readFileSync(path.join(root,'support-chat.css'),'utf8');
+ assert.match(css,/#shopmore-support-root\{[\s\S]*?z-index:10020!important/);
+ assert.match(css,/#shopmore-support-panel,\s*#shopmore-support-panel\.is-open\{[\s\S]*?z-index:10021!important/);
+ assert.match(css,/height:100vh!important;\s*height:100dvh!important/);
+ assert.match(css,/env\(safe-area-inset-top,0px\)/);
+ assert.match(css,/env\(safe-area-inset-bottom,0px\)/);
+});
