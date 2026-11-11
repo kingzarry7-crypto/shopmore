@@ -74,6 +74,27 @@ export default {
       }
     }
 
+    if (url.pathname === '/sitemap.xml') {
+      try {
+        const origin = getBackendOrigin(env.API_ORIGIN);
+        const response = await fetch(new URL('/api/products', origin).toString(), { headers: { Accept: 'application/json' } });
+        if (!response.ok) throw new Error('Product feed unavailable');
+        const payload = await response.json();
+        const products = Array.isArray(payload.products) ? payload.products : [];
+        const urls = ['https://shopmore.best/', 'https://shopmore.best/shop', 'https://shopmore.best/privacy.html', 'https://shopmore.best/terms.html'];
+        for (const product of products) {
+          if (product && product.slug) urls.push('https://shopmore.best/product/' + encodeURIComponent(String(product.slug)));
+        }
+        const xml = '<?xml version="1.0" encoding="UTF-8"?>' +
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+          urls.map(loc => '<url><loc>' + loc.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</loc></url>').join('') +
+          '</urlset>';
+        return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=300', 'X-Content-Type-Options': 'nosniff' } });
+      } catch {
+        return new Response('Sitemap temporarily unavailable', { status: 503, headers: { 'Cache-Control': 'no-store' } });
+      }
+    }
+
     // HTML and the service worker must never be held by an edge cache.
     // This ensures every visit can discover the newest storefront and worker release.
     const isReleaseCritical = url.pathname === '/' || url.pathname === '/index.html' || url.pathname === '/service-worker.js';
