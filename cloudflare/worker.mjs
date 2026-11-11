@@ -56,8 +56,9 @@ async function injectProductDetailMetadata(response, request, env) {
     const canonical = 'https://shopmore.best/product/' + encodeURIComponent(slug);
     const images = (Array.isArray(product.images) ? product.images : [])
       .concat(product.image_url ? [product.image_url] : [])
-      .filter(value => typeof value === 'string' && /^https:\/\//i.test(value))
-      .slice(0, 8);
+      .filter(value => typeof value === 'string' && value.trim())
+      .map(value => { try { const imageUrl = new URL(value, url.origin); return /^https?:$/.test(imageUrl.protocol) ? imageUrl.toString() : ''; } catch { return ''; } })
+      .filter(Boolean).slice(0, 8);
     const price = Number(product.price);
     if (!Number.isFinite(price) || price < 0) return response;
     const structuredData = {
@@ -88,7 +89,7 @@ async function injectProductDetailMetadata(response, request, env) {
           element.append('<meta name="description" content="' +
             description.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;') + '">', { html: true });
           element.append('<link rel="canonical" href="' + canonical + '">', { html: true });
-          element.append('<script id="shopmore-worker-product-jsonld" type="application/ld+json">' +
+          element.append('<script id="shopmore-product-jsonld" type="application/ld+json">' +
             jsonLd + '</script>', { html: true });
         }
       })
