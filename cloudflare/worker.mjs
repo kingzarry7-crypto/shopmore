@@ -123,7 +123,7 @@ export default {
       return new Response('Not found', { status: 404 });
     }
       const isAppRoute = !url.pathname.startsWith('/assets/') && !url.pathname.startsWith('/api/') && !/\.[a-z0-9]{2,8}$/i.test(url.pathname);
-    const path = isAppRoute ? 'index.html' : (url.pathname === '/' ? 'index.html' : url.pathname.replace(/^\\/+/, ''));
+    const path = isAppRoute ? 'index.html' : (url.pathname === '/' ? 'index.html' : url.pathname.replace(/^\/+/, ''));
     if (path.split('/').some(part => !part || part.startsWith('.') || part === 'admin.html' || part === 'server.js')) {
       return new Response('Not found', { status: 404 });
     }
