@@ -26,6 +26,84 @@ async function injectProductDetailStyles(response) {
     .transform(response);
 }
 
+async function injectProductDetailMetadata(response, request, env) {
+  const url = new URL(request.url);
+  const match = url.pathname.match(/^\/product\/([^/]+)\/?$/);
+  const contentType = response.headers.get('content-type') || '';
+  if (!match || !contentType.includes('text/html')) return response;
+
+  let slug;
+  try { slug = decodeURIComponent(match[1]); } catch { return response; }
+  if (!slug || slug.length > 240) return response;
+
+  try {
+    const origin = getBackendOrigin(env.API_ORIGIN);
+    const feed = await fetch(new URL('/api/products', origin).toString(), {
+      headers: { Accept: 'application/json' },
+      cf: { cacheTtl: 60, cacheEverything: true }
+    });
+    if (!feed.ok) return response;
+    const payload = await feed.json();
+    const products = Array.isArray(payload.products) ? payload.products : [];
+    const product = products.find(item => item && String(item.slug || '') === slug);
+    if (!product) return response;
+
+    const cleanText = value => String(value == null ? '' : value)
+      .replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 500);
+    const title = cleanText(product.title) || 'Product';
+    const description = cleanText(product.description) ||
+      ('Shop ' + title + ' on ShopMore. View product details and price.');
+    const canonical = 'https://shopmore.best/product/' + encodeURIComponent(slug);
+    const images = (Array.isArray(product.images) ? product.images : [])
+      .concat(product.image_url ? [product.image_url] : [])
+      .filter(value => typeof value === 'string' && value.trim())
+      .map(value => { try { const imageUrl = new URL(value, url.origin); return /^https?:$/.test(imageUrl.protocol) ? imageUrl.toString() : ''; } catch { return ''; } })
+      .filter(Boolean).slice(0, 8);
+    const price = Number(product.price);
+    if (!Number.isFinite(price) || price < 0) return response;
+    const structuredData = {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: title,
+      description,
+      image: images,
+      sku: String(product.id || slug),
+      url: canonical,
+      offers: {
+        '@type': 'Offer',
+        url: canonical,
+        priceCurrency: 'NGN',
+        price: String(price),
+        availability: Number(product.stock) > 0
+          ? 'https://schema.org/InStock'
+          : 'https://schema.org/OutOfStock'
+      }
+    };
+    const jsonLd = JSON.stringify(structuredData)
+      .replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
+
+    return new HTMLRewriter()
+      .on('title', {
+        element(element) { element.setInnerContent(title + ' | ShopMore'); }
+      })
+      .on('meta[name="description"]', {
+        element(element) { element.setAttribute('content', description); }
+      })
+      .on('head', {
+        element(element) {
+          // Add the product canonical and JSON-LD to the original HTML response.
+          element.append('<link rel="canonical" href="' + canonical + '">', { html: true });
+          element.append('<script id="shopmore-product-jsonld" type="application/ld+json">' +
+            jsonLd + '</script>', { html: true });
+        }
+      })
+      .transform(response);
+  } catch {
+    // Keep the storefront available if the product feed is temporarily unavailable.
+    return response;
+  }
+}
+
 export default {
   async scheduled(_controller, env, context) {
     const task = async () => {
@@ -74,14 +152,42 @@ export default {
       }
     }
 
+    if (url.pathname === '/sitemap.xml') {
+      try {
+        const origin = getBackendOrigin(env.API_ORIGIN);
+        const response = await fetch(new URL('/api/products', origin).toString(), { headers: { Accept: 'application/json' } });
+        if (!response.ok) throw new Error('Product feed unavailable');
+        const payload = await response.json();
+        const products = Array.isArray(payload.products) ? payload.products : [];
+        const urls = ['https://shopmore.best/', 'https://shopmore.best/shop', 'https://shopmore.best/privacy.html', 'https://shopmore.best/terms.html'];
+        for (const product of products) {
+          if (product && product.slug) urls.push('https://shopmore.best/product/' + encodeURIComponent(String(product.slug)));
+        }
+        const xml = '<?xml version="1.0" encoding="UTF-8"?>' +
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+          urls.map(loc => '<url><loc>' + loc.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</loc></url>').join('') +
+          '</urlset>';
+        return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=300', 'X-Content-Type-Options': 'nosniff' } });
+      } catch {
+        return new Response('Sitemap temporarily unavailable', { status: 503, headers: { 'Cache-Control': 'no-store' } });
+      }
+    }
+
     // HTML and the service worker must never be held by an edge cache.
     // This ensures every visit can discover the newest storefront and worker release.
     const isReleaseCritical = url.pathname === '/' || url.pathname === '/index.html' || url.pathname === '/service-worker.js';
     // If deployed with Workers Static Assets, transform HTML before returning it.
     // Keep this direct call explicit so the product stylesheet is injected into every HTML response.
     if (env.ASSETS) {
+      // Route clean storefront URLs through the SPA shell while leaving real assets untouched.
+      const isAppRoute = !url.pathname.startsWith('/assets/') && !url.pathname.startsWith('/api/') && !/\.[a-z0-9]{2,8}$/i.test(url.pathname);
+      const assetRequest = isAppRoute ? new Request(new URL('/index.html', url.origin), request) : request;
       // Apply the stylesheet injection directly to the original asset response.
-      const transformedResponse = await injectProductDetailStyles(await env.ASSETS.fetch(request));
+      // Product routes use the SPA shell; direct file requests retain their original asset path.
+      const styledResponse = isAppRoute
+        ? await injectProductDetailStyles(await env.ASSETS.fetch(assetRequest))
+        : await injectProductDetailStyles(await env.ASSETS.fetch(request));
+      const transformedResponse = await injectProductDetailMetadata(styledResponse, request, env);
       const headers = new Headers(transformedResponse.headers);
       if (isReleaseCritical) headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
       else if (url.pathname.startsWith('/assets/')) headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
@@ -98,7 +204,8 @@ export default {
     if (url.pathname.includes('..') || url.pathname.includes('\\') || url.pathname.startsWith('//')) {
       return new Response('Not found', { status: 404 });
     }
-    const path = url.pathname === '/' ? 'index.html' : url.pathname.replace(/^\/+/, '');
+      const isAppRoute = !url.pathname.startsWith('/assets/') && !url.pathname.startsWith('/api/') && !/\.[a-z0-9]{2,8}$/i.test(url.pathname);
+    const path = isAppRoute ? 'index.html' : (url.pathname === '/' ? 'index.html' : url.pathname.replace(/^\/+/, ''));
     if (path.split('/').some(part => !part || part.startsWith('.') || part === 'admin.html' || part === 'server.js')) {
       return new Response('Not found', { status: 404 });
     }
@@ -109,7 +216,10 @@ export default {
       const headers = new Headers(response.headers);
       headers.set('Cache-Control', isReleaseCritical ? 'no-store, no-cache, must-revalidate, max-age=0' : (url.pathname.startsWith('/assets/') ? 'public, max-age=0, must-revalidate' : 'no-store'));
       headers.set('X-Content-Type-Options', 'nosniff');
-      return injectProductDetailStyles(new Response(response.body, { status: 200, headers }));
+      const styledResponse = await injectProductDetailStyles(new Response(response.body, { status: 200, headers }));
+      // Keep product metadata consistent when the Worker serves the repository fallback.
+      // Search engines receive Product JSON-LD in the initial HTML response, not after SPA hydration.
+      return injectProductDetailMetadata(styledResponse, request, env);
     } catch {
       return new Response('Storefront temporarily unavailable', { status: 502 });
     }
