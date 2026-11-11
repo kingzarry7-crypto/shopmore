@@ -1,0 +1,184 @@
+:root{--sm-chat-orange:#f97316;--sm-chat-orange-dark:#ea580c;--sm-chat-ink:#17202b;--sm-chat-muted:#667085;--sm-chat-line:#e7e9ee;--sm-chat-soft:#f6f7f9}
+#shopmore-support-root{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(var(--nav-h,54px) + env(safe-area-inset-bottom,0px) + 12px);z-index:9998;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--sm-chat-ink)}
+#shopmore-support-launch{width:62px;height:62px;border-radius:50%;background:var(--sm-chat-orange);color:#fff;box-shadow:0 10px 30px #f9731644;display:grid;place-items:center;font-size:26px;cursor:pointer;border:0;transition:transform .2s,box-shadow .2s}
+#shopmore-support-launch:hover{transform:translateY(-3px);box-shadow:0 14px 34px #f9731655}
+#shopmore-support-launch svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#shopmore-support-panel{position:absolute;right:0;bottom:76px;width:min(390px,calc(100vw - 28px));height:min(640px,calc(100dvh - 120px));min-height:420px;background:#fff;border:1px solid var(--sm-chat-line);border-radius:22px;box-shadow:0 22px 70px #10182830;display:none;overflow:hidden;flex-direction:column}
+#shopmore-support-panel.is-open{display:flex;animation:sm-chat-enter .2s ease-out}
+@keyframes sm-chat-enter{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.sm-chat-head{display:flex;align-items:center;gap:11px;padding:15px 16px;background:#fff;border-bottom:1px solid var(--sm-chat-line)}
+.sm-chat-logo{width:38px;height:38px;border-radius:12px;background:#fff4eb;display:grid;place-items:center;overflow:hidden;flex:0 0 auto}
+.sm-chat-logo img{width:30px;height:30px;object-fit:contain}
+.sm-chat-brand{min-width:0;flex:1}.sm-chat-brand strong{display:block;font-size:14px;letter-spacing:.03em}.sm-chat-brand small{display:flex;align-items:center;gap:6px;color:var(--sm-chat-muted);font-size:11px;margin-top:3px}
+.sm-chat-dot{width:7px;height:7px;border-radius:50%;background:#22c55e}
+.sm-chat-head-actions{display:flex;gap:5px}.sm-chat-icon{width:32px;height:32px;border-radius:9px;background:#f5f6f8;color:#475467;font-size:19px;display:grid;place-items:center}
+.sm-chat-tools{display:flex;gap:7px;padding:9px 13px;border-bottom:1px solid var(--sm-chat-line);overflow-x:auto;white-space:nowrap}
+.sm-chat-tools button{background:#fff;border:1px solid var(--sm-chat-line);border-radius:999px;padding:6px 10px;font-size:10px;color:#475467}
+.sm-chat-messages{flex:1;min-height:0;overflow-y:auto;padding:15px 13px;background:#fafafa;display:flex;flex-direction:column;gap:11px;overscroll-behavior:contain}
+.sm-chat-msg{max-width:88%;padding:10px 12px;border-radius:15px;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 1px 2px #1018280a}
+.sm-chat-msg.bot{align-self:flex-start;background:#fff;border:1px solid var(--sm-chat-line);border-top-left-radius:5px}
+.sm-chat-msg.user{align-self:flex-end;background:#fff0e5;border:1px solid #ffddc6;border-top-right-radius:5px}
+.sm-chat-msg time{display:block;margin-top:5px;font-size:9px;color:#98a2b3;text-align:right}
+.sm-chat-options{display:flex;flex-wrap:wrap;gap:7px;align-self:flex-start;max-width:100%}
+.sm-chat-options button{border:1px solid #ffd0b1;background:#fff;color:#c2410c;padding:8px 11px;border-radius:999px;font-size:11px;font-weight:700;transition:background .15s}
+.sm-chat-options button:hover{background:#fff2e9}
+.sm-chat-typing{align-self:flex-start;background:#fff;border:1px solid var(--sm-chat-line);border-radius:14px;padding:10px 13px;color:#98a2b3;font-size:11px}
+.sm-chat-typing span{display:inline-block;animation:sm-chat-pulse 1s infinite}.sm-chat-typing span:nth-child(2){animation-delay:.15s}.sm-chat-typing span:nth-child(3){animation-delay:.3s}
+@keyframes sm-chat-pulse{0%,60%,100%{opacity:.25}30%{opacity:1}}
+.sm-chat-composer{padding:11px 12px calc(11px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--sm-chat-line)}
+.sm-chat-compose-row{display:flex;gap:7px;align-items:flex-end}.sm-chat-compose-row textarea{flex:1;min-width:0;max-height:100px;resize:none;border:1px solid var(--sm-chat-line);border-radius:13px;padding:10px 11px;outline:none;font:inherit;font-size:12px;line-height:1.4;color:var(--sm-chat-ink);background:#fff}.sm-chat-compose-row textarea:focus{border-color:#fdba74;box-shadow:0 0 0 3px #fff1e6}
+.sm-chat-send{width:39px;height:39px;border-radius:12px;background:var(--sm-chat-orange);color:#fff;font-size:17px;flex:0 0 auto}.sm-chat-send:disabled{opacity:.55;cursor:wait}
+.sm-chat-footnote{text-align:center;font-size:9px;color:#98a2b3;margin-top:7px}
+.sm-chat-form{display:grid;gap:8px;width:100%;max-width:100%}.sm-chat-form input,.sm-chat-form textarea{width:100%;min-width:0;border:1px solid var(--sm-chat-line);border-radius:10px;padding:9px 10px;font:inherit;font-size:12px;background:#fff;color:var(--sm-chat-ink)}.sm-chat-form button{background:var(--sm-chat-orange);color:#fff;border-radius:10px;padding:9px 12px;font-weight:700;font-size:11px}
+.sm-chat-attachment{display:flex;align-items:center;gap:6px;color:#667085;font-size:10px;margin-top:6px}.sm-chat-attachment input{max-width:175px;font-size:10px}
+@media(max-width:520px){#shopmore-support-root{right:12px}#shopmore-support-panel{position:fixed;inset:0;width:100%;height:100dvh;min-height:0;border-radius:0;border:0;bottom:0}#shopmore-support-panel.is-open{animation:sm-chat-mobile-enter .18s ease-out}@keyframes sm-chat-mobile-enter{from{opacity:.6;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}#shopmore-support-launch{width:56px;height:56px}.sm-chat-head{padding-top:calc(12px + env(safe-area-inset-top))}.sm-chat-composer{padding-bottom:calc(12px + env(safe-area-inset-bottom))}}
+
+/* Keep the AI support launcher clear of ShopMore's fixed mobile navigation. */
+@media(max-width:767px){
+  #shopmore-support-root{
+    right:12px!important;
+    z-index:95!important;
+  }
+  #shopmore-support-launch{
+    width:48px!important;
+    height:48px!important;
+    font-size:21px!important;
+    box-shadow:0 5px 16px rgba(249,115,22,.28)!important;
+  }
+  #shopmore-support-launch:hover{transform:none!important}
+  #shopmore-support-panel{
+    bottom:0!important;
+    max-height:calc(100dvh - 150px - env(safe-area-inset-bottom))!important;
+  }
+}
+@media(max-width:380px){
+  #shopmore-support-root{right:10px!important}
+  #shopmore-support-launch{width:44px!important;height:44px!important}
+}
+
+/* ShopMore assistant avatar and clean white header treatment. */
+.sm-chat-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;overflow:hidden;background:#fff;border:1px solid #e5e7eb;display:grid;place-items:center}
+.sm-chat-avatar img{width:100%;height:100%;object-fit:cover;display:none}
+.sm-chat-head{background:#fff!important}
+.sm-chat-logo{background:#fff!important}
+#shopmore-support-launch{padding:0!important;overflow:hidden;background:#fff!important;border:2px solid #fff!important;box-shadow:0 5px 18px rgba(16,24,40,.22)!important}
+#shopmore-support-launch .sm-chat-launch-avatar{width:100%;height:100%;display:none;object-fit:cover;border-radius:50%}
+@media(max-width:767px){#shopmore-support-launch{width:52px!important;height:52px!important}}
+
+
+/* Keep the assistant launcher above fixed mobile navigation and make avatar failures visible. */
+#shopmore-support-root{
+  z-index:1000000!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+}
+#shopmore-support-launch{
+  position:relative!important;
+  display:grid!important;
+  visibility:visible!important;
+  opacity:1!important;
+  z-index:1!important;
+}
+.sm-chat-avatar,.sm-chat-launch-fallback{position:relative}
+.sm-chat-avatar-fallback,.sm-chat-launch-fallback{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  height:100%;
+  color:#fff;
+  background:#0f6e56;
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:.04em;
+}
+.sm-chat-avatar-missing .sm-chat-avatar-fallback,
+#shopmore-support-launch.sm-chat-avatar-missing .sm-chat-launch-fallback{display:flex}
+.sm-chat-avatar-missing img{display:none!important}
+.sm-chat-avatar-loaded img,#shopmore-support-launch.sm-chat-avatar-loaded .sm-chat-launch-avatar{display:block!important}
+.sm-chat-avatar-loaded .sm-chat-avatar-fallback,#shopmore-support-launch.sm-chat-avatar-loaded .sm-chat-launch-fallback{display:none!important}
+#shopmore-support-launch .sm-chat-launch-fallback{
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  font-size:14px;
+}
+@media(max-width:767px){
+  #shopmore-support-root{z-index:1000000!important}
+  #shopmore-support-launch{display:grid!important}
+}
+
+
+/* Keep the AI assistant avatar clear of the fixed four-item account navigation. */
+@media(max-width:767px){
+  #shopmore-support-root{
+    right:14px!important;
+    bottom:calc(var(--nav-h,54px) + env(safe-area-inset-bottom,0px) + 44px)!important;
+    z-index:95!important;
+  }
+  #shopmore-support-launch{
+    width:48px!important;
+    height:48px!important;
+  }
+}
+@media(max-width:380px){
+  #shopmore-support-root{
+    right:12px!important;
+  }
+  #shopmore-support-launch{
+    width:44px!important;
+    height:44px!important;
+  }
+}
+
+
+@media(max-width:767px){#shopmore-support-launch{width:48px!important;height:48px!important}}
+
+/* Green online presence badge on the homepage assistant avatar and chat avatar. */
+.sm-chat-online-indicator{position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:#22c55e;border:2px solid #fff;box-shadow:0 0 0 2px rgba(34,197,94,.16);z-index:3}
+#shopmore-support-launch .sm-chat-online-indicator{width:13px;height:13px;right:1px;bottom:1px}
+.sm-chat-avatar .sm-chat-online-indicator{right:-1px;bottom:-1px}
+
+
+/* Responsive support chat: fit short screens, safe areas and mobile keyboards. */
+#shopmore-support-root{max-width:calc(100vw - 20px);right:max(10px,env(safe-area-inset-right,0px))}
+#shopmore-support-panel{box-sizing:border-box;min-width:0;max-width:calc(100vw - 24px);max-height:calc(100dvh - 100px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+#shopmore-support-panel *{box-sizing:border-box;min-width:0;max-width:100%}
+.sm-chat-messages{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.sm-chat-compose-row textarea{width:100%;max-width:100%}
+@media(max-width:520px){
+ #shopmore-support-root{right:10px!important;bottom:calc(var(--nav-h,54px) + env(safe-area-inset-bottom,0px) + 12px)!important}
+ #shopmore-support-panel,#shopmore-support-panel.is-open{
+   position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;
+   max-width:100vw!important;max-height:100dvh!important;min-height:0!important;
+   border:0!important;border-radius:0!important;padding:0!important;
+ }
+ .sm-chat-head{padding-top:calc(12px + env(safe-area-inset-top,0px))!important;flex:0 0 auto}
+ .sm-chat-tools{flex:0 0 auto;max-width:100%;overscroll-behavior-x:contain}
+ .sm-chat-messages{flex:1 1 auto;min-height:0;max-height:none}
+ .sm-chat-composer{flex:0 0 auto;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}
+ .sm-chat-compose-row textarea{min-height:40px;max-height:96px}
+}
+@media(max-height:520px) and (max-width:767px){
+ #shopmore-support-panel,#shopmore-support-panel.is-open{height:100dvh!important;max-height:100dvh!important}
+ .sm-chat-head{padding-top:calc(6px + env(safe-area-inset-top,0px))!important;padding-bottom:6px!important}
+ .sm-chat-tools{padding-block:5px!important}
+ .sm-chat-messages{padding-block:8px!important;gap:7px!important}
+ .sm-chat-composer{padding-block:6px!important;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))!important}
+}
+
+
+/* Draggable ShopMore assistant launcher, transparent avatar and brief greeting. */
+#shopmore-support-root{touch-action:pan-y}
+#shopmore-support-launch{touch-action:none;cursor:grab;background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important}
+#shopmore-support-launch:active{cursor:grabbing}
+#shopmore-support-launch .sm-chat-launch-avatar{display:block!important;object-fit:contain!important;border-radius:50%;background:transparent!important}
+#shopmore-support-launch.sm-chat-avatar-loaded{background:transparent!important;border:0!important;box-shadow:none!important}
+.sm-chat-avatar{background:transparent!important;border:0!important;box-shadow:none!important}
+.sm-chat-avatar img{object-fit:contain!important;background:transparent!important}
+.sm-chat-avatar-loaded .sm-chat-avatar-fallback,
+#shopmore-support-launch.sm-chat-avatar-loaded .sm-chat-launch-fallback{display:none!important}
+.sm-chat-greeting{position:absolute;right:70px;bottom:8px;max-width:min(250px,calc(100vw - 100px));padding:9px 13px;border-radius:14px 14px 4px 14px;background:#fff;color:#17202b;border:1px solid #e7e9ee;box-shadow:0 8px 24px rgba(16,24,40,.16);font-size:12px;font-weight:650;line-height:1.35;white-space:normal;opacity:1;transform:translateY(0);transition:opacity .2s ease,transform .2s ease;pointer-events:none;z-index:2}
+.sm-chat-greeting.is-hidden{opacity:0;transform:translateY(5px)}
+@media(max-width:767px){.sm-chat-greeting{right:58px;bottom:5px;font-size:11px}}
