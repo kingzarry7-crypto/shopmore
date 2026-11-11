@@ -14,7 +14,6 @@ test('promotional popup preserves the complete uploaded image instead of croppin
 });
 
 test('admin popup image preview also displays the complete uploaded image', () => {
-  assert.match(adminSettings, /max-height:120px;object-fit:contain/);
-  assert.match(adminSettings, /max-height:120px;object-fit:contain/);
+  assert.equal((adminSettings.match(/max-height:120px;object-fit:contain/g) || []).length, 2);
   assert.doesNotMatch(adminSettings, /popup[^\n]*object-fit:cover/i);
 });
