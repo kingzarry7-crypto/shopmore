@@ -1,0 +1,53 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+
+test('clean product URLs are routed through the Cloudflare storefront shell', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const worker = fs.readFileSync(path.join(root, 'cloudflare/worker.mjs'), 'utf8');
+  assert.match(html, /path\.replace\(\/\^\\\\\/\+\//);
+  assert.match(html, /clean\[0\]==="product"/);
+  assert.match(html, /href="\/product\//);
+  assert.doesNotMatch(html, /href="#\/product\//);
+  assert.match(worker, /const isAppRoute = !url\.pathname\.startsWith\('\/assets\/'\)/);
+  assert.match(worker, /new URL\('\/index\.html', url\.origin\)/);
+});
+
+test('ShopMore publishes a dynamic product sitemap and crawler rules', () => {
+  const worker = fs.readFileSync(path.join(root, 'cloudflare/worker.mjs'), 'utf8');
+  const robots = fs.readFileSync(path.join(root, 'robots.txt'), 'utf8');
+  assert.match(worker, /url\.pathname === '\/sitemap\.xml'/);
+  assert.match(worker, /\/api\/products/);
+  assert.match(worker, /\/product\/.*encodeURIComponent/);
+  assert.match(robots, /Sitemap: https:\/\/shopmore\.best\/sitemap\.xml/);
+  assert.match(robots, /Disallow: \/api\//);
+});
+
+test('product pages publish canonical metadata and Product structured data', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /function syncShopMoreSEO\(\)/);
+  assert.match(html, /rel="canonical"/);
+  assert.match(html, /"@type":"Product"/);
+  assert.match(html, /"priceCurrency":"NGN"/);
+});
+
+test('privacy and terms pages ship with the Cloudflare static assets', () => {
+  const build = fs.readFileSync(path.join(root, 'scripts/build-cloudflare.js'), 'utf8');
+  assert.ok(fs.existsSync(path.join(root, 'privacy.html')));
+  assert.ok(fs.existsSync(path.join(root, 'terms.html')));
+  assert.ok(fs.existsSync(path.join(root, 'robots.txt')));
+  assert.match(build, /'robots\.txt', 'privacy\.html', 'terms\.html'/);
+});
+
+test('analytics are opt-in through validated server environment IDs', () => {
+  const config = fs.readFileSync(path.join(root, 'api/config.js'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(config, /GA4_MEASUREMENT_ID/);
+  assert.match(config, /META_PIXEL_ID/);
+  assert.match(html, /initializeShopMoreAnalytics\(c\)/);
+  assert.match(html, /"page_view"/);
+  assert.match(html, /"view_item"/);
+  assert.match(html, /"add_to_cart"/);
+});
