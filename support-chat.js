@@ -9,7 +9,7 @@ const greeting=document.createElement('div');greeting.className='sm-chat-greetin
  "Need a hand with shopping? I'm here to help.",
  "Looking for something? Let's find it together.",
  "Hi there! What can I help you with today?",
- "Need help with an order? I'm here for you.",
+ "Need help with an order! I'm here for you.",
  "Ready to explore ShopMore? Tell me what you need."
 ];
 const greetingStorageKey='shopmore_support_last_greeting_v1';
