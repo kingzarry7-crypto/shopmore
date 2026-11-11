@@ -141,3 +141,28 @@ test('Cloudflare config schedules cleanup every five minutes and documents the s
   assert.match(readme, /CRON_SECRET/);
   assert.match(readme, /same strong.*CRON_SECRET/i);
 });
+
+test('Cloudflare Worker serves the canonical root asset for SPA routes without an index.html redirect loop', async () => {
+  const { default: worker } = await import('../cloudflare/worker.mjs');
+  const requested = [];
+  const env = {
+    API_ORIGIN: 'https://shopmore-api.example',
+    ASSETS: {
+      fetch: async request => {
+        requested.push(new URL(request.url).pathname);
+        return new Response('<!doctype html><html><head></head><body>storefront</body></html>', {
+          headers: { 'content-type': 'text/html; charset=utf-8' }
+        });
+      }
+    }
+  };
+
+  const home = await worker.fetch(new Request('https://shop.example/'), env);
+  const product = await worker.fetch(new Request('https://shop.example/product/example-item'), env);
+
+  assert.equal(home.status, 200);
+  assert.equal(product.status, 200);
+  assert.deepEqual(requested, ['/', '/']);
+  assert.match(await home.text(), /storefront/);
+  assert.match(await product.text(), /storefront/);
+});
