@@ -6,6 +6,8 @@ module.exports=async function handler(req,res){
     process.env.SUPABASE_ANON_KEY||
     ''
   ).trim();
+  const gaMeasurementId=String(process.env.GA4_MEASUREMENT_ID||'').trim();
+  const metaPixelId=String(process.env.META_PIXEL_ID||'').trim();
   const isPublishable=/^sb_publishable_/.test(candidate);
   const isLegacyAnon=/^eyJ/.test(candidate);
   res.status(200).json({
