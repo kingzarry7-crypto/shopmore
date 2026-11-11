@@ -183,7 +183,10 @@ export default {
       const isAppRoute = !url.pathname.startsWith('/assets/') && !url.pathname.startsWith('/api/') && !/\.[a-z0-9]{2,8}$/i.test(url.pathname);
       const assetRequest = isAppRoute ? new Request(new URL('/index.html', url.origin), request) : request;
       // Apply the stylesheet injection directly to the original asset response.
-      const styledResponse = await injectProductDetailStyles(await env.ASSETS.fetch(assetRequest));
+      // Product routes use the SPA shell; direct file requests retain their original asset path.
+      const styledResponse = isAppRoute
+        ? await injectProductDetailStyles(await env.ASSETS.fetch(assetRequest))
+        : await injectProductDetailStyles(await env.ASSETS.fetch(request));
       const transformedResponse = await injectProductDetailMetadata(styledResponse, request, env);
       const headers = new Headers(transformedResponse.headers);
       if (isReleaseCritical) headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
