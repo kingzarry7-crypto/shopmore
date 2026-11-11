@@ -35,6 +35,8 @@ test('product pages publish canonical metadata and Product structured data', () 
   assert.match(worker, /priceCurrency: 'NGN'/);
   assert.match(worker, /shopmore-product-jsonld/);
   assert.match(worker, /injectProductDetailMetadata\(styledResponse, request, env\)/);
+  assert.match(worker, /Keep product metadata consistent when the Worker serves the repository fallback/);
+  assert.match(worker, /return injectProductDetailMetadata\(styledResponse, request, env\);/);
 });
 
 test('Cloudflare injects the cache-busted product stylesheet into storefront HTML', () => {
