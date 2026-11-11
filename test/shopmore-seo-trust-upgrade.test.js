@@ -42,6 +42,7 @@ test('Cloudflare injects the cache-busted product stylesheet into storefront HTM
   assert.match(worker, /async function injectProductDetailStyles\(response\)/);
   assert.match(worker, /product-detail\.css\?v=20261107-review-contrast-fix/);
   assert.match(worker, /injectProductDetailStyles\(await env\.ASSETS\.fetch\(assetRequest\)\)/);
+  assert.match(worker, /injectProductDetailStyles\(await env\.ASSETS\.fetch\(request\)\)/);
 });
 
 test('privacy and terms pages ship with the Cloudflare static assets', () => {
