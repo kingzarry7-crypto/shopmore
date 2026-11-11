@@ -26,10 +26,22 @@ test('ShopMore publishes a dynamic product sitemap and crawler rules', () => {
 
 test('product pages publish canonical metadata and Product structured data', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const worker = fs.readFileSync(path.join(root, 'cloudflare/worker.mjs'), 'utf8');
   assert.match(html, /function syncShopMoreSEO\(\)/);
   assert.match(html, /rel="canonical"/);
   assert.match(html, /"@type":"Product"/);
   assert.match(html, /"priceCurrency":"NGN"/);
+  assert.match(worker, /async function injectProductDetailMetadata\(response, request, env\)/);
+  assert.match(worker, /priceCurrency: 'NGN'/);
+  assert.match(worker, /shopmore-product-jsonld/);
+  assert.match(worker, /injectProductDetailMetadata\(styledResponse, request, env\)/);
+});
+
+test('Cloudflare injects the cache-busted product stylesheet into storefront HTML', () => {
+  const worker = fs.readFileSync(path.join(root, 'cloudflare/worker.mjs'), 'utf8');
+  assert.match(worker, /async function injectProductDetailStyles\(response\)/);
+  assert.match(worker, /product-detail\.css\?v=20261107-review-contrast-fix/);
+  assert.match(worker, /injectProductDetailStyles\(await env\.ASSETS\.fetch\(assetRequest\)\)/);
 });
 
 test('privacy and terms pages ship with the Cloudflare static assets', () => {
