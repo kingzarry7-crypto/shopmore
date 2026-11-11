@@ -83,11 +83,15 @@ async function injectProductDetailMetadata(response, request, env) {
       .replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
 
     return new HTMLRewriter()
+      .on('title', {
+        element(element) { element.setInnerContent(title + ' | ShopMore'); }
+      })
+      .on('meta[name="description"]', {
+        element(element) { element.setAttribute('content', description); }
+      })
       .on('head', {
         element(element) {
-          element.append('<title>' + title.replace(/[&<>"]/g, '') + ' | ShopMore</title>', { html: true });
-          element.append('<meta name="description" content="' +
-            description.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;') + '">', { html: true });
+          // Add the product canonical and JSON-LD to the original HTML response.
           element.append('<link rel="canonical" href="' + canonical + '">', { html: true });
           element.append('<script id="shopmore-product-jsonld" type="application/ld+json">' +
             jsonLd + '</script>', { html: true });
