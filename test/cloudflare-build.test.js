@@ -150,9 +150,7 @@ test('Cloudflare Worker serves the canonical root asset for SPA routes without a
     ASSETS: {
       fetch: async request => {
         requested.push(new URL(request.url).pathname);
-        return new Response('<!doctype html><html><head></head><body>storefront</body></html>', {
-          headers: { 'content-type': 'text/html; charset=utf-8' }
-        });
+        return new Response('storefront');
       }
     }
   };
