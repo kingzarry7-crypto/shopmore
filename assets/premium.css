@@ -1317,3 +1317,118 @@ body{touch-action:pan-y pinch-zoom!important}
     padding-top:var(--shopmore-header-height,154px)!important;
   }
 }
+
+
+/* Responsive layout consolidation — Android, iOS, small phones, tablets and desktop.
+   Keep intentional safe-area/gutter spacing; prevent accidental horizontal overflow. */
+*,*::before,*::after{box-sizing:border-box}
+html,body{width:100%;max-width:100%;min-width:0}
+body{margin:0;overflow-x:clip}
+#app,#view,#app>#view,main,.site-shell{width:100%;min-width:0;max-width:100%}
+#app *{min-width:0}
+#app img,#app video,#app iframe,#app svg{max-width:100%}
+#app .container,#app .page{width:min(100% - 32px,1180px);max-width:1180px;margin-inline:auto}
+#app .lux-categories{display:flex!important;visibility:visible!important;max-width:100%;padding-inline:16px!important;gap:8px!important;overflow-x:auto!important;overscroll-behavior-x:contain;scrollbar-width:thin}
+#app .lux-categories>*{flex:0 0 auto}
+#app .lux-section,#app .shopmore-promo-section{min-width:0;max-width:100%;padding-block:clamp(16px,3vw,32px)!important}
+#app .lux-section .container,#app .shopmore-promo-section .container{min-width:0}
+#app .products{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:clamp(8px,1.5vw,14px)!important}
+#app .products>.card,#app .card{min-width:0;max-width:100%}
+#app .card .media{min-width:0;overflow:hidden}
+#app .card .media img{display:block;width:100%;height:100%;object-fit:cover}
+#app .card .info{min-width:0;padding:clamp(8px,1vw,12px)!important}
+#app .card .title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
+#app .price-row{min-width:0;flex-wrap:wrap;gap:5px}
+#app .price{overflow-wrap:anywhere}
+#app .hero-banner{width:100%;max-width:100%;margin:0!important;padding:0!important}
+#app #view .hero-slider{
+ width:100%!important;max-width:100%!important;aspect-ratio:auto!important;
+ height:clamp(430px,48vw,620px)!important;min-height:0!important;max-height:none!important;
+ overflow:hidden!important;border-radius:0!important
+}
+#app #view .hero-slide,#app #view .hero-slide.active{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important}
+#app #view .hero-photo{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;background-size:cover!important}
+#app #view .hero-copy{max-width:min(68%,720px)!important;overflow-wrap:anywhere}
+#app .layout{grid-template-columns:minmax(0,1fr) minmax(260px,350px)!important}
+#app .detail{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)!important}
+#app .detail-media{min-width:0;min-height:clamp(280px,42vw,500px)}
+#app .detail h1{font-size:clamp(26px,4vw,44px)!important;overflow-wrap:anywhere}
+#app .checkout-layout{grid-template-columns:minmax(0,1.25fr) minmax(260px,.75fr)!important}
+#app .checkout-card,#app .checkout-summary-card,#app .checkout-fields,#app .checkout-fields .field{min-width:0;max-width:100%}
+#app input,#app select,#app textarea{max-width:100%;min-width:0}
+#app .account-dashboard{grid-template-columns:minmax(170px,220px) minmax(0,1fr)!important}
+#app .account-content,#app .account-panel,#app .panel{min-width:0;max-width:100%}
+#app .lux-mobile-nav,#app .mobile-bottom-nav,#app .lux-bottom-nav{
+ padding-bottom:env(safe-area-inset-bottom,0px)!important;
+}
+#app #view{padding-bottom:calc(var(--shopmore-mobile-nav-height,64px) + env(safe-area-inset-bottom,0px) + 8px)!important}
+@media(min-width:768px) and (max-width:1023px){
+ #app .container,#app .page{width:calc(100% - 36px)}
+ #app .products{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #app .hero-copy{width:min(72%,680px)!important;padding:42px 4% 64px!important}
+ #app .hero-copy h1{font-size:clamp(34px,5vw,54px)!important}
+ #app .detail,#app .contact-layout{gap:18px!important}
+}
+@media(max-width:767px){
+ html,body{overflow-x:clip!important}
+ #app .container,#app .page{width:calc(100% - 24px);max-width:100%}
+ #app .lux-topbar{grid-template-columns:36px minmax(0,1fr) 36px!important;gap:7px!important;padding-inline:10px!important}
+ #app .lux-brand{justify-self:center;max-width:100%;gap:5px!important;letter-spacing:.04em!important;font-size:clamp(14px,4vw,18px)!important}
+ #app .header-logo-symbol{width:28px!important;height:28px!important}
+ #app .lux-search{grid-column:1/-1!important;grid-row:2!important;width:100%!important;max-width:100%!important;padding:0 0 8px!important}
+ #app .lux-search input{min-width:0!important;width:100%!important}
+ #app .lux-actions{display:none!important}
+ #app .lux-categories{padding:0 12px 10px!important}
+ #app .hero-banner{padding:0!important}
+ #app #view .hero-slider{
+   height:clamp(420px,125vw,560px)!important;aspect-ratio:auto!important;
+   min-height:0!important;max-height:560px!important;border-radius:0!important
+ }
+ #app #view .hero-copy{left:0!important;right:0!important;bottom:0!important;top:auto!important;
+   width:100%!important;max-width:100%!important;padding:0 22px 72px!important}
+ #app #view .hero-copy h1{font-size:clamp(29px,8vw,40px)!important;line-height:1.04!important}
+ #app #view .hero-copy p{font-size:clamp(12px,3.5vw,14px)!important;line-height:1.45!important;max-width:34ch!important}
+ #app #view .hero-badge{top:12px!important;right:12px!important;max-width:48%!important}
+ #app #view .hero-arrow{width:34px!important;height:34px!important}
+ #app .products{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ #app .card .title{font-size:clamp(11px,3vw,13px)!important}
+ #app .layout,#app .detail,#app .contact-layout,#app .hero-inner,
+ #app .checkout-layout,#app .account-dashboard{grid-template-columns:minmax(0,1fr)!important}
+ #app .summary,#app .checkout-summary,#app .detail-buybox{position:static!important;width:100%!important;max-width:100%!important}
+ #app .detail-media{min-height:0!important;aspect-ratio:1/1}
+ #app .detail h1{font-size:clamp(25px,7vw,34px)!important}
+ #app .checkout-fields,#app .two{grid-template-columns:minmax(0,1fr)!important}
+ #app .account-sidebar{position:static!important;display:flex!important;flex-wrap:nowrap!important;max-width:100%!important;overflow-x:auto!important;overscroll-behavior-x:contain}
+ #app .account-nav{flex:0 0 auto!important;white-space:nowrap!important}
+ #app .section-head,#app .lux-section-head,#app .checkout-heading{flex-wrap:wrap;align-items:flex-start}
+ #app .footer-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #app .story-item{grid-template-columns:64px minmax(0,1fr)!important}
+ #app .info-copy,#app .contact-layout{padding-inline:4px!important}
+ #app .cart-item{grid-template-columns:52px minmax(0,1fr)!important}
+ #app .cart-item>*{min-width:0}
+ #app .cart-item .thumb{width:52px!important;height:52px!important}
+ #app #view{padding-bottom:calc(var(--shopmore-mobile-nav-height,64px) + env(safe-area-inset-bottom,0px) + 10px)!important}
+}
+@media(max-width:380px){
+ #app .container,#app .page{width:calc(100% - 20px)}
+ #app .products{gap:7px!important}
+ #app .card .info{padding:7px!important}
+ #app .card .title{font-size:10.5px!important}
+ #app .card .price{font-size:13px!important}
+ #app #view .hero-slider{height:440px!important;max-height:440px!important}
+ #app #view .hero-copy{padding-inline:18px!important;padding-bottom:68px!important}
+ #app .lux-brand{font-size:13px!important}
+}
+@media(max-height:560px) and (max-width:767px){
+ #app #view .hero-slider{height:calc(100dvh - var(--shopmore-header-height,150px) - 18px)!important;min-height:330px!important;max-height:440px!important}
+ #app #view .hero-copy{padding-bottom:58px!important}
+}
+@media(orientation:landscape) and (max-width:900px){
+ #app #view .hero-slider{height:clamp(300px,78vh,440px)!important;max-height:78vh!important}
+ #app #view .hero-copy{width:min(70%,620px)!important;padding:28px 5% 54px!important}
+ #app #view .hero-copy h1{font-size:clamp(28px,5vw,40px)!important}
+ #app .products{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #app *,#shopmore-support-root *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
