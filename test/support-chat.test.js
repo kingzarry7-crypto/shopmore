@@ -58,18 +58,19 @@ test('ShopMore assistant avatar is shipped, cache-busted, and has a visible fall
 });
 
 
-test('support assistant launcher is draggable, greets briefly, and has a transparent avatar',()=>{
+test('support assistant launcher restores the human avatar, opens on tap, and shows a readable greeting',()=>{
  const widget=fs.readFileSync(path.join(root,'support-chat.js'),'utf8');
  const css=fs.readFileSync(path.join(root,'support-chat.css'),'utf8');
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
- assert.match(widget,/const panel=root\\.querySelector\\('#shopmore-support-panel'\\),launch=root\\.querySelector\\('#shopmore-support-launch'/);\n assert.ok(widget.indexOf('const panel=root.querySelector')<widget.indexOf(\"launch.addEventListener('pointerdown'\"),'launcher must be initialized before drag handlers');\n assert.match(widget,/pointerdown/);
+ assert.ok(widget.indexOf("const panel=root.querySelector('#shopmore-support-panel')")<widget.indexOf("launch.addEventListener('pointerdown'"),'launcher must be initialized before drag handlers');
+ assert.match(widget,/pointerdown/);
  assert.match(widget,/pointermove/);
  assert.match(widget,/pointerup/);
- assert.match(widget,/Hi, I'm your assistant\. How can I help you\?/);
- assert.match(widget,/greeting\.classList\.add\('is-hidden'\).*4000/);
- assert.match(css,/#shopmore-support-launch\.sm-chat-avatar-loaded\{background:transparent!important;border:0!important;box-shadow:none!important\}/);
- assert.match(css,/\.sm-chat-avatar\{background:transparent!important;border:0!important/);
- assert.match(css,/\.sm-chat-greeting/);
- assert.match(html,/support-chat\.js\?v=20261111-agent-restore2/);
- assert.match(html,/support-chat\.css\?v=20261111-agent-restore2/);
+ assert.match(widget,/Hi, I'm your assistant\\. How can I help you\\?/);
+ assert.match(widget,/greeting\\.classList\\.add\\('is-hidden'\\).*4000/);
+ assert.match(css,/#shopmore-support-launch \\.sm-chat-launch-avatar\\{display:block!important/);
+ assert.match(css,/sm-chat-launch-fallback\\{display:none!important/);
+ assert.match(css,/sm-chat-greeting/);
+ assert.match(html,/support-chat\\.js\\?v=20261111-agent-restore2/);
+ assert.match(html,/support-chat\\.css\\?v=20261111-agent-restore2/);
 });
