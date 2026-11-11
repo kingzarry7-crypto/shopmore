@@ -1361,7 +1361,6 @@ body{margin:0;overflow-x:clip}
 #app .lux-mobile-nav,#app .mobile-bottom-nav,#app .lux-bottom-nav{
  padding-bottom:env(safe-area-inset-bottom,0px)!important;
 }
-#app #view{padding-bottom:calc(var(--shopmore-mobile-nav-height,64px) + env(safe-area-inset-bottom,0px) + 8px)!important}
 @media(min-width:768px) and (max-width:1023px){
  #app .container,#app .page{width:calc(100% - 36px)}
  #app .products{grid-template-columns:repeat(3,minmax(0,1fr))!important}
@@ -1407,7 +1406,6 @@ body{margin:0;overflow-x:clip}
  #app .cart-item{grid-template-columns:52px minmax(0,1fr)!important}
  #app .cart-item>*{min-width:0}
  #app .cart-item .thumb{width:52px!important;height:52px!important}
- #app #view{padding-bottom:calc(var(--shopmore-mobile-nav-height,64px) + env(safe-area-inset-bottom,0px) + 10px)!important}
 }
 @media(max-width:380px){
  #app .container,#app .page{width:calc(100% - 20px)}
