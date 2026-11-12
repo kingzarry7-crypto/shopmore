@@ -76,7 +76,7 @@ test('support assistant launcher restores the human avatar, opens on tap, and sh
  assert.match(css,/sm-chat-launch-fallback\{display:none!important/);
  assert.match(css,/sm-chat-greeting/);
  assert.match(html,/support-chat\.js\?v=20261112-greeting-short1/);
- assert.match(html,/support-chat\.css\?v=20261112-greeting-short1/);
+ assert.match(html,/support-chat\.css\?v=20261112-greeting-position2/);
 });
 
 test('assistant profile avatar toggles the dashboard closed and supports Escape',()=>{
@@ -95,4 +95,13 @@ test('iOS assistant panel overlays the fixed storefront header and bottom naviga
  assert.match(css,/height:100vh!important;\s*height:100dvh!important/);
  assert.match(css,/env\(safe-area-inset-top,0px\)/);
  assert.match(css,/env\(safe-area-inset-bottom,0px\)/);
+});
+
+
+test('mobile assistant greeting stays in the hero image area away from the primary CTA', () => {
+  const css = fs.readFileSync(path.join(root, 'support-chat.css'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.ok(css.includes('position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 162px)!important;'));
+  assert.ok(css.includes('left:12px!important;right:auto!important;bottom:auto!important;'));
+  assert.ok(html.includes('support-chat.css?v=20261112-greeting-position2'));
 });
