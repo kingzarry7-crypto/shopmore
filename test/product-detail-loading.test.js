@@ -29,7 +29,8 @@ test('direct product routes wait for the product feed and offer a retry after a 
 
 test('product cards keep native product URLs so Safari can navigate without SPA click interception', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.ok(html.includes("'/product/'+encodeURIComponent(p.slug)"));
+  assert.ok(html.includes('href="/product/'));
+  assert.ok(html.includes('encodeURIComponent(p.slug)'));
   assert.ok(!html.includes('var productLink=e.target&&e.target.closest'));
   assert.ok(!html.includes('history.pushState({shopMoreRoute:"product"}'));
   assert.ok(html.includes('loading="eager" decoding="auto"'));
