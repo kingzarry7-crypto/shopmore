@@ -182,7 +182,9 @@ test('Cloudflare serves clean privacy and terms routes from their static trust p
   const terms = await worker.fetch(new Request('https://shop.example/terms'), env);
   assert.equal(privacy.status, 200);
   assert.equal(terms.status, 200);
-  assert.deepEqual(requested, ['/privacy.html', '/terms.html']);
+  assert.deepEqual(requested, ['/privacy', '/terms']);
+  assert.equal(privacy.headers.get('X-Robots-Tag'), 'noindex, nofollow');
+  assert.equal(terms.headers.get('X-Robots-Tag'), 'noindex, nofollow');
   assert.match(await privacy.text(), /trust page/);
   assert.match(await terms.text(), /trust page/);
 });
