@@ -257,3 +257,14 @@
     padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;
   }
 }
+
+
+/* On narrow screens, keep the short welcome toast in the open hero-image area,
+   not beside the bottom launcher where it can cover the primary CTA. */
+@media(max-width:767px){
+  .sm-chat-greeting{
+    position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 162px)!important;
+    left:12px!important;right:auto!important;bottom:auto!important;
+    max-width:min(180px,calc(100vw - 24px))!important;
+  }
+}
