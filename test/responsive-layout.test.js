@@ -181,3 +181,9 @@ test('tablet hero copy clears the previous-slide arrow', () => {
   assert.ok(css.includes('@media(min-width:768px)'));
   assert.ok(css.includes('#app #view .hero-copy{padding-left:64px!important}'));
 });
+
+
+test('mobile hero pagination clears the fixed bottom navigation', () => {
+  assert.ok(css.includes('#app #view .hero-dots{'));
+  assert.ok(css.includes('bottom:calc(var(--nav-h,64px) + env(safe-area-inset-bottom,0px) + 10px)!important'));
+});
