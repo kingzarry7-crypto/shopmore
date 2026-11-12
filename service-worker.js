@@ -1,10 +1,10 @@
 "use strict";
-const CACHE_NAME = "shopmore-pwa-v19-ios-compatibility";
+const CACHE_NAME = "shopmore-pwa-v20-product-navigation-silver-logo";
 const APP_SHELL = [
   "/",
   "/index.html",
   "/manifest.webmanifest",
-  "/assets/shop-more-mark.svg",
+  "/assets/shopmore-sm-silver.svg",
   "/assets/shop-more-icon-192.png",
   "/assets/shop-more-mark.svg",
   "/assets/shop-more-icon-512.png",
