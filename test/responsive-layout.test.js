@@ -156,3 +156,10 @@ test('document scrolling stays native across touch, wheel, and trackpad devices'
   assert.match(css, /html,body\{\s*scroll-behavior:auto!important;\s*overscroll-behavior-y:auto!important;\s*\}/);
   assert.match(css, /#app\{touch-action:pan-y pinch-zoom\}/);
 });
+
+
+test('checkout does not leave a large empty tail above the footer', () => {
+  assert.match(storefront, /id="shopmore-checkout-footer-clearance"/);
+  assert.match(storefront, /#app \.checkout-page\{padding-bottom:20px!important\}/);
+  assert.match(storefront, /@media\(max-width:767px\)\{#app \.checkout-page\{padding-bottom:14px!important\}\}/);
+});
