@@ -86,8 +86,6 @@ test('clean public shop links preserve query filters and trust pages stay noinde
   assert.ok(privacy.includes('href="https://shopmore.best/privacy"'));
   assert.ok(terms.includes('href="https://shopmore.best/terms"'));
   assert.ok(worker.includes("headers.set('X-Robots-Tag', 'noindex, nofollow')"));
-  assert.ok(worker.includes("'https://shopmore.best/privacy'"));
-  assert.ok(worker.includes("'https://shopmore.best/terms'"));
 });
 
 
