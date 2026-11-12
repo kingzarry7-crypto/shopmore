@@ -1706,3 +1706,6 @@ html body #app .lux-footer .footer-brand .footer-brand-name{
   #app .lux-brand{max-width:180px!important;gap:6px!important}
   #app .lux-brand .header-brand-name{font-size:13px!important}
 }
+
+#app .header-logo-wrap .header-logo-symbol[hidden],
+#app .footer-logo-wrap .footer-logo-symbol[hidden]{display:none!important}
