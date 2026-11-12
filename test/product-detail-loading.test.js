@@ -73,7 +73,7 @@ test('ShopMore original gold and teal emblem is used in header and footer', () =
   assert.equal(html.split('/assets/shop-more-mark.svg?v=20261112-original-gold-teal1').length - 1, 3);
   assert.match(logo, /gold and teal SM emblem/);
   assert.match(logo, /#0b4055/);
-  assert.match(html, /Reliable black-and-silver ShopMore identity/);
+  assert.match(html, /Reliable original gold-and-teal ShopMore identity/);
 });
 
 
