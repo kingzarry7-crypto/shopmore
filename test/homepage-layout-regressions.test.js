@@ -1,0 +1,35 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const html = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
+
+test('homepage hero photos are visible after final layout overrides', () => {
+  const repair = html.split('id="shopmore-hero-logo-header-checkout-repair"')[1] || '';
+  assert.ok(repair, 'final hero/header repair stylesheet should exist');
+  assert.match(repair, /\.hero-photo\s*\{[^}]*display:block!important/s);
+  assert.match(repair, /\.hero-photo\s*\{[^}]*background-size:cover!important/s);
+  assert.doesNotMatch(repair, /\.hero-photo\s*\{[^}]*display:none!important/s);
+});
+
+test('header logo uses a refreshed asset URL and explicit visible dimensions', () => {
+  assert.match(html, /shop-more-mark\.svg\?v=20261112-header-logo-layout-fix1/);
+  const repair = html.split('id="shopmore-hero-logo-header-checkout-repair"')[1] || '';
+  assert.match(repair, /\.lux-brand \.header-logo-symbol[\s\S]*?display:block!important/);
+  assert.match(repair, /\.lux-brand \.header-logo-symbol[\s\S]*?opacity:1!important/);
+});
+
+test('desktop and mobile header search positions have explicit grid placement', () => {
+  const repair = html.split('id="shopmore-hero-logo-header-checkout-repair"')[1] || '';
+  assert.match(repair, /@media\(min-width:768px\)[\s\S]*?\.lux-topbar>\.lux-search\{grid-column:3!important;grid-row:1!important/);
+  assert.match(repair, /@media\(max-width:767px\)[\s\S]*?\.lux-topbar>\.lux-search\{grid-column:1\/-1!important;grid-row:2!important/);
+});
+
+test('checkout review follows delivery details and stacks below them on smaller screens', () => {
+  const repair = html.split('id="shopmore-hero-logo-header-checkout-repair"')[1] || '';
+  assert.match(repair, /grid-template-areas:"main summary"!important/);
+  assert.match(repair, /grid-template-areas:"main" "summary"!important/);
+  assert.match(repair, /#app \.checkout-main\{grid-area:main!important/);
+  assert.match(repair, /#app \.checkout-summary\{grid-area:summary!important/);
+});
