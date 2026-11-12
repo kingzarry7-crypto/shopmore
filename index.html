@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="/support-chat.css?v=20261112-greeting-near-avatar1">
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="/assets/shop-more-mark.svg?v=20261109-logo-refresh" type="image/svg+xml">
+<link rel="icon" href="/assets/shop-more-mark.svg?v=20261112-header-logo-layout-fix1" type="image/svg+xml">
 
 <link rel="apple-touch-icon" sizes="192x192" href="/assets/shop-more-icon-192.png?v=20261109-logo-refresh" type="image/png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -651,7 +651,7 @@ function loadFooterSocialLinks(){
   .then(function(payload){var settings=payload&&payload.settings||{};draw(settings)})
   .catch(function(){draw({})});
 }
-function shell(view){return '<header class="lux-header"><div class="container lux-topbar"><button class="lux-menu" type="button" data-menu-toggle aria-label="Open navigation menu" aria-controls="lux-menu-drawer" aria-expanded="false">☰</button><a class="brand lux-brand" href="#/" aria-label="ShopMore home"><img class="header-logo-symbol" src="/assets/shop-more-mark.svg?v=20261107-gold-teal-sm" alt="" width="34" height="34" fetchpriority="high" decoding="async"><span class="header-brand-name">ShopMore</span></a><a class="cart lux-bag" id="cart-link" href="#/cart" aria-label="Open shopping bag"><svg class="lux-bag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.35" fill="currentColor"/><circle cx="18" cy="20" r="1.35" fill="currentColor"/></svg><span id="cart-count" hidden>0</span></a><div class="lux-search"><input id="search-box" type="search" placeholder="Search products" value="'+esc(route.query||"")+'"><button id="search-button" aria-label="Search">⌕</button></div><div class="actions lux-actions"><a class="action" id="account-link" href="#/account">Login</a><button class="action" id="wishlist-button" aria-label="Saved items">♡<span id="wish-count" class="count">0</span></button></div></div><nav class="container cats lux-cats" aria-label="Categories">'+["All"].concat(CATS.map(function(x){return x[0]})).map(function(c){return '<a href="/shop'+(c==="All"?"":"?category="+encodeURIComponent(c))+'" class="'+(route.route==="shop"&&(route.category||"All")===c?"active":"")+'">'+c+'</a>'}).join("")+'</nav></header><div id="shopmore-dynamic-header-clearance" aria-hidden="true"></div><div class="lux-menu-backdrop" id="lux-menu-backdrop" hidden></div><aside class="lux-menu-drawer" id="lux-menu-drawer" aria-label="Main navigation" aria-hidden="true" inert><div class="lux-menu-drawer-head"><strong>SHOP <em>MORE</em></strong><button type="button" data-menu-close aria-label="Close navigation menu">×</button></div><nav class="lux-menu-links"><a href="#/">Home</a><a href="/shop">Shop all products</a><a href="/shop?category=Fashion">Fashion</a><a href="/shop?category=Electronics">Electronics</a><a href="#/account" data-menu-link="account">My account</a><a href="#/orders">My orders</a><button type="button" data-menu-wishlist>Saved items</button><a href="#/cart">Shopping cart</a><a href="#/settings">Settings</a><a href="#/returns">Returns &amp; refunds</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a><a href="#/contact">Contact &amp; support</a></nav></aside><main id="view">'+view+'</main><footer class="lux-footer"><div class="container footer-grid"><div><div class="footer-brand"><img class="footer-logo-symbol" src="/assets/shop-more-mark.svg?v=20261107-gold-teal-sm" alt="Shop More" width="42" height="42" loading="lazy" decoding="async"></div><p>Good products, clear prices, simple delivery.</p><div class="footer-social-links" id="footer-social-links" aria-label="ShopMore social media" hidden></div></div><div><h4>Shop</h4><a href="/shop">All products</a><a href="/shop?category=Fashion">Fashion</a><a href="/shop?category=Electronics">Electronics</a><a href="/shop?category=Home">Home</a></div><div><h4>Company</h4><a href="#/about">About Shop More</a><a href="#/why">Why Shop More</a><a href="#/returns">Returns &amp; refunds</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a><a href="#/contact">Contact us</a></div><div><h4>Help</h4><a href="#/orders">Track an order</a><a href="#/returns">Returns &amp; refunds</a><a href="#/account">My account</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a></div></div><div class="footer-bottom"><span>© 2026 Shop More</span><span>Secure checkout · Nigeria</span></div></footer><nav class="lux-mobile-nav" aria-label="Quick navigation"><a href="#/">⌂<small>Home</small></a><a href="/shop">⌕<small>Search</small></a><button type="button" data-bottom-wishlist>♡<small>Saved</small></button><a href="#/account">◎<small>Account</small></a><div class="lux-mobile-nav-copyright">© 2026 Shop More · Secure checkout · Nigeria</div></nav>'}
+function shell(view){return '<header class="lux-header"><div class="container lux-topbar"><button class="lux-menu" type="button" data-menu-toggle aria-label="Open navigation menu" aria-controls="lux-menu-drawer" aria-expanded="false">☰</button><a class="brand lux-brand" href="#/" aria-label="ShopMore home"><img class="header-logo-symbol" src="/assets/shop-more-mark.svg?v=20261112-header-logo-layout-fix1" alt="" width="34" height="34" fetchpriority="high" decoding="async"><span class="header-brand-name">ShopMore</span></a><a class="cart lux-bag" id="cart-link" href="#/cart" aria-label="Open shopping bag"><svg class="lux-bag-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.35" fill="currentColor"/><circle cx="18" cy="20" r="1.35" fill="currentColor"/></svg><span id="cart-count" hidden>0</span></a><div class="lux-search"><input id="search-box" type="search" placeholder="Search products" value="'+esc(route.query||"")+'"><button id="search-button" aria-label="Search">⌕</button></div><div class="actions lux-actions"><a class="action" id="account-link" href="#/account">Login</a><button class="action" id="wishlist-button" aria-label="Saved items">♡<span id="wish-count" class="count">0</span></button></div></div><nav class="container cats lux-cats" aria-label="Categories">'+["All"].concat(CATS.map(function(x){return x[0]})).map(function(c){return '<a href="/shop'+(c==="All"?"":"?category="+encodeURIComponent(c))+'" class="'+(route.route==="shop"&&(route.category||"All")===c?"active":"")+'">'+c+'</a>'}).join("")+'</nav></header><div id="shopmore-dynamic-header-clearance" aria-hidden="true"></div><div class="lux-menu-backdrop" id="lux-menu-backdrop" hidden></div><aside class="lux-menu-drawer" id="lux-menu-drawer" aria-label="Main navigation" aria-hidden="true" inert><div class="lux-menu-drawer-head"><strong>SHOP <em>MORE</em></strong><button type="button" data-menu-close aria-label="Close navigation menu">×</button></div><nav class="lux-menu-links"><a href="#/">Home</a><a href="/shop">Shop all products</a><a href="/shop?category=Fashion">Fashion</a><a href="/shop?category=Electronics">Electronics</a><a href="#/account" data-menu-link="account">My account</a><a href="#/orders">My orders</a><button type="button" data-menu-wishlist>Saved items</button><a href="#/cart">Shopping cart</a><a href="#/settings">Settings</a><a href="#/returns">Returns &amp; refunds</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a><a href="#/contact">Contact &amp; support</a></nav></aside><main id="view">'+view+'</main><footer class="lux-footer"><div class="container footer-grid"><div><div class="footer-brand"><img class="footer-logo-symbol" src="/assets/shop-more-mark.svg?v=20261112-header-logo-layout-fix1" alt="Shop More" width="42" height="42" loading="lazy" decoding="async"></div><p>Good products, clear prices, simple delivery.</p><div class="footer-social-links" id="footer-social-links" aria-label="ShopMore social media" hidden></div></div><div><h4>Shop</h4><a href="/shop">All products</a><a href="/shop?category=Fashion">Fashion</a><a href="/shop?category=Electronics">Electronics</a><a href="/shop?category=Home">Home</a></div><div><h4>Company</h4><a href="#/about">About Shop More</a><a href="#/why">Why Shop More</a><a href="#/returns">Returns &amp; refunds</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a><a href="#/contact">Contact us</a></div><div><h4>Help</h4><a href="#/orders">Track an order</a><a href="#/returns">Returns &amp; refunds</a><a href="#/account">My account</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a></div></div><div class="footer-bottom"><span>© 2026 Shop More</span><span>Secure checkout · Nigeria</span></div></footer><nav class="lux-mobile-nav" aria-label="Quick navigation"><a href="#/">⌂<small>Home</small></a><a href="/shop">⌕<small>Search</small></a><button type="button" data-bottom-wishlist>♡<small>Saved</small></button><a href="#/account">◎<small>Account</small></a><div class="lux-mobile-nav-copyright">© 2026 Shop More · Secure checkout · Nigeria</div></nav>'}
 
 function syncShopMoreSEO(){var p=route.route==="product"?products.find(function(item){return item.slug===route.slug}):null;var title=p?(String(p.title||"Product")+" | ShopMore"):(route.route==="shop"?"Shop products | ShopMore":route.route==="privacy"?"Privacy Policy | ShopMore":route.route==="terms"?"Terms of Service | ShopMore":"ShopMore — Quality products. Clear prices. Simple shopping.");var description=p?String(p.description||("Shop "+p.title+" on ShopMore. View product details, price and available options.")).replace(/<[^>]*>/g," ").slice(0,300):"Shop quality products in Nigeria with clear prices, convenient checkout and order updates.";document.title=title;var desc=document.querySelector('meta[name="description"]');if(desc)desc.setAttribute("content",description);var canonical=document.querySelector('link[rel="canonical"]');if(!canonical){canonical=document.createElement("link");canonical.rel="canonical";document.head.appendChild(canonical)}canonical.href="https://shopmore.best"+(p?"/product/"+encodeURIComponent(p.slug):route.route==="shop"?"/shop":route.route==="privacy"?"/privacy.html":route.route==="terms"?"/terms.html":"/");var prior=document.getElementById("shopmore-product-jsonld");if(prior)prior.remove();if(p){var data={"@context":"https://schema.org","@type":"Product",name:String(p.title||""),description:description,image:(Array.isArray(p.images)?p.images:[]).filter(Boolean).slice(0,8),sku:String(p.id||p.slug||""),offers:{"@type":"Offer",url:canonical.href,priceCurrency:"NGN",price:String(Number(p.price)||0),availability:Number(p.stock)>0?"https://schema.org/InStock":"https://schema.org/OutOfStock"}};var script=document.createElement("script");script.type="application/ld+json";script.id="shopmore-product-jsonld";script.textContent=JSON.stringify(data);document.head.appendChild(script)}if(window.gtag&&window.__shopMoreGA4){window.gtag("event","page_view",{page_location:location.href,page_title:title,page_path:location.pathname+location.search});if(p)window.gtag("event","view_item",{currency:"NGN",value:Number(p.price)||0,items:[{item_id:String(p.id||p.slug),item_name:String(p.title||""),price:Number(p.price)||0,item_category:String(p.category||"")}]})}}
 var navigationRenderId=0;
@@ -3337,3 +3337,145 @@ html.shopmore-checkout-route,body.shopmore-checkout-route,body:has(#app .checkou
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
+
+
+<style id="shopmore-hero-logo-header-checkout-repair">
+/* Restore the photographic homepage hero. A previous monochrome override hid
+   the photo layer entirely, leaving a blank/flat hero panel. */
+#app #view .hero-banner .hero-slider,
+#app #view .hero-banner .hero-slide{
+  background:#111114!important;
+  background-color:#111114!important;
+  background-image:none!important;
+}
+#app #view .hero-banner .hero-slide{position:relative!important}
+#app #view .hero-banner .hero-photo{
+  display:block!important;
+  position:absolute!important;
+  inset:0!important;
+  z-index:0!important;
+  visibility:visible!important;
+  opacity:1!important;
+  background-size:cover!important;
+  background-repeat:no-repeat!important;
+  background-position:center 48%!important;
+}
+#app #view .hero-banner .hero-photo:after{display:block!important}
+#app #view .hero-banner .hero-copy{
+  position:relative!important;
+  z-index:2!important;
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  color:#f2efe8!important;
+  box-shadow:none!important;
+}
+#app #view .hero-banner .hero-copy h1,
+#app #view .hero-banner .hero-copy p{color:#f2efe8!important}
+#app #view .hero-banner .hero-copy span,
+#app #view .hero-banner .hero-copy h1 b{color:#d4af6a!important}
+#app #view .hero-banner .hero-badge{
+  z-index:3!important;
+  background:rgba(18,18,20,.82)!important;
+  color:#d4af6a!important;
+  box-shadow:none!important;
+}
+#app #view .hero-banner .hero-badge strong{color:#f2efe8!important}
+#app #view .hero-banner .hero-real-cta{background:#d4af6a!important;color:#171719!important}
+#app #view .hero-banner .hero-arrow{z-index:4!important}
+#app #view .hero-banner .hero-dots{z-index:4!important}
+
+/* Keep the SM emblem and ShopMore wordmark visible, crisp and cache-refreshed. */
+#app .lux-brand{display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;min-width:0!important;max-width:none!important;overflow:visible!important}
+#app .lux-brand .header-logo-symbol,
+#app .lux-footer .footer-logo-symbol{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  width:34px!important;
+  height:34px!important;
+  min-width:34px!important;
+  min-height:34px!important;
+  flex:0 0 34px!important;
+  object-fit:contain!important;
+  background:transparent!important;
+  border:0!important;
+  padding:0!important;
+}
+#app .lux-brand .header-brand-name{display:inline-block!important;visibility:visible!important;opacity:1!important;white-space:nowrap!important;color:var(--sm-text,#f2efe8)!important;font-size:14px!important;font-weight:750!important;line-height:1!important}
+#app .lux-footer .footer-logo-symbol{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;flex-basis:42px!important}
+
+/* Desktop header order: menu, logo, search, bag, account actions.
+   Mobile header order: menu/logo/bag first row, full-width search second row. */
+@media(min-width:768px){
+  #app .lux-topbar{
+    display:grid!important;
+    grid-template-columns:40px minmax(145px,auto) minmax(220px,1fr) 40px auto!important;
+    grid-template-rows:minmax(62px,auto)!important;
+    align-items:center!important;
+    gap:12px!important;
+  }
+  #app .lux-topbar>.lux-menu{grid-column:1!important;grid-row:1!important}
+  #app .lux-topbar>.lux-brand{grid-column:2!important;grid-row:1!important;justify-self:start!important}
+  #app .lux-topbar>.lux-search{grid-column:3!important;grid-row:1!important;width:100%!important;min-width:0!important;margin:0!important;padding:0!important;align-self:center!important}
+  #app .lux-topbar>#cart-link{grid-column:4!important;grid-row:1!important;justify-self:center!important}
+  #app .lux-topbar>.lux-actions{grid-column:5!important;grid-row:1!important;justify-self:end!important}
+}
+@media(max-width:767px){
+  #app .lux-topbar{
+    display:grid!important;
+    grid-template-columns:40px minmax(0,1fr) 40px!important;
+    grid-template-rows:52px auto!important;
+    align-items:center!important;
+    gap:4px 8px!important;
+    min-height:0!important;
+    padding:7px 0 8px!important;
+  }
+  #app .lux-topbar>.lux-menu{grid-column:1!important;grid-row:1!important;justify-self:start!important}
+  #app .lux-topbar>.lux-brand{grid-column:2!important;grid-row:1!important;justify-self:center!important;max-width:180px!important}
+  #app .lux-topbar>#cart-link{grid-column:3!important;grid-row:1!important;justify-self:end!important}
+  #app .lux-topbar>.lux-search{grid-column:1/-1!important;grid-row:2!important;display:flex!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;padding:0!important;align-self:stretch!important}
+  #app .lux-topbar>.lux-search input{flex:1 1 auto!important;width:1%!important;min-width:0!important;min-height:42px!important}
+  #app .lux-topbar>.lux-search button{flex:0 0 44px!important;min-width:44px!important;min-height:42px!important}
+  #app .lux-topbar>.lux-actions{display:none!important}
+  #app>.lux-header{position:fixed!important}
+  #app>#view{padding-top:var(--shopmore-header-height,120px)!important}
+  #app #view .hero-banner .hero-slider,
+  #app #view .hero-banner .hero-slide{min-height:370px!important}
+  #app #view .hero-banner .hero-photo{background-position:62% center!important}
+  #app #view .hero-banner .hero-copy{max-width:90%!important;padding:74px 22px 68px!important}
+}
+
+/* Checkout stays in a clear reading order: details first, order review second.
+   At desktop the summary is the right column; on phones it stacks underneath. */
+#app .checkout-page{width:min(1160px,calc(100% - 32px))!important;max-width:1160px!important;margin-inline:auto!important}
+#app .checkout-layout{
+  display:grid!important;
+  grid-template-columns:minmax(0,1.35fr) minmax(290px,.85fr)!important;
+  grid-template-areas:"main summary"!important;
+  align-items:start!important;
+  gap:22px!important;
+  width:100%!important;
+}
+#app .checkout-main{grid-area:main!important;display:grid!important;gap:16px!important;min-width:0!important}
+#app .checkout-summary{grid-area:summary!important;display:block!important;position:sticky!important;top:96px!important;align-self:start!important;min-width:0!important;width:100%!important}
+#app .checkout-summary-card{width:100%!important;min-width:0!important}
+#app .checkout-order-item{grid-template-columns:56px minmax(0,1fr) auto!important;align-items:center!important}
+#app .checkout-item-info{min-width:0!important}
+#app .checkout-item-info strong{overflow-wrap:anywhere!important}
+@media(max-width:900px){
+  #app .checkout-layout{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"main" "summary"!important;gap:14px!important}
+  #app .checkout-summary{position:static!important;top:auto!important}
+}
+@media(max-width:767px){
+  #app .checkout-page{width:calc(100% - 24px)!important;padding-top:16px!important}
+  #app .checkout-layout{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"main" "summary"!important;gap:12px!important}
+  #app .checkout-main,#app .checkout-summary{width:100%!important;min-width:0!important}
+  #app .checkout-card,#app .checkout-summary-card{padding:14px!important}
+  #app .checkout-fields{grid-template-columns:minmax(0,1fr)!important}
+  #app .checkout-fields .field.full{grid-column:auto!important}
+  #app .checkout-order-item{grid-template-columns:48px minmax(0,1fr) auto!important;gap:8px!important}
+  #app .checkout-item-media{width:48px!important;height:48px!important}
+  #app .checkout-item-price{white-space:nowrap!important}
+}
+</style>
