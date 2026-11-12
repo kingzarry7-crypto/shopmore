@@ -26,58 +26,95 @@ async function injectProductDetailStyles(response) {
     .transform(response);
 }
 
-function markProductSeoResponse(response, status, reason) {
+function normalizeProductSlug(value) {
+  return String(value == null ? '' : value).trim().toLowerCase();
+}
+
+function isCanonicalProductSlug(value) {
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(value || ''));
+}
+
+function logProductSeo(event, fields) {
+  console.log(JSON.stringify({ event, ...fields, service: 'shopmore-storefront' }));
+}
+
+function markPreviewSeoSkip(response, env, reason) {
+  if (String(env.ENVIRONMENT || '').toLowerCase() !== 'preview') return response;
   const headers = new Headers(response.headers);
-  headers.set('X-ShopMore-SEO', status);
-  if (reason) headers.set('X-ShopMore-SEO-Reason', reason);
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers
-  });
+  headers.set('X-Seo-Skip', reason);
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
 async function injectProductDetailMetadata(response, request, env) {
   const url = new URL(request.url);
-  const match = url.pathname.match(/^\/product\/([^/]+)\/?$/);
+  const match = url.pathname.match(/^\\/product\\/([^/]+)\\/?$/);
   const contentType = response.headers.get('content-type') || '';
   if (!match || !contentType.includes('text/html')) return response;
 
-  let slug;
-  try { slug = decodeURIComponent(match[1]); }
-  catch { return markProductSeoResponse(response, 'skipped', 'invalid-product-slug'); }
-  if (!slug || slug.length > 240) {
-    return markProductSeoResponse(response, 'skipped', 'invalid-product-slug');
+  let incomingSlug;
+  try { incomingSlug = decodeURIComponent(match[1]); }
+  catch {
+    logProductSeo('seo_skip', { reason: 'invalid_product_slug', slug: null, feedSlug: null, feedCount: 0 });
+    return markPreviewSeoSkip(response, env, 'invalid_product_slug');
+  }
+  if (!incomingSlug || incomingSlug.length > 240) {
+    logProductSeo('seo_skip', { reason: 'invalid_product_slug', slug: incomingSlug || null, feedSlug: null, feedCount: 0 });
+    return markPreviewSeoSkip(response, env, 'invalid_product_slug');
   }
 
-  let failureReason = 'api-origin-invalid';
+  let stage = 'api_origin_invalid';
+  let feedCount = 0;
   try {
     const origin = getBackendOrigin(env.API_ORIGIN);
-    failureReason = 'product-feed-request-failed';
+    stage = 'product_feed_request_failed';
     const feed = await fetch(new URL('/api/products', origin).toString(), {
       headers: { Accept: 'application/json' },
       cf: { cacheTtl: 60, cacheEverything: true }
     });
     if (!feed.ok) {
-      return markProductSeoResponse(response, 'skipped', 'product-feed-http-' + feed.status);
+      const reason = 'product_feed_http_' + feed.status;
+      logProductSeo('seo_skip', { reason, slug: incomingSlug, feedSlug: null, feedCount });
+      return markPreviewSeoSkip(response, env, reason);
     }
 
-    failureReason = 'product-feed-invalid-json';
+    stage = 'product_feed_invalid_json';
     const payload = await feed.json();
     if (!payload || !Array.isArray(payload.products)) {
-      return markProductSeoResponse(response, 'skipped', 'product-feed-products-missing');
+      logProductSeo('seo_skip', { reason: 'product_feed_products_missing', slug: incomingSlug, feedSlug: null, feedCount });
+      return markPreviewSeoSkip(response, env, 'product_feed_products_missing');
     }
+
     const products = payload.products;
-    failureReason = 'product-slug-not-found';
-    const product = products.find(item => item && String(item.slug || '') === slug);
-    if (!product) return markProductSeoResponse(response, 'skipped', failureReason);
+    feedCount = products.length;
+    stage = 'product_slug_not_found';
+    const normalizedIncomingSlug = normalizeProductSlug(incomingSlug);
+    const product = products.find(item => item &&
+      normalizeProductSlug(item.slug) === normalizedIncomingSlug);
+    if (!product) {
+      logProductSeo('seo_skip', { reason: stage, slug: incomingSlug, feedSlug: null, feedCount });
+      return markPreviewSeoSkip(response, env, stage);
+    }
+
+    const feedSlug = String(product.slug || '').trim();
+    if (!isCanonicalProductSlug(feedSlug)) {
+      logProductSeo('seo_skip', { reason: 'feed_slug_not_canonical', slug: incomingSlug, feedSlug, feedCount });
+      return markPreviewSeoSkip(response, env, 'feed_slug_not_canonical');
+    }
+
+    const canonical = 'https://shopmore.best/product/' + encodeURIComponent(feedSlug);
+    if (incomingSlug !== feedSlug || url.pathname !== '/product/' + feedSlug) {
+      logProductSeo('seo_redirect', { reason: 'non_canonical_product_url', slug: incomingSlug, feedSlug, feedCount, canonical });
+      return new Response(null, {
+        status: 301,
+        headers: { Location: canonical, 'Cache-Control': 'public, max-age=300' }
+      });
+    }
 
     const cleanText = value => String(value == null ? '' : value)
-      .replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 500);
+      .replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 500);
     const title = cleanText(product.title) || 'Product';
     const description = cleanText(product.description) ||
       ('Shop ' + title + ' on ShopMore. View product details and price.');
-    const canonical = 'https://shopmore.best/product/' + encodeURIComponent(slug);
     const images = (Array.isArray(product.images) ? product.images : [])
       .concat(product.image_url ? [product.image_url] : [])
       .filter(value => typeof value === 'string' && value.trim())
@@ -85,15 +122,17 @@ async function injectProductDetailMetadata(response, request, env) {
       .filter(Boolean).slice(0, 8);
     const price = Number(product.price);
     if (!Number.isFinite(price) || price < 0) {
-      return markProductSeoResponse(response, 'skipped', 'invalid-product-price');
+      logProductSeo('seo_skip', { reason: 'invalid_product_price', slug: incomingSlug, feedSlug, feedCount });
+      return markPreviewSeoSkip(response, env, 'invalid_product_price');
     }
+
     const structuredData = {
       '@context': 'https://schema.org',
       '@type': 'Product',
       name: title,
       description,
       image: images,
-      sku: String(product.id || slug),
+      sku: String(product.id || feedSlug),
       url: canonical,
       offers: {
         '@type': 'Offer',
@@ -123,14 +162,17 @@ async function injectProductDetailMetadata(response, request, env) {
         }
       })
       .transform(response);
-    return markProductSeoResponse(transformed, 'injected');
+    logProductSeo('seo_injected', { reason: 'success', slug: incomingSlug, feedSlug, feedCount, canonical });
+    return transformed;
   } catch (error) {
-    console.error('ShopMore product SEO metadata injection failed', {
-      pathname: url.pathname,
-      reason: failureReason,
-      message: error && error.message ? error.message : String(error)
+    logProductSeo('seo_error', {
+      reason: stage,
+      slug: incomingSlug,
+      feedSlug: null,
+      feedCount,
+      message: error && error.message ? String(error.message).slice(0, 240) : String(error).slice(0, 240)
     });
-    return markProductSeoResponse(response, 'error', failureReason);
+    return markPreviewSeoSkip(response, env, stage);
   }
 }
 
@@ -187,22 +229,40 @@ export default {
     }
 
     if (url.pathname === '/sitemap.xml') {
+      let stage = 'api_origin_invalid';
       try {
         const origin = getBackendOrigin(env.API_ORIGIN);
+        stage = 'product_feed_request_failed';
         const response = await fetch(new URL('/api/products', origin).toString(), { headers: { Accept: 'application/json' } });
-        if (!response.ok) throw new Error('Product feed unavailable');
+        if (!response.ok) {
+          const reason = 'product_feed_http_' + response.status;
+          logProductSeo('sitemap_error', { reason, status: response.status });
+          return new Response('Sitemap temporarily unavailable', { status: 503, headers: { 'Cache-Control': 'no-store' } });
+        }
+        stage = 'product_feed_invalid_json';
         const payload = await response.json();
-        const products = Array.isArray(payload.products) ? payload.products : [];
+        if (!payload || !Array.isArray(payload.products)) {
+          logProductSeo('sitemap_error', { reason: 'product_feed_products_missing' });
+          return new Response('Sitemap product feed is invalid', { status: 502, headers: { 'Cache-Control': 'no-store' } });
+        }
+        const products = payload.products;
         const urls = ['https://shopmore.best/', 'https://shopmore.best/shop'];
         for (const product of products) {
-          if (product && product.slug) urls.push('https://shopmore.best/product/' + encodeURIComponent(String(product.slug)));
+          const slug = String(product && product.slug || '').trim();
+          if (isCanonicalProductSlug(slug)) urls.push('https://shopmore.best/product/' + encodeURIComponent(slug));
         }
+        const xmlEscape = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
         const xml = '<?xml version="1.0" encoding="UTF-8"?>' +
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-          urls.map(loc => '<url><loc>' + loc.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</loc></url>').join('') +
+          urls.map(loc => '<url><loc>' + xmlEscape(loc) + '</loc></url>').join('') +
           '</urlset>';
+        logProductSeo('sitemap_success', { reason: 'success', productCount: products.length, urlCount: urls.length });
         return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=300', 'X-Content-Type-Options': 'nosniff' } });
-      } catch {
+      } catch (error) {
+        logProductSeo('sitemap_error', {
+          reason: stage,
+          message: error && error.message ? String(error.message).slice(0, 240) : String(error).slice(0, 240)
+        });
         return new Response('Sitemap temporarily unavailable', { status: 503, headers: { 'Cache-Control': 'no-store' } });
       }
     }
