@@ -206,6 +206,19 @@ export default {
     const isApi = url.pathname === '/api' || url.pathname.startsWith('/api/');
     const isPrivateAdmin = isValidAdminPath(adminPath) && url.pathname === adminPath;
 
+    // An empty product slug is not a valid SPA route. Return a real 404
+    // before static assets can fall through to the application shell.
+    if (/^\\/product\\/?$/.test(url.pathname)) {
+      return new Response('Product not found', {
+        status: 404,
+        headers: {
+          'Cache-Control': 'no-store',
+          'X-Robots-Tag': 'noindex, nofollow',
+          'X-Content-Type-Options': 'nosniff'
+        }
+      });
+    }
+
     if (url.pathname === '/admin' || url.pathname === '/admin/' || url.pathname === '/admin.html') {
       return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' } });
     }
