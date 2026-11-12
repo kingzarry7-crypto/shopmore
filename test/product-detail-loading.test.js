@@ -27,12 +27,24 @@ test('direct product routes wait for the product feed and offer a retry after a 
 });
 
 
-test('iOS-friendly product links use in-app navigation and eager product gallery images', () => {
+test('product cards and saved/recent items use native hash navigation for reliable iOS taps', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.ok(html.includes('a[href^="/product/"]'));
-  assert.ok(html.includes('history.pushState({shopMoreRoute:"product"}'));
+  assert.ok(html.split('href="#/product/').length - 1 >= 5);
+  assert.ok(html.includes('window.addEventListener("hashchange",function(){closeModal();render(false)})'));
+  assert.ok(!html.includes('a[href^="/product/"]'));
   assert.ok(html.includes('loading="eager" decoding="auto"'));
   assert.ok(!html.includes('style="display:contents"'));
+});
+
+test('header and footer logo images have a visible silver monogram fallback on load failure', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'assets', 'premium.css'), 'utf8');
+  assert.ok(html.includes('header-logo-wrap'));
+  assert.ok(html.includes('footer-logo-wrap'));
+  assert.ok(html.includes("this.parentNode.classList.add('is-missing')"));
+  assert.ok(html.includes('shopmore-logo-fallback'));
+  assert.ok(css.includes('.header-logo-wrap.is-missing .shopmore-logo-fallback'));
+  assert.ok(css.includes('.footer-logo-wrap.is-missing .shopmore-logo-fallback'));
 });
 
 test('homepage hero photos request JPEG explicitly and load eagerly for iOS Safari', () => {
