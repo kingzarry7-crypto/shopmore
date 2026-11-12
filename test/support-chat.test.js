@@ -71,7 +71,7 @@ test('support assistant launcher restores the human avatar, opens on tap, and sh
  assert.match(widget,/Need order help\? I'm here/);
  assert.match(widget,/shopmore_support_last_greeting_v1/);
  assert.match(widget,/greetingMessages\.filter\(message=>message!==previousGreeting\)/);
- assert.match(widget,/greeting\.classList\.add\('is-hidden'\).*4000/);
+ assert.match(widget,/greeting\\.classList\\.add\\('is-hidden'\\).*6000/);
  assert.match(css,/#shopmore-support-launch \.sm-chat-launch-avatar\{display:block!important/);
  assert.match(css,/sm-chat-launch-fallback\{display:none!important/);
  assert.match(css,/sm-chat-greeting/);
