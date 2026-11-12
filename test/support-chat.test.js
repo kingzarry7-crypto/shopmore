@@ -96,3 +96,10 @@ test('iOS assistant panel overlays the fixed storefront header and bottom naviga
  assert.match(css,/env\(safe-area-inset-top,0px\)/);
  assert.match(css,/env\(safe-area-inset-bottom,0px\)/);
 });
+
+
+test('mobile assistant greeting stays in the hero image area away from the primary CTA', () => {
+  assert.ok(css.includes('position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 162px)!important;'));
+  assert.ok(css.includes('left:12px!important;right:auto!important;bottom:auto!important;'));
+  assert.ok(html.includes('support-chat.css?v=20261112-greeting-position2'));
+});
