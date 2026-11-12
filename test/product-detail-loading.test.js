@@ -27,10 +27,12 @@ test('direct product routes wait for the product feed and offer a retry after a 
 });
 
 
-test('iOS-friendly product links use in-app navigation and eager product gallery images', () => {
+test('product links keep native navigation and eager product gallery images', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.ok(html.includes('a[href^="/product/"]'));
-  assert.ok(html.includes('history.pushState({shopMoreRoute:"product"}'));
+  assert.match(html, /Product links use native same-origin navigation/);
+  const nativeProductLinkLookup = String.raw`closest('a[href^="/product/"]')`;
+  assert.ok(html.includes(nativeProductLinkLookup), "product tap handler should locate the native product anchor");
   assert.ok(html.includes('loading="eager" decoding="auto"'));
   assert.ok(!html.includes('style="display:contents"'));
 });
@@ -52,8 +54,17 @@ test('assistant launcher has a visible fallback while its avatar image loads or 
 });
 
 
-test('service worker cache version advances for the iOS storefront compatibility release', () => {
+test('service worker cache version advances for the product navigation and silver logo release', () => {
   const sw = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
-  assert.ok(sw.includes('shopmore-pwa-v19-ios-compatibility'));
-  assert.ok(!sw.includes('shopmore-pwa-v18-android-products-profile'));
+  assert.ok(sw.includes('shopmore-pwa-v20-product-navigation-silver-logo'));
+  assert.ok(sw.includes('/assets/shopmore-sm-silver.svg'));
+  assert.ok(!sw.includes('shopmore-pwa-v19-ios-compatibility'));
+});
+
+test('ShopMore black and silver emblem is used in header and footer', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const logo = fs.readFileSync(path.join(root, 'assets', 'shopmore-sm-silver.svg'), 'utf8');
+  assert.equal((html.match(/\/assets\/shopmore-sm-silver\.svg\?v=/g) || []).length, 2);
+  assert.match(logo, /silver SM emblem/);
+  assert.match(html, /Reliable black-and-silver ShopMore identity/);
 });
