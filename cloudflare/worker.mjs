@@ -163,7 +163,7 @@ export default {
         if (!response.ok) throw new Error('Product feed unavailable');
         const payload = await response.json();
         const products = Array.isArray(payload.products) ? payload.products : [];
-        const urls = ['https://shopmore.best/', 'https://shopmore.best/shop', 'https://shopmore.best/privacy', 'https://shopmore.best/terms'];
+        const urls = ['https://shopmore.best/', 'https://shopmore.best/shop'];
         for (const product of products) {
           if (product && product.slug) urls.push('https://shopmore.best/product/' + encodeURIComponent(String(product.slug)));
         }
