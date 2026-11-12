@@ -126,6 +126,13 @@ export default {
   },
   async fetch(request, env) {
     const url = new URL(request.url);
+    // Serve the trust pages on clean public URLs as well as their static .html files.
+    const trustPagePath = url.pathname === '/privacy' ? '/privacy.html'
+      : url.pathname === '/terms' ? '/terms.html' : null;
+    if (trustPagePath) {
+      url.pathname = trustPagePath;
+      request = new Request(url, request);
+    }
     const adminPath = String(env.ADMIN_PATH || '');
     const isApi = url.pathname === '/api' || url.pathname.startsWith('/api/');
     const isPrivateAdmin = isValidAdminPath(adminPath) && url.pathname === adminPath;
@@ -159,7 +166,7 @@ export default {
         if (!response.ok) throw new Error('Product feed unavailable');
         const payload = await response.json();
         const products = Array.isArray(payload.products) ? payload.products : [];
-        const urls = ['https://shopmore.best/', 'https://shopmore.best/shop', 'https://shopmore.best/privacy.html', 'https://shopmore.best/terms.html'];
+        const urls = ['https://shopmore.best/', 'https://shopmore.best/shop', 'https://shopmore.best/privacy', 'https://shopmore.best/terms'];
         for (const product of products) {
           if (product && product.slug) urls.push('https://shopmore.best/product/' + encodeURIComponent(String(product.slug)));
         }

@@ -164,3 +164,25 @@ test('Cloudflare Worker serves the canonical root asset for SPA routes without a
   assert.match(await home.text(), /storefront/);
   assert.match(await product.text(), /storefront/);
 });
+
+
+test('Cloudflare serves clean privacy and terms routes from their static trust pages', async () => {
+  const { default: worker } = await import('../cloudflare/worker.mjs');
+  const requested = [];
+  const env = {
+    API_ORIGIN: 'https://shopmore-api.example',
+    ASSETS: {
+      fetch: async request => {
+        requested.push(new URL(request.url).pathname);
+        return new Response('trust page');
+      }
+    }
+  };
+  const privacy = await worker.fetch(new Request('https://shop.example/privacy'), env);
+  const terms = await worker.fetch(new Request('https://shop.example/terms'), env);
+  assert.equal(privacy.status, 200);
+  assert.equal(terms.status, 200);
+  assert.deepEqual(requested, ['/privacy.html', '/terms.html']);
+  assert.match(await privacy.text(), /trust page/);
+  assert.match(await terms.text(), /trust page/);
+});
