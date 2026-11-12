@@ -27,12 +27,20 @@ test('direct product routes wait for the product feed and offer a retry after a 
 });
 
 
-test('iOS-friendly product links use in-app navigation and eager product gallery images', () => {
+test('product cards keep native product URLs so Safari can navigate without SPA click interception', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.ok(html.includes('a[href^="/product/"]'));
-  assert.ok(html.includes('history.pushState({shopMoreRoute:"product"}'));
+  assert.match(html, /href="\\/product\\/.*encodeURIComponent\\(p\\.slug\\)/);
+  assert.doesNotMatch(html, /closest\\('a\\[href\\^="\\/product\\/"\\]'\\)/);
+  assert.doesNotMatch(html, /history\\.pushState\\(\\{shopMoreRoute:"product"\\}/);
   assert.ok(html.includes('loading="eager" decoding="auto"'));
   assert.ok(!html.includes('style="display:contents"'));
+});
+
+test('header and footer retain a visible SM emblem fallback if the logo asset fails', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /header-logo-fallback/);
+  assert.match(html, /footer-logo-fallback/);
+  assert.match(html, /onerror="this\\.hidden=true;this\\.nextElementSibling\\.hidden=false"/);
 });
 
 test('homepage hero photos request JPEG explicitly and load eagerly for iOS Safari', () => {
