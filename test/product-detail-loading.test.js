@@ -50,6 +50,8 @@ test('homepage hero photos request JPEG explicitly and load eagerly for iOS Safa
   assert.equal((hero.match(/fm=jpg/g) || []).length, 3);
   assert.equal((hero.match(/loading="eager" decoding="auto"/g) || []).length, 3);
   assert.ok(!hero.includes('auto=format'));
+  assert.equal((hero.match(/hero-photo-image-failed/g) || []).length, 3);
+  assert.ok(html.includes('background:linear-gradient(135deg,#090a0c 0%,#202329 48%,#111216 100%)!important'));
 });
 
 
