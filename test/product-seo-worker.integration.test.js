@@ -108,7 +108,7 @@ test('empty product slug returns a noindex 404 instead of the SPA shell', async 
 });
 
 
-test('unknown product slug returns a noindex 404 instead of the SPA shell', async () => {
+test('unknown product slug keeps the SPA shell available for client-side recovery', async () => {
   const { default: worker } = await import('file://' + workerPath);
   const previousFetch = global.fetch;
   const previousRewriter = global.HTMLRewriter;
@@ -129,10 +129,9 @@ test('unknown product slug returns a noindex 404 instead of the SPA shell', asyn
       new Request('https://shopmore.best/product/nonexistent-slug'),
       env
     );
-    assert.equal(response.status, 404);
-    assert.match(response.headers.get('X-Robots-Tag') || '', /noindex, nofollow/);
-    assert.equal(response.headers.get('Cache-Control'), 'no-store');
-    assert.equal(await response.text(), 'Product not found');
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('X-Robots-Tag'), null);
+    assert.match(await response.text(), /<main id="app"><\/main>/);
   } finally {
     global.fetch = previousFetch;
     if (previousRewriter === undefined) delete global.HTMLRewriter;

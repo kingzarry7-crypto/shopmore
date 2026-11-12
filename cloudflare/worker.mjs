@@ -91,15 +91,10 @@ async function injectProductDetailMetadata(response, request, env) {
     const product = products.find(item => item &&
       normalizeProductSlug(item.slug) === normalizedIncomingSlug);
     if (!product) {
+      // Do not turn a valid product app route into an edge 404 when the SEO feed
+      // is temporarily stale; the client loader can retry and show recovery UI.
       logProductSeo('seo_skip', { reason: stage, slug: incomingSlug, feedSlug: null, feedCount });
-      return new Response('Product not found', {
-        status: 404,
-        headers: {
-          'Cache-Control': 'no-store',
-          'X-Robots-Tag': 'noindex, nofollow',
-          'X-Content-Type-Options': 'nosniff'
-        }
-      });
+      return response;
     }
 
     const feedSlug = String(product.slug || '').trim();

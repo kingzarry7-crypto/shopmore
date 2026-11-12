@@ -79,8 +79,8 @@ test('support assistant launcher restores the human avatar, opens on tap, and sh
  assert.match(css,/#shopmore-support-launch \.sm-chat-launch-avatar\{display:block!important/);
  assert.match(css,/sm-chat-launch-fallback\{display:none!important/);
  assert.match(css,/sm-chat-greeting/);
- assert.match(html,/support-chat\.js\?v=20261112-greeting-once-per-visit1/);
- assert.match(html,/support-chat\.css\?v=20261112-greeting-near-avatar1/);
+ assert.match(html,/support-chat\.js\?v=20261112-ios-visibility-fix1/);
+ assert.match(html,/support-chat\.css\?v=20261112-ios-visibility-fix1/);
 });
 
 test('assistant profile avatar toggles the dashboard closed and supports Escape',()=>{
@@ -108,5 +108,5 @@ test('mobile assistant greeting stays beside the bottom-right launcher avatar', 
   assert.match(css, /\.sm-chat-greeting\{position:absolute;right:70px;bottom:8px;/);
   assert.match(css, /@media\(max-width:767px\)\{\.sm-chat-greeting\{right:58px;bottom:5px;/);
   assert.doesNotMatch(css, /position:fixed!important;top:calc\(env\(safe-area-inset-top,0px\) \+ 162px\)!important/);
-  assert.ok(html.includes('support-chat.css?v=20261112-greeting-near-avatar1'));
+  assert.ok(html.includes('support-chat.css?v=20261112-ios-visibility-fix1'));
 });

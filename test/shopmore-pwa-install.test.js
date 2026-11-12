@@ -15,7 +15,7 @@ test('ShopMore exposes Android-compatible standalone manifest icons', () => {
   assert.equal(manifest.short_name, 'ShopMore');
   assert.equal(manifest.display, 'standalone');
   assert.equal(manifest.start_url, '/');
-  assert.ok(manifest.icons.some(icon => icon.src === '/assets/shop-more-icon-192.png' && icon.sizes === '192x192' && icon.type === 'image/png'));
+  assert.ok(manifest.icons.some(icon => icon.src.startsWith('/assets/shop-more-icon-192.png') && icon.sizes === '192x192' && icon.type === 'image/png'));
   assert.match(html, /rel="apple-touch-icon" sizes="192x192" href=".*shop-more-icon-192\.png/);
   assert.match(html, /rel="icon" href=".*shop-more-mark\.svg/);
   assert.equal(manifest.theme_color, '#050505');
@@ -58,9 +58,10 @@ test('Cloudflare output includes the manifest, service worker and Android icons'
       assert.ok(fs.existsSync(path.join(output, file)), 'missing Cloudflare PWA output: ' + file);
     }
     const newIcon = fs.readFileSync(path.join(output, 'assets/shop-more-mark.svg'), 'utf8');
-    assert.match(newIcon, /ShopMore Silver SM shopping emblem/);
-    assert.match(newIcon, /radialGradient id="bg"/);
-    assert.doesNotMatch(newIcon, /url\(#gold\)/);
+    assert.match(newIcon, /ShopMore gold and teal SM emblem/);
+    assert.match(newIcon, /linearGradient id="gold"/);
+    assert.match(newIcon, /linearGradient id="teal"/);
+    assert.match(newIcon, /url\(#gold\)/);
     const icon192 = fs.readFileSync(path.join(output, 'assets/shop-more-icon-192.png'));
     const icon512 = fs.readFileSync(path.join(output, 'assets/shop-more-icon-512.png'));
     const pngSignature = Buffer.from([137,80,78,71,13,10,26,10]);

@@ -27,10 +27,12 @@ test('direct product routes wait for the product feed and offer a retry after a 
 });
 
 
-test('product links keep native navigation and eager product gallery images', () => {
+test('product links use the iOS hash router and eager product gallery images', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.ok(html.includes('a[href^="/product/"]'));
-  assert.match(html, /Product links use native same-origin navigation/);
+  assert.match(html, /On iOS WebKit/);
+  assert.match(html, /var isIOSWebKit=/);
+  assert.ok(html.includes('history.pushState({shopMoreRoute:"product"}'));
   const nativeProductLinkLookup = String.raw`closest('a[href^="/product/"]')`;
   assert.ok(html.includes(nativeProductLinkLookup), "product tap handler should locate the native product anchor");
   assert.ok(html.includes('loading="eager" decoding="auto"'));
@@ -46,25 +48,38 @@ test('homepage hero photos request JPEG explicitly and load eagerly for iOS Safa
 });
 
 
-test('assistant launcher has a visible fallback while its avatar image loads or fails', () => {
+test('assistant launcher has an iOS-safe visible fallback while its avatar image loads or fails', () => {
   const css = fs.readFileSync(path.join(root, 'support-chat.css'), 'utf8');
   assert.ok(css.includes('#shopmore-support-launch .sm-chat-launch-fallback'));
   assert.ok(css.includes('display:flex!important'));
   assert.ok(css.includes('#shopmore-support-launch.sm-chat-avatar-loaded .sm-chat-launch-fallback'));
+  assert.ok(css.includes('z-index:2147483000!important'));
+  assert.ok(css.includes('@supports (-webkit-touch-callout:none)'));
 });
 
 
-test('service worker cache version advances for the product navigation and silver logo release', () => {
+test('service worker isolates route caches and restores the original ShopMore logo', () => {
   const sw = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
-  assert.ok(sw.includes('shopmore-pwa-v20-product-navigation-silver-logo'));
-  assert.ok(sw.includes('/assets/shopmore-sm-silver.svg'));
+  assert.ok(sw.includes('shopmore-pwa-v21-ios-logo-assistant-cache'));
+  assert.ok(sw.includes('/assets/shop-more-mark.svg'));
+  assert.ok(sw.includes('cache.put(cacheKey, copy)'));
+  assert.ok(!sw.includes('cache.put("/", copy)'));
   assert.ok(!sw.includes('shopmore-pwa-v19-ios-compatibility'));
 });
 
-test('ShopMore black and silver emblem is used in header and footer', () => {
+test('ShopMore original gold and teal emblem is used in header and footer', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  const logo = fs.readFileSync(path.join(root, 'assets', 'shopmore-sm-silver.svg'), 'utf8');
-  assert.equal((html.match(/\/assets\/shopmore-sm-silver\.svg\?v=/g) || []).length, 2);
-  assert.match(logo, /silver SM emblem/);
-  assert.match(html, /Reliable black-and-silver ShopMore identity/);
+  const logo = fs.readFileSync(path.join(root, 'assets', 'shop-more-mark.svg'), 'utf8');
+  assert.equal(html.split('/assets/shop-more-mark.svg?v=20261112-original-gold-teal1').length - 1, 3);
+  assert.match(logo, /gold and teal SM emblem/);
+  assert.match(logo, /#0b4055/);
+  assert.match(html, /Reliable original gold-and-teal ShopMore identity/);
+});
+
+
+test('iOS assistant launcher avoids pointer capture drag handlers', () => {
+  const js = fs.readFileSync(path.join(root, 'support-chat.js'), 'utf8');
+  assert.match(js, /const isAppleTouch=/);
+  assert.match(js, /if\(!isAppleTouch\)/);
+  assert.match(js, /plain tap target on iOS/);
 });
