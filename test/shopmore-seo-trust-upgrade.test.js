@@ -70,3 +70,20 @@ test('analytics are opt-in through validated server environment IDs', () => {
   assert.match(html, /"view_item"/);
   assert.match(html, /"add_to_cart"/);
 });
+
+
+test('clean public shop links preserve query filters and trust pages stay noindex', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const privacy = fs.readFileSync(path.join(root, 'privacy.html'), 'utf8');
+  const terms = fs.readFileSync(path.join(root, 'terms.html'), 'utf8');
+  const worker = fs.readFileSync(path.join(root, 'cloudflare/worker.mjs'), 'utf8');
+  assert.doesNotMatch(html, /href=[\"']#\\/(?:shop|product\\/)/);
+  assert.match(html, /cleanQuery=new URLSearchParams\\(location\\.search\\|\\|\\"\\"\\)/);
+  assert.match(privacy, /name=\\"robots\\" content=\\"noindex,nofollow\\"/);
+  assert.match(terms, /name=\\"robots\\" content=\\"noindex,nofollow\\"/);
+  assert.match(privacy, /canonical\\" href=\\"https:\\/\\/shopmore\\.best\\/privacy\\"/);
+  assert.match(terms, /canonical\\" href=\\"https:\\/\\/shopmore\\.best\\/terms\\"/);
+  assert.match(worker, /if \\(isTrustPage\\) headers\\.set\\('X-Robots-Tag', 'noindex, nofollow'\\)/);
+  assert.match(worker, /https:\\/\\/shopmore\\.best\\/privacy/);
+  assert.match(worker, /https:\\/\\/shopmore\\.best\\/terms/);
+});
