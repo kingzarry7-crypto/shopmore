@@ -29,18 +29,18 @@ test('direct product routes wait for the product feed and offer a retry after a 
 
 test('product cards keep native product URLs so Safari can navigate without SPA click interception', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.match(html, /href="\\/product\\/.*encodeURIComponent\\(p\\.slug\\)/);
-  assert.doesNotMatch(html, /closest\\('a\\[href\\^="\\/product\\/"\\]'\\)/);
-  assert.doesNotMatch(html, /history\\.pushState\\(\\{shopMoreRoute:"product"\\}/);
+  assert.ok(html.includes("'/product/'+encodeURIComponent(p.slug)"));
+  assert.ok(!html.includes('var productLink=e.target&&e.target.closest'));
+  assert.ok(!html.includes('history.pushState({shopMoreRoute:"product"}'));
   assert.ok(html.includes('loading="eager" decoding="auto"'));
   assert.ok(!html.includes('style="display:contents"'));
 });
 
 test('header and footer retain a visible SM emblem fallback if the logo asset fails', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.match(html, /header-logo-fallback/);
-  assert.match(html, /footer-logo-fallback/);
-  assert.match(html, /onerror="this\\.hidden=true;this\\.nextElementSibling\\.hidden=false"/);
+  assert.ok(html.includes('header-logo-fallback'));
+  assert.ok(html.includes('footer-logo-fallback'));
+  assert.ok(html.includes('onerror="this.hidden=true;this.nextElementSibling.hidden=false"'));
 });
 
 test('homepage hero photos request JPEG explicitly and load eagerly for iOS Safari', () => {
