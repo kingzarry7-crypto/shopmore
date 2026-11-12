@@ -1482,3 +1482,9 @@ body{margin:0;overflow-x:clip}
 html.shopmore-android #app #view .hero-dots{
   bottom:calc(var(--nav-h,64px) + env(safe-area-inset-bottom,0px) + 10px)!important;
 }
+
+
+/* Keep carousel arrows in the image area, clear of the hero copy at tablet widths. */
+@media(min-width:768px){
+  html body #app #view .hero-arrow{top:38%!important}
+}
