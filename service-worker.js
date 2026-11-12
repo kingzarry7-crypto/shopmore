@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME = "shopmore-pwa-v18-android-products-profile";
+const CACHE_NAME = "shopmore-pwa-v19-ios-compatibility";
 const APP_SHELL = [
   "/",
   "/index.html",
