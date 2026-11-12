@@ -175,3 +175,9 @@ test('tablet and desktop full-bleed hero copy has a readable dark overlay', () =
   assert.ok(css.includes('color:#fff!important;text-shadow:0 2px 14px rgba(0,0,0,.42)!important'));
   assert.ok(css.includes('#app #view .hero-real-cta{background:#15803d!important;color:#fff!important}'));
 });
+
+
+test('tablet hero copy clears the previous-slide arrow', () => {
+  assert.ok(css.includes('@media(min-width:768px)'));
+  assert.ok(css.includes('#app #view .hero-copy{padding-left:64px!important}'));
+});
