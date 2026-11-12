@@ -47,7 +47,7 @@ function markPreviewSeoSkip(response, env, reason) {
 
 async function injectProductDetailMetadata(response, request, env) {
   const url = new URL(request.url);
-  const match = url.pathname.match(/^\\/product\\/([^/]+)\\/?$/);
+  const match = url.pathname.match(/^\/product\/([^/]+)\/?$/);
   const contentType = response.headers.get('content-type') || '';
   if (!match || !contentType.includes('text/html')) return response;
 
@@ -111,7 +111,7 @@ async function injectProductDetailMetadata(response, request, env) {
     }
 
     const cleanText = value => String(value == null ? '' : value)
-      .replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 500);
+      .replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 500);
     const title = cleanText(product.title) || 'Product';
     const description = cleanText(product.description) ||
       ('Shop ' + title + ' on ShopMore. View product details and price.');
