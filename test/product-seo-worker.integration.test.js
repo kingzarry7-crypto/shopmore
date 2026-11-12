@@ -1,6 +1,5 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const path = require('node:path');
 
 const fixture = require('./fixtures/products-live-api-sample.json');
@@ -13,13 +12,13 @@ class TestHTMLRewriter {
     let html = await response.text();
     for (const { selector, handlers } of this.rules) {
       if (selector === 'title') {
-        html = html.replace(/<title[^>]*>[\\s\\S]*?<\\/title>/i, () => {
+        html = html.replace(/<title[^>]*>[\s\S]*?<\/title>/i, () => {
           let value = '';
           handlers.element({ setInnerContent(next) { value = next; } });
           return '<title>' + value + '</title>';
         });
       } else if (selector === 'meta[name="description"]') {
-        html = html.replace(/<meta\\s+name=["']description["'][^>]*>/i, tag => {
+        html = html.replace(/<meta\s+name=["']description["'][^>]*>/i, tag => {
           let content = '';
           handlers.element({ setAttribute(name, value) { if (name === 'content') content = value; } });
           if (/content=["'][^"']*["']/i.test(tag)) return tag.replace(/content=["'][^"']*["']/i, 'content="' + content + '"');
@@ -28,7 +27,7 @@ class TestHTMLRewriter {
       } else if (selector === 'head') {
         let appended = '';
         handlers.element({ append(value) { appended += value; } });
-        html = html.replace(/<\\/head>/i, appended + '</head>');
+        html = html.replace(/<\/head>/i, appended + '</head>');
       }
     }
     return new Response(html, { status: response.status, headers: response.headers });
@@ -64,7 +63,7 @@ test('live product fixture produces one canonical URL across HTML, JSON-LD, and 
 
     const canonicalMatch = html.match(/<link rel="canonical" href="([^"]+)">/);
     assert.ok(canonicalMatch, 'HTML canonical link must be injected');
-    const jsonLdMatch = html.match(/<script id="shopmore-product-jsonld" type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/);
+    const jsonLdMatch = html.match(/<script id="shopmore-product-jsonld" type="application\/ld\+json">([\s\S]*?)<\/script>/);
     assert.ok(jsonLdMatch, 'Product JSON-LD must be injected');
     const jsonLd = JSON.parse(jsonLdMatch[1]);
     const canonical = canonicalMatch[1];
@@ -79,7 +78,7 @@ test('live product fixture produces one canonical URL across HTML, JSON-LD, and 
     const sitemapResponse = await worker.fetch(new Request('https://shopmore.best/sitemap.xml'), env);
     assert.equal(sitemapResponse.status, 200);
     const sitemap = await sitemapResponse.text();
-    const sitemapProductUrl = sitemap.match(/<loc>(https:\\/\\/shopmore\\.best\\/product\\/men-s-plush-slippers)<\\/loc>/);
+    const sitemapProductUrl = sitemap.match(/<loc>(https:\/\/shopmore\.best\/product\/men-s-plush-slippers)<\/loc>/);
     assert.ok(sitemapProductUrl, 'sitemap must contain the real product URL');
     assert.equal(sitemapProductUrl[1], canonical, 'sitemap URL must equal HTML canonical and JSON-LD URL');
 
