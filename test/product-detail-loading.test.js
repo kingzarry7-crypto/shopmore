@@ -31,7 +31,7 @@ test('product links keep native navigation and eager product gallery images', ()
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.ok(html.includes('a[href^="/product/"]'));
   assert.match(html, /Product links use native same-origin navigation/);
-  assert.match(html, /closest\('a\\[href\^=\\"\\/product\\/\\"\]'\)/);
+  assert.ok(html.includes("closest('a[href^=\"/product/\"]')"));
   assert.ok(html.includes('loading="eager" decoding="auto"'));
   assert.ok(!html.includes('style="display:contents"'));
 });
