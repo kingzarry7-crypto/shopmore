@@ -110,3 +110,11 @@ test('mobile assistant greeting stays beside the bottom-right launcher avatar', 
   assert.doesNotMatch(css, /position:fixed!important;top:calc\(env\(safe-area-inset-top,0px\) \+ 162px\)!important/);
   assert.ok(html.includes('support-chat.css?v=20261112-ios-visibility-fix1'));
 });
+
+
+test('iOS assistant panel remains viewport-fixed instead of being trapped by a transformed launcher root',()=>{
+ const css=fs.readFileSync(path.join(root,'support-chat.css'),'utf8');
+ const finalOverride=css.slice(css.lastIndexOf('/* iOS Safari: do not transform the fixed widget root.'));
+ assert.match(finalOverride,/#shopmore-support-root\{[\s\S]*?-webkit-transform:none!important;[\s\S]*?transform:none!important;/);
+ assert.match(css,/#shopmore-support-panel,#shopmore-support-panel\.is-open\{[\s\S]*?position:fixed!important/);
+});

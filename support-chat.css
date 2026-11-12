@@ -302,3 +302,12 @@
   #shopmore-support-launch{display:grid!important;visibility:visible!important;opacity:1!important}
   #shopmore-support-panel.is-open{display:flex!important}
 }
+
+
+/* iOS Safari: do not transform the fixed widget root. A transform creates a
+   containing block for the fixed chat panel and can trap the open panel inside
+   the small launcher area instead of covering the viewport. */
+#shopmore-support-root{
+  -webkit-transform:none!important;
+  transform:none!important;
+}
