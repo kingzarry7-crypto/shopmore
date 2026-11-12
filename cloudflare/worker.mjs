@@ -26,6 +26,17 @@ async function injectProductDetailStyles(response) {
     .transform(response);
 }
 
+function markProductSeoResponse(response, status, reason) {
+  const headers = new Headers(response.headers);
+  headers.set('X-ShopMore-SEO', status);
+  if (reason) headers.set('X-ShopMore-SEO-Reason', reason);
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers
+  });
+}
+
 async function injectProductDetailMetadata(response, request, env) {
   const url = new URL(request.url);
   const match = url.pathname.match(/^\/product\/([^/]+)\/?$/);
@@ -33,20 +44,33 @@ async function injectProductDetailMetadata(response, request, env) {
   if (!match || !contentType.includes('text/html')) return response;
 
   let slug;
-  try { slug = decodeURIComponent(match[1]); } catch { return response; }
-  if (!slug || slug.length > 240) return response;
+  try { slug = decodeURIComponent(match[1]); }
+  catch { return markProductSeoResponse(response, 'skipped', 'invalid-product-slug'); }
+  if (!slug || slug.length > 240) {
+    return markProductSeoResponse(response, 'skipped', 'invalid-product-slug');
+  }
 
+  let failureReason = 'api-origin-invalid';
   try {
     const origin = getBackendOrigin(env.API_ORIGIN);
+    failureReason = 'product-feed-request-failed';
     const feed = await fetch(new URL('/api/products', origin).toString(), {
       headers: { Accept: 'application/json' },
       cf: { cacheTtl: 60, cacheEverything: true }
     });
-    if (!feed.ok) return response;
+    if (!feed.ok) {
+      return markProductSeoResponse(response, 'skipped', 'product-feed-http-' + feed.status);
+    }
+
+    failureReason = 'product-feed-invalid-json';
     const payload = await feed.json();
-    const products = Array.isArray(payload.products) ? payload.products : [];
+    if (!payload || !Array.isArray(payload.products)) {
+      return markProductSeoResponse(response, 'skipped', 'product-feed-products-missing');
+    }
+    const products = payload.products;
+    failureReason = 'product-slug-not-found';
     const product = products.find(item => item && String(item.slug || '') === slug);
-    if (!product) return response;
+    if (!product) return markProductSeoResponse(response, 'skipped', failureReason);
 
     const cleanText = value => String(value == null ? '' : value)
       .replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 500);
@@ -60,7 +84,9 @@ async function injectProductDetailMetadata(response, request, env) {
       .map(value => { try { const imageUrl = new URL(value, url.origin); return /^https?:$/.test(imageUrl.protocol) ? imageUrl.toString() : ''; } catch { return ''; } })
       .filter(Boolean).slice(0, 8);
     const price = Number(product.price);
-    if (!Number.isFinite(price) || price < 0) return response;
+    if (!Number.isFinite(price) || price < 0) {
+      return markProductSeoResponse(response, 'skipped', 'invalid-product-price');
+    }
     const structuredData = {
       '@context': 'https://schema.org',
       '@type': 'Product',
@@ -82,7 +108,7 @@ async function injectProductDetailMetadata(response, request, env) {
     const jsonLd = JSON.stringify(structuredData)
       .replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
 
-    return new HTMLRewriter()
+    const transformed = new HTMLRewriter()
       .on('title', {
         element(element) { element.setInnerContent(title + ' | ShopMore'); }
       })
@@ -91,16 +117,20 @@ async function injectProductDetailMetadata(response, request, env) {
       })
       .on('head', {
         element(element) {
-          // Add the product canonical and JSON-LD to the original HTML response.
           element.append('<link rel="canonical" href="' + canonical + '">', { html: true });
           element.append('<script id="shopmore-product-jsonld" type="application/ld+json">' +
             jsonLd + '</script>', { html: true });
         }
       })
       .transform(response);
-  } catch {
-    // Keep the storefront available if the product feed is temporarily unavailable.
-    return response;
+    return markProductSeoResponse(transformed, 'injected');
+  } catch (error) {
+    console.error('ShopMore product SEO metadata injection failed', {
+      pathname: url.pathname,
+      reason: failureReason,
+      message: error && error.message ? error.message : String(error)
+    });
+    return markProductSeoResponse(response, 'error', failureReason);
   }
 }
 
