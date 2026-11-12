@@ -1430,3 +1430,18 @@ body{margin:0;overflow-x:clip}
 @media(prefers-reduced-motion:reduce){
  #app *,#shopmore-support-root *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Tablet and desktop split hero: keep the copy legible on its white half.
+   The photo begins at 48%, so the copy must stay within the left 48% and use dark text. */
+@media(min-width:768px){
+  #app #view .hero-copy{
+    position:absolute!important;left:0!important;right:auto!important;top:auto!important;bottom:0!important;
+    width:min(48%,680px)!important;max-width:min(48%,680px)!important;
+    padding:36px 3% 54px!important;background:transparent!important;color:#171717!important;
+  }
+  #app #view .hero-copy span{color:#15803d!important}
+  #app #view .hero-copy h1,#app #view .hero-copy p{color:#171717!important;text-shadow:none!important}
+  #app #view .hero-copy h1 b{color:#15803d!important}
+  #app #view .hero-real-cta{background:#15803d!important;color:#fff!important}
+}
