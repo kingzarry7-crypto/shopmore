@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="/support-chat.css?v=20261112-greeting-near-avatar1">
+<link rel="stylesheet" href="/support-chat.css?v=20261112-ios-compat-fix1">
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/assets/shop-more-mark.svg?v=20261112-header-logo-layout-fix1" type="image/svg+xml">
@@ -676,7 +676,7 @@ document.addEventListener("click",function(e){
   var productLink=e.target&&e.target.closest?e.target.closest('a[href^="/product/"]'):null;
   if(!productLink||e.defaultPrevented||e.button&&e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   var productHref=productLink.getAttribute("href")||"";
-  if(!/^\\/product\\/[^/?#]+\\/?(?:[?#].*)?$/.test(productHref))return;
+  if(productHref.indexOf("/product/")!==0)return;var productSlug=productHref.slice(9).split(/[?#]/)[0].replace(/\\/$/,"");if(!productSlug)return;
   e.preventDefault();
   history.pushState({shopMoreRoute:"product"},"",productHref);
   closeMobileMenu();
