@@ -257,3 +257,17 @@
     padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;
   }
 }
+
+
+/* Always show a useful assistant mark until the photographic avatar has loaded.
+   This avoids a blank launcher when iOS Safari delays or rejects the SVG image. */
+#shopmore-support-launch .sm-chat-launch-fallback,
+.sm-chat-avatar .sm-chat-avatar-fallback{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+#shopmore-support-launch.sm-chat-avatar-loaded .sm-chat-launch-fallback,
+.sm-chat-avatar-loaded .sm-chat-avatar-fallback{display:none!important}
+#shopmore-support-launch.sm-chat-avatar-missing .sm-chat-launch-fallback,
+.sm-chat-avatar-missing .sm-chat-avatar-fallback{display:flex!important}
