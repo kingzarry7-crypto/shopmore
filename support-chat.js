@@ -36,33 +36,37 @@ if(showGreeting){
 }
 const panel=root.querySelector('#shopmore-support-panel'),launch=root.querySelector('#shopmore-support-launch'),feed=root.querySelector('#sm-chat-messages'),input=root.querySelector('#sm-chat-input'),sendButton=root.querySelector('#sm-chat-send'),form=root.querySelector('#sm-chat-form'),fileInput=root.querySelector('#sm-chat-file');
 let dragState=null,dragMoved=false,suppressLaunchClick=false;
-launch.addEventListener('pointerdown',function(e){
- if(e.button!==undefined&&e.button!==0)return;
- dragMoved=false;
- const rect=root.getBoundingClientRect();
- dragState={id:e.pointerId,startX:e.clientX,startY:e.clientY,left:rect.left,top:rect.top};
- try{launch.setPointerCapture(e.pointerId)}catch(_){}
-});
-launch.addEventListener('pointermove',function(e){
- if(!dragState||dragState.id!==e.pointerId)return;
- const dx=e.clientX-dragState.startX,dy=e.clientY-dragState.startY;
- if(Math.abs(dx)+Math.abs(dy)>5)dragMoved=true;
- if(!dragMoved)return;
- const maxLeft=Math.max(0,window.innerWidth-root.offsetWidth);
- const maxTop=Math.max(0,window.innerHeight-launch.offsetHeight);
- const left=Math.min(maxLeft,Math.max(0,dragState.left+dx));
- const top=Math.min(maxTop,Math.max(0,dragState.top+dy));
- root.style.left=left+'px';root.style.top=top+'px';root.style.right='auto';root.style.bottom='auto';
- panel.style.right='auto';panel.style.left='0';
-});
-function finishDrag(e){
- if(!dragState||dragState.id!==e.pointerId)return;
- if(dragMoved){suppressLaunchClick=true;window.setTimeout(()=>{suppressLaunchClick=false},0)}
- dragState=null;
+const isAppleTouch=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+// Keep the launcher as a plain tap target on iOS; pointer capture can swallow Safari clicks.
+if(!isAppleTouch){
+ launch.addEventListener('pointerdown',function(e){
+  if(e.button!==undefined&&e.button!==0)return;
+  dragMoved=false;
+  const rect=root.getBoundingClientRect();
+  dragState={id:e.pointerId,startX:e.clientX,startY:e.clientY,left:rect.left,top:rect.top};
+  try{launch.setPointerCapture(e.pointerId)}catch(_){}
+ });
+ launch.addEventListener('pointermove',function(e){
+  if(!dragState||dragState.id!==e.pointerId)return;
+  const dx=e.clientX-dragState.startX,dy=e.clientY-dragState.startY;
+  if(Math.abs(dx)+Math.abs(dy)>5)dragMoved=true;
+  if(!dragMoved)return;
+  const maxLeft=Math.max(0,window.innerWidth-root.offsetWidth);
+  const maxTop=Math.max(0,window.innerHeight-launch.offsetHeight);
+  const left=Math.min(maxLeft,Math.max(0,dragState.left+dx));
+  const top=Math.min(maxTop,Math.max(0,dragState.top+dy));
+  root.style.left=left+'px';root.style.top=top+'px';root.style.right='auto';root.style.bottom='auto';
+  panel.style.right='auto';panel.style.left='0';
+ });
+ function finishDrag(e){
+  if(!dragState||dragState.id!==e.pointerId)return;
+  if(dragMoved){suppressLaunchClick=true;window.setTimeout(()=>{suppressLaunchClick=false},0)}
+  dragState=null;
+ }
+ launch.addEventListener('pointerup',finishDrag);
+ launch.addEventListener('pointercancel',finishDrag);
+ launch.addEventListener('click',function(e){if(suppressLaunchClick){e.preventDefault();e.stopImmediatePropagation()}},true);
 }
-launch.addEventListener('pointerup',finishDrag);
-launch.addEventListener('pointercancel',finishDrag);
-launch.addEventListener('click',function(e){if(suppressLaunchClick){e.preventDefault();e.stopImmediatePropagation()}},true);
 root.querySelectorAll('.sm-chat-avatar img,#shopmore-support-launch img').forEach(function(img){var holder=img.parentElement;function loaded(){if(holder){holder.classList.add('sm-chat-avatar-loaded');holder.classList.remove('sm-chat-avatar-missing')}}function missing(){if(holder){holder.classList.remove('sm-chat-avatar-loaded');holder.classList.add('sm-chat-avatar-missing')}}img.addEventListener('load',loaded);img.addEventListener('error',missing);if(img.complete){if(img.naturalWidth>0)loaded();else missing()}});
 const KEY='shopmore_support_v1';
 let state={id:'',guestToken:'',busy:false,settings:{},faqs:[],pendingOrder:false,orderNumber:'',phone:'',humanMode:false};
