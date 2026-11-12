@@ -24,7 +24,7 @@ try{
  }
  // Show on a fresh/direct entry or a return from another site, but not on
  // reloads or navigation between ShopMore pages in the same tab.
- showGreeting=!seen||externalReferrer||(!document.referrer&&navigationType==='navigate'&&!seen);
+ showGreeting=!seen||externalReferrer||(!document.referrer&&navigationType==='navigate');
  if(showGreeting)sessionStorage.setItem(greetingStorageKey,'1');
 }catch(e){showGreeting=true}
 if(showGreeting){
