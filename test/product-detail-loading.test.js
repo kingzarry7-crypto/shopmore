@@ -70,7 +70,7 @@ test('service worker isolates route caches and restores the original ShopMore lo
 test('ShopMore original gold and teal emblem is used in header and footer', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const logo = fs.readFileSync(path.join(root, 'assets', 'shop-more-mark.svg'), 'utf8');
-  assert.equal((html.match(/shop-more-mark\\.svg\\?v=20261112-original-gold-teal1/g) || []).length, 3);
+  assert.equal(html.split('/assets/shop-more-mark.svg?v=20261112-original-gold-teal1').length - 1, 3);
   assert.match(logo, /gold and teal SM emblem/);
   assert.match(logo, /#0b4055/);
   assert.match(html, /Reliable black-and-silver ShopMore identity/);
