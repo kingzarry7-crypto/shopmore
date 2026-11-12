@@ -98,6 +98,8 @@ test('sitemap excludes noindex trust pages and private application routes', () =
   const staticUrls = worker.slice(sitemapStart, sitemapEnd);
   assert.ok(staticUrls.includes('https://shopmore.best/'));
   assert.ok(staticUrls.includes('https://shopmore.best/shop'));
-  assert.doesNotMatch(staticUrls, /\/(?:privacy|terms|cart|checkout|admin)(?:['/])/);
+  for (const forbidden of ['/privacy', '/terms', '/cart', '/checkout', '/admin']) {
+    assert.equal(staticUrls.includes(forbidden), false);
+  }
   assert.match(worker, /\/product\/.*encodeURIComponent/);
 });
