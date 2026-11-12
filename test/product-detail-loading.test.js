@@ -27,10 +27,10 @@ test('direct product routes wait for the product feed and offer a retry after a 
 });
 
 
-test('product cards and saved/recent items use native hash navigation for reliable iOS taps', () => {
+test('product links use native clean-URL navigation so iOS Safari can load the product document', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.ok(html.split('href="#/product/').length - 1 >= 5);
-  assert.ok(html.includes('window.addEventListener("hashchange",function(){closeModal();render(false)})'));
+  assert.ok(html.split('href="/product/').length - 1 >= 5);
+  assert.ok(html.includes('if(clean[0]==="product")return{route:"product",slug:clean.slice(1).join("/")}'));
   assert.ok(!html.includes('a[href^="/product/"]'));
   assert.ok(html.includes('loading="eager" decoding="auto"'));
   assert.ok(!html.includes('style="display:contents"'));
