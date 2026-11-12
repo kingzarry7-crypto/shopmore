@@ -33,3 +33,15 @@ test('checkout review follows delivery details and stacks below them on smaller 
   assert.match(repair, /#app \.checkout-main\{grid-area:main!important/);
   assert.match(repair, /#app \.checkout-summary\{grid-area:summary!important/);
 });
+
+
+test('homepage slides contain real image elements rather than relying only on CSS backgrounds', () => {
+  const home = html.slice(html.indexOf('function home()'), html.indexOf('function syncShopMoreSEO'));
+  assert.match(home, /class="hero-photo photo-one"><img class="hero-photo-image" src="https:\/\/images\.unsplash\.com/);
+  assert.match(home, /class="hero-photo photo-two"><img class="hero-photo-image" src="https:\/\/images\.unsplash\.com/);
+  assert.match(home, /class="hero-photo photo-three"><img class="hero-photo-image" src="https:\/\/images\.unsplash\.com/);
+});
+
+test('footer branding includes the ShopMore wordmark beside the emblem', () => {
+  assert.match(html, /class="footer-brand-name">SHOP MORE<\/strong>/);
+});

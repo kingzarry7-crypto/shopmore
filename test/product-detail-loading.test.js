@@ -25,3 +25,35 @@ test('direct product routes wait for the product feed and offer a retry after a 
   assert.match(html, /data-retry-products/);
   assert.match(html, /options:normalizeProductChoices\(p\.options\),colors:normalizeProductChoices\(p\.colors\)/);
 });
+
+
+test('iOS-friendly product links use in-app navigation and eager product gallery images', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.ok(html.includes('a[href^="/product/"]'));
+  assert.ok(html.includes('history.pushState({shopMoreRoute:"product"}'));
+  assert.ok(html.includes('loading="eager" decoding="auto"'));
+  assert.ok(!html.includes('style="display:contents"'));
+});
+
+test('homepage hero photos request JPEG explicitly and load eagerly for iOS Safari', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const hero = html.slice(html.indexOf('function home()'), html.indexOf('function shop()'));
+  assert.equal((hero.match(/fm=jpg/g) || []).length, 3);
+  assert.equal((hero.match(/loading="eager" decoding="auto"/g) || []).length, 3);
+  assert.ok(!hero.includes('auto=format'));
+});
+
+
+test('assistant launcher has a visible fallback while its avatar image loads or fails', () => {
+  const css = fs.readFileSync(path.join(root, 'support-chat.css'), 'utf8');
+  assert.ok(css.includes('#shopmore-support-launch .sm-chat-launch-fallback'));
+  assert.ok(css.includes('display:flex!important'));
+  assert.ok(css.includes('#shopmore-support-launch.sm-chat-avatar-loaded .sm-chat-launch-fallback'));
+});
+
+
+test('service worker cache version advances for the iOS storefront compatibility release', () => {
+  const sw = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
+  assert.ok(sw.includes('shopmore-pwa-v19-ios-compatibility'));
+  assert.ok(!sw.includes('shopmore-pwa-v18-android-products-profile'));
+});
