@@ -1488,3 +1488,49 @@ html.shopmore-android #app #view .hero-dots{
 @media(min-width:768px){
   html body #app #view .hero-arrow{top:38%!important}
 }
+
+
+/* Fix the liquid homepage headline without changing the hero's other span styles.
+   The generic hero-copy span rules otherwise shrink the line and glyph spans. */
+#app #view .hero-copy h1.sm-liquid-headline{
+  display:block!important;
+  max-width:680px!important;
+  font-size:clamp(38px,5.2vw,66px)!important;
+  line-height:1.06!important;
+  letter-spacing:-.045em!important;
+  text-transform:none!important;
+}
+#app #view .hero-copy h1.sm-liquid-headline .sm-liquid-line{
+  display:block!important;
+  width:100%!important;
+  font-size:inherit!important;
+  line-height:inherit!important;
+  letter-spacing:inherit!important;
+  font-weight:inherit!important;
+  color:inherit!important;
+  text-transform:none!important;
+  white-space:normal!important;
+}
+#app #view .hero-copy h1.sm-liquid-headline .sm-liquid-glyph{
+  display:inline-block!important;
+  font-size:inherit!important;
+  line-height:inherit!important;
+  letter-spacing:inherit!important;
+  font-weight:inherit!important;
+  color:inherit!important;
+  text-transform:none!important;
+  vertical-align:baseline!important;
+}
+#app #view .hero-copy h1.sm-liquid-headline .sm-liquid-glyph.sm-space{
+  width:.27em!important;
+}
+@media(max-width:767px){
+  #app #view .hero-copy h1.sm-liquid-headline{
+    font-size:clamp(32px,8.2vw,42px)!important;
+    line-height:1.08!important;
+    max-width:100%!important;
+  }
+  #app #view .hero-copy h1.sm-liquid-headline .sm-liquid-line{
+    white-space:normal!important;
+  }
+}
