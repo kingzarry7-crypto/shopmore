@@ -32,7 +32,7 @@ test('product links use the iOS hash router and eager product gallery images', (
   assert.ok(html.includes('a[href^="/product/"]'));
   assert.match(html, /On iOS WebKit/);
   assert.match(html, /var isIOSWebKit=/);
-  assert.match(html, /history\\.pushState\\(\\{shopMoreRoute:"product"\\}/);
+  assert.ok(html.includes('history.pushState({shopMoreRoute:"product"}'));
   const nativeProductLinkLookup = String.raw`closest('a[href^="/product/"]')`;
   assert.ok(html.includes(nativeProductLinkLookup), "product tap handler should locate the native product anchor");
   assert.ok(html.includes('loading="eager" decoding="auto"'));
@@ -70,7 +70,7 @@ test('service worker isolates route caches and restores the original ShopMore lo
 test('ShopMore original gold and teal emblem is used in header and footer', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const logo = fs.readFileSync(path.join(root, 'assets', 'shop-more-mark.svg'), 'utf8');
-  assert.equal((html.match(/\/assets\/shopmore-sm-silver\.svg\?v=/g) || []).length, 2);
+  assert.equal((html.match(/shop-more-mark\\.svg\\?v=20261112-original-gold-teal1/g) || []).length, 3);
   assert.match(logo, /gold and teal SM emblem/);
   assert.match(logo, /#0b4055/);
   assert.match(html, /Reliable black-and-silver ShopMore identity/);
