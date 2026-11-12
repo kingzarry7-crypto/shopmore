@@ -92,7 +92,14 @@ async function injectProductDetailMetadata(response, request, env) {
       normalizeProductSlug(item.slug) === normalizedIncomingSlug);
     if (!product) {
       logProductSeo('seo_skip', { reason: stage, slug: incomingSlug, feedSlug: null, feedCount });
-      return markPreviewSeoSkip(response, env, stage);
+      return new Response('Product not found', {
+        status: 404,
+        headers: {
+          'Cache-Control': 'no-store',
+          'X-Robots-Tag': 'noindex, nofollow',
+          'X-Content-Type-Options': 'nosniff'
+        }
+      });
     }
 
     const feedSlug = String(product.slug || '').trim();
