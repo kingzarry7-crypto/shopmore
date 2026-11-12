@@ -50,3 +50,10 @@ test('assistant launcher has a visible fallback while its avatar image loads or 
   assert.ok(css.includes('display:flex!important'));
   assert.ok(css.includes('#shopmore-support-launch.sm-chat-avatar-loaded .sm-chat-launch-fallback'));
 });
+
+
+test('service worker cache version advances for the iOS storefront compatibility release', () => {
+  const sw = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
+  assert.ok(sw.includes('shopmore-pwa-v19-ios-compatibility'));
+  assert.ok(!sw.includes('shopmore-pwa-v18-android-products-profile'));
+});
