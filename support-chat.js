@@ -12,16 +12,28 @@ const greeting=document.createElement('div');greeting.className='sm-chat-greetin
  "Need order help? I'm here.",
  "Ready to shop? I'm here to help."
 ];
-const greetingStorageKey='shopmore_support_last_greeting_v1';
-let greetingMessage=greetingMessages[Math.floor(Math.random()*greetingMessages.length)];
+const greetingStorageKey='shopmore_support_greeting_seen_v2';
+let showGreeting=false;
 try{
- const previousGreeting=localStorage.getItem(greetingStorageKey);
- const alternatives=greetingMessages.filter(message=>message!==previousGreeting);
- if(alternatives.length)greetingMessage=alternatives[Math.floor(Math.random()*alternatives.length)];
- localStorage.setItem(greetingStorageKey,greetingMessage);
-}catch(e){}
-greeting.textContent=greetingMessage;root.appendChild(greeting);
-window.setTimeout(()=>{greeting.classList.add('is-hidden');window.setTimeout(()=>greeting.remove(),220)},6000);
+ const seen=sessionStorage.getItem(greetingStorageKey)==='1';
+ const navigation=performance.getEntriesByType('navigation')[0];
+ const navigationType=navigation&&navigation.type;
+ let externalReferrer=false;
+ if(document.referrer){
+  try{externalReferrer=new URL(document.referrer).origin!==window.location.origin}catch(e){externalReferrer=true}
+ }
+ // Show on a fresh/direct entry or a return from another site, but not on
+ // reloads or navigation between ShopMore pages in the same tab.
+ showGreeting=!seen||externalReferrer||(!document.referrer&&navigationType==='navigate');
+ if(showGreeting)sessionStorage.setItem(greetingStorageKey,'1');
+}catch(e){showGreeting=true}
+if(showGreeting){
+ const greetingMessage=greetingMessages[Math.floor(Math.random()*greetingMessages.length)];
+ greeting.textContent=greetingMessage;root.appendChild(greeting);
+ window.setTimeout(()=>{greeting.classList.add('is-hidden');window.setTimeout(()=>greeting.remove(),220)},6000);
+}else{
+ greeting.remove();
+}
 const panel=root.querySelector('#shopmore-support-panel'),launch=root.querySelector('#shopmore-support-launch'),feed=root.querySelector('#sm-chat-messages'),input=root.querySelector('#sm-chat-input'),sendButton=root.querySelector('#sm-chat-send'),form=root.querySelector('#sm-chat-form'),fileInput=root.querySelector('#sm-chat-file');
 let dragState=null,dragMoved=false,suppressLaunchClick=false;
 launch.addEventListener('pointerdown',function(e){
