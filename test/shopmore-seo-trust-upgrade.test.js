@@ -89,3 +89,15 @@ test('clean public shop links preserve query filters and trust pages stay noinde
   assert.ok(worker.includes("'https://shopmore.best/privacy'"));
   assert.ok(worker.includes("'https://shopmore.best/terms'"));
 });
+
+
+test('sitemap excludes noindex trust pages and private application routes', () => {
+  const worker = fs.readFileSync(path.join(root, 'cloudflare/worker.mjs'), 'utf8');
+  const sitemapStart = worker.indexOf('const urls = [');
+  const sitemapEnd = worker.indexOf('];', sitemapStart);
+  const staticUrls = worker.slice(sitemapStart, sitemapEnd);
+  assert.ok(staticUrls.includes('https://shopmore.best/'));
+  assert.ok(staticUrls.includes('https://shopmore.best/shop'));
+  assert.doesNotMatch(staticUrls, /\/(?:privacy|terms|cart|checkout|admin)(?:['/])/);
+  assert.match(worker, /\/product\/.*encodeURIComponent/);
+});
