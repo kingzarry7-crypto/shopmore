@@ -45,6 +45,8 @@ test('header and footer logo images have a visible silver monogram fallback on l
   assert.ok(html.includes('shopmore-logo-fallback'));
   assert.ok(css.includes('.header-logo-wrap.is-missing .shopmore-logo-fallback'));
   assert.ok(css.includes('.footer-logo-wrap.is-missing .shopmore-logo-fallback'));
+  assert.ok(css.includes('.header-logo-symbol[hidden]'));
+  assert.ok(css.includes('.footer-logo-symbol[hidden]'));
 });
 
 test('homepage hero photos request JPEG explicitly and load eagerly for iOS Safari', () => {
