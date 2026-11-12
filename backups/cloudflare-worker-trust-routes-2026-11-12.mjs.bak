@@ -1,0 +1,230 @@
+function isValidAdminPath(value) {
+  if (typeof value !== 'string' || value.length < 12) return false;
+  if (!value.startsWith('/') || value.endsWith('/')) return false;
+  if (value === '/admin' || value === '/admin.html' || value === '/api') return false;
+  if (value.startsWith('/api/') || value.startsWith('/assets/')) return false;
+  if (value.includes('..') || value.includes('?') || value.includes('#') || value.includes('\\')) return false;
+  return true;
+}
+
+function getBackendOrigin(value) {
+  const url = new URL(String(value || ''));
+  if (url.protocol !== 'https:' || url.username || url.password) throw new Error('API_ORIGIN must be an HTTPS origin');
+  if (url.pathname !== '/' || url.search || url.hash) throw new Error('API_ORIGIN must be an origin only');
+  return url.origin;
+}
+
+async function injectProductDetailStyles(response) {
+  const contentType = response.headers.get('content-type') || '';
+  if (!contentType.includes('text/html')) return response;
+  return new HTMLRewriter()
+    .on('head', {
+      element(element) {
+        element.append('<link rel="stylesheet" href="/assets/product-detail.css?v=20261107-review-contrast-fix">', { html: true });
+      }
+    })
+    .transform(response);
+}
+
+async function injectProductDetailMetadata(response, request, env) {
+  const url = new URL(request.url);
+  const match = url.pathname.match(/^\/product\/([^/]+)\/?$/);
+  const contentType = response.headers.get('content-type') || '';
+  if (!match || !contentType.includes('text/html')) return response;
+
+  let slug;
+  try { slug = decodeURIComponent(match[1]); } catch { return response; }
+  if (!slug || slug.length > 240) return response;
+
+  try {
+    const origin = getBackendOrigin(env.API_ORIGIN);
+    const feed = await fetch(new URL('/api/products', origin).toString(), {
+      headers: { Accept: 'application/json' },
+      cf: { cacheTtl: 60, cacheEverything: true }
+    });
+    if (!feed.ok) return response;
+    const payload = await feed.json();
+    const products = Array.isArray(payload.products) ? payload.products : [];
+    const product = products.find(item => item && String(item.slug || '') === slug);
+    if (!product) return response;
+
+    const cleanText = value => String(value == null ? '' : value)
+      .replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 500);
+    const title = cleanText(product.title) || 'Product';
+    const description = cleanText(product.description) ||
+      ('Shop ' + title + ' on ShopMore. View product details and price.');
+    const canonical = 'https://shopmore.best/product/' + encodeURIComponent(slug);
+    const images = (Array.isArray(product.images) ? product.images : [])
+      .concat(product.image_url ? [product.image_url] : [])
+      .filter(value => typeof value === 'string' && value.trim())
+      .map(value => { try { const imageUrl = new URL(value, url.origin); return /^https?:$/.test(imageUrl.protocol) ? imageUrl.toString() : ''; } catch { return ''; } })
+      .filter(Boolean).slice(0, 8);
+    const price = Number(product.price);
+    if (!Number.isFinite(price) || price < 0) return response;
+    const structuredData = {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: title,
+      description,
+      image: images,
+      sku: String(product.id || slug),
+      url: canonical,
+      offers: {
+        '@type': 'Offer',
+        url: canonical,
+        priceCurrency: 'NGN',
+        price: String(price),
+        availability: Number(product.stock) > 0
+          ? 'https://schema.org/InStock'
+          : 'https://schema.org/OutOfStock'
+      }
+    };
+    const jsonLd = JSON.stringify(structuredData)
+      .replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
+
+    return new HTMLRewriter()
+      .on('title', {
+        element(element) { element.setInnerContent(title + ' | ShopMore'); }
+      })
+      .on('meta[name="description"]', {
+        element(element) { element.setAttribute('content', description); }
+      })
+      .on('head', {
+        element(element) {
+          // Add the product canonical and JSON-LD to the original HTML response.
+          element.append('<link rel="canonical" href="' + canonical + '">', { html: true });
+          element.append('<script id="shopmore-product-jsonld" type="application/ld+json">' +
+            jsonLd + '</script>', { html: true });
+        }
+      })
+      .transform(response);
+  } catch {
+    // Keep the storefront available if the product feed is temporarily unavailable.
+    return response;
+  }
+}
+
+export default {
+  async scheduled(_controller, env, context) {
+    const task = async () => {
+      const secret = String(env.CRON_SECRET || '').trim();
+      if (!secret) throw new Error('CRON_SECRET is not configured for scheduled payment cleanup');
+      const origin = getBackendOrigin(env.API_ORIGIN);
+      const response = await fetch(new URL('/api/cron/release-expired', origin).toString(), {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + secret, Accept: 'application/json' }
+      });
+      if (!response.ok) {
+        const detail = (await response.text()).slice(0, 200);
+        throw new Error('Scheduled payment cleanup failed (HTTP ' + response.status + '): ' + detail);
+      }
+      return response.json();
+    };
+    const pending = task();
+    if (context && typeof context.waitUntil === 'function') context.waitUntil(pending);
+    else await pending;
+  },
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const adminPath = String(env.ADMIN_PATH || '');
+    const isApi = url.pathname === '/api' || url.pathname.startsWith('/api/');
+    const isPrivateAdmin = isValidAdminPath(adminPath) && url.pathname === adminPath;
+
+    if (url.pathname === '/admin' || url.pathname === '/admin/' || url.pathname === '/admin.html') {
+      return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' } });
+    }
+
+    if (url.pathname === '/apple-touch-icon.png') {
+      const iconBase64 = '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';
+      const bytes = Uint8Array.from(atob(iconBase64), character => character.charCodeAt(0));
+      return new Response(bytes, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff' } });
+    }
+
+    if (isApi || isPrivateAdmin) {
+      let origin;
+      try { origin = getBackendOrigin(env.API_ORIGIN); }
+      catch { return Response.json({ error: 'Shop More backend is not configured' }, { status: 503 }); }
+      try {
+        const target = new URL(url.pathname + url.search, origin);
+        return await fetch(new Request(target, request));
+      } catch {
+        return Response.json({ error: 'Shop More backend is temporarily unavailable' }, { status: 502 });
+      }
+    }
+
+    if (url.pathname === '/sitemap.xml') {
+      try {
+        const origin = getBackendOrigin(env.API_ORIGIN);
+        const response = await fetch(new URL('/api/products', origin).toString(), { headers: { Accept: 'application/json' } });
+        if (!response.ok) throw new Error('Product feed unavailable');
+        const payload = await response.json();
+        const products = Array.isArray(payload.products) ? payload.products : [];
+        const urls = ['https://shopmore.best/', 'https://shopmore.best/shop', 'https://shopmore.best/privacy.html', 'https://shopmore.best/terms.html'];
+        for (const product of products) {
+          if (product && product.slug) urls.push('https://shopmore.best/product/' + encodeURIComponent(String(product.slug)));
+        }
+        const xml = '<?xml version="1.0" encoding="UTF-8"?>' +
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+          urls.map(loc => '<url><loc>' + loc.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</loc></url>').join('') +
+          '</urlset>';
+        return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=300', 'X-Content-Type-Options': 'nosniff' } });
+      } catch {
+        return new Response('Sitemap temporarily unavailable', { status: 503, headers: { 'Cache-Control': 'no-store' } });
+      }
+    }
+
+    // HTML and the service worker must never be held by an edge cache.
+    // This ensures every visit can discover the newest storefront and worker release.
+    const isReleaseCritical = url.pathname === '/' || url.pathname === '/index.html' || url.pathname === '/service-worker.js';
+    // If deployed with Workers Static Assets, transform HTML before returning it.
+    // Keep this direct call explicit so the product stylesheet is injected into every HTML response.
+    if (env.ASSETS) {
+      // Route clean storefront URLs through the SPA shell while leaving real assets untouched.
+      const isAppRoute = !url.pathname.startsWith('/assets/') && !url.pathname.startsWith('/api/') && !/\.[a-z0-9]{2,8}$/i.test(url.pathname);
+      // Request the canonical root URL for SPA routes. Cloudflare Static Assets
+      // redirects /index.html to / under its default html_handling mode; fetching
+      // /index.html here would send / -> /index.html -> / forever.
+      const assetRequest = isAppRoute ? new Request(new URL('/', url.origin), request) : request;
+      // Apply the stylesheet injection directly to the original asset response.
+      // Product routes use the SPA shell; direct file requests retain their original asset path.
+      const styledResponse = isAppRoute
+        ? await injectProductDetailStyles(await env.ASSETS.fetch(assetRequest))
+        : await injectProductDetailStyles(await env.ASSETS.fetch(request));
+      const transformedResponse = await injectProductDetailMetadata(styledResponse, request, env);
+      const headers = new Headers(transformedResponse.headers);
+      if (isReleaseCritical) headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+      else if (url.pathname.startsWith('/assets/')) headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
+      // Preserve the transformed response body while applying the storefront cache policy.
+      return new Response(transformedResponse.body, {
+        status: transformedResponse.status,
+        statusText: transformedResponse.statusText,
+        headers
+      });
+    }
+
+    // Safe fallback for direct API deployments: serve only public files from this repository.
+    // Cloudflare caches these responses so GitHub is not fetched on every visit.
+    if (url.pathname.includes('..') || url.pathname.includes('\\') || url.pathname.startsWith('//')) {
+      return new Response('Not found', { status: 404 });
+    }
+      const isAppRoute = !url.pathname.startsWith('/assets/') && !url.pathname.startsWith('/api/') && !/\.[a-z0-9]{2,8}$/i.test(url.pathname);
+    const path = isAppRoute ? 'index.html' : (url.pathname === '/' ? 'index.html' : url.pathname.replace(/^\/+/, ''));
+    if (path.split('/').some(part => !part || part.startsWith('.') || part === 'admin.html' || part === 'server.js')) {
+      return new Response('Not found', { status: 404 });
+    }
+    const upstream = new URL('https://raw.githubusercontent.com/kingzarry7-crypto/shopmore/main/' + path);
+    try {
+      const response = await fetch(upstream.toString(), { cf: { cacheEverything: false, cacheTtl: 0 } });
+      if (!response.ok) return new Response('Not found', { status: 404 });
+      const headers = new Headers(response.headers);
+      headers.set('Cache-Control', isReleaseCritical ? 'no-store, no-cache, must-revalidate, max-age=0' : (url.pathname.startsWith('/assets/') ? 'public, max-age=0, must-revalidate' : 'no-store'));
+      headers.set('X-Content-Type-Options', 'nosniff');
+      const styledResponse = await injectProductDetailStyles(new Response(response.body, { status: 200, headers }));
+      // Keep product metadata consistent when the Worker serves the repository fallback.
+      // Search engines receive Product JSON-LD in the initial HTML response, not after SPA hydration.
+      return injectProductDetailMetadata(styledResponse, request, env);
+    } catch {
+      return new Response('Storefront temporarily unavailable', { status: 502 });
+    }
+  }
+};
