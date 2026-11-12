@@ -676,7 +676,7 @@ document.addEventListener("click",function(e){
   var productLink=e.target&&e.target.closest?e.target.closest('a[href^="/product/"]'):null;
   if(!productLink||e.defaultPrevented||e.button&&e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   var productHref=productLink.getAttribute("href")||"";
-  if(productHref.indexOf("/product/")!==0)return;var productSlug=productHref.slice(9).split(/[?#]/)[0].replace(/\\/$/,"");if(!productSlug)return;
+  if(productHref.indexOf("/product/")!==0)return;var productSlug=productHref.slice(9).split(/[/?#]/)[0];if(!productSlug)return;
   e.preventDefault();
   history.pushState({shopMoreRoute:"product"},"",productHref);
   closeMobileMenu();
