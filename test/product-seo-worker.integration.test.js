@@ -106,3 +106,36 @@ test('empty product slug returns a noindex 404 instead of the SPA shell', async 
     assert.equal(await response.text(), 'Product not found');
   }
 });
+
+
+test('unknown product slug returns a noindex 404 instead of the SPA shell', async () => {
+  const { default: worker } = await import('file://' + workerPath);
+  const previousFetch = global.fetch;
+  const previousRewriter = global.HTMLRewriter;
+  global.HTMLRewriter = TestHTMLRewriter;
+  const shell = '<!doctype html><html><head><title>ShopMore</title><meta name="description" content="ShopMore"></head><body><main id="app"></main></body></html>';
+  global.fetch = async () => new Response(JSON.stringify({ products: fixture.products }), {
+    status: 200,
+    headers: { 'Content-Type': 'application/json' }
+  });
+
+  try {
+    const env = {
+      API_ORIGIN: 'https://api.shopmore.test',
+      ENVIRONMENT: 'production',
+      ASSETS: { async fetch() { return new Response(shell, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }); } }
+    };
+    const response = await worker.fetch(
+      new Request('https://shopmore.best/product/nonexistent-slug'),
+      env
+    );
+    assert.equal(response.status, 404);
+    assert.match(response.headers.get('X-Robots-Tag') || '', /noindex, nofollow/);
+    assert.equal(response.headers.get('Cache-Control'), 'no-store');
+    assert.equal(await response.text(), 'Product not found');
+  } finally {
+    global.fetch = previousFetch;
+    if (previousRewriter === undefined) delete global.HTMLRewriter;
+    else global.HTMLRewriter = previousRewriter;
+  }
+});
