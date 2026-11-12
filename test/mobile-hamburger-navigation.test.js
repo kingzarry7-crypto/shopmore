@@ -16,7 +16,7 @@ test("mobile hamburger opens an accessible navigation drawer", () => {
 test("drawer exposes key storefront destinations and closes accessibly", () => {
   for (const destination of [
     'href="#/"',
-    'href="#/shop"',
+    'href="/shop"',
     'href="#/account"',
     'href="#/orders"',
     'href="#/cart"',
