@@ -208,7 +208,7 @@ export default {
 
     // An empty product slug is not a valid SPA route. Return a real 404
     // before static assets can fall through to the application shell.
-    if (/^\\/product\\/?$/.test(url.pathname)) {
+    if (/^\/product\/?$/.test(url.pathname)) {
       return new Response('Product not found', {
         status: 404,
         headers: {
