@@ -179,9 +179,9 @@
 .sm-chat-avatar img{object-fit:contain!important;background:transparent!important}
 .sm-chat-avatar-loaded .sm-chat-avatar-fallback,
 #shopmore-support-launch.sm-chat-avatar-loaded .sm-chat-launch-fallback{display:none!important}
-.sm-chat-greeting{position:absolute;right:70px;bottom:8px;max-width:min(250px,calc(100vw - 100px));padding:9px 13px;border-radius:14px 14px 4px 14px;background:#fff;color:#17202b;border:1px solid #e7e9ee;box-shadow:0 8px 24px rgba(16,24,40,.16);font-size:12px;font-weight:650;line-height:1.35;white-space:normal;opacity:1;transform:translateY(0);transition:opacity .2s ease,transform .2s ease;pointer-events:none;z-index:2}
+.sm-chat-greeting{position:absolute;right:70px;bottom:8px;max-width:min(210px,calc(100vw - 100px));padding:8px 11px;border-radius:14px 14px 4px 14px;background:#fff;color:#17202b;border:1px solid #e7e9ee;box-shadow:0 8px 24px rgba(16,24,40,.16);font-size:12px;font-weight:650;line-height:1.35;white-space:normal;opacity:1;transform:translateY(0);transition:opacity .2s ease,transform .2s ease;pointer-events:none;z-index:2}
 .sm-chat-greeting.is-hidden{opacity:0;transform:translateY(5px)}
-@media(max-width:767px){.sm-chat-greeting{right:58px;bottom:5px;font-size:11px}}
+@media(max-width:767px){.sm-chat-greeting{right:58px;bottom:5px;font-size:10.5px;max-width:min(190px,calc(100vw - 92px))}}
 
 
 /* Restore the real human assistant image in the floating homepage launcher. */
