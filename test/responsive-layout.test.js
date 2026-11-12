@@ -187,3 +187,8 @@ test('mobile hero pagination clears the fixed bottom navigation', () => {
   assert.ok(css.includes('#app #view .hero-dots{'));
   assert.ok(css.includes('bottom:calc(var(--nav-h,64px) + env(safe-area-inset-bottom,0px) + 10px)!important'));
 });
+
+
+test('tablet carousel arrows stay above hero copy', () => {
+  assert.ok(css.includes('html body #app #view .hero-arrow{top:38%!important}'));
+});
