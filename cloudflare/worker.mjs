@@ -126,14 +126,10 @@ export default {
   },
   async fetch(request, env) {
     const url = new URL(request.url);
-    // Serve the trust pages on clean public URLs as well as their static .html files.
-    const trustPagePath = url.pathname === '/privacy' ? '/privacy.html'
-      : url.pathname === '/terms' ? '/terms.html' : null;
-    if (trustPagePath) {
-      url.pathname = trustPagePath;
-      request = new Request(url, request);
-    }
-    const isTrustPage = Boolean(trustPagePath);
+    // Cloudflare Static Assets with auto-trailing-slash resolves /privacy and /terms
+    // directly to their .html files. Do not rewrite to .html here: that redirects back
+    // to the clean URL and creates a Worker redirect loop.
+    const isTrustPage = url.pathname === '/privacy' || url.pathname === '/terms';
     const adminPath = String(env.ADMIN_PATH || '');
     const isApi = url.pathname === '/api' || url.pathname.startsWith('/api/');
     const isPrivateAdmin = isValidAdminPath(adminPath) && url.pathname === adminPath;
@@ -188,7 +184,7 @@ export default {
     // Keep this direct call explicit so the product stylesheet is injected into every HTML response.
     if (env.ASSETS) {
       // Route clean storefront URLs through the SPA shell while leaving real assets untouched.
-      const isAppRoute = !url.pathname.startsWith('/assets/') && !url.pathname.startsWith('/api/') && !/\.[a-z0-9]{2,8}$/i.test(url.pathname);
+      const isAppRoute = !isTrustPage && !url.pathname.startsWith('/assets/') && !url.pathname.startsWith('/api/') && !/\.[a-z0-9]{2,8}$/i.test(url.pathname);
       // Request the canonical root URL for SPA routes. Cloudflare Static Assets
       // redirects /index.html to / under its default html_handling mode; fetching
       // /index.html here would send / -> /index.html -> / forever.
@@ -217,7 +213,7 @@ export default {
       return new Response('Not found', { status: 404 });
     }
       const isAppRoute = !url.pathname.startsWith('/assets/') && !url.pathname.startsWith('/api/') && !/\.[a-z0-9]{2,8}$/i.test(url.pathname);
-    const path = isAppRoute ? 'index.html' : (url.pathname === '/' ? 'index.html' : url.pathname.replace(/^\/+/, ''));
+    const path = isTrustPage ? url.pathname.slice(1) + '.html' : (isAppRoute ? 'index.html' : (url.pathname === '/' ? 'index.html' : url.pathname.replace(/^\/+/, '')));
     if (path.split('/').some(part => !part || part.startsWith('.') || part === 'admin.html' || part === 'server.js')) {
       return new Response('Not found', { status: 404 });
     }
