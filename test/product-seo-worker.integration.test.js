@@ -96,3 +96,13 @@ test('live product fixture produces one canonical URL across HTML, JSON-LD, and 
     else global.HTMLRewriter = previousRewriter;
   }
 });
+
+test('empty product slug returns a noindex 404 instead of the SPA shell', async () => {
+  const { default: worker } = await import('file://' + workerPath);
+  for (const pathname of ['/product/', '/product']) {
+    const response = await worker.fetch(new Request('https://shopmore.best' + pathname), {});
+    assert.equal(response.status, 404, pathname + ' must return HTTP 404');
+    assert.match(response.headers.get('X-Robots-Tag') || '', /noindex/);
+    assert.equal(await response.text(), 'Product not found');
+  }
+});
