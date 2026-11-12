@@ -7,7 +7,6 @@ const APP_SHELL = [
   "/assets/shop-more-mark.svg",
   "/assets/shop-more-app-icon-v2.svg",
   "/assets/shop-more-icon-192.png",
-  "/assets/shop-more-mark.svg",
   "/assets/shop-more-icon-512.png",
   "/assets/inbox.js"
 ];
