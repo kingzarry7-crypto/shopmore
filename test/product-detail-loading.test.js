@@ -42,3 +42,11 @@ test('homepage hero photos request JPEG explicitly and load eagerly for iOS Safa
   assert.equal((hero.match(/loading="eager" decoding="auto"/g) || []).length, 3);
   assert.ok(!hero.includes('auto=format'));
 });
+
+
+test('assistant launcher has a visible fallback while its avatar image loads or fails', () => {
+  const css = fs.readFileSync(path.join(root, 'support-chat.css'), 'utf8');
+  assert.ok(css.includes('#shopmore-support-launch .sm-chat-launch-fallback'));
+  assert.ok(css.includes('display:flex!important'));
+  assert.ok(css.includes('#shopmore-support-launch.sm-chat-avatar-loaded .sm-chat-launch-fallback'));
+});
