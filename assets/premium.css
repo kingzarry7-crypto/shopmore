@@ -1471,3 +1471,14 @@ body{margin:0;overflow-x:clip}
 @media(min-width:768px){
   #app #view .hero-copy{padding-left:64px!important}
 }
+
+
+/* Keep the hero pagination dots above the fixed mobile bottom navigation. */
+@media(max-width:767px){
+  #app #view .hero-dots{
+    bottom:calc(var(--nav-h,64px) + env(safe-area-inset-bottom,0px) + 10px)!important;
+  }
+}
+html.shopmore-android #app #view .hero-dots{
+  bottom:calc(var(--nav-h,64px) + env(safe-area-inset-bottom,0px) + 10px)!important;
+}
