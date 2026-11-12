@@ -1,0 +1,99 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const fixture = require('./fixtures/products-live-api-sample.json');
+const workerPath = path.resolve(__dirname, '../cloudflare/worker.mjs');
+
+class TestHTMLRewriter {
+  constructor() { this.rules = []; }
+  on(selector, handlers) { this.rules.push({ selector, handlers }); return this; }
+  async transform(response) {
+    let html = await response.text();
+    for (const { selector, handlers } of this.rules) {
+      if (selector === 'title') {
+        html = html.replace(/<title[^>]*>[\\s\\S]*?<\\/title>/i, () => {
+          let value = '';
+          handlers.element({ setInnerContent(next) { value = next; } });
+          return '<title>' + value + '</title>';
+        });
+      } else if (selector === 'meta[name="description"]') {
+        html = html.replace(/<meta\\s+name=["']description["'][^>]*>/i, tag => {
+          let content = '';
+          handlers.element({ setAttribute(name, value) { if (name === 'content') content = value; } });
+          if (/content=["'][^"']*["']/i.test(tag)) return tag.replace(/content=["'][^"']*["']/i, 'content="' + content + '"');
+          return tag.replace(/>$/, ' content="' + content + '">');
+        });
+      } else if (selector === 'head') {
+        let appended = '';
+        handlers.element({ append(value) { appended += value; } });
+        html = html.replace(/<\\/head>/i, appended + '</head>');
+      }
+    }
+    return new Response(html, { status: response.status, headers: response.headers });
+  }
+}
+
+test('live product fixture produces one canonical URL across HTML, JSON-LD, and sitemap', async () => {
+  const { default: worker } = await import('file://' + workerPath);
+  const previousFetch = global.fetch;
+  const previousRewriter = global.HTMLRewriter;
+  global.HTMLRewriter = TestHTMLRewriter;
+  const shell = '<!doctype html><html><head><title>ShopMore</title><meta name="description" content="ShopMore"></head><body><main id="app"></main></body></html>';
+  global.fetch = async input => {
+    const target = String(input);
+    assert.equal(new URL(target).pathname, '/api/products');
+    return new Response(JSON.stringify(fixture), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  };
+
+  try {
+    const env = {
+      API_ORIGIN: 'https://api.shopmore.test',
+      ENVIRONMENT: 'production',
+      ASSETS: { async fetch() { return new Response(shell, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }); } }
+    };
+    const productUrl = 'https://shopmore.best/product/men-s-plush-slippers';
+    const productResponse = await worker.fetch(new Request(productUrl), env);
+    assert.equal(productResponse.status, 200);
+    assert.equal(productResponse.headers.get('X-Seo-Skip'), null);
+    const html = await productResponse.text();
+
+    const canonicalMatch = html.match(/<link rel="canonical" href="([^"]+)">/);
+    assert.ok(canonicalMatch, 'HTML canonical link must be injected');
+    const jsonLdMatch = html.match(/<script id="shopmore-product-jsonld" type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/);
+    assert.ok(jsonLdMatch, 'Product JSON-LD must be injected');
+    const jsonLd = JSON.parse(jsonLdMatch[1]);
+    const canonical = canonicalMatch[1];
+
+    assert.equal(canonical, productUrl);
+    assert.equal(jsonLd.url, canonical, 'canonical URL must equal JSON-LD url');
+    assert.equal(jsonLd.offers.url, canonical, 'Offer URL must equal canonical URL');
+    assert.equal(jsonLd.name, "Men'S Plush Slippers", 'the real API product must be matched');
+    assert.equal(jsonLd.offers.priceCurrency, 'NGN');
+    assert.ok(html.includes('"priceCurrency":"NGN"'));
+
+    const sitemapResponse = await worker.fetch(new Request('https://shopmore.best/sitemap.xml'), env);
+    assert.equal(sitemapResponse.status, 200);
+    const sitemap = await sitemapResponse.text();
+    const sitemapProductUrl = sitemap.match(/<loc>(https:\\/\\/shopmore\\.best\\/product\\/men-s-plush-slippers)<\\/loc>/);
+    assert.ok(sitemapProductUrl, 'sitemap must contain the real product URL');
+    assert.equal(sitemapProductUrl[1], canonical, 'sitemap URL must equal HTML canonical and JSON-LD URL');
+
+    for (const nonCanonical of [
+      'https://shopmore.best/product/MEN-S-PLUSH-SLIPPERS',
+      'https://shopmore.best/product/men-s-plush-slippers/'
+    ]) {
+      const redirected = await worker.fetch(new Request(nonCanonical), env);
+      assert.equal(redirected.status, 301);
+      assert.equal(redirected.headers.get('Location'), canonical);
+    }
+  } finally {
+    global.fetch = previousFetch;
+    if (previousRewriter === undefined) delete global.HTMLRewriter;
+    else global.HTMLRewriter = previousRewriter;
+  }
+});
