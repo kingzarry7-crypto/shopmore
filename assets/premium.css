@@ -1652,3 +1652,57 @@ html body #app .lux-footer .footer-brand .footer-brand-name{
     max-width:34ch!important;font-size:14px!important;line-height:1.5!important;
   }
 }
+
+
+/* Reliable ShopMore identity and iOS-native product navigation support. */
+#app .header-logo-wrap,
+#app .footer-logo-wrap{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 auto!important;min-width:34px!important;min-height:34px!important;
+  line-height:0!important;visibility:visible!important;opacity:1!important;
+}
+#app .footer-logo-wrap{min-width:42px!important;min-height:42px!important}
+#app .header-logo-wrap .header-logo-symbol{
+  display:block!important;width:34px!important;height:34px!important;
+  min-width:34px!important;min-height:34px!important;flex:0 0 34px!important;
+  object-fit:contain!important;visibility:visible!important;opacity:1!important;
+}
+#app .footer-logo-wrap .footer-logo-symbol{
+  display:block!important;width:42px!important;height:42px!important;
+  min-width:42px!important;min-height:42px!important;flex:0 0 42px!important;
+  object-fit:contain!important;visibility:visible!important;opacity:1!important;
+}
+#app .shopmore-logo-fallback{
+  display:none!important;align-items:center!important;justify-content:center!important;
+  width:34px!important;height:34px!important;min-width:34px!important;
+  border:1.5px solid #c0c0c0!important;border-radius:50%!important;
+  background:#111!important;color:#e5e7eb!important;font-size:12px!important;
+  font-weight:950!important;letter-spacing:-.08em!important;line-height:1!important;
+  box-sizing:border-box!important;
+}
+#app .footer-logo-wrap .shopmore-logo-fallback{width:42px!important;height:42px!important;min-width:42px!important;font-size:15px!important}
+#app .header-logo-wrap.is-missing .shopmore-logo-fallback,
+#app .footer-logo-wrap.is-missing .shopmore-logo-fallback{display:inline-flex!important}
+#app .lux-brand{
+  display:inline-flex!important;align-items:center!important;gap:7px!important;
+  visibility:visible!important;opacity:1!important;overflow:visible!important;
+  width:auto!important;max-width:none!important;min-width:0!important;
+}
+#app .lux-brand .header-brand-name{
+  display:inline-block!important;visibility:visible!important;opacity:1!important;
+  color:var(--sm-text,#111827)!important;font-size:14px!important;
+  font-weight:850!important;line-height:1!important;white-space:nowrap!important;
+}
+#app .lux-footer .footer-brand{
+  display:flex!important;align-items:center!important;gap:10px!important;
+  visibility:visible!important;opacity:1!important;min-height:46px!important;
+}
+#app .lux-footer .footer-brand-name{
+  display:inline-block!important;visibility:visible!important;opacity:1!important;
+  color:#fff!important;font-size:19px!important;font-weight:900!important;
+  line-height:1!important;white-space:nowrap!important;
+}
+@media(max-width:767px){
+  #app .lux-brand{max-width:180px!important;gap:6px!important}
+  #app .lux-brand .header-brand-name{font-size:13px!important}
+}
