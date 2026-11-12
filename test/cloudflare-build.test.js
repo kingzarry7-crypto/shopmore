@@ -174,9 +174,7 @@ test('Cloudflare serves clean privacy and terms routes from their static trust p
     ASSETS: {
       fetch: async request => {
         requested.push(new URL(request.url).pathname);
-        return new Response('<!doctype html><html><head></head><body>trust page</body></html>', {
-          headers: { 'Content-Type': 'text/html; charset=utf-8' }
-        });
+        return new Response('trust page');
       }
     }
   };
