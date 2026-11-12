@@ -163,3 +163,12 @@ test('checkout does not leave a large empty tail above the footer', () => {
   assert.match(storefront, /#app \.checkout-page\{padding-bottom:20px!important\}/);
   assert.match(storefront, /@media\(max-width:767px\)\{#app \.checkout-page\{padding-bottom:14px!important\}\}/);
 });
+
+
+test('tablet and desktop hero copy stays visible on the white split panel', () => {
+  assert.ok(css.includes('@media(min-width:768px)'));
+  assert.ok(css.includes('width:min(48%,680px)!important;max-width:min(48%,680px)!important;'));
+  assert.ok(css.includes('color:#171717!important'));
+  assert.ok(css.includes('#app #view .hero-copy h1,#app #view .hero-copy p{color:#171717!important;text-shadow:none!important}'));
+  assert.ok(css.includes('#app #view .hero-real-cta{background:#15803d!important;color:#fff!important}'));
+});
