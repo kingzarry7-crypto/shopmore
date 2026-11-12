@@ -165,10 +165,13 @@ test('checkout does not leave a large empty tail above the footer', () => {
 });
 
 
-test('tablet and desktop hero copy stays visible on the white split panel', () => {
+
+test('tablet and desktop full-bleed hero copy has a readable dark overlay', () => {
   assert.ok(css.includes('@media(min-width:768px)'));
-  assert.ok(css.includes('width:min(48%,680px)!important;max-width:min(48%,680px)!important;'));
-  assert.ok(css.includes('color:#171717!important'));
-  assert.ok(css.includes('#app #view .hero-copy h1,#app #view .hero-copy p{color:#171717!important;text-shadow:none!important}'));
+  assert.ok(css.includes('#app #view .hero-photo:after'));
+  assert.ok(css.includes('rgba(0,0,0,.76) 100%'));
+  assert.ok(css.includes('width:min(66%,720px)!important;max-width:720px!important;'));
+  assert.ok(css.includes('#app #view .hero-copy h1,#app #view .hero-copy h1 .sm-liquid-glyph,'));
+  assert.ok(css.includes('color:#fff!important;text-shadow:0 2px 14px rgba(0,0,0,.42)!important'));
   assert.ok(css.includes('#app #view .hero-real-cta{background:#15803d!important;color:#fff!important}'));
 });
