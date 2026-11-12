@@ -41,7 +41,7 @@ test('header and footer logo images have a visible silver monogram fallback on l
   const css = fs.readFileSync(path.join(root, 'assets', 'premium.css'), 'utf8');
   assert.ok(html.includes('header-logo-wrap'));
   assert.ok(html.includes('footer-logo-wrap'));
-  assert.ok(html.includes("this.parentNode.classList.add('is-missing')"));
+  assert.ok(html.includes("classList.add(&quot;is-missing&quot;)"));
   assert.ok(html.includes('shopmore-logo-fallback'));
   assert.ok(css.includes('.header-logo-wrap.is-missing .shopmore-logo-fallback'));
   assert.ok(css.includes('.footer-logo-wrap.is-missing .shopmore-logo-fallback'));
