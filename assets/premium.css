@@ -1465,3 +1465,9 @@ body{margin:0;overflow-x:clip}
   #app #view .hero-copy h1 b{color:#86efac!important}
   #app #view .hero-real-cta{background:#15803d!important;color:#fff!important}
 }
+
+
+/* Keep the tablet/desktop hero copy clear of the previous-slide arrow. */
+@media(min-width:768px){
+  #app #view .hero-copy{padding-left:64px!important}
+}
