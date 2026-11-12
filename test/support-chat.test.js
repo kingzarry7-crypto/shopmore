@@ -67,16 +67,16 @@ test('support assistant launcher restores the human avatar, opens on tap, and sh
  assert.match(widget,/pointermove/);
  assert.match(widget,/pointerup/);
  assert.match(widget,/const greetingMessages=\[/);
- assert.match(widget,/Welcome to ShopMore!/);
- assert.match(widget,/Need help with an order!/);
+ assert.ok(widget.includes("Hi, I'm your ShopMore assistant."));
+ assert.ok(widget.includes("Need order help? I'm here."));
  assert.match(widget,/shopmore_support_last_greeting_v1/);
  assert.match(widget,/greetingMessages\.filter\(message=>message!==previousGreeting\)/);
- assert.match(widget,/greeting\.classList\.add\('is-hidden'\).*4000/);
+ assert.ok(widget.includes("greeting.classList.add('is-hidden');window.setTimeout(()=>greeting.remove(),220)},6000);"));
  assert.match(css,/#shopmore-support-launch \.sm-chat-launch-avatar\{display:block!important/);
  assert.match(css,/sm-chat-launch-fallback\{display:none!important/);
  assert.match(css,/sm-chat-greeting/);
- assert.match(html,/support-chat\.js\?v=20261111-profile-toggle1/);
- assert.match(html,/support-chat\.css\?v=20261111-profile-toggle1/);
+ assert.match(html,/support-chat\.js\?v=20261112-greeting-short1/);
+ assert.match(html,/support-chat\.css\?v=20261112-greeting-short1/);
 });
 
 test('assistant profile avatar toggles the dashboard closed and supports Escape',()=>{
