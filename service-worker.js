@@ -1,10 +1,11 @@
 "use strict";
-const CACHE_NAME = "shopmore-pwa-v20-product-navigation-silver-logo";
+const CACHE_NAME = "shopmore-pwa-v21-ios-logo-assistant-cache";
 const APP_SHELL = [
   "/",
   "/index.html",
   "/manifest.webmanifest",
-  "/assets/shopmore-sm-silver.svg",
+  "/assets/shop-more-mark.svg",
+  "/assets/shop-more-app-icon-v2.svg",
   "/assets/shop-more-icon-192.png",
   "/assets/shop-more-mark.svg",
   "/assets/shop-more-icon-512.png",
@@ -25,9 +26,23 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET" || url.origin !== self.location.origin || url.pathname === "/api" || url.pathname.startsWith("/api/")) return;
   if (request.mode === "navigate") {
     event.respondWith(fetch(request).then(response => {
-      if (response.ok) { const copy = response.clone(); caches.open(CACHE_NAME).then(cache => cache.put("/", copy)); }
+      if (response.ok) {
+        // Never let a product page overwrite the cached homepage shell.
+        const cacheKey = (url.pathname === "/" || url.pathname === "/index.html") ? "/" : request;
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then(cache => cache.put(cacheKey, copy)).catch(() => {});
+      }
       return response;
-    }).catch(() => caches.match(request).then(cached => cached || caches.match("/"))));
+    }).catch(async () => {
+      const cachedPage = await caches.match(request);
+      if (cachedPage) return cachedPage;
+      const cachedHome = await caches.match("/");
+      if (cachedHome) return cachedHome;
+      return new Response("ShopMore is temporarily offline. Please reconnect and try again.", {
+        status: 503,
+        headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }
+      });
+    }));
     return;
   }
   if (url.pathname.startsWith("/assets/") || url.pathname === "/manifest.webmanifest") {
