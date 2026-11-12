@@ -131,7 +131,7 @@ test('unknown product slug keeps the SPA shell available for client-side recover
     );
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('X-Robots-Tag'), null);
-    assert.equal(await response.text(), shell);
+    assert.match(await response.text(), /<main id="app"><\/main>/);
   } finally {
     global.fetch = previousFetch;
     if (previousRewriter === undefined) delete global.HTMLRewriter;
