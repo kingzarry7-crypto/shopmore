@@ -25,3 +25,20 @@ test('direct product routes wait for the product feed and offer a retry after a 
   assert.match(html, /data-retry-products/);
   assert.match(html, /options:normalizeProductChoices\(p\.options\),colors:normalizeProductChoices\(p\.colors\)/);
 });
+
+
+test('iOS-friendly product links use in-app navigation and eager product gallery images', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.ok(html.includes('a[href^="/product/"]'));
+  assert.ok(html.includes('history.pushState({shopMoreRoute:"product"}'));
+  assert.ok(html.includes('loading="eager" decoding="auto"'));
+  assert.ok(!html.includes('style="display:contents"'));
+});
+
+test('homepage hero photos request JPEG explicitly and load eagerly for iOS Safari', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const hero = html.slice(html.indexOf('function home()'), html.indexOf('function shop()'));
+  assert.equal((hero.match(/fm=jpg/g) || []).length, 3);
+  assert.equal((hero.match(/loading="eager" decoding="auto"/g) || []).length, 3);
+  assert.ok(!hero.includes('auto=format'));
+});
