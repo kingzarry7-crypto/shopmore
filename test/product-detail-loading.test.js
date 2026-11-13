@@ -27,12 +27,15 @@ test('direct product routes wait for the product feed and offer a retry after a 
 });
 
 
-test('product links use the iOS hash router and eager product gallery images', () => {
+test('product links use clean iOS WebKit routing and eager product gallery images', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.ok(html.includes('a[href^="/product/"]'));
   assert.match(html, /On iOS WebKit/);
   assert.match(html, /var isIOSWebKit=/);
-  assert.ok(html.includes('history.pushState({shopMoreRoute:"product"}'));
+  assert.ok(html.includes('history.pushState({shopMoreRoute:"product"},"",href)'),
+    "iOS product taps should push the clean product URL");
+  assert.ok(!html.includes('var targetHash="#/product/"+match[1]'),
+    "iOS product taps must not be rewritten to a hash route");
   const nativeProductLinkLookup = String.raw`closest('a[href^="/product/"]')`;
   assert.ok(html.includes(nativeProductLinkLookup), "product tap handler should locate the native product anchor");
   assert.ok(html.includes('loading="eager" decoding="auto"'));
