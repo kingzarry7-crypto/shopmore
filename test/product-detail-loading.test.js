@@ -45,7 +45,7 @@ test('product links use clean iOS WebKit routing and eager product gallery image
 test('homepage hero photos request JPEG explicitly and load eagerly for iOS Safari', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const hero = html.slice(html.indexOf('function home()'), html.indexOf('function shop()'));
-  assert.equal((hero.match(/fm=jpg/g) || []).length, 3);
+  assert.equal((hero.match(/fm=jpg/g) || []).length, 6, 'all six homepage hero slides should request explicit JPEG images');
   assert.equal((hero.match(/loading="eager" decoding="auto"/g) || []).length, 3);
   assert.ok(!hero.includes('auto=format'));
 });
