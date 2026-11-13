@@ -674,8 +674,8 @@ document.addEventListener("click",function(e){
   if(e.target&&e.target.closest&&e.target.closest("#sm-chat-close"))restoreShopMoreViewport(shopMoreViewportTap?shopMoreViewportTap.scrollY:(window.scrollY||window.pageYOffset||0));
 },true);
 /* Keep product taps on the same clean URL route on every browser.
-   iOS Safari uses pushState to avoid a full reload, but must not switch to
-   the hash router because that can leave Safari on a failed product view. */
+   On iOS WebKit, use pushState with /product/<slug> to avoid a full reload
+   without switching to the hash router or breaking Safari product views. */
 document.addEventListener("click",function(e){
   var productLink=e.target&&e.target.closest?e.target.closest('a[href^="/product/"]'):null;
   if(!productLink||e.defaultPrevented||e.button&&e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
