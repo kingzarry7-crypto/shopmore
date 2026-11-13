@@ -32,10 +32,12 @@ test('product links use clean iOS WebKit routing and eager product gallery image
   assert.ok(html.includes('a[href^="/product/"]'));
   assert.match(html, /On iOS WebKit/);
   assert.match(html, /var isIOSWebKit=/);
+  assert.ok(html.includes('var isIOSHomeScreen=!!navigator.standalone'));
+  assert.ok(html.includes('var standaloneRoute="#/product/"+match[1]'));
+  assert.ok(html.includes('history.pushState({shopMoreRoute:"product"},"",standaloneRoute)'),
+    "iOS Home Screen product taps should stay inside the installed app hash router");
   assert.ok(html.includes('history.pushState({shopMoreRoute:"product"},"",href)'),
-    "iOS product taps should push the clean product URL");
-  assert.ok(!html.includes('var targetHash="#/product/"+match[1]'),
-    "iOS product taps must not be rewritten to a hash route");
+    "iOS Safari product taps should retain the clean product URL");
   const nativeProductLinkLookup = String.raw`closest('a[href^="/product/"]')`;
   assert.ok(html.includes(nativeProductLinkLookup), "product tap handler should locate the native product anchor");
   assert.ok(html.includes('loading="eager" decoding="auto"'));
@@ -63,7 +65,7 @@ test('assistant launcher has an iOS-safe visible fallback while its avatar image
 
 test('service worker isolates route caches and restores the original ShopMore logo', () => {
   const sw = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
-  assert.ok(sw.includes('shopmore-pwa-v21-ios-logo-assistant-cache'));
+  assert.ok(sw.includes('shopmore-pwa-v22-ios-home-screen-product-routing'));
   assert.ok(sw.includes('/assets/shop-more-mark.svg'));
   assert.ok(sw.includes('cache.put(cacheKey, copy)'));
   assert.ok(!sw.includes('cache.put("/", copy)'));
