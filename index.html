@@ -673,7 +673,7 @@ document.addEventListener("click",function(e){
   if(e.target&&e.target.closest&&e.target.closest("#shopmore-support-launch"))shopMoreViewportTap={scrollY:window.scrollY||window.pageYOffset||0};
   if(e.target&&e.target.closest&&e.target.closest("#sm-chat-close"))restoreShopMoreViewport(shopMoreViewportTap?shopMoreViewportTap.scrollY:(window.scrollY||window.pageYOffset||0));
 },true);
-/* Keep product taps inside the app on iOS.
+/* On iOS WebKit, keep product taps inside the app.
    Safari uses the clean product URL; installed Home Screen apps use the
    hash router so product taps never trigger a standalone document navigation. */
 document.addEventListener("click",function(e){
