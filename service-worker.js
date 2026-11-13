@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME = "shopmore-pwa-v21-ios-logo-assistant-cache";
+const CACHE_NAME = "shopmore-pwa-v22-ios-home-screen-product-routing";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -30,6 +30,13 @@ self.addEventListener("fetch", event => {
         const cacheKey = (url.pathname === "/" || url.pathname === "/index.html") ? "/" : request;
         const copy = response.clone();
         caches.open(CACHE_NAME).then(cache => cache.put(cacheKey, copy)).catch(() => {});
+        return response;
+      }
+      // Some iOS Home Screen navigations can receive an edge 404 for a clean
+      // product URL. Return the cached SPA shell so the app router can render it.
+      if (response.status === 404 && /^\/product\/[^/]+\/?$/.test(url.pathname)) {
+        const cachedHome = await caches.match("/");
+        if (cachedHome) return cachedHome;
       }
       return response;
     }).catch(async () => {

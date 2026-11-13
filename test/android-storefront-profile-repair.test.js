@@ -44,5 +44,5 @@ test('Android assistant launcher remains above the fixed bottom navigation', () 
 });
 
 test('PWA app-shell cache is invalidated for the iOS compatibility release', () => {
-  assert.match(worker, /shopmore-pwa-v21-ios-logo-assistant-cache/);
+  assert.match(worker, /shopmore-pwa-v22-ios-home-screen-product-routing/);
 });
