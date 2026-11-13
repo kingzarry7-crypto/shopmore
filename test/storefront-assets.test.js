@@ -23,7 +23,7 @@ test('premium design includes responsive, accessible storefront states', () => {
   assert.match(css, /max-width:640px/);
   assert.match(css, /\.footer-grid/);
 });
-test('homepage restores the original realistic shopping-photo hero only', () => {
+test('homepage includes six rotating shopping-photo hero promotions with matching controls', () => {
   const start = html.indexOf('function home(){');
   const end = html.indexOf('\nfunction ', start + 1);
   assert.notEqual(start, -1, 'homepage renderer exists');
@@ -35,7 +35,15 @@ test('homepage restores the original realistic shopping-photo hero only', () => 
   assert.match(home, /class="sm-liquid-headline">More to Love\. More to Discover\.<\/h1>/);
   assert.match(home, /hero-prev/);
   assert.match(home, /hero-next/);
-  assert.equal((home.match(/class="hero-slide(?: active)?"/g) || []).length, 3);
+  assert.equal((home.match(/class="hero-slide(?: active)?"/g) || []).length, 6);
+  assert.equal((home.match(/class="hero-dot(?: active)?"/g) || []).length, 6);
+  assert.match(home, /photo-four/);
+  assert.match(home, /photo-five/);
+  assert.match(home, /photo-six/);
+  assert.match(home, /loading="lazy" decoding="async"/);
+  assert.match(home, /category=Phones%20%26%20Accessories/);
+  assert.match(home, /category=Kitchen%20%26%20Dining/);
+  assert.match(home, /category=Baby%20%26%20Kids/);
   assert.doesNotMatch(home, /class="lux-hero"/);
 });
 
