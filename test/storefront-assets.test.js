@@ -35,7 +35,15 @@ test('homepage includes six rotating shopping-photo hero promotions with matchin
   assert.match(home, /class="sm-liquid-headline">More to Love\. More to Discover\.<\/h1>/);
   assert.match(home, /hero-prev/);
   assert.match(home, /hero-next/);
-  assert.equal((home.match(/class="hero-slide(?: active)?"/g) || []).length, 6);\n  assert.equal((home.match(/class="hero-dot(?: active)?"/g) || []).length, 6);\n  assert.match(home, /photo-four/);\n  assert.match(home, /photo-five/);\n  assert.match(home, /photo-six/);\n  assert.match(home, /loading="lazy" decoding="async"/);\n  assert.match(home, /category=Phones%20%26%20Accessories/);\n  assert.match(home, /category=Kitchen%20%26%20Dining/);\n  assert.match(home, /category=Baby%20%26%20Kids/);
+  assert.equal((home.match(/class="hero-slide(?: active)?"/g) || []).length, 6);
+  assert.equal((home.match(/class="hero-dot(?: active)?"/g) || []).length, 6);
+  assert.match(home, /photo-four/);
+  assert.match(home, /photo-five/);
+  assert.match(home, /photo-six/);
+  assert.match(home, /loading="lazy" decoding="async"/);
+  assert.match(home, /category=Phones%20%26%20Accessories/);
+  assert.match(home, /category=Kitchen%20%26%20Dining/);
+  assert.match(home, /category=Baby%20%26%20Kids/);
   assert.doesNotMatch(home, /class="lux-hero"/);
 });
 
