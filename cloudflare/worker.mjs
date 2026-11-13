@@ -200,6 +200,19 @@ export default {
   },
   async fetch(request, env) {
     const url = new URL(request.url);
+    // Consolidate the www hostname at the edge before routing assets or APIs.
+    // Preserve the full path and query string; the apex hostname does not redirect back.
+    if (url.hostname.toLowerCase() === 'www.shopmore.best') {
+      url.hostname = 'shopmore.best';
+      return new Response(null, {
+        status: 301,
+        headers: {
+          Location: url.toString(),
+          'Cache-Control': 'public, max-age=3600',
+          'X-Content-Type-Options': 'nosniff'
+        }
+      });
+    }
     // Cloudflare Static Assets with auto-trailing-slash resolves /privacy and /terms
     // directly to their .html files. Do not rewrite to .html here: that redirects back
     // to the clean URL and creates a Worker redirect loop.
