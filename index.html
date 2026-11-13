@@ -673,8 +673,9 @@ document.addEventListener("click",function(e){
   if(e.target&&e.target.closest&&e.target.closest("#shopmore-support-launch"))shopMoreViewportTap={scrollY:window.scrollY||window.pageYOffset||0};
   if(e.target&&e.target.closest&&e.target.closest("#sm-chat-close"))restoreShopMoreViewport(shopMoreViewportTap?shopMoreViewportTap.scrollY:(window.scrollY||window.pageYOffset||0));
 },true);
-/* Keep clean product URLs for crawlers and desktop. On iOS WebKit, use the in-page
-   hash router for taps so Safari does not need a fragile full-document reload. */
+/* Keep product taps on the same clean URL route on every browser.
+   iOS Safari uses pushState to avoid a full reload, but must not switch to
+   the hash router because that can leave Safari on a failed product view. */
 document.addEventListener("click",function(e){
   var productLink=e.target&&e.target.closest?e.target.closest('a[href^="/product/"]'):null;
   if(!productLink||e.defaultPrevented||e.button&&e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
@@ -685,8 +686,7 @@ document.addEventListener("click",function(e){
     var match=href.match(/^\/product\/([^?#]+)\/?(?:[?#]|$)/);
     if(match){
       e.preventDefault();
-      var targetHash="#/product/"+match[1];
-      if(location.hash!==targetHash)history.pushState({shopMoreRoute:"product"},"",targetHash);
+      if(location.pathname!==href||location.hash)history.pushState({shopMoreRoute:"product"},"",href);
       render(true);
     }
   }
