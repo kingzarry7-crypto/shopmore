@@ -673,20 +673,26 @@ document.addEventListener("click",function(e){
   if(e.target&&e.target.closest&&e.target.closest("#shopmore-support-launch"))shopMoreViewportTap={scrollY:window.scrollY||window.pageYOffset||0};
   if(e.target&&e.target.closest&&e.target.closest("#sm-chat-close"))restoreShopMoreViewport(shopMoreViewportTap?shopMoreViewportTap.scrollY:(window.scrollY||window.pageYOffset||0));
 },true);
-/* Keep product taps on the same clean URL route on every browser.
-   On iOS WebKit, use pushState with /product/<slug> to avoid a full reload
-   without switching to the hash router or breaking Safari product views. */
+/* Keep product taps inside the app on iOS.
+   Safari uses the clean product URL; installed Home Screen apps use the
+   hash router so product taps never trigger a standalone document navigation. */
 document.addEventListener("click",function(e){
   var productLink=e.target&&e.target.closest?e.target.closest('a[href^="/product/"]'):null;
   if(!productLink||e.defaultPrevented||e.button&&e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   closeMobileMenu();
   var isIOSWebKit=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  var isIOSHomeScreen=!!navigator.standalone||(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches);
   if(isIOSWebKit){
     var href=productLink.getAttribute("href")||"";
     var match=href.match(/^\/product\/([^?#]+)\/?(?:[?#]|$)/);
     if(match){
       e.preventDefault();
-      if(location.pathname!==href||location.hash)history.pushState({shopMoreRoute:"product"},"",href);
+      if(isIOSHomeScreen){
+        var standaloneRoute="#/product/"+match[1];
+        if(location.hash!==standaloneRoute||location.pathname!=="/")history.pushState({shopMoreRoute:"product"},"",standaloneRoute);
+      }else if(location.pathname!==href||location.hash){
+        history.pushState({shopMoreRoute:"product"},"",href);
+      }
       render(true);
     }
   }
