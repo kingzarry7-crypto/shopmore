@@ -36,14 +36,14 @@ self.addEventListener("fetch", event => {
       // Safari/iPad Home Screen launches. The SPA reads the product slug from
       // the URL and loads the product feed before rendering the detail page.
       if (response.status === 404 && /^\/product\/[^/]+\/?$/.test(url.pathname)) {
-        const cachedHome = await caches.open(CACHE_NAME).then(cache => cache.match("/"));
+        const cachedHome = await caches.match("/");
         if (cachedHome) return cachedHome;
       }
       return response;
     }).catch(async () => {
-      const cachedPage = await caches.open(CACHE_NAME).then(cache => cache.match(request));
+      const cachedPage = await caches.match(request);
       if (cachedPage) return cachedPage;
-      const cachedHome = await caches.open(CACHE_NAME).then(cache => cache.match("/"));
+      const cachedHome = await caches.match("/");
       if (cachedHome) return cachedHome;
       return new Response("ShopMore is temporarily offline. Please reconnect and try again.", {
         status: 503,
