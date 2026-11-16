@@ -27,7 +27,7 @@ test('variant stock reservation and release are atomic and preserve legacy produ
   assert.match(sql, /update public\.products[\s\S]*?stock = stock \+ v_item\.quantity/i);
 });
 
-test('storefront API returns only active product variants with authoritative prices and stock', () => {
+test('storefront API returns variant availability flags with authoritative prices and stock', () => {
   const source = read('api/products.js');
   assert.match(source, /product_variants\?select=id,product_id,sku,attributes,price,stock/i);
   assert.match(source, /active=eq\.true/i);
@@ -36,7 +36,7 @@ test('storefront API returns only active product variants with authoritative pri
 
 test('checkout requires and validates a selected variant for variant-enabled products', () => {
   const source = read('api/orders.js');
-  assert.match(source, /requestedVariantIds/);
+  assert.match(source, /variantsByProduct\\.get\\(String\\(p\\.id\\)\\)/);
   assert.match(source, /variantMap\.get\(variantId\)/);
   assert.match(source, /Choose an available option for/);
   assert.match(source, /qty>Number\(variant\.stock\|\|0\)/);
