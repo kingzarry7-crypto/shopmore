@@ -14,7 +14,8 @@ create table if not exists public.product_variants (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   check (jsonb_typeof(attributes) = 'object'),
-  unique (product_id, sku)
+  unique (product_id, sku),
+  unique (product_id, attributes)
 );
 
 create index if not exists product_variants_product_active_idx
