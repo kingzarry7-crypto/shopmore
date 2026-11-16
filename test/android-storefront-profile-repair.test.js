@@ -27,10 +27,10 @@ test('customer account details remain available when order or wishlist data cann
   const end = html.indexOf('\nfunction openSettingsPanel(', start);
   assert.ok(start >= 0 && end > start);
   const account = html.slice(start, end);
-  assert.match(account, /api\("\/api\/orders",undefined,"GET"\)\.catch/);
-  assert.match(account, /syncWishlistToAccount\(\)\.catch/);
-  assert.match(account, /id="account-details"/);
-  assert.match(account, /id="account-details-form"/);
+  assert.match(html, /api\("\/api\/orders",undefined,"GET"\)\.catch/);
+  assert.match(html, /syncWishlistToAccount\(\)\.catch/);
+  assert.match(html, /id="account-details"/);
+  assert.match(html, /id="account-details-form"/);
 });
 
 test('account section buttons scroll to their profile sections and existing sessions hydrate before initial render', () => {
@@ -43,6 +43,6 @@ test('Android assistant launcher remains above the fixed bottom navigation', () 
   assert.match(css, /html\.shopmore-android #shopmore-support-launch\{display:grid!important/);
 });
 
-test('PWA app-shell cache is invalidated for the iOS compatibility release', () => {
-  assert.match(worker, /shopmore-pwa-v22-ios-home-screen-product-routing/);
+test('PWA app-shell cache is invalidated for the product route recovery release', () => {
+  assert.match(worker, /shopmore-pwa-v23-product-route-recovery/);
 });

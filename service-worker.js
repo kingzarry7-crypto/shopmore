@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME = "shopmore-pwa-v22-ios-home-screen-product-routing";
+const CACHE_NAME = "shopmore-pwa-v23-product-route-recovery";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -24,7 +24,7 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin || url.pathname === "/api" || url.pathname.startsWith("/api/")) return;
   if (request.mode === "navigate") {
-    event.respondWith(fetch(request).then(response => {
+    event.respondWith(fetch(request).then(async response => {
       if (response.ok) {
         // Never let a product page overwrite the cached homepage shell.
         const cacheKey = (url.pathname === "/" || url.pathname === "/index.html") ? "/" : request;
@@ -32,8 +32,9 @@ self.addEventListener("fetch", event => {
         caches.open(CACHE_NAME).then(cache => cache.put(cacheKey, copy)).catch(() => {});
         return response;
       }
-      // Some iOS Home Screen navigations can receive an edge 404 for a clean
-      // product URL. Return the cached SPA shell so the app router can render it.
+      // Recover clean product routes when the edge returns a 404, including
+      // Safari/iPad Home Screen launches. The SPA reads the product slug from
+      // the URL and loads the product feed before rendering the detail page.
       if (response.status === 404 && /^\/product\/[^/]+\/?$/.test(url.pathname)) {
         const cachedHome = await caches.match("/");
         if (cachedHome) return cachedHome;
