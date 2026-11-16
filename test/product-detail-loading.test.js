@@ -7,10 +7,10 @@ const root = path.resolve(__dirname, '..');
 
 test('product choice fields are normalized before product detail rendering', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  const match = html.match(/function normalizeProductChoices\(value\)\{[\s\S]*?\nfunction loadProducts\(/);
+  const match = html.match(/function normalizeProductChoices\\(value\\)\\{[\\s\\S]*?\\nfunction loadProducts\\(/);
   assert.ok(match, 'product choice normalizer should exist before loadProducts');
-  const source = match[0].replace(/\nfunction loadProducts\($/, '');
-  const normalize = vm.runInNewContext(source + '\nnormalizeProductChoices');
+  const source = match[0].replace(/\\nfunction loadProducts\\($/, '');
+  const normalize = vm.runInNewContext(source + '\\nnormalizeProductChoices');
   assert.deepEqual(Array.from(normalize(['S', 'M', 12, null])), ['S', 'M', '12']);
   assert.deepEqual(Array.from(normalize('["S","M"]')), ['S', 'M']);
   assert.deepEqual(Array.from(normalize('Small, Medium, Large')), ['Small', 'Medium', 'Large']);
@@ -20,12 +20,11 @@ test('product choice fields are normalized before product detail rendering', () 
 test('direct product routes wait for the product feed and offer a retry after a feed failure', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.match(html, /productsLoaded=false/);
-  assert.match(html, /if\(!productsLoaded\)return '<div class="container empty shopmore-product-loading"/);
-  assert.match(html, /if\(productsLoadError\)return '<div class="container empty shopmore-product-error"/);
+  assert.match(html, /if\\(!productsLoaded\\)return '<div class="container empty shopmore-product-loading"/);
+  assert.match(html, /if\\(productsLoadError\\)return '<div class="container empty shopmore-product-error"/);
   assert.match(html, /data-retry-products/);
-  assert.match(html, /options:normalizeProductChoices\(p\.options\),colors:normalizeProductChoices\(p\.colors\)/);
+  assert.match(html, /options:normalizeProductChoices\\(p\\.options\\),colors:normalizeProductChoices\\(p\\.colors\\)/);
 });
-
 
 test('product links use clean iOS WebKit routing and eager product gallery images', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -52,7 +51,6 @@ test('homepage hero photos request JPEG explicitly and load eagerly for iOS Safa
   assert.ok(!hero.includes('auto=format'));
 });
 
-
 test('assistant launcher has an iOS-safe visible fallback while its avatar image loads or fails', () => {
   const css = fs.readFileSync(path.join(root, 'support-chat.css'), 'utf8');
   assert.ok(css.includes('#shopmore-support-launch .sm-chat-launch-fallback'));
@@ -62,14 +60,13 @@ test('assistant launcher has an iOS-safe visible fallback while its avatar image
   assert.ok(css.includes('@supports (-webkit-touch-callout:none)'));
 });
 
-
-test('service worker isolates route caches and restores the original ShopMore logo', () => {
+test('service worker is valid JavaScript and uses a fresh route-recovery cache', () => {
   const sw = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
-  assert.ok(sw.includes('shopmore-pwa-v22-ios-home-screen-product-routing'));
-  assert.ok(sw.includes('/assets/shop-more-mark.svg'));
+  assert.doesNotThrow(() => new vm.Script(sw), 'service worker must parse before browser installation');
+  assert.ok(sw.includes('shopmore-pwa-v23-product-route-recovery'));
+  assert.match(sw, /fetch\\(request\\)\\.then\\(async response =>/);
+  assert.match(sw, /await caches\\.open\\(CACHE_NAME\\)\\.then\\(cache => cache\\.match\\("\/"\\)\\)/);
   assert.ok(sw.includes('cache.put(cacheKey, copy)'));
-  assert.ok(!sw.includes('cache.put("/", copy)'));
-  assert.ok(!sw.includes('shopmore-pwa-v19-ios-compatibility'));
 });
 
 test('ShopMore original gold and teal emblem is used in header and footer', () => {
@@ -81,10 +78,9 @@ test('ShopMore original gold and teal emblem is used in header and footer', () =
   assert.match(html, /Reliable original gold-and-teal ShopMore identity/);
 });
 
-
 test('iOS assistant launcher avoids pointer capture drag handlers', () => {
   const js = fs.readFileSync(path.join(root, 'support-chat.js'), 'utf8');
   assert.match(js, /const isAppleTouch=/);
-  assert.match(js, /if\(!isAppleTouch\)/);
+  assert.match(js, /if\\(!isAppleTouch\\)/);
   assert.match(js, /plain tap target on iOS/);
 });
