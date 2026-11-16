@@ -61,7 +61,7 @@ test('mobile homepage footer fills spare viewport space and meets the fixed navi
   assert.match(fix, /@media\(max-width:759px\)/);
   assert.match(fix, /#app:has\(> #view > \.hero-banner\)\{flex:1 0 auto!important\}/);
   assert.match(fix, /#app:has\(> #view > \.hero-banner\) > \.lux-footer\{[\s\S]*?margin-top:auto!important/);
-  assert.match(fix, /padding-bottom:calc\\(var\\(--nav-h,54px\\)\\s*\\+\\s*env\\(safe-area-inset-bottom,0px\\)\\s*-\\s*12px\\)!important/);
+  assert.match(fix, /padding-bottom:calc\(var\(--nav-h,54px\)\s*\+\s*env\(safe-area-inset-bottom,0px\)\s*-\s*12px\)!important/);
   assert.match(html, /\.lux-mobile-nav\{position:fixed;z-index:100;left:0;right:0;bottom:0/);
   assert.match(html, /\.footer-bottom\{[^}]*padding:12px /);
 });
