@@ -3612,3 +3612,48 @@ html,body{
   }
 }
 </style>
+
+
+<style id="shopmore-consistent-hero-ratio">
+/* Keep the homepage hero at one predictable ratio in mobile browsers and
+   installed/PWA mode. Desktop keeps its existing balanced landscape sizing. */
+#app #view .hero-banner .hero-slider{
+  aspect-ratio:16 / 9!important;
+  min-height:0!important;
+  height:auto!important;
+}
+#app #view .hero-banner .hero-slide{
+  aspect-ratio:16 / 9!important;
+  min-height:0!important;
+  height:auto!important;
+}
+#app #view .hero-banner .hero-photo{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  overflow:hidden!important;
+}
+#app #view .hero-banner .hero-photo-image{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  object-fit:cover!important;
+  object-position:62% center!important;
+}
+@media(max-width:800px){
+  #app #view .hero-banner .hero-slider,
+  #app #view .hero-banner .hero-slide{
+    aspect-ratio:9 / 16!important;
+    min-height:0!important;
+    height:auto!important;
+    max-height:none!important;
+  }
+  #app #view .hero-banner .hero-photo-image{
+    object-position:62% center!important;
+  }
+}
+</style>
