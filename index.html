@@ -3512,3 +3512,78 @@ html.shopmore-checkout-route,body.shopmore-checkout-route,body:has(#app .checkou
 #app .lux-brand .header-logo-symbol{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important}
 #app .lux-footer .footer-logo-symbol{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
 </style>
+
+
+<style id="shopmore-mobile-document-scroll-fix">
+/*
+ * Mobile scroll stability:
+ * overflow-x:hidden on the document can compute overflow-y to auto and create
+ * an unintended vertical scroll container in WebKit. Keep clipping without
+ * turning html/body into a second scroller.
+ */
+html,body{
+  overflow-x:clip!important;
+  overflow-y:visible!important;
+  overscroll-behavior-y:auto!important;
+}
+#app{
+  overflow-x:clip!important;
+  overflow-y:visible!important;
+}
+
+/* Keep the mobile header in normal document flow and let native sticky
+   positioning handle the browser's changing visual viewport. This removes
+   the fixed-header spacer/ResizeObserver padding feedback loop. */
+@media(max-width:767px){
+  #app>.lux-header{
+    position:sticky!important;
+    top:0!important;
+    left:auto!important;
+    right:auto!important;
+    inset-inline:auto!important;
+    width:100%!important;
+    transform:none!important;
+  }
+  #app>#shopmore-dynamic-header-clearance{
+    display:none!important;
+    height:0!important;
+  }
+  #app>#view{
+    padding-top:0!important;
+    margin-block-start:0!important;
+  }
+  #app>.lux-header .lux-cats{
+    max-width:100%!important;
+    overflow-x:auto!important;
+    overflow-y:visible!important;
+    overscroll-behavior-x:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+  #app .shopmore-product-gallery .detail-thumbs{
+    overflow-x:auto!important;
+    overflow-y:visible!important;
+    overscroll-behavior-x:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+}
+
+/* Product tiles reserve their image geometry before lazy images decode. */
+#app .media{
+  position:relative;
+  aspect-ratio:1/1.03;
+}
+#app .media>a{
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+}
+#app .media img{
+  display:block;
+  width:100%;
+  height:100%;
+  aspect-ratio:1/1.03;
+  object-fit:cover;
+}
+</style>
