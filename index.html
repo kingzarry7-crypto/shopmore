@@ -3601,13 +3601,12 @@ html,body{
 </style>
 
 <style id="shopmore-homepage-mobile-footer-gap-root-fix">
-/* Let the homepage wrapper absorb spare mobile viewport height.
-   Keep the existing fixed navigation and its safe-area handling untouched.
-   Account only for the footer row's existing 12px internal padding. */
+/* Do not stretch the homepage or push its footer down with auto margin.
+   Keep the mobile navigation and safe-area clearance rules elsewhere intact. */
 @media(max-width:759px){
-  #app:has(> #view > .hero-banner){flex:1 0 auto!important}
+  #app:has(> #view > .hero-banner){flex:0 0 auto!important}
   #app:has(> #view > .hero-banner) > .lux-footer{
-    margin-top:auto!important;
+    margin-top:0!important;
     padding-bottom:calc(var(--nav-h,54px) - 12px)!important;
   }
 }
