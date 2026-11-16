@@ -7,10 +7,10 @@ const root = path.resolve(__dirname, '..');
 
 test('product choice fields are normalized before product detail rendering', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  const match = html.match(/function normalizeProductChoices\\(value\\)\\{[\\s\\S]*?\\nfunction loadProducts\\(/);
+  const match = html.match(/function normalizeProductChoices\(value\)\{[\s\S]*?\nfunction loadProducts\(/);
   assert.ok(match, 'product choice normalizer should exist before loadProducts');
-  const source = match[0].replace(/\\nfunction loadProducts\\($/, '');
-  const normalize = vm.runInNewContext(source + '\\nnormalizeProductChoices');
+  const source = match[0].replace(/\nfunction loadProducts\($/, '');
+  const normalize = vm.runInNewContext(source + '\nnormalizeProductChoices');
   assert.deepEqual(Array.from(normalize(['S', 'M', 12, null])), ['S', 'M', '12']);
   assert.deepEqual(Array.from(normalize('["S","M"]')), ['S', 'M']);
   assert.deepEqual(Array.from(normalize('Small, Medium, Large')), ['Small', 'Medium', 'Large']);
@@ -20,10 +20,10 @@ test('product choice fields are normalized before product detail rendering', () 
 test('direct product routes wait for the product feed and offer a retry after a feed failure', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.match(html, /productsLoaded=false/);
-  assert.match(html, /if\\(!productsLoaded\\)return '<div class="container empty shopmore-product-loading"/);
-  assert.match(html, /if\\(productsLoadError\\)return '<div class="container empty shopmore-product-error"/);
+  assert.match(html, /if\(!productsLoaded\)return '<div class="container empty shopmore-product-loading"/);
+  assert.match(html, /if\(productsLoadError\)return '<div class="container empty shopmore-product-error"/);
   assert.match(html, /data-retry-products/);
-  assert.match(html, /options:normalizeProductChoices\\(p\\.options\\),colors:normalizeProductChoices\\(p\\.colors\\)/);
+  assert.match(html, /options:normalizeProductChoices\(p\.options\),colors:normalizeProductChoices\(p\.colors\)/);
 });
 
 test('product links use clean iOS WebKit routing and eager product gallery images', () => {
@@ -37,7 +37,7 @@ test('product links use clean iOS WebKit routing and eager product gallery image
     "iOS Home Screen product taps should stay inside the installed app hash router");
   assert.ok(html.includes('history.pushState({shopMoreRoute:"product"},"",href)'),
     "iOS Safari product taps should retain the clean product URL");
-  const nativeProductLinkLookup = String.raw`closest('a[href^="/product/"]')`;
+  const nativeProductLinkLookup = "closest('a[href^=\"/product/\"]')";
   assert.ok(html.includes(nativeProductLinkLookup), "product tap handler should locate the native product anchor");
   assert.ok(html.includes('loading="eager" decoding="auto"'));
   assert.ok(!html.includes('style="display:contents"'));
@@ -64,8 +64,8 @@ test('service worker is valid JavaScript and uses a fresh route-recovery cache',
   const sw = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
   assert.doesNotThrow(() => new vm.Script(sw), 'service worker must parse before browser installation');
   assert.ok(sw.includes('shopmore-pwa-v23-product-route-recovery'));
-  assert.match(sw, /fetch\\(request\\)\\.then\\(async response =>/);
-  assert.match(sw, /await caches\\.open\\(CACHE_NAME\\)\\.then\\(cache => cache\\.match\\("\/"\\)\\)/);
+  assert.match(sw, /fetch\(request\)\.then\(async response =>/);
+  assert.match(sw, /await caches\.open\(CACHE_NAME\)\.then\(cache => cache\.match\("\/"\)\)/);
   assert.ok(sw.includes('cache.put(cacheKey, copy)'));
 });
 
@@ -81,6 +81,6 @@ test('ShopMore original gold and teal emblem is used in header and footer', () =
 test('iOS assistant launcher avoids pointer capture drag handlers', () => {
   const js = fs.readFileSync(path.join(root, 'support-chat.js'), 'utf8');
   assert.match(js, /const isAppleTouch=/);
-  assert.match(js, /if\\(!isAppleTouch\\)/);
+  assert.match(js, /if\(!isAppleTouch\)/);
   assert.match(js, /plain tap target on iOS/);
 });
