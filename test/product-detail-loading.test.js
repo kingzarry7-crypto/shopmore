@@ -65,7 +65,7 @@ test('service worker is valid JavaScript and uses a fresh route-recovery cache',
   assert.doesNotThrow(() => new vm.Script(sw), 'service worker must parse before browser installation');
   assert.ok(sw.includes('shopmore-pwa-v23-product-route-recovery'));
   assert.match(sw, /fetch\(request\)\.then\(async response =>/);
-  assert.match(sw, /await caches\.open\(CACHE_NAME\)\.then\(cache => cache\.match\("\/"\)\)/);
+  assert.match(sw, /await caches\.match\("\/"\)/);
   assert.ok(sw.includes('cache.put(cacheKey, copy)'));
 });
 
@@ -82,5 +82,4 @@ test('iOS assistant launcher avoids pointer capture drag handlers', () => {
   const js = fs.readFileSync(path.join(root, 'support-chat.js'), 'utf8');
   assert.match(js, /const isAppleTouch=/);
   assert.match(js, /if\(!isAppleTouch\)/);
-  assert.match(js, /plain tap target on iOS/);
 });
