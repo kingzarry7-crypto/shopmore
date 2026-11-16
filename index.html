@@ -729,6 +729,7 @@ function render(scroll){
   document.documentElement.dataset.shopmoreRoute=route.route;document.body.dataset.shopmoreRoute=route.route;
   var renderId=++navigationRenderId,isAsyncRoute=route.route==="orders"||route.route==="account"||route.route==="track";
   var appRoot=document.getElementById("app"),currentView=appRoot&&appRoot.querySelector("#view");
+  if(route.route==="home"&&currentView){try{currentView.innerHTML=home();}catch(homeRenderError){console.error("ShopMore homepage immediate render failed:",homeRenderError);}}
   if(isAsyncRoute){var loadingView=routeLoadingView(route.route);if(currentView)currentView.innerHTML=loadingView;else if(appRoot)appRoot.innerHTML=shell(loadingView);}
   var promise;
   try{promise=isAsyncRoute?(route.route==="orders"?orders():route.route==="account"?account():track()):Promise.resolve(route.route==="home"?home():route.route==="shop"?shop():route.route==="product"?detail():route.route==="cart"?cartPage():route.route==="checkout"?checkout():route.route==="about"?about():route.route==="returns"?returns():route.route==="contact"?contact():route.route==="why"?why():route.route==="settings"?settingsPage():route.route==="success"?success():notFound());}
