@@ -1,5 +1,17 @@
 const {json,requireAdmin,supa}=require('../_supabase');
 function slugify(s){return String(s).toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,100)}
+function normalizeVariants(variants,productId,title){
+ if(!Array.isArray(variants)||variants.length>100)throw new Error('A product can have at most 100 variants');
+ return variants.map((raw,index)=>{
+  const attributes=raw&&raw.attributes&&typeof raw.attributes==='object'&&!Array.isArray(raw.attributes)?raw.attributes:{};
+  if(!Object.keys(attributes).length)throw new Error('Each variant needs at least one option');
+  const price=Number(raw.price),stock=Number(raw.stock);
+  if(!Number.isFinite(price)||price<=0)throw new Error('Every variant needs a valid price greater than zero');
+  if(!Number.isInteger(stock)||stock<0||stock>1000000)throw new Error('Variant stock must be a whole number from 0 to 1,000,000');
+  const sku=String(raw.sku||('VAR-'+slugify(title)+'-'+Object.values(attributes).map(slugify).join('-')+'-'+index)).slice(0,100);
+  return {product_id:productId,sku,attributes,price,stock,active:raw.active!==false,sort_order:index};
+ });
+}
 function validateSalePrice(price, oldPrice) {
  const previous=Number(oldPrice||0),current=Number(price);
  if(!Number.isFinite(previous)||previous<0)throw new Error('Old price must be zero or a valid positive amount');
@@ -13,7 +25,14 @@ module.exports=async function(req,res){
    if(!title||!category||!description||!(price>0))throw new Error('Title, category, description and valid price are required');
    validateSalePrice(price,b.old_price);
    const stock=Number(b.stock??0);if(!Number.isInteger(stock)||stock<0||stock>1000000)throw new Error('Opening stock must be a whole number from 0 to 1,000,000');const payload={id:String(b.id||('p_'+Date.now().toString(36))),slug:slugify(b.slug||title),title:title.slice(0,150),category:category.slice(0,60),description:description.slice(0,1500),price,old_price:Number(b.old_price||0),rating:Number(b.rating||0),reviews:Number(b.reviews||0),badge:String(b.badge||'').slice(0,40),options:Array.isArray(b.options)?b.options.slice(0,20):[],colors:Array.isArray(b.colors)?b.colors.slice(0,20):[],image_url:String(b.image_url||'').slice(0,1000),images:Array.isArray(b.images)?b.images.filter(x=>typeof x==='string').slice(0,12):[],stock,active:b.active!==false};
-   const r=await supa('/rest/v1/products',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(payload)},true);if(!r.ok)throw new Error(await r.text());return json(res,201,{product:(await r.json())[0]});
+   const r=await supa('/rest/v1/products',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(payload)},true);if(!r.ok)throw new Error(await r.text());const product=(await r.json())[0];
+   if(Array.isArray(b.variants)&&b.variants.length){
+    const variants=normalizeVariants(b.variants,product.id,product.title);
+    const vr=await supa('/rest/v1/product_variants',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(variants)},true);
+    if(!vr.ok){await supa('/rest/v1/products?id=eq.'+encodeURIComponent(product.id),{method:'DELETE'},true);throw new Error('Product saved but its options could not be created: '+(await vr.text()).slice(0,220))}
+    product.variants=await vr.json();
+   }else product.variants=[];
+   return json(res,201,{product});
   }
   if(req.method==='PATCH'){
    const b=typeof req.body==='string'?JSON.parse(req.body):(req.body||{}),id=String(b.id||'');if(!id)throw new Error('Product id required');
@@ -27,9 +46,50 @@ module.exports=async function(req,res){
     if(!Number.isFinite(nextPrice)||nextPrice<=0)throw new Error('Product price must be greater than zero');
     validateSalePrice(nextPrice,b.old_price===undefined?current.old_price:b.old_price);
    }
+   const incomingVariants=Array.isArray(b.variants)?b.variants:null;
+   const variantStockReason=String(b.variant_stock_reason||'').trim();
+   delete b.variants;delete b.variant_stock_reason;
    delete b.id;delete b.created_at;delete b.updated_at;
    if(b.slug)b.slug=slugify(b.slug);if(b.price!==undefined){b.price=Number(b.price);if(!Number.isFinite(b.price)||b.price<=0)throw new Error('Product price must be greater than zero')};if(b.old_price!==undefined)b.old_price=Number(b.old_price);if(b.stock!==undefined)b.stock=Math.max(0,Math.floor(Number(b.stock)));if(b.active!==undefined)b.active=Boolean(b.active);if(b.title!==undefined)b.title=String(b.title).slice(0,150);if(b.category!==undefined)b.category=String(b.category).slice(0,60);if(b.description!==undefined)b.description=String(b.description).slice(0,1500);if(b.options!==undefined)b.options=Array.isArray(b.options)?b.options.slice(0,20):[];if(b.colors!==undefined)b.colors=Array.isArray(b.colors)?b.colors.slice(0,20):[];if(b.image_url!==undefined)b.image_url=String(b.image_url).slice(0,1000);if(b.images!==undefined)b.images=Array.isArray(b.images)?b.images.filter(x=>typeof x==='string').slice(0,12):[];
-   const r=await supa(`/rest/v1/products?id=eq.${encodeURIComponent(id)}`,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(b)},true);if(!r.ok)throw new Error(await r.text());return json(res,200,{product:(await r.json())[0]});
+   const r=await supa(`/rest/v1/products?id=eq.${encodeURIComponent(id)}`,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(b)},true);if(!r.ok)throw new Error(await r.text());const product=(await r.json())[0];
+   if(incomingVariants){
+    if(incomingVariants.length>100)throw new Error('A product can have at most 100 variants');
+    const currentResponse=await supa('/rest/v1/product_variants?select=*&product_id=eq.'+encodeURIComponent(id),{},true);
+    if(!currentResponse.ok)throw new Error('Could not load existing product options');
+    const currentVariants=await currentResponse.json();
+    const currentById=new Map(currentVariants.map(v=>[String(v.id),v]));
+    for(let index=0;index<incomingVariants.length;index++){
+     const raw=incomingVariants[index]||{};
+     const attributes=raw.attributes&&typeof raw.attributes==='object'&&!Array.isArray(raw.attributes)?raw.attributes:{};
+     if(!Object.keys(attributes).length)throw new Error('Each variant needs at least one option, such as Storage=128GB or Colour=Black');
+     const price=Number(raw.price),stock=Number(raw.stock);
+     if(!Number.isFinite(price)||price<=0)throw new Error('Every variant needs a valid price greater than zero');
+     if(!Number.isInteger(stock)||stock<0||stock>1000000)throw new Error('Variant stock must be a whole number from 0 to 1,000,000');
+     const sku=String(raw.sku||('VAR-'+slugify(product.title)+'-'+Object.values(attributes).map(slugify).join('-')+'-'+index)).slice(0,100);
+     const active=raw.active!==false;
+     if(raw.id){
+      const existing=currentById.get(String(raw.id));
+      if(!existing)throw new Error('A selected option does not belong to this product');
+      const update={sku,attributes,price,active,sort_order:index};
+      const ur=await supa('/rest/v1/product_variants?id=eq.'+encodeURIComponent(existing.id)+'&product_id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(update)},true);
+      if(!ur.ok)throw new Error('Could not update variant '+sku+': '+(await ur.text()).slice(0,180));
+      const delta=stock-Number(existing.stock||0);
+      if(delta){
+       if(variantStockReason.length<3)throw new Error('Enter a reason for every variant stock change');
+       const ar=await supa('/rest/v1/rpc/adjust_product_variant_inventory',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({p_variant_id:existing.id,p_quantity_delta:delta,p_reason:variantStockReason,p_adjusted_by:admin.user.id,p_adjusted_by_email:String(admin.user.email||'').toLowerCase()})},true);
+       if(!ar.ok)throw new Error('Could not adjust stock for '+sku+': '+(await ar.text()).slice(0,180));
+      }
+     }else{
+      const insert={product_id:id,sku,attributes,price,stock,active,sort_order:index};
+      const ir=await supa('/rest/v1/product_variants',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(insert)},true);
+      if(!ir.ok)throw new Error('Could not create variant '+sku+': '+(await ir.text()).slice(0,180));
+     }
+    }
+   }
+   const finalVariants=await supa('/rest/v1/product_variants?select=*&product_id=eq.'+encodeURIComponent(id)+'&order=sort_order.asc',{},true);
+   if(!finalVariants.ok)throw new Error('Product was saved but options could not be reloaded');
+   product.variants=await finalVariants.json();
+   return json(res,200,{product});
   }
   return json(res,405,{error:'Method not allowed'});
  }catch(e){return json(res,400,{error:e.message||'Product action failed'})}
