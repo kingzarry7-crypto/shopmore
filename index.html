@@ -3600,14 +3600,14 @@ html,body{
 </style>
 
 <style id="shopmore-homepage-mobile-footer-gap-root-fix">
-/* Keep the homepage footer at the viewport edge on short mobile layouts.
-   The footer's 12px internal bottom padding is accounted for so its final
-   text row meets the top of the fixed navigation, including iOS safe area. */
+/* Let the homepage wrapper absorb spare mobile viewport height.
+   Keep the existing fixed navigation and its safe-area handling untouched.
+   Account only for the footer row's existing 12px internal padding. */
 @media(max-width:759px){
   #app:has(> #view > .hero-banner){flex:1 0 auto!important}
   #app:has(> #view > .hero-banner) > .lux-footer{
     margin-top:auto!important;
-    padding-bottom:calc(var(--nav-h,54px) + env(safe-area-inset-bottom,0px) - 12px)!important;
+    padding-bottom:calc(var(--nav-h,54px) - 12px)!important;
   }
 }
 </style>
