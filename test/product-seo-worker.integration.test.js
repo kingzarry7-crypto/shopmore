@@ -43,7 +43,9 @@ test('live product fixture produces one canonical URL across HTML, JSON-LD, and 
   global.fetch = async input => {
     const target = String(input);
     assert.equal(new URL(target).pathname, '/api/products');
-    return new Response(JSON.stringify(fixture), {
+    const productsWithShareImage = JSON.parse(JSON.stringify(fixture));
+    productsWithShareImage.products[0].images = ['https://cdn.shopmore.best/products/plush-slippers.jpg'];
+    return new Response(JSON.stringify(productsWithShareImage), {
       status: 200,
       headers: { 'Content-Type': 'application/json' }
     });
@@ -69,6 +71,11 @@ test('live product fixture produces one canonical URL across HTML, JSON-LD, and 
     const canonical = canonicalMatch[1];
 
     assert.equal(canonical, productUrl);
+    assert.match(html, /property="og:type" content="product"/);
+    assert.match(html, /property="og:title" content="Men&#39;S Plush Slippers \| ShopMore"/);
+    assert.match(html, /property="og:image" content="https:\/\/cdn\.shopmore\.best\/products\/plush-slippers\.jpg"/);
+    assert.match(html, /name="twitter:card" content="summary_large_image"/);
+    assert.match(html, /name="twitter:image" content="https:\/\/cdn\.shopmore\.best\/products\/plush-slippers\.jpg"/);
     assert.equal(jsonLd.url, canonical, 'canonical URL must equal JSON-LD url');
     assert.equal(jsonLd.offers.url, canonical, 'Offer URL must equal canonical URL');
     assert.equal(jsonLd.name, "Men'S Plush Slippers", 'the real API product must be matched');
