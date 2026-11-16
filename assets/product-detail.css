@@ -263,3 +263,23 @@
 .contact-icon-line{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .footer-heading-icon{margin-right:7px;vertical-align:middle}
 footer .footer-item-icon{width:18px}
+
+
+/* Compact, factual sales indicator in the product detail buy box. */
+.product-sold-count{
+  display:inline-flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:7px;
+  margin:0 0 15px;
+  padding:8px 11px;
+  border:1px solid #3b3b40;
+  border-radius:999px;
+  background:#242428;
+  color:#c7c1b7;
+  font-size:12px;
+  line-height:1.2;
+}
+.product-sold-icon{color:#d4af6a;font-size:15px;font-weight:800}
+.product-sold-count strong{color:#f2efe8;font-size:13px;font-weight:800}
+.product-sold-count span:last-child{color:#b8b3aa}
