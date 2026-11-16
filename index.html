@@ -3657,3 +3657,29 @@ html,body{
   }
 }
 </style>
+
+
+<style id="shopmore-zigzag-only-transparent-final">
+/* The navigation loader must contribute only its SVG stroke: no dark scrim,
+   panel, pseudo-element, filter, or backdrop behind the zigzag. */
+#navigation-loading,
+#navigation-loading::before,
+#navigation-loading::after,
+#navigation-loading .shopmore-navigation-loading-card,
+#navigation-loading .shopmore-navigation-loading-card::before,
+#navigation-loading .shopmore-navigation-loading-card::after,
+#navigation-loading .shopmore-navigation-spinner,
+#navigation-loading .shopmore-navigation-spinner *{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  border:0!important;
+  filter:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+#navigation-loading{opacity:1!important;mix-blend-mode:normal!important;}
+#navigation-loading .shopmore-navigation-spinner{display:block!important;}
+#navigation-loading .shopmore-navigation-spinner path{fill:none!important;}
+</style>
