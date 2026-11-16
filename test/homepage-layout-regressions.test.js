@@ -45,3 +45,12 @@ test('homepage slides contain real image elements rather than relying only on CS
 test('footer branding includes the ShopMore wordmark beside the emblem', () => {
   assert.match(html, /class="footer-brand-name">SHOP MORE<\/strong>/);
 });
+
+
+test('homepage footer follows the final trust strip with balanced spacing', () => {
+  const fix = html.split('id="shopmore-homepage-footer-spacing-fix"')[1] || '';
+  assert.ok(fix, 'homepage footer spacing override should exist');
+  assert.match(fix, /#app #view > \.lux-trust\{padding-bottom:12px!important\}/);
+  assert.match(fix, /#app:has\(> #view > \.hero-banner\) > \.lux-footer\{padding-top:12px!important\}/);
+  assert.doesNotMatch(fix, /lux-mobile-nav|safe-area-inset-bottom|padding-bottom/);
+});
