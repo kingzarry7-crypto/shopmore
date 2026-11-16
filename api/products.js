@@ -25,7 +25,7 @@ module.exports=async function handler(req,res){
     const products=await r.json();
     if(products.length){
       const ids=products.map(product=>String(product.id)).map(id=>'"'+id.replace(/"/g,'')+'"').join(',');
-      const variantsResponse=await supa('/rest/v1/product_variants?select=id,product_id,sku,attributes,price,stock,low_stock_threshold,active,sort_order&product_id=in.('+encodeURIComponent(ids)+')&active=eq.true&order=sort_order.asc',{},true);
+      const variantsResponse=await supa('/rest/v1/product_variants?select=id,product_id,sku,attributes,price,stock,low_stock_threshold,active,sort_order&product_id=in.('+encodeURIComponent(ids)+')&order=sort_order.asc',{},true);
       if(!variantsResponse.ok)throw new Error('Product options are temporarily unavailable');
       const variants=await variantsResponse.json();
       const byProduct=new Map();
