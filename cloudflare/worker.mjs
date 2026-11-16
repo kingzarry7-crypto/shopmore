@@ -122,6 +122,25 @@ async function injectProductDetailMetadata(response, request, env) {
       .filter(value => typeof value === 'string' && value.trim())
       .map(value => { try { const imageUrl = new URL(value, url.origin); return /^https?:$/.test(imageUrl.protocol) ? imageUrl.toString() : ''; } catch { return ''; } })
       .filter(Boolean).slice(0, 8);
+    const escapeAttribute = value => String(value == null ? '' : value)
+      .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const socialImage = images[0] || '';
+    const socialMetadata = [
+      '<meta property="og:type" content="product">',
+      '<meta property="og:site_name" content="ShopMore">',
+      '<meta property="og:title" content="' + escapeAttribute(title) + ' | ShopMore">',
+      '<meta property="og:description" content="' + escapeAttribute(description) + '">',
+      '<meta property="og:url" content="' + escapeAttribute(canonical) + '">',
+      '<meta name="twitter:card" content="' + (socialImage ? 'summary_large_image' : 'summary') + '">',
+      '<meta name="twitter:title" content="' + escapeAttribute(title) + ' | ShopMore">',
+      '<meta name="twitter:description" content="' + escapeAttribute(description) + '">'
+    ];
+    if (socialImage) {
+      socialMetadata.push('<meta property="og:image" content="' + escapeAttribute(socialImage) + '">');
+      socialMetadata.push('<meta property="og:image:alt" content="' + escapeAttribute(title) + '">');
+      socialMetadata.push('<meta name="twitter:image" content="' + escapeAttribute(socialImage) + '">');
+      socialMetadata.push('<meta name="twitter:image:alt" content="' + escapeAttribute(title) + '">');
+    }
     const price = Number(product.price);
     if (!Number.isFinite(price) || price < 0) {
       logProductSeo('seo_skip', { reason: 'invalid_product_price', slug: incomingSlug, feedSlug, feedCount });
@@ -159,6 +178,7 @@ async function injectProductDetailMetadata(response, request, env) {
       .on('head', {
         element(element) {
           element.append('<link rel="canonical" href="' + canonical + '">', { html: true });
+          element.append(socialMetadata.join(''), { html: true });
           element.append('<script id="shopmore-product-jsonld" type="application/ld+json">' +
             jsonLd + '</script>', { html: true });
         }
