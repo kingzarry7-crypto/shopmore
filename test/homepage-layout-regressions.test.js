@@ -52,5 +52,5 @@ test('homepage footer follows the final trust strip with balanced spacing', () =
   assert.ok(fix, 'homepage footer spacing override should exist');
   assert.match(fix, /#app #view > \.lux-trust\{padding-bottom:12px!important\}/);
   assert.match(fix, /#app:has\(> #view > \.hero-banner\) > \.lux-footer\{padding-top:12px!important\}/);
-  assert.doesNotMatch(fix, /lux-mobile-nav|safe-area-inset-bottom|padding-bottom/);
+  assert.doesNotMatch(fix, /lux-mobile-nav|safe-area-inset-bottom/);
 });
