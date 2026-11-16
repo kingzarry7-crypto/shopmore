@@ -85,10 +85,10 @@ module.exports=async function(req,res){
       if(!ir.ok)throw new Error('Could not create variant '+sku+': '+(await ir.text()).slice(0,180));
      }
     }
+    const finalVariants=await supa('/rest/v1/product_variants?select=*&product_id=eq.'+encodeURIComponent(id)+'&order=sort_order.asc',{},true);
+    if(!finalVariants.ok)throw new Error('Product was saved but options could not be reloaded');
+    product.variants=await finalVariants.json();
    }
-   const finalVariants=await supa('/rest/v1/product_variants?select=*&product_id=eq.'+encodeURIComponent(id)+'&order=sort_order.asc',{},true);
-   if(!finalVariants.ok)throw new Error('Product was saved but options could not be reloaded');
-   product.variants=await finalVariants.json();
    return json(res,200,{product});
   }
   return json(res,405,{error:'Method not allowed'});
