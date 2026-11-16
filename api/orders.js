@@ -82,6 +82,18 @@ module.exports = async function (req, res) {
         return [p.id, p];
       })
     );
+    const productVariantFilter=products.map(function(product){return '"'+String(product.id).replace(/"/g,'')+'"'}).join(',');
+    let variantMap=new Map(),variantsByProduct=new Map();
+    if(productVariantFilter){
+      const variantsResponse=await supa('/rest/v1/product_variants?select=id,product_id,sku,attributes,price,stock,active&product_id=in.('+encodeURIComponent(productVariantFilter)+')',{},true);
+      if(!variantsResponse.ok)throw new Error('Could not verify the selected product options');
+      const allVariants=await variantsResponse.json();
+      allVariants.forEach(function(variant){
+        variantMap.set(String(variant.id),variant);
+        const list=variantsByProduct.get(String(variant.product_id))||[];
+        list.push(variant);variantsByProduct.set(String(variant.product_id),list);
+      });
+    }
 
     const sellerIds = Array.from(new Set(products.map(function (p) { return p.seller_id; }).filter(Boolean)));
     if (sellerIds.length) {
@@ -103,18 +115,28 @@ module.exports = async function (req, res) {
       if (!p || !Number.isInteger(qty) || qty < 1 || qty > 20) {
         throw new Error('Invalid cart item');
       }
-      if (Number.isFinite(Number(p.stock)) && qty > Number(p.stock)) {
-        throw new Error(p.title + ' has only ' + p.stock + ' left in stock');
+      const variantId=String(i.variantId||'').trim();
+      const variant=variantId?variantMap.get(variantId):null;
+      if(variantId&&(!variant||String(variant.product_id)!==String(p.id)||variant.active===false))throw new Error('The selected product option is no longer available. Please refresh the product page.');
+      if(!variantId&&(variantsByProduct.get(String(p.id))||[]).length)throw new Error('Choose an available option for '+p.title);
+      if(variant){
+        if(qty>Number(variant.stock||0))throw new Error(p.title+' has only '+Number(variant.stock||0)+' of that option left');
+      }else if(Number.isFinite(Number(p.stock))&&qty>Number(p.stock)){
+        throw new Error(p.title+' has only '+p.stock+' left in stock');
       }
+      const attributes=variant&&variant.attributes&&typeof variant.attributes==='object'?variant.attributes:{};
+      const variantLabel=Object.keys(attributes).map(function(key){return key+': '+String(attributes[key])}).join(' · ');
       return {
         product_id: p.id,
+        variant_id: variant?variant.id:null,
+        variant_label: variantLabel,
         seller_id: p.seller_id || null,
         title: p.title,
         category: String(p.category||''),
-        price: Number(p.price),
+        price: Number(variant?variant.price:p.price),
         quantity: qty,
-        size: String(i.size || '').slice(0, 40),
-        color: String(i.color || '').slice(0, 40)
+        size: String(i.size || attributes.Size || attributes.size || '').slice(0, 40),
+        color: String(i.color || attributes.Colour || attributes.Color || attributes.colour || '').slice(0, 40)
       };
     });
 
@@ -245,7 +267,7 @@ module.exports = async function (req, res) {
         headers: { Prefer: 'return=minimal' },
         body: JSON.stringify(
           lines.map(function (x) {
-            return { product_id: x.product_id, seller_id: x.seller_id, title: x.title, price: x.price, quantity: x.quantity, size: x.size, color: x.color, order_id: order.id };
+            return { product_id: x.product_id, variant_id: x.variant_id, variant_label: x.variant_label, seller_id: x.seller_id, title: x.title, price: x.price, quantity: x.quantity, size: x.size, color: x.color, order_id: order.id };
           })
         )
       },

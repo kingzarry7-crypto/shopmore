@@ -16,6 +16,9 @@ const mockSupa = async (path, options = {}) => {
   if (path.startsWith('/rest/v1/products?')) {
     return { ok: true, async json() { return [{ id: 'p1', title: 'Dress', category: 'Fashion', price: 10000, stock: 5 }]; } };
   }
+  if (path.startsWith('/rest/v1/product_variants?')) {
+    return { ok: true, async json() { return []; } };
+  }
   if (path === '/rest/v1/store_settings?id=eq.1&select=*') {
     return { ok: true, async json() { return [{ opay_account_name: 'ShopMore', opay_account_number: '1234567890', shipping_fee: 1500, free_shipping_from: 75000 }]; } };
   }

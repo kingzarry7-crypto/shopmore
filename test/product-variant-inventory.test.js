@@ -1,0 +1,68 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+
+test('variant schema keeps prices and stock per exact product combination', () => {
+  const sql = read('supabase/migrations/20261117010000_product_variant_inventory.sql');
+  assert.match(sql, /create table if not exists public\.product_variants/i);
+  assert.match(sql, /product_id text not null references public\.products/i);
+  assert.match(sql, /attributes jsonb not null/i);
+  assert.match(sql, /price numeric\(12,2\) not null check \(price > 0\)/i);
+  assert.match(sql, /stock integer not null default 0 check \(stock >= 0\)/i);
+  assert.match(sql, /alter table public\.product_variants enable row level security/i);
+  assert.match(sql, /grant all on table public\.product_variants to service_role/i);
+  assert.match(sql, /variant_inventory_adjustments/i);
+});
+
+test('variant stock reservation and release are atomic and preserve legacy products', () => {
+  const sql = read('supabase/migrations/20261117010000_product_variant_inventory.sql');
+  assert.match(sql, /select \* into v_order from public\.orders where id = p_order_id for update/i);
+  assert.match(sql, /update public\.product_variants[\s\S]*?set stock = pv.stock - v_item\.quantity/i);
+  assert.match(sql, /pv\.stock >= v_item\.quantity/i);
+  assert.match(sql, /update public\.products[\s\S]*?stock = stock - v_item\.quantity/i);
+  assert.match(sql, /update public\.product_variants[\s\S]*?stock = stock \+ v_item\.quantity/i);
+  assert.match(sql, /update public\.products[\s\S]*?stock = stock \+ v_item\.quantity/i);
+});
+
+test('storefront API returns variant availability flags with authoritative prices and stock', () => {
+  const source = read('api/products.js');
+  assert.match(source, /product_variants\?select=id,product_id,sku,attributes,price,stock/i);
+  assert.match(source, /product\.variants=byProduct\.get\(product\.id\)\|\|\[\]/i);
+  assert.doesNotMatch(source, /product_variants\?[^']*active=eq\.true/i);
+});
+
+test('checkout requires and validates a selected variant for variant-enabled products', () => {
+  const source = read('api/orders.js');
+  assert.match(source, /variantsByProduct\.get\(String\(p\.id\)\)/);
+  assert.match(source, /variantMap\.get\(variantId\)/);
+  assert.match(source, /variant\.active===false/);
+  assert.match(source, /Choose an available option for/);
+  assert.match(source, /qty>Number\(variant\.stock\|\|0\)/);
+  assert.match(source, /variant_id: variant\?variant\.id:null/);
+  assert.match(source, /variant_label: x\.variant_label/);
+});
+
+test('admin saves variant combinations and audits changes to existing variant stock', () => {
+  const source = read('api/admin/products.js');
+  assert.match(source, /normalizeVariants/);
+  assert.match(source, /incomingVariants/);
+  assert.match(source, /adjust_product_variant_inventory/);
+  assert.match(source, /variantStockReason\.length<3/);
+});
+
+test('customer and admin interfaces expose exact variants and sold-out states', () => {
+  const storefront = read('index.html');
+  const admin = read('admin.html');
+  assert.match(storefront, /data-variant-select/);
+  assert.match(storefront, /SOLD OUT/);
+  assert.match(storefront, /variantId:x\.variantId/);
+  assert.match(storefront, /That exact option is sold out/);
+  assert.match(admin, /Product variants \(one combination per line\)/);
+  assert.match(admin, /SOLD OUT/);
+  assert.match(admin, /variant_stock_reason/);
+  assert.match(admin, /parts\[3\]\?parts\[3\]\.toLowerCase\(\)!=='inactive':true/);
+  assert.match(admin, /v\.active===false\?'INACTIVE'/);
+});

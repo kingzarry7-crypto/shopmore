@@ -11,8 +11,13 @@ test('cart renders every selected product as its own line with image, options, q
   assert.match(storefront, /data-cart-line-total/);
 });
 
-test('each cart line has accessible plus and minus controls without removing the line at quantity one', () => {
-  assert.match(storefront, /function updateCartLineQuantity\(index,delta\)[^}]*Math\.max\(1/);
+test('each cart line has accessible plus and minus controls and respects the selected variant stock', () => {
+  const start = storefront.indexOf('function updateCartLineQuantity(index,delta)');
+  const end = storefront.indexOf('function removeCartLine(index)', start);
+  assert.ok(start >= 0 && end > start, 'cart quantity handler should exist');
+  const handler = storefront.slice(start, end);
+  assert.match(handler, /Math\.max\(1/);
+  assert.match(handler, /Only .* available for this option/);
   assert.match(storefront, /data-cart-quantity-increase/);
   assert.match(storefront, /aria-label="Decrease quantity"/);
   assert.match(storefront, /aria-label="Increase quantity"/);

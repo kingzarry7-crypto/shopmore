@@ -61,6 +61,15 @@ module.exports=async function(req,res){
   }
   out.orders=orders;
   for(const [name,path] of specs)out[name]=await readList(path,name);
+  if(out.products.length){
+   const ids=out.products.map(product=>'"'+String(product.id).replace(/"/g,'')+'"').join(',');
+   const variants=await readList('/rest/v1/product_variants?select=*&product_id=in.('+encodeURIComponent(ids)+')&order=sort_order.asc','product variants');
+   const byProduct=new Map();
+   for(const variant of variants){const list=byProduct.get(variant.product_id)||[];list.push(variant);byProduct.set(variant.product_id,list)}
+   for(const product of out.products)product.variants=byProduct.get(product.id)||[];
+  }else{
+   for(const product of out.products)product.variants=[];
+  }
   out.analytics=summarizeAdminData(out.orders,out.products);
   const reportUrl=new URL(req.url,'https://shopmore.invalid');
   const reportFilters={};
