@@ -3598,3 +3598,16 @@ html,body{
 #app #view > .lux-trust{padding-bottom:12px!important}
 #app:has(> #view > .hero-banner) > .lux-footer{padding-top:12px!important}
 </style>
+
+<style id="shopmore-homepage-mobile-footer-gap-root-fix">
+/* Keep the homepage footer at the viewport edge on short mobile layouts.
+   The footer's 12px internal bottom padding is accounted for so its final
+   text row meets the top of the fixed navigation, including iOS safe area. */
+@media(max-width:759px){
+  #app:has(> #view > .hero-banner){flex:1 0 auto!important}
+  #app:has(> #view > .hero-banner) > .lux-footer{
+    margin-top:auto!important;
+    padding-bottom:calc(var(--nav-h,54px) + env(safe-area-inset-bottom,0px) - 12px)!important;
+  }
+}
+</style>
