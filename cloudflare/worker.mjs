@@ -123,7 +123,7 @@ async function injectProductDetailMetadata(response, request, env) {
       .map(value => { try { const imageUrl = new URL(value, url.origin); return /^https?:$/.test(imageUrl.protocol) ? imageUrl.toString() : ''; } catch { return ''; } })
       .filter(Boolean).slice(0, 8);
     const escapeAttribute = value => String(value == null ? '' : value)
-      .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const socialImage = images[0] || '';
     const socialMetadata = [
       '<meta property="og:type" content="product">',
