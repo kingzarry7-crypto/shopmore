@@ -1,4 +1,12 @@
 (function () {
+  function loadHeaderClearanceFix() {
+    if (document.querySelector('script[data-shopmore-header-clearance-fix]')) return;
+    var script = document.createElement('script');
+    script.src = '/assets/header-clearance-fix.js?v=20261116-white-band-fix1';
+    script.defer = true;
+    script.dataset.shopmoreHeaderClearanceFix = 'true';
+    document.head.appendChild(script);
+  }
   function loadInboxEnhancements() {
     if (document.querySelector('script[data-shopmore-inbox]')) return;
     var script = document.createElement('script');
@@ -8,6 +16,7 @@
     document.head.appendChild(script);
   }
   async function loadStorefrontSettings() {
+    loadHeaderClearanceFix();
     loadInboxEnhancements();
     try {
       const response = await fetch('/api/store-settings', { cache: 'no-store' });
