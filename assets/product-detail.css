@@ -234,3 +234,32 @@
   border-color:#d4af6a!important;
   color:#171719!important;
 }
+
+
+/* Small consistent symbols for contact, location and support information. */
+.contact-card h2{display:flex;align-items:center;gap:9px}
+.contact-heading-icon,.footer-heading-icon{
+  display:inline-grid;
+  place-items:center;
+  flex:0 0 28px;
+  width:28px;
+  height:28px;
+  border:1px solid rgba(212,175,106,.35);
+  border-radius:9px;
+  background:rgba(212,175,106,.10);
+  color:#d4af6a;
+  font-size:17px;
+  line-height:1;
+}
+.contact-item-icon,.footer-item-icon{
+  display:inline-block;
+  width:20px;
+  margin-right:5px;
+  color:#d4af6a;
+  text-align:center;
+  font-size:14px;
+  vertical-align:-1px;
+}
+.contact-icon-line{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.footer-heading-icon{margin-right:7px;vertical-align:middle}
+footer .footer-item-icon{width:18px}
