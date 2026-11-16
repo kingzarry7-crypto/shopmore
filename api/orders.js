@@ -82,13 +82,17 @@ module.exports = async function (req, res) {
         return [p.id, p];
       })
     );
-    const requestedVariantIds=Array.from(new Set(items.map(function(item){return String(item.variantId||'').trim()}).filter(Boolean)));
-    let variantMap=new Map();
-    if(requestedVariantIds.length){
-      const variantFilter=requestedVariantIds.map(function(id){return '"'+id.replace(/"/g,'')+'"'}).join(',');
-      const variantsResponse=await supa('/rest/v1/product_variants?select=id,product_id,sku,attributes,price,stock,active&id=in.('+encodeURIComponent(variantFilter)+')&active=eq.true',{},true);
+    const productVariantFilter=products.map(function(product){return '"'+String(product.id).replace(/"/g,'')+'"'}).join(',');
+    let variantMap=new Map(),variantsByProduct=new Map();
+    if(productVariantFilter){
+      const variantsResponse=await supa('/rest/v1/product_variants?select=id,product_id,sku,attributes,price,stock,active&product_id=in.('+encodeURIComponent(productVariantFilter)+')',{},true);
       if(!variantsResponse.ok)throw new Error('Could not verify the selected product options');
-      variantMap=new Map((await variantsResponse.json()).map(function(variant){return[String(variant.id),variant]}));
+      const allVariants=await variantsResponse.json();
+      allVariants.forEach(function(variant){
+        variantMap.set(String(variant.id),variant);
+        const list=variantsByProduct.get(String(variant.product_id))||[];
+        list.push(variant);variantsByProduct.set(String(variant.product_id),list);
+      });
     }
 
     const sellerIds = Array.from(new Set(products.map(function (p) { return p.seller_id; }).filter(Boolean)));
@@ -113,11 +117,10 @@ module.exports = async function (req, res) {
       }
       const variantId=String(i.variantId||'').trim();
       const variant=variantId?variantMap.get(variantId):null;
-      if(variantId&&(!variant||String(variant.product_id)!==String(p.id)))throw new Error('The selected product option is no longer available. Please refresh the product page.');
+      if(variantId&&(!variant||String(variant.product_id)!==String(p.id)||variant.active===false))throw new Error('The selected product option is no longer available. Please refresh the product page.');
+      if(!variantId&&(variantsByProduct.get(String(p.id))||[]).length)throw new Error('Choose an available option for '+p.title);
       if(variant){
         if(qty>Number(variant.stock||0))throw new Error(p.title+' has only '+Number(variant.stock||0)+' of that option left');
-      }else if(Array.isArray(p.variants)&&p.variants.length){
-        throw new Error('Choose an available option for '+p.title);
       }else if(Number.isFinite(Number(p.stock))&&qty>Number(p.stock)){
         throw new Error(p.title+' has only '+p.stock+' left in stock');
       }
