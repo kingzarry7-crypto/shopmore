@@ -54,3 +54,15 @@ test('homepage footer follows the final trust strip with balanced spacing', () =
   assert.match(fix, /#app:has\(> #view > \.hero-banner\) > \.lux-footer\{padding-top:12px!important\}/);
   assert.doesNotMatch(fix, /lux-mobile-nav|safe-area-inset-bottom/);
 });
+
+test('mobile homepage footer fills spare viewport space and meets the fixed navigation edge', () => {
+  const fix = html.split('id="shopmore-homepage-mobile-footer-gap-root-fix"')[1] || '';
+  assert.ok(fix, 'homepage mobile footer root-cause fix should exist');
+  assert.match(fix, /@media\(max-width:759px\)/);
+  assert.match(fix, /#app:has\(> #view > \.hero-banner\)\{flex:1 0 auto!important\}/);
+  assert.match(fix, /#app:has\(> #view > \.hero-banner\) > \.lux-footer\{[\s\S]*?margin-top:auto!important/);
+  assert.match(fix, /padding-bottom:calc\(var\(--nav-h,54px\)\s*-\s*12px\)!important/);
+  assert.doesNotMatch(fix, /lux-mobile-nav|safe-area-inset-bottom/);
+  assert.match(html, /\.lux-mobile-nav\{position:fixed;z-index:100;left:0;right:0;bottom:0/);
+  assert.match(html, /\.footer-bottom\{[^}]*padding:12px /);
+});
