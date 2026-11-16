@@ -3590,3 +3590,11 @@ html,body{
 </style>
 
 <style id="shopmore-universal-product-share">#app .product-share-icon{position:absolute;right:9px;top:50px;width:33px;height:33px;display:grid;place-items:center;border-radius:9px;background:rgba(255,255,255,.94);color:#17251c;box-shadow:0 2px 8px rgba(0,0,0,.1);z-index:3}#app .product-share-icon:hover,#app .product-share-detail:hover{background:#f0fdf4;color:#15803d}#app .product-share-detail{width:48px;min-width:48px;height:48px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--dark);cursor:pointer}#app .shopmore-product-actions .product-share-detail{flex:0 0 48px}</style>
+
+
+<style id="shopmore-homepage-footer-spacing-fix">
+/* Reduce the gap between the final homepage trust strip and its footer.
+   Keep fixed bottom-navigation and device safe-area clearance unchanged. */
+#app #view > .lux-trust{padding-bottom:12px!important}
+#app:has(> #view > .hero-banner) > .lux-footer{padding-top:12px!important}
+</style>
