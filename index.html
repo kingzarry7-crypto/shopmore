@@ -373,6 +373,31 @@ body.shopmore-checkout-route .lux-mobile-nav{display:none!important}
 </head>
 <body>
 <button id="shopmore-install-button" type="button" aria-label="Add ShopMore to Home Screen" hidden>Add ShopMore to Home Screen</button>
+
+<style id="shopmore-zigzag-only-transparent-final">
+/* The navigation loader must contribute only its SVG stroke: no dark scrim,
+   panel, pseudo-element, filter, or backdrop behind the zigzag. */
+#navigation-loading,
+#navigation-loading::before,
+#navigation-loading::after,
+#navigation-loading .shopmore-navigation-loading-card,
+#navigation-loading .shopmore-navigation-loading-card::before,
+#navigation-loading .shopmore-navigation-loading-card::after,
+#navigation-loading .shopmore-navigation-spinner,
+#navigation-loading .shopmore-navigation-spinner *{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  border:0!important;
+  filter:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+#navigation-loading{opacity:1!important;mix-blend-mode:normal!important;}
+#navigation-loading .shopmore-navigation-spinner{display:block!important;}
+#navigation-loading .shopmore-navigation-spinner path{fill:none!important;}
+</style>
 <div id="app"></div><div id="navigation-loading" class="shopmore-navigation-loading" role="status" aria-live="polite" aria-label="Loading page" aria-hidden="true" hidden><div class="shopmore-navigation-loading-card"><svg class="shopmore-navigation-spinner" viewBox="0 0 64 40" aria-hidden="true" focusable="false"><defs><linearGradient id="shopmore-zigzag-gradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d4af6a"/><stop offset=".5" stop-color="#f5e6c8"/><stop offset="1" stop-color="#15803d"/></linearGradient></defs><path pathLength="1" d="M3 20 13 6 23 34 33 6 43 34 53 6 61 20"/></svg></div></div><div id="modal-root" class="modal-root" hidden></div><div id="toast-root"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
