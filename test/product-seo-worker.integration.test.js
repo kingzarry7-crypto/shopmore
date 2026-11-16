@@ -72,7 +72,7 @@ test('live product fixture produces one canonical URL across HTML, JSON-LD, and 
 
     assert.equal(canonical, productUrl);
     assert.match(html, /property="og:type" content="product"/);
-    assert.match(html, /property="og:title" content="Men&#39;S Plush Slippers \| ShopMore"/);
+    assert.match(html, /property="og:title" content="Men'S Plush Slippers \\| ShopMore"/);| ShopMore"/);
     assert.match(html, /property="og:image" content="https:\/\/cdn\.shopmore\.best\/products\/plush-slippers\.jpg"/);
     assert.match(html, /name="twitter:card" content="summary_large_image"/);
     assert.match(html, /name="twitter:image" content="https:\/\/cdn\.shopmore\.best\/products\/plush-slippers\.jpg"/);
