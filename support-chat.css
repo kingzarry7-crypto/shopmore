@@ -311,3 +311,8 @@
   -webkit-transform:none!important;
   transform:none!important;
 }
+
+
+/* Allow the assistant launcher itself to receive drag gestures on touch screens. */
+#shopmore-support-launch{touch-action:none!important;cursor:grab!important;-webkit-user-select:none!important;user-select:none!important}
+#shopmore-support-launch:active{cursor:grabbing!important}
