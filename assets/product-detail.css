@@ -283,3 +283,16 @@ footer .footer-item-icon{width:18px}
 .product-sold-icon{color:#918d86;font-size:10px;font-weight:600}
 .product-sold-count strong{color:#aaa59c;font-size:10px;font-weight:600}
 .product-sold-count span:last-child{color:#918d86}
+
+
+/* Product details panel contrast: make descriptive text white on the dark panel. */
+.detail-buybox{
+  color:#fff!important;
+}
+.detail-buybox :is(p,span,small,strong,label,li,dt,dd){
+  color:#fff!important;
+}
+/* Preserve the established gold price and action-button palette. */
+.detail-buybox .price{color:#e2bd78!important}
+.detail-buybox .old{color:#89858a!important}
+.detail-buybox [data-detail-add]{color:#171719!important}
