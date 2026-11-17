@@ -70,6 +70,7 @@ test('customer and admin interfaces expose exact variants and sold-out states', 
   assert.doesNotMatch(admin, /Options \| Price \| Stock \| active\/inactive/);
   assert.match(admin, /SOLD OUT/);
   assert.match(admin, /variant_stock_reason/);
-  assert.match(admin, /data-variant-active/);\n  assert.match(admin, /active:row\.querySelector\('\[data-variant-active\]'\)\.value==='true'/);
+  assert.match(admin, /data-variant-active/);
+  assert.match(admin, /active:row\.querySelector\('\[data-variant-active\]'\)\.value==='true'/);
   assert.match(admin, /v\.active===false\?'INACTIVE'/);
 });
