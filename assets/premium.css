@@ -1661,3 +1661,22 @@ html body #app .lux-footer .footer-brand .footer-brand-name{
   content: none !important;
   display: none !important;
 }
+
+
+/* Reusable ShopMore zigzag loading mark: transparent SVG only, no panel or backdrop. */
+.shopmore-zigzag-loader{
+  display:inline-flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:10px!important;padding:18px 12px!important;margin:0 auto!important;
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;color:inherit;
+  text-align:center;font-size:13px;line-height:1.5;
+}
+.shopmore-zigzag-loader>svg{display:block!important;width:68px!important;height:44px!important;overflow:visible!important;background:transparent!important}
+.shopmore-zigzag-loader>svg path{
+  fill:none!important;stroke-width:4!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+  stroke-dasharray:1!important;stroke-dashoffset:1!important;
+  animation:shopmoreZigzagDraw 1.25s cubic-bezier(.35,.02,.3,1) infinite!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .shopmore-zigzag-loader>svg path{animation:none!important;stroke-dasharray:1!important;stroke-dashoffset:0!important}
+}
