@@ -60,10 +60,14 @@ test('customer and admin interfaces expose exact variants and sold-out states', 
   assert.match(storefront, /SOLD OUT/);
   assert.match(storefront, /variantId:x\.variantId/);
   assert.match(storefront, /That exact option is sold out/);
-  assert.match(admin, /Product variants \(one combination per line\)/);
-  assert.match(admin, /Options \| Price \| Stock \| active\/inactive \(optional\)/);
-  assert.match(admin, /variantLines\[0\].*variantHeader/);
-  assert.match(admin, /variantLines\.slice\(1\)/);
+  assert.match(admin, /id="variant-editor-rows"/);
+  assert.match(admin, /data-variant-key/);
+  assert.match(admin, /data-variant-value/);
+  assert.match(admin, /data-variant-price/);
+  assert.match(admin, /data-variant-stock/);
+  assert.match(admin, /function readVariantEditor/);
+  assert.match(admin, /renderVariantEditor\(p\.variants\|\|\[\]\)/);
+  assert.doesNotMatch(admin, /Options \| Price \| Stock \| active\/inactive/);
   assert.match(admin, /SOLD OUT/);
   assert.match(admin, /variant_stock_reason/);
   assert.match(admin, /parts\[3\]\?parts\[3\]\.toLowerCase\(\)!=='inactive':true/);
