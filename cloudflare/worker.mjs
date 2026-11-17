@@ -20,7 +20,7 @@ async function injectProductDetailStyles(response) {
   return new HTMLRewriter()
     .on('head', {
       element(element) {
-        element.append('<link rel="stylesheet" href="/assets/product-detail.css?v=20261107-review-contrast-fix">', { html: true });
+        element.append('<link rel="stylesheet" href="/assets/product-detail.css?v=20261117-product-detail-white-text">', { html: true });
       }
     })
     .transform(response);
