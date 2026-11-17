@@ -1652,3 +1652,12 @@ html body #app .lux-footer .footer-brand .footer-brand-name{
     max-width:34ch!important;font-size:14px!important;line-height:1.5!important;
   }
 }
+
+
+/* Remove the diagonal white shine from homepage product-card buttons.
+   Keep the hero CTA and other primary-button effects unchanged. */
+#app .card .add::after,
+#app .card .add:hover::after {
+  content: none !important;
+  display: none !important;
+}
