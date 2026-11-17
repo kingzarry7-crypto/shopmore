@@ -47,7 +47,7 @@ test('product pages publish canonical metadata and Product structured data', () 
 test('Cloudflare injects the cache-busted product stylesheet into storefront HTML', () => {
   const worker = fs.readFileSync(path.join(root, 'cloudflare/worker.mjs'), 'utf8');
   assert.match(worker, /async function injectProductDetailStyles\(response\)/);
-  assert.match(worker, /product-detail\.css\?v=20261107-review-contrast-fix/);
+  assert.match(worker, /product-detail\.css\?v=20261117-product-detail-white-text/);
   assert.match(worker, /injectProductDetailStyles\(await env\.ASSETS\.fetch\(assetRequest\)\)/);
   assert.match(worker, /injectProductDetailStyles\(await env\.ASSETS\.fetch\(request\)\)/);
 });

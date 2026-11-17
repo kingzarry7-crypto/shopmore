@@ -78,8 +78,12 @@ test('ShopMore original gold and teal emblem is used in header and footer', () =
   assert.match(html, /Reliable original gold-and-teal ShopMore identity/);
 });
 
-test('iOS assistant launcher avoids pointer capture drag handlers', () => {
+test('assistant launcher supports touch dragging without pointer capture', () => {
   const js = fs.readFileSync(path.join(root, 'support-chat.js'), 'utf8');
-  assert.match(js, /const isAppleTouch=/);
-  assert.match(js, /if\(!isAppleTouch\)/);
+  const css = fs.readFileSync(path.join(root, 'support-chat.css'), 'utf8');
+  assert.match(js, /launch\.addEventListener\('pointerdown'/);
+  assert.match(js, /window\.addEventListener\('pointermove'/);
+  assert.match(js, /window\.addEventListener\('pointerup'/);
+  assert.doesNotMatch(js, /setPointerCapture/);
+  assert.match(css, /touch-action:none!important/);
 });
