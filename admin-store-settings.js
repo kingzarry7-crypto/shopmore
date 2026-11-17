@@ -65,7 +65,7 @@
           if (!urls.includes(url)) urls.push(url);
         }
         input.value = urls.slice(0, 10).join('\n');
-        preview.innerHTML = urls.slice(0, 10).map(url => '<img src="'+esc(url)+'" alt="Promotion preview" style="display:block;width:110px;height:72px;object-fit:cover;border:0;border-radius:0">').join('');
+        preview.innerHTML = urls.slice(0, 10).map(url => '<img src="'+esc(url)+'" alt="Promotion preview" style="display:block;max-width:220px;max-height:120px;object-fit:contain;border:0;border-radius:0">').join('');
         label.textContent = urls.length + ' promotion image(s) ready';
       } catch (error) {
         if (typeof msg === 'function') msg(error.message || 'Image upload failed');
