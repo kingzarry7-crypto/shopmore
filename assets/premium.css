@@ -685,10 +685,10 @@ html.shopmore-checkout-route,body.shopmore-checkout-route{overflow-anchor:none!i
 
 /* Compact delivery and promotion information below product price */
 .shopmore-product-benefits{display:grid;gap:8px;margin:13px 0 17px;min-width:0}
-.shopmore-delivery-line{display:flex;align-items:center;gap:10px;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:#1b1b20;color:#f2efe8}
-.shopmore-benefit-icon{display:grid;place-items:center;flex:0 0 29px;width:29px;height:29px;border-radius:8px;background:#29251c;color:#d4af6a;font-size:18px;font-weight:800}
-.shopmore-delivery-line strong{display:block;font-size:12px;line-height:1.35;color:#f2efe8}
-.shopmore-delivery-line small{display:block;margin-top:2px;font-size:10px;line-height:1.4;color:#b9b6ae}
+.shopmore-delivery-line{display:flex;align-items:center;gap:10px;padding:10px 11px;border:1px solid rgba(21,128,61,.18);border-radius:10px;background:linear-gradient(135deg,#f8f6f1 0%,#e1f5ee 100%);color:#0f2e1f;box-shadow:0 3px 12px rgba(15,46,31,.06)}
+.shopmore-benefit-icon{display:grid;place-items:center;flex:0 0 29px;width:29px;height:29px;border-radius:8px;background:#0f2e1f;color:#e2bd78;font-size:18px;font-weight:800}
+.shopmore-delivery-line strong{display:block;font-size:12px;line-height:1.35;color:#0f2e1f}
+.shopmore-delivery-line small{display:block;margin-top:2px;font-size:10px;line-height:1.4;color:#475569}
 .shopmore-offer-line{display:flex;align-items:center;gap:9px;min-width:0;padding:9px 11px;border:1px solid rgba(212,175,106,.38);border-radius:9px;background:rgba(212,175,106,.09);color:#e6d2a8;text-decoration:none;font-size:10px;line-height:1.35}
 .shopmore-offer-tag{flex:0 0 auto;color:#d4af6a;font-size:9px;font-weight:900;letter-spacing:.045em}
 .shopmore-offer-line>span:nth-child(2){min-width:0;flex:1}
