@@ -1661,3 +1661,43 @@ html body #app .lux-footer .footer-brand .footer-brand-name{
   content: none !important;
   display: none !important;
 }
+
+
+/* Global dark-panel text contrast repair.
+   Apply white, readable text only inside dark storefront surfaces; do not
+   change text on the white header, white image tiles, or light controls. */
+#app :is(
+  .panel,.form,.message,.settings-back,.settings-group,.settings-note,
+  .settings-action-modal,.modal,.auth,.auth-tabs,.country-select,
+  .pay,.success,.ref,.empty,.checkout-card,.checkout-summary-card,
+  .checkout-unavailable,.checkout-success,.checkout-payment,
+  .account-panel,.account-content,.account-sidebar,.contact-card,
+  .contact-note,.why-card,.info-hero,.info-copy,.cart-item,
+  .order-card,.order-delivery,.order-activity,.detail-buybox,
+  .detail-trust-panel,.product-reviews-section,#track-result .panel,
+  #modal-root
+) :is(h1,h2,h3,h4,h5,p,span,small,strong,em,label,li,dt,dd,summary,blockquote){
+  color:#fff!important;
+}
+#app :is(
+  .panel,.form,.message,.settings-back,.settings-group,.settings-note,
+  .settings-action-modal,.modal,.auth,.auth-tabs,.country-select,
+  .pay,.success,.ref,.empty,.checkout-card,.checkout-summary-card,
+  .checkout-unavailable,.checkout-success,.checkout-payment,
+  .account-panel,.account-content,.account-sidebar,.contact-card,
+  .contact-note,.why-card,.info-hero,.info-copy,.cart-item,
+  .order-card,.order-delivery,.order-activity,.detail-buybox,
+  .detail-trust-panel,.product-reviews-section,#track-result .panel,
+  #modal-root
+) :is(input,select,textarea){
+  color:#fff!important;
+}
+#app :is(.detail-buybox,.detail-trust-panel) .price,
+#app :is(.checkout-card,.checkout-summary-card) .checkout-grand-total strong{
+  color:#e2bd78!important;
+}
+/* Keep semantic status colours and button labels intact. */
+#app :is(.panel,.modal,.auth,.checkout-card,.checkout-summary-card,.account-panel,.contact-card)
+  :is(button,.btn,[role="button"]){
+  color:inherit;
+}
