@@ -3718,3 +3718,23 @@ html,body{
   box-shadow:none!important;
 }
 </style>
+
+
+<style id="shopmore-homepage-category-divider-fix">
+/* The mobile divider is the category navigation/header boundary, not the hero image.
+   Remove the wrapper/nav separator while preserving borders around category pills. */
+#app .lux-header,
+#app .lux-header::before,
+#app .lux-header::after,
+#app .lux-header .lux-cats,
+#app .lux-header .lux-cats::before,
+#app .lux-header .lux-cats::after{
+  border:0!important;
+  border-bottom:0!important;
+  box-shadow:none!important;
+  background-image:none!important;
+}
+#app .lux-header .lux-cats{
+  outline:0!important;
+}
+</style>
