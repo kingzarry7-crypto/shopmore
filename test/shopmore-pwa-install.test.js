@@ -18,8 +18,8 @@ test('ShopMore exposes Android-compatible standalone manifest icons', () => {
   assert.ok(manifest.icons.some(icon => icon.src.startsWith('/assets/shop-more-icon-192.png') && icon.sizes === '192x192' && icon.type === 'image/png'));
   assert.match(html, /rel="apple-touch-icon" sizes="192x192" href=".*shop-more-icon-192\.png/);
   assert.match(html, /rel="icon" href=".*shop-more-mark\.svg/);
-  assert.equal(manifest.theme_color, '#050505');
-  assert.equal(manifest.background_color, '#050505');
+  assert.equal(manifest.theme_color, '#ffffff');
+  assert.equal(manifest.background_color, '#ffffff');
   assert.match(html, /rel="manifest" href="\/manifest\.webmanifest"/);
 });
 
