@@ -1692,12 +1692,11 @@ html body #app .lux-footer .footer-brand .footer-brand-name{
 ) :is(input,select,textarea){
   color:#fff!important;
 }
-#app :is(.detail-buybox,.detail-trust-panel) .price,
-#app :is(.checkout-card,.checkout-summary-card) .checkout-grand-total strong{
+#app :is(.detail-buybox,.detail-trust-panel) .price{
   color:#e2bd78!important;
 }
-/* Keep semantic status colours and button labels intact. */
-#app :is(.panel,.modal,.auth,.checkout-card,.checkout-summary-card,.account-panel,.contact-card)
-  :is(button,.btn,[role="button"]){
-  color:inherit;
+/* Saved-product tiles are intentionally light, so retain their dark text. */
+#app #modal-root .saved-product :is(h1,h2,h3,h4,h5,p,span,small,strong,em,label,li,dt,dd,summary,blockquote),
+#app #modal-root .saved-product :is(input,select,textarea){
+  color:#171717!important;
 }
