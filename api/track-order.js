@@ -56,18 +56,33 @@ module.exports = async function (req, res) {
       return json(res, 404, { error: 'We could not find an order matching those details. Check the code and phone number.' });
     }
 
-    const historyResponse = await supa(
-      '/rest/v1/order_delivery_history?order_id=eq.' + encodeURIComponent(order.id) +
-      '&select=from_status,to_status,courier,tracking_reference,delivery_note,changed_at&order=changed_at.asc&limit=50',
-      {},
-      true
-    );
-    if (!historyResponse.ok) throw new Error('Tracking history is temporarily unavailable');
+    const [historyResponse, statusHistoryResponse] = await Promise.all([
+      supa(
+        '/rest/v1/order_delivery_history?order_id=eq.' + encodeURIComponent(order.id) +
+        '&select=from_status,to_status,courier,tracking_reference,delivery_note,changed_at&order=changed_at.asc&limit=50',
+        {},
+        true
+      ),
+      supa(
+        '/rest/v1/order_status_history?order_id=eq.' + encodeURIComponent(order.id) +
+        '&select=from_status,to_status,changed_at&order=changed_at.asc&limit=50',
+        {},
+        true
+      )
+    ]);
+    if (!historyResponse.ok || !statusHistoryResponse.ok) throw new Error('Tracking history is temporarily unavailable');
     const history = await historyResponse.json();
+    const statusHistory = await statusHistoryResponse.json();
     return json(res, 200, {
       tracking: {
         code: order.tracking_code,
         placedAt: order.created_at,
+        orderStatus: order.status || 'pending',
+        orderHistory: statusHistory.map(item => ({
+          from: item.from_status,
+          to: item.to_status,
+          at: item.changed_at
+        })),
         deliveryStatus: order.delivery_status || 'not_started',
         courier: order.delivery_courier || null,
         courierReference: order.delivery_tracking_reference || null,
