@@ -28,12 +28,18 @@ function cleanSettings(body) {
     }
     result[key] = parsed.toString().slice(0, 500);
   }
-  for (const key of ['popup_image_url', 'popup_button_url']) {
-    if (key in result) {
-      const value = String(result[key] || '').trim();
-      if (value && !value.startsWith('/') && !/^https:\/\//i.test(value)) throw new Error(key + ' must be a secure https URL or a site-relative path');
-      result[key] = value.slice(0, 1000);
+  if ('popup_image_url' in result) {
+    const urls = String(result.popup_image_url || '').split(/\r?\n/).map(value => value.trim()).filter(Boolean);
+    if (urls.length > 10) throw new Error('You can add up to 10 promotion images');
+    for (const value of urls) {
+      if (value.length > 1000 || (!value.startsWith('/') && !/^https:\/\//i.test(value))) throw new Error('Each promotion image must be a secure https URL or a site-relative path');
     }
+    result.popup_image_url = urls.join('\n');
+  }
+  if ('popup_button_url' in result) {
+    const value = String(result.popup_button_url || '').trim();
+    if (value && !value.startsWith('/') && !/^https:\/\//i.test(value)) throw new Error('popup_button_url must be a secure https URL or a site-relative path');
+    result.popup_button_url = value.slice(0, 1000);
   }
   for (const key of ['popup_starts_at', 'popup_ends_at']) {
     if (key in result) {

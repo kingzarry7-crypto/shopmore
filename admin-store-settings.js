@@ -11,7 +11,7 @@
     ['social_tiktok_url', 'TikTok profile URL', 'url'],
     ['social_instagram_url', 'Instagram profile URL', 'url'],
     ['social_x_url', 'X profile URL', 'url'],
-    ['popup_image_url', 'Popup image URL (paste image link)', 'url'],
+    ['popup_image_url', 'Promotion image URLs (one per line)', 'textarea'],
     ['popup_eyebrow', 'Small label above headline', 'text'],
     ['popup_title', 'Popup headline', 'text'],
     ['popup_description', 'Popup description', 'text'],
@@ -38,9 +38,9 @@
     const view = document.querySelector('#admin-view');
     if (!view) return;
     view.innerHTML = '<section class="panel"><h2>Store settings</h2><p class="muted small">Changes affect new checkouts. Existing orders keep their original shipping totals. Account details are displayed to customers as payment instructions; never enter passwords, PINs or API keys here.</p><div id="store-settings-error" class="notice hidden" role="alert"></div><form id="store-settings-form" class="grid2">' +
-      fields.map(([key,label,type]) => '<div class="field '+(['popup_description','popup_image_url'].includes(key)?'full':'')+'"><label for="store-setting-'+key+'">'+label+'</label>'+(key==='popup_description'?'<textarea id="store-setting-'+key+'" name="'+key+'" rows="4" maxlength="700">'+esc(current ? current[key] : '')+'</textarea>':'<input id="store-setting-'+key+'" name="'+key+'" type="'+type+'" '+(type==='number'?'min="0" step="1"':'')+' value="'+esc(current ? (type==='datetime-local'?dateValue(current[key]):current[key]) : '')+'">')+'</div>').join('') +
+      fields.map(([key,label,type]) => '<div class="field '+(['popup_description','popup_image_url'].includes(key)?'full':'')+'"><label for="store-setting-'+key+'">'+label+'</label>'+(key==='popup_description'||key==='popup_image_url'?'<textarea id="store-setting-'+key+'" name="'+key+'" rows="'+(key==='popup_image_url'?3:4)+'" maxlength="'+(key==='popup_image_url'?6000:700)+'" placeholder="'+(key==='popup_image_url'?'Paste image URLs, one per line':'')+'">'+esc(current ? current[key] : '')+'</textarea>':'<input id="store-setting-'+key+'" name="'+key+'" type="'+type+'" '+(type==='number'?'min="0" step="1"':'')+' value="'+esc(current ? (type==='datetime-local'?dateValue(current[key]):current[key]) : '')+'">')+'</div>').join('') +
       '<div class="field full"><div class="notice"><strong>Social media links</strong><br>Add your TikTok, Instagram and X profile URLs here. Their logos will automatically appear in the ShopMore footer when a link is saved. Leave a field empty to hide that logo.</div></div>' +
-      '<div class="field full"><label for="popup-image-file">Upload promotional image</label><input id="popup-image-file" type="file" accept="image/*"><small class="muted">Choose an image up to 8 MB. It will be uploaded to ShopMore\'s product image storage and fill the image URL automatically.</small><div id="popup-image-preview">'+(current && current.popup_image_url?'<img src="'+esc(current.popup_image_url)+'" alt="Current popup advertisement" style="display:block;max-width:220px;max-height:120px;object-fit:contain;border-radius:10px;margin-top:8px">':'')+'</div></div>' + '<div class="field full"><label style="display:flex;align-items:center;gap:10px"><input type="checkbox" name="popup_enabled" id="store-setting-popup_enabled" '+(current && current.popup_enabled?'checked':'')+' style="width:18px;height:18px"> Enable automatic promotional popup</label><p class="muted small">Customers see this image-and-details advertisement after the delay. Closing it remembers their choice for the repeat period.</p></div>' +
+      '<div class="field full"><label for="popup-image-file">Add promotion images</label><input id="popup-image-file" type="file" accept="image/*" multiple><small class="muted">Select multiple images (up to 8 MB each). They will slide automatically. Or paste image URLs above, one per line.</small><div id="popup-image-preview" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">'+(current && current.popup_image_url?String(current.popup_image_url).split(/\r?\n/).filter(Boolean).map(url=>'<img src="'+esc(url)+'" alt="Promotion preview" style="display:block;max-width:220px;max-height:120px;object-fit:contain;border:0;border-radius:0">').join(''):'')+'</div></div>' + '<div class="field full"><label style="display:flex;align-items:center;gap:10px"><input type="checkbox" name="popup_enabled" id="store-setting-popup_enabled" '+(current && current.popup_enabled?'checked':'')+' style="width:18px;height:18px"> Enable automatic promotional popup</label><p class="muted small">Customers see this image-and-details advertisement after the delay. Closing it remembers their choice for the repeat period.</p></div>' +
       '<div class="field full"><div class="notice">Use a clear promotional image (recommended 1200 × 800). Add an image URL, write your offer details, and set optional start/end dates. The popup is disabled until you turn it on.</div></div>' +
       '<div class="field full"><h3>Delivery settings</h3><p class="muted small">These values control the delivery information shown to shoppers and the delivery charge used at checkout.</p></div>' +
       '<div class="field"><label for="store-setting-shipping_fee">Standard delivery fee (NGN)</label><input id="store-setting-shipping_fee" name="shipping_fee" type="number" min="0" step="1" value="'+esc(current ? current.shipping_fee : 1500)+'"></div>' +
@@ -49,23 +49,28 @@
       '<div class="row field full"><button class="btn primary" type="submit">Save store settings</button><button class="btn light" type="button" id="reload-store-settings">Reload</button></div></form></section>';
     document.querySelector('#store-settings-form').addEventListener('submit', save);
     document.querySelector('#popup-image-file')?.addEventListener('change', async event => {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
       const input = document.querySelector('#store-setting-popup_image_url');
       const preview = document.querySelector('#popup-image-preview');
       const label = event.target.previousElementSibling;
       try {
         event.target.disabled = true;
-        label.textContent = 'Uploading image…';
+        label.textContent = 'Uploading ' + files.length + ' image(s)…';
         if (typeof window.shopmoreUploadPromotionImage !== 'function') throw new Error('Image uploader is unavailable. Refresh the admin page and try again.');
-        const url = await window.shopmoreUploadPromotionImage(file);
-        input.value = url;
-        preview.innerHTML = '<img src="'+esc(url)+'" alt="Promotion preview" style="display:block;max-width:220px;max-height:120px;object-fit:contain;border-radius:10px;margin-top:8px">';
-        label.textContent = 'Image uploaded successfully';
+        const urls = input.value.split(/\r?\n/).map(value => value.trim()).filter(Boolean);
+        for (const file of files) {
+          if (file.size > 8 * 1024 * 1024) throw new Error(file.name + ' is larger than 8 MB');
+          const url = await window.shopmoreUploadPromotionImage(file);
+          if (!urls.includes(url)) urls.push(url);
+        }
+        input.value = urls.slice(0, 10).join('\n');
+        preview.innerHTML = urls.slice(0, 10).map(url => '<img src="'+esc(url)+'" alt="Promotion preview" style="display:block;max-width:220px;max-height:120px;object-fit:contain;border:0;border-radius:0">').join('');
+        label.textContent = urls.length + ' promotion image(s) ready';
       } catch (error) {
         if (typeof msg === 'function') msg(error.message || 'Image upload failed');
-        label.textContent = 'Upload promotional image';
-      } finally { event.target.disabled = false; }
+        label.textContent = 'Add promotion images';
+      } finally { event.target.disabled = false; event.target.value = ''; }
     });
 
     document.querySelector('#reload-store-settings').addEventListener('click', load);
