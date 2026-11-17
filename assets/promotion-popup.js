@@ -1,138 +1,26 @@
-(function () {
-  'use strict';
-  const SETTINGS_URL = '/api/store-settings';
-  const STORAGE_KEY = 'shopmore-promo-popup-dismissed-until-v2';
-  const SESSION_KEY = 'shopmore-promo-popup-seen-this-session';
-
-  function safeDestination(value) {
-    const raw = String(value || '').trim();
-    if (!raw) return '';
-    if (raw.startsWith('/') && !raw.startsWith('//')) return raw;
-    try {
-      const url = new URL(raw, window.location.origin);
-      return url.protocol === 'https:' ? url.href : '';
-    } catch (_) { return ''; }
-  }
-
-  function wasRecentlySeen(days) {
-    try {
-      if (days <= 0) return sessionStorage.getItem(SESSION_KEY) === '1';
-      const until = Number(localStorage.getItem(STORAGE_KEY) || 0);
-      return Number.isFinite(until) && until > Date.now();
-    } catch (_) { return false; }
-  }
-
-  function rememberSeen(days) {
-    try {
-      if (days <= 0) sessionStorage.setItem(SESSION_KEY, '1');
-      else localStorage.setItem(STORAGE_KEY, String(Date.now() + days * 86400000));
-    } catch (_) {}
-  }
-
-  function inSchedule(settings) {
-    const now = Date.now();
-    const start = settings.popup_starts_at ? Date.parse(settings.popup_starts_at) : NaN;
-    const end = settings.popup_ends_at ? Date.parse(settings.popup_ends_at) : NaN;
-    if (Number.isFinite(start) && now < start) return false;
-    if (Number.isFinite(end) && now >= end) return false;
-    return true;
-  }
-
-  function createPopup(settings, repeatDays) {
-    const overlay = document.createElement('div');
-    overlay.className = 'sm-promo-overlay';
-    // Keep the promotion fixed above the storefront even if theme CSS is overridden.
-    overlay.style.setProperty('position', 'fixed', 'important');
-    overlay.style.setProperty('inset', '0', 'important');
-    overlay.style.setProperty('z-index', '2147483647', 'important');
-    overlay.style.setProperty('display', 'grid', 'important');
-    overlay.style.setProperty('place-items', 'center', 'important');
-    overlay.style.setProperty('width', '100vw', 'important');
-    overlay.style.setProperty('height', '100dvh', 'important');
-    overlay.style.setProperty('padding', '16px', 'important');
-    overlay.style.setProperty('background', 'rgba(0,0,0,.76)', 'important');
-    overlay.style.setProperty('backdrop-filter', 'blur(7px)', 'important');
-    overlay.innerHTML =
-      '<section class="sm-promo-dialog" role="dialog" aria-modal="true" aria-labelledby="sm-promo-title" aria-describedby="sm-promo-description">' +
-        '<button class="sm-promo-close" type="button" aria-label="Close advertisement">×</button>' +
-        '<div class="sm-promo-image-wrap"><img class="sm-promo-image" alt=""></div>' +
-        '<div class="sm-promo-copy">' +
-          '<p class="sm-promo-eyebrow"></p>' +
-          '<h2 class="sm-promo-title" id="sm-promo-title"></h2>' +
-          '<p class="sm-promo-description" id="sm-promo-description"></p>' +
-          '<a class="sm-promo-cta"></a>' +
-          '<button class="sm-promo-dismiss" type="button">Maybe later</button>' +
-        '</div>' +
-      '</section>';
-
-    const dialog = overlay.querySelector('.sm-promo-dialog');
-    dialog.style.setProperty('position', 'relative', 'important');
-    dialog.style.setProperty('width', 'min(680px, 100%)', 'important');
-    dialog.style.setProperty('max-height', '90dvh', 'important');
-    dialog.style.setProperty('overflow', 'auto', 'important');
-    dialog.style.setProperty('margin', 'auto', 'important');
-
-    const imageUrl = safeDestination(settings.popup_image_url);
-    const image = overlay.querySelector('.sm-promo-image');
-    const imageWrap = overlay.querySelector('.sm-promo-image-wrap');
-    if (imageUrl) {
-      image.src = imageUrl;
-      image.alt = String(settings.popup_title || 'ShopMore promotion');
-      image.addEventListener('error', function () { imageWrap.hidden = true; });
-    } else imageWrap.hidden = true;
-
-    overlay.querySelector('.sm-promo-eyebrow').textContent = settings.popup_eyebrow || 'SHOPMORE EXCLUSIVE';
-    overlay.querySelector('.sm-promo-title').textContent = settings.popup_title || 'Discover Something Special';
-    overlay.querySelector('.sm-promo-description').textContent = settings.popup_description || '';
-    const cta = overlay.querySelector('.sm-promo-cta');
-    const destination = safeDestination(settings.popup_button_url || '/shop');
-    cta.textContent = settings.popup_button_label || 'Explore ShopMore';
-    cta.href = destination || '/shop';
-    if (!destination) cta.hidden = true;
-
-    function close() {
-      overlay.classList.remove('is-open');
-      rememberSeen(repeatDays);
-      document.body.style.overflow = '';
-      document.removeEventListener('keydown', onKeydown);
-      window.setTimeout(function () { overlay.remove(); }, 320);
-    }
-    function onKeydown(event) {
-      if (event.key === 'Escape') close();
-    }
-    overlay.querySelector('.sm-promo-close').addEventListener('click', close);
-    overlay.querySelector('.sm-promo-dismiss').addEventListener('click', close);
-    overlay.addEventListener('click', function (event) {
-      if (event.target === overlay) close();
-    });
-    cta.addEventListener('click', close);
-    document.addEventListener('keydown', onKeydown);
-    document.body.appendChild(overlay);
-    document.body.style.overflow = 'hidden';
-    requestAnimationFrame(function () { overlay.classList.add('is-open'); });
-    const closeButton = overlay.querySelector('.sm-promo-close');
-    window.setTimeout(function () { closeButton.focus({ preventScroll: true }); }, 60);
-  }
-
-  async function init() {
-    try {
-      const response = await fetch(SETTINGS_URL, { credentials: 'same-origin', cache: 'no-store' });
-      if (!response.ok) return;
-      const payload = await response.json();
-      const settings = payload && payload.settings;
-      if (!settings || settings.popup_enabled !== true || !inSchedule(settings)) return;
-      const repeatDays = Math.max(0, Math.min(30, Number(settings.popup_repeat_days) || 0));
-      if (wasRecentlySeen(repeatDays)) return;
-      const delay = Math.max(0, Math.min(60, Number(settings.popup_delay_seconds) || 0));
-      window.setTimeout(function () {
-        if (document.visibilityState !== 'visible') return;
-        createPopup(settings, repeatDays);
-      }, delay * 1000);
-    } catch (_) {
-      // The storefront remains usable if promotion settings are unavailable.
-    }
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
-  else init();
+(function(){'use strict';const SETTINGS_URL='/api/store-settings',STORAGE_KEY='shopmore-promo-popup-dismissed-until-v2',SESSION_KEY='shopmore-promo-popup-seen-this-session';let slideTimer=0;
+function safeDestination(v){const s=String(v||'').trim();if(!s)return '';if(s.startsWith('/')&&!s.startsWith('//'))return s;try{const u=new URL(s,location.origin);return u.protocol==='https:'?u.href:'';}catch(_){return '';}}
+function imageList(s){return String(s.popup_image_url||'').split(/\r?\n/).map(safeDestination).filter(Boolean).slice(0,10);}
+function seen(d){try{if(d<=0)return sessionStorage.getItem(SESSION_KEY)==='1';return Number(localStorage.getItem(STORAGE_KEY)||0)>Date.now();}catch(_){return false;}}
+function remember(d){try{if(d<=0)sessionStorage.setItem(SESSION_KEY,'1');else localStorage.setItem(STORAGE_KEY,String(Date.now()+d*86400000));}catch(_){}}
+function scheduled(s){const n=Date.now(),a=s.popup_starts_at?Date.parse(s.popup_starts_at):NaN,b=s.popup_ends_at?Date.parse(s.popup_ends_at):NaN;return !(Number.isFinite(a)&&n<a)&&!(Number.isFinite(b)&&n>=b);}
+function styles(){if(document.getElementById('sm-promo-popup-styles'))return;const e=document.createElement('style');e.id='sm-promo-popup-styles';e.textContent=`
+.sm-promo-overlay{position:fixed!important;inset:0!important;z-index:2147483647!important;display:grid!important;place-items:center!important;width:100vw!important;height:100dvh!important;padding:16px!important;background:rgba(8,12,10,.78)!important;backdrop-filter:blur(8px)!important;opacity:0;transition:opacity .28s ease}.sm-promo-overlay.is-open{opacity:1}
+.sm-promo-dialog{position:relative!important;width:min(620px,100%)!important;max-height:92dvh!important;overflow:auto!important;margin:auto!important;padding:0!important;border:0!important;border-radius:18px!important;background:#fff!important;color:#18221c!important;box-shadow:0 28px 90px rgba(0,0,0,.32)!important;transform:translateY(16px);transition:transform .3s ease}.sm-promo-overlay.is-open .sm-promo-dialog{transform:translateY(0)}
+.sm-promo-close{position:absolute!important;z-index:5!important;top:12px!important;right:12px!important;width:38px!important;height:38px!important;border:0!important;border-radius:50%!important;background:rgba(255,255,255,.95)!important;color:#18221c!important;font-size:26px!important;cursor:pointer!important}
+.sm-promo-image-wrap{position:relative!important;width:100%!important;margin:0!important;padding:0!important;overflow:hidden!important;background:transparent!important;border:0!important;border-radius:18px 18px 0 0!important}.sm-promo-image{display:block!important;width:100%!important;height:auto!important;max-height:54dvh!important;aspect-ratio:16/9!important;object-fit:cover!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;transition:opacity .22s ease}.sm-promo-image.is-changing{opacity:.25}
+.sm-promo-dots{display:flex!important;justify-content:center!important;gap:7px!important;padding:12px 0 0!important}.sm-promo-dot{width:7px!important;height:7px!important;padding:0!important;border:0!important;border-radius:50%!important;background:#c8d0ca!important;cursor:pointer!important}.sm-promo-dot[aria-current=true]{width:22px!important;border-radius:8px!important;background:#16835d!important}
+.sm-promo-copy{padding:18px 24px 23px!important;text-align:center!important}.sm-promo-eyebrow{margin:0 0 7px!important;color:#16835d!important;font-size:10px!important;font-weight:900!important;letter-spacing:.16em!important}.sm-promo-title{margin:0!important;color:#18221c!important;font-size:clamp(22px,4vw,30px)!important;line-height:1.15!important;font-weight:900!important}.sm-promo-description{margin:10px auto 0!important;max-width:480px!important;color:#5e6a62!important;font-size:14px!important;line-height:1.55!important}.sm-promo-cta{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:46px!important;margin:17px 0 0!important;padding:0 24px!important;border:0!important;border-radius:999px!important;background:#16835d!important;color:#fff!important;text-decoration:none!important;font-size:13px!important;font-weight:850!important}.sm-promo-dismiss{display:block!important;margin:10px auto 0!important;padding:7px 12px!important;border:0!important;background:transparent!important;color:#758078!important;font-size:12px!important;cursor:pointer!important}
+@media(max-width:520px){.sm-promo-overlay{padding:12px!important}.sm-promo-dialog{width:100%!important;border-radius:16px!important}.sm-promo-image-wrap{border-radius:16px 16px 0 0!important}.sm-promo-image{max-height:48dvh!important;aspect-ratio:4/3!important}.sm-promo-copy{padding:16px 17px 20px!important}.sm-promo-description{font-size:13px!important}}@media(prefers-reduced-motion:reduce){.sm-promo-overlay,.sm-promo-dialog,.sm-promo-image{transition:none!important}}`;document.head.appendChild(e);}
+function createPopup(s,d){styles();const images=imageList(s),overlay=document.createElement('div');overlay.className='sm-promo-overlay';overlay.innerHTML='<section class="sm-promo-dialog" role="dialog" aria-modal="true" aria-labelledby="sm-promo-title" aria-describedby="sm-promo-description"><button class="sm-promo-close" type="button" aria-label="Close advertisement">×</button><div class="sm-promo-image-wrap"><img class="sm-promo-image" alt=""><div class="sm-promo-dots" aria-label="Promotion images"></div></div><div class="sm-promo-copy"><p class="sm-promo-eyebrow"></p><h2 class="sm-promo-title" id="sm-promo-title"></h2><p class="sm-promo-description" id="sm-promo-description"></p><a class="sm-promo-cta"></a><button class="sm-promo-dismiss" type="button">Maybe later</button></div></section>';
+const image=overlay.querySelector('.sm-promo-image'),wrap=overlay.querySelector('.sm-promo-image-wrap'),dots=overlay.querySelector('.sm-promo-dots');let active=0,valid=images.slice();
+function buildDots(){dots.innerHTML='';dots.hidden=valid.length<2;valid.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.className='sm-promo-dot';b.setAttribute('aria-label','Show promotion image '+(i+1));b.setAttribute('aria-current',i===active?'true':'false');b.addEventListener('click',()=>{show(i);start();});dots.appendChild(b);});}
+function show(i){if(!valid.length){wrap.hidden=true;return;}active=(i+valid.length)%valid.length;image.classList.add('is-changing');const url=valid[active],pre=new Image();pre.onload=()=>{image.src=url;image.alt=(s.popup_title||'ShopMore promotion')+' — image '+(active+1);image.classList.remove('is-changing');Array.from(dots.children).forEach((b,j)=>b.setAttribute('aria-current',j===active?'true':'false'));};pre.onerror=()=>{valid.splice(active,1);if(active>=valid.length)active=0;buildDots();if(valid.length)show(active);else wrap.hidden=true;};pre.src=url;}
+function stop(){if(slideTimer)clearInterval(slideTimer);slideTimer=0;}function start(){stop();if(valid.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)slideTimer=setInterval(()=>show(active+1),4200);}
+if(valid.length){buildDots();show(0);start();}else wrap.hidden=true;
+overlay.querySelector('.sm-promo-eyebrow').textContent=s.popup_eyebrow||'SHOPMORE EXCLUSIVE';overlay.querySelector('.sm-promo-title').textContent=s.popup_title||'Discover Something Special';overlay.querySelector('.sm-promo-description').textContent=s.popup_description||'';const cta=overlay.querySelector('.sm-promo-cta'),dest=safeDestination(s.popup_button_url||'/shop');cta.textContent=s.popup_button_label||'Explore ShopMore';cta.href=dest||'/shop';if(!dest)cta.hidden=true;
+let closed=false;function close(){if(closed)return;closed=true;stop();overlay.classList.remove('is-open');remember(d);document.body.style.overflow='';document.removeEventListener('keydown',onKey);setTimeout(()=>overlay.remove(),320);}function onKey(e){if(e.key==='Escape')close();}
+overlay.querySelector('.sm-promo-close').addEventListener('click',close);overlay.querySelector('.sm-promo-dismiss').addEventListener('click',close);overlay.addEventListener('click',e=>{if(e.target===overlay)close();});cta.addEventListener('click',close);overlay.addEventListener('mouseenter',stop);overlay.addEventListener('mouseleave',start);overlay.addEventListener('focusin',stop);overlay.addEventListener('focusout',start);document.addEventListener('keydown',onKey);document.body.appendChild(overlay);document.body.style.overflow='hidden';requestAnimationFrame(()=>overlay.classList.add('is-open'));setTimeout(()=>overlay.querySelector('.sm-promo-close').focus({preventScroll:true}),60);}
+async function init(){try{const r=await fetch(SETTINGS_URL,{credentials:'same-origin',cache:'no-store'});if(!r.ok)return;const p=await r.json(),s=p&&p.settings;if(!s||s.popup_enabled!==true||!scheduled(s))return;const d=Math.max(0,Math.min(30,Number(s.popup_repeat_days)||0));if(seen(d))return;const delay=Math.max(0,Math.min(60,Number(s.popup_delay_seconds)||0));setTimeout(()=>{if(document.visibilityState==='visible')createPopup(s,d);},delay*1000);}catch(_){/* Storefront remains usable if settings are unavailable. */}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
