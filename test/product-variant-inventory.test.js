@@ -61,6 +61,9 @@ test('customer and admin interfaces expose exact variants and sold-out states', 
   assert.match(storefront, /variantId:x\.variantId/);
   assert.match(storefront, /That exact option is sold out/);
   assert.match(admin, /Product variants \(one combination per line\)/);
+  assert.match(admin, /Options \| Price \| Stock \| active\/inactive \(optional\)/);
+  assert.match(admin, /variantLines\[0\].*variantHeader/);
+  assert.match(admin, /variantLines\.slice\(1\)/);
   assert.match(admin, /SOLD OUT/);
   assert.match(admin, /variant_stock_reason/);
   assert.match(admin, /parts\[3\]\?parts\[3\]\.toLowerCase\(\)!=='inactive':true/);
