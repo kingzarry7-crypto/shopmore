@@ -372,6 +372,37 @@ body.shopmore-checkout-route .lux-mobile-nav{display:none!important}
 #app .checkout-page{padding-bottom:20px!important}
 @media(max-width:767px){#app .checkout-page{padding-bottom:14px!important}}
 </style>
+<style id="shopmore-system-dark-checkout">
+html[data-shopmore-theme="dark"].shopmore-checkout-route,
+body[data-shopmore-theme="dark"].shopmore-checkout-route,
+html[data-shopmore-theme="dark"]:has(#app .checkout-page),
+body[data-shopmore-theme="dark"]:has(#app .checkout-page){color-scheme:dark!important;background:#101010!important;color:#f5f5f5!important}
+html[data-shopmore-theme="dark"] #app .checkout-page,
+html[data-shopmore-theme="dark"] #app .checkout-card,
+html[data-shopmore-theme="dark"] #app .checkout-summary-card,
+html[data-shopmore-theme="dark"] #app .checkout-unavailable,
+html[data-shopmore-theme="dark"] #app .checkout-success{background:var(--sm-surface)!important;color:var(--sm-text)!important;border-color:var(--sm-border)!important}
+html[data-shopmore-theme="dark"] #app .checkout-card h1,
+html[data-shopmore-theme="dark"] #app .checkout-card h2,
+html[data-shopmore-theme="dark"] #app .checkout-card h3,
+html[data-shopmore-theme="dark"] #app .checkout-summary-card h2,
+html[data-shopmore-theme="dark"] #app .checkout-summary-card strong,
+html[data-shopmore-theme="dark"] #app .checkout-success h1,
+html[data-shopmore-theme="dark"] #app .checkout-success h2{color:var(--sm-text)!important}
+html[data-shopmore-theme="dark"] #app .checkout-fields .field input,
+html[data-shopmore-theme="dark"] #app .checkout-fields .field select,
+html[data-shopmore-theme="dark"] #app .checkout-coupon input{background:var(--sm-control)!important;color:var(--sm-text)!important;border-color:var(--sm-border)!important;color-scheme:dark!important}
+html[data-shopmore-theme="dark"] #app .checkout-secure-note,
+html[data-shopmore-theme="dark"] #app .checkout-delivery-note,
+html[data-shopmore-theme="dark"] #app .checkout-success-reference{background:#24372c!important;color:#d5f2df!important;border-color:#385c45!important}
+html[data-shopmore-theme="dark"] #app .checkout-payment{background:var(--sm-surface)!important;color:var(--sm-text)!important;border-color:var(--sm-border)!important}
+html[data-shopmore-theme="dark"] #app .checkout-payment.active{background:#24372c!important;color:#e9f8ed!important;border-color:#39845b!important}
+html[data-shopmore-theme="dark"] #app .checkout-fields .field label,
+html[data-shopmore-theme="dark"] #app .checkout-card p,
+html[data-shopmore-theme="dark"] #app .checkout-summary-card p,
+html[data-shopmore-theme="dark"] #app .checkout-terms,
+html[data-shopmore-theme="dark"] #app .checkout-support{color:var(--sm-muted)!important}
+</style>
 </head>
 <body>
 <button id="shopmore-install-button" type="button" aria-label="Add ShopMore to Home Screen" hidden>Add ShopMore to Home Screen</button>
