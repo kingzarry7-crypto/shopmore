@@ -54,6 +54,32 @@ jobs:
           name: Run mobile responsive regression tests explicitly
           command: node --test test/account-mobile-layout.test.js test/responsive-layout.test.js
 
+  android-debug:
+    docker:
+      - image: cimg/android:2025.01-node
+    working_directory: ~/project
+    steps:
+      - checkout
+      - run:
+          name: Install Android SDK platform and build tools
+          command: |
+            yes | sdkmanager --licenses >/dev/null
+            sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - run:
+          name: Install Node dependencies
+          command: npm install
+      - run:
+          name: Generate ShopMore Android project
+          command: npm run android:prepare
+      - run:
+          name: Build ShopMore debug APK
+          command: |
+            cd android
+            ./gradlew --no-daemon assembleDebug
+      - store_artifacts:
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          destination: shopmore-android-debug.apk
+
   deploy-production:
     docker:
       - image: cimg/node:22.12.0
@@ -93,6 +119,9 @@ workflows:
   shopmore-validation-and-deploy:
     jobs:
       - validate
+      - android-debug:
+          requires:
+            - validate
       - deploy-production:
           requires:
             - validate
