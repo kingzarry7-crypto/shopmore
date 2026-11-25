@@ -54,6 +54,39 @@ jobs:
           name: Run mobile responsive regression tests explicitly
           command: node --test test/account-mobile-layout.test.js test/responsive-layout.test.js
 
+  android-debug:
+    docker:
+      - image: cimg/android:2025.01-node
+    working_directory: ~/project
+    steps:
+      - checkout
+      - run:
+          name: Install Android SDK platform and build tools
+          command: |
+            # sdkmanager exits as soon as all licenses are accepted. With
+            # CircleCI's pipefail shell, the remaining `yes` process can get
+            # SIGPIPE (141) and falsely fail this otherwise successful step.
+            # Disable pipefail for this pipeline so sdkmanager's exit code
+            # remains authoritative; set -e still fails on a real SDK error.
+            set +o pipefail
+            yes | sdkmanager --licenses >/dev/null
+            set -o pipefail
+            sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - run:
+          name: Install Node dependencies
+          command: npm install
+      - run:
+          name: Generate ShopMore Android project
+          command: npm run android:prepare
+      - run:
+          name: Build ShopMore debug APK
+          command: |
+            cd android
+            ./gradlew --no-daemon assembleDebug
+      - store_artifacts:
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          destination: shopmore-android-debug.apk
+
   deploy-production:
     docker:
       - image: cimg/node:22.12.0
@@ -93,6 +126,9 @@ workflows:
   shopmore-validation-and-deploy:
     jobs:
       - validate
+      - android-debug:
+          requires:
+            - validate
       - deploy-production:
           requires:
             - validate

@@ -1,0 +1,17 @@
+{
+  "appId": "com.shopmore.app",
+  "appName": "ShopMore",
+  "webDir": "dist",
+  "server": {
+    "url": "https://shopmore.best",
+    "cleartext": false,
+    "allowNavigation": [
+      "shopmore.best"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}
