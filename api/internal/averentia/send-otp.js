@@ -50,7 +50,7 @@ module.exports = async function sendAverentiaOtp(req, res) {
   const email = String(body.email || '').trim().toLowerCase();
   const code = String(body.code || '').trim();
   const intent = String(body.intent || '');
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !/^\d{6}$/.test(code) ||
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !/^\d{6,12}$/.test(code) ||
       !['register', 'login', 'admin'].includes(intent)) {
     return json(res, 400, { error: 'Invalid OTP delivery request' });
   }

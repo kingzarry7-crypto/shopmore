@@ -10,7 +10,7 @@ test('AVERENTIA OTP relay is explicitly routed and guarded by a separate shared 
   assert.match(api, /AVERENTIA_OTP_RELAY_TOKEN/);
   assert.match(api, /timingSafeEqual/);
   assert.match(api, /req\.method !== 'POST'/);
-  assert.match(api, /\^\\d\{6\}\$/);
+  assert.match(api, /\^\\d\{6,12\}\$/);
   assert.match(api, /RESEND_API_KEY/);
   assert.match(api, /EMAIL_FROM/);
   assert.match(api, /api\.resend\.com\/emails/);
