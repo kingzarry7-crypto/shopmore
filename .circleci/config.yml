@@ -63,7 +63,14 @@ jobs:
       - run:
           name: Install Android SDK platform and build tools
           command: |
+            # sdkmanager exits as soon as all licenses are accepted. With
+            # CircleCI's pipefail shell, the remaining `yes` process can get
+            # SIGPIPE (141) and falsely fail this otherwise successful step.
+            # Disable pipefail for this pipeline so sdkmanager's exit code
+            # remains authoritative; set -e still fails on a real SDK error.
+            set +o pipefail
             yes | sdkmanager --licenses >/dev/null
+            set -o pipefail
             sdkmanager "platforms;android-36" "build-tools;36.0.0"
       - run:
           name: Install Node dependencies
