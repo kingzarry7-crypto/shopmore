@@ -405,7 +405,7 @@ html[data-shopmore-theme="dark"] #app .checkout-support{color:var(--sm-muted)!im
 </style>
 </head>
 <body>
-<button id="shopmore-install-button" type="button" aria-label="Add ShopMore to Home Screen" hidden>Add ShopMore to Home Screen</button>
+<button id="shopmore-install-button" type="button" aria-label="Install ShopMore app" hidden>Install app</button>
 <div id="app"></div><div id="navigation-loading" class="shopmore-navigation-loading" role="status" aria-live="polite" aria-label="Loading page" aria-hidden="true" hidden><div class="shopmore-navigation-loading-card"><svg class="shopmore-navigation-spinner" viewBox="0 0 64 40" aria-hidden="true" focusable="false"><defs><linearGradient id="shopmore-zigzag-gradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d4af6a"/><stop offset=".5" stop-color="#f5e6c8"/><stop offset="1" stop-color="#15803d"/></linearGradient></defs><path pathLength="1" d="M3 20 13 6 23 34 33 6 43 34 53 6 61 20"/></svg></div></div><div id="modal-root" class="modal-root" hidden></div><div id="toast-root"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -1162,7 +1162,7 @@ body.lux-menu-open{overflow:hidden}
       button.textContent="＋ Add ShopMore";
       button.hidden=false;
     }else if(supportsWebInstall||installPrompt){
-      button.textContent="＋ Install ShopMore";
+      button.textContent="Install app";
       button.hidden=false;
     }else{
       // Never display a fake install control when Chrome has not offered an
