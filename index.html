@@ -1134,60 +1134,71 @@ body.lux-menu-open{overflow:hidden}
 </style>
 <script>
 (function(){
-  var button=document.getElementById("shopmore-install-button");
-  if(!button)return;
+  "use strict";
+  // Capture Chrome's install event immediately: this script is in <head>,
+  // while the install button is created later in <body>.
   var installPrompt=null;
-  var standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
-  if(standalone){button.hidden=true;return}
-  var agent=navigator.userAgent||"";
-  var isIOS=/iphone|ipad|ipod/i.test(agent)&&!window.MSStream;
-  var isAndroid=/android/i.test(agent);
-  var isSafariIOS=isIOS&&/safari/i.test(agent)&&!/crios|fxios|edgios/i.test(agent);
-  var isChromeAndroid=isAndroid&&/chrome\//i.test(agent)&&!/edg|opr|samsungbrowser|firefox/i.test(agent);
-  button.setAttribute("aria-label",isIOS?"Add ShopMore to Home Screen":"Install ShopMore");
-  button.style.cssText="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99999;display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 12px;max-width:calc(100vw - 24px);border:1px solid #d4af6a;border-radius:999px;background:#171719;color:#f2efe8;font:700 12px system-ui,sans-serif;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.22);";
-  function show(label){button.textContent=label||"＋ Install ShopMore";button.hidden=false}
-  // Keep the install prompt clickable without capturing touch gestures or disabling page scrolling.
-  button.style.cursor="pointer";
-  button.style.touchAction="manipulation";
-  button.style.userSelect="none";
-  button.style.webkitUserSelect="none";
-  button.draggable=false;
+  var supportsWebInstall=typeof Navigator!=="undefined"&&typeof Navigator.prototype.install==="function";
   window.addEventListener("beforeinstallprompt",function(event){
     event.preventDefault();
     installPrompt=event;
-    show("＋ Install ShopMore");
+    var button=document.getElementById("shopmore-install-button");
+    if(button)button.hidden=false;
   });
-  window.addEventListener("appinstalled",function(){installPrompt=null;button.hidden=true});
-  if(isIOS)show("＋ Add to Home");
-  else if(isAndroid)show("＋ Install ShopMore");
-  button.addEventListener("click",async function(){
-    if(installPrompt){
-      var promptEvent=installPrompt;
-      button.disabled=true;
-      try{
-        await promptEvent.prompt();
-        var choice=await promptEvent.userChoice;
-        installPrompt=null;
-        if(choice&&choice.outcome==="accepted")button.hidden=true;
-        else button.disabled=false;
-      }catch(_){button.disabled=false}
-      return;
-    }
+  window.addEventListener("appinstalled",function(){
+    installPrompt=null;
+    var button=document.getElementById("shopmore-install-button");
+    if(button)button.hidden=true;
+  });
+  function initialiseInstallButton(){
+    var button=document.getElementById("shopmore-install-button");
+    if(!button)return;
+    var standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+    if(standalone){button.hidden=true;return;}
+    var agent=navigator.userAgent||"";
+    var isIOS=/iphone|ipad|ipod/i.test(agent)&&!window.MSStream;
+    var isAndroid=/android/i.test(agent);
     if(isIOS){
-      alert("Add ShopMore to your Home Screen:\n1. Open this page in Safari.\n2. Tap the Share button.\n3. Choose ‘Add to Home Screen’.\n4. Tap Add.");
-      return;
+      button.textContent="＋ Add ShopMore";
+      button.hidden=false;
+    }else if(supportsWebInstall||installPrompt){
+      button.textContent="＋ Install ShopMore";
+      button.hidden=false;
+    }else{
+      // Never display a fake install control when Chrome has not offered an
+      // install prompt and the modern Web Install API is unavailable.
+      button.hidden=true;
     }
-    if(isAndroid){
-      if(!isChromeAndroid){
-        alert("To install ShopMore as an app, open this page in Google Chrome on Android.");
+    button.setAttribute("aria-label",isIOS?"Add ShopMore to Home Screen":"Install ShopMore");
+    button.style.cssText="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99999;display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 12px;max-width:calc(100vw - 24px);border:1px solid #d4af6a;border-radius:999px;background:#171719;color:#f2efe8;font:700 12px system-ui,sans-serif;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.22);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;";
+    button.addEventListener("click",async function(){
+      if(isIOS){
+        alert("Add ShopMore to your Home Screen:\\n1. Open this page in Safari.\\n2. Tap the Share button.\\n3. Choose ‘Add to Home Screen’.\\n4. Tap Add.");
         return;
       }
-      alert("Chrome has not made its app-install prompt available yet. Keep ShopMore open in Chrome and try again shortly. If Chrome shows ‘Install app’ in its ⋮ menu, choose ‘Install app’ (not ‘Add to Home screen’).");
-      return;
-    }
-    alert("Open ShopMore in Chrome or another supported browser, then choose ‘Install app’ or ‘Add to Home screen’ from the browser menu.");
-  });
+      button.disabled=true;
+      try{
+        if(supportsWebInstall){
+          await navigator.install();
+          button.hidden=true;
+        }else if(installPrompt){
+          var promptEvent=installPrompt;
+          installPrompt=null;
+          await promptEvent.prompt();
+          var choice=await promptEvent.userChoice;
+          if(choice&&choice.outcome==="accepted")button.hidden=true;
+          else button.hidden=true;
+        }
+      }catch(error){
+        console.warn("ShopMore installation was not completed:",error);
+        button.disabled=false;
+      }finally{
+        if(!button.hidden)button.disabled=false;
+      }
+    });
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initialiseInstallButton,{once:true});
+  else initialiseInstallButton();
   if("serviceWorker" in navigator){
     var shopmoreControllerReloaded=false;
     navigator.serviceWorker.addEventListener("controllerchange",function(){
