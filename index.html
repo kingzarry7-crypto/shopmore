@@ -1143,6 +1143,8 @@ body.lux-menu-open{overflow:hidden}
   var isIOS=/iphone|ipad|ipod/i.test(agent)&&!window.MSStream;
   var isAndroid=/android/i.test(agent);
   var isSafariIOS=isIOS&&/safari/i.test(agent)&&!/crios|fxios|edgios/i.test(agent);
+  var isChromeAndroid=isAndroid&&/chrome\\//i.test(agent)&&!/edg|opr|samsungbrowser|firefox/i.test(agent);
+  button.setAttribute("aria-label",isIOS?"Add ShopMore to Home Screen":"Install ShopMore");
   button.style.cssText="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99999;display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 12px;max-width:calc(100vw - 24px);border:1px solid #d4af6a;border-radius:999px;background:#171719;color:#f2efe8;font:700 12px system-ui,sans-serif;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.22);";
   function show(label){button.textContent=label||"＋ Install ShopMore";button.hidden=false}
   // Keep the install prompt clickable without capturing touch gestures or disabling page scrolling.
@@ -1177,7 +1179,11 @@ body.lux-menu-open{overflow:hidden}
       return;
     }
     if(isAndroid){
-      alert("Install ShopMore on Android:\n1. Open this page in Chrome.\n2. Tap the ⋮ menu.\n3. Choose ‘Install app’ or ‘Add to Home screen’.\n4. Confirm Install or Add.");
+      if(!isChromeAndroid){
+        alert("To install ShopMore as an app, open this page in Google Chrome on Android.");
+        return;
+      }
+      alert("Chrome has not made its app-install prompt available yet. Keep ShopMore open in Chrome and try again shortly. If Chrome shows ‘Install app’ in its ⋮ menu, choose ‘Install app’ (not ‘Add to Home screen’).");
       return;
     }
     alert("Open ShopMore in Chrome or another supported browser, then choose ‘Install app’ or ‘Add to Home screen’ from the browser menu.");

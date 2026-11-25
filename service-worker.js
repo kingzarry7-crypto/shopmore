@@ -14,7 +14,16 @@ self.addEventListener("message", event => {
   if (event.data && event.data.type === "SHOPMORE_ACTIVATE_UPDATE") self.skipWaiting();
 });
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
+  // Cache the shell resources independently. addAll() is atomic: one missing
+  // or temporarily unavailable asset would otherwise abort the whole worker
+  // install and prevent Chrome from considering the site installable.
+  event.waitUntil(caches.open(CACHE_NAME).then(async cache => {
+    await Promise.allSettled(APP_SHELL.map(async path => {
+      const response = await fetch(path, { cache: "reload" });
+      if (!response.ok) throw new Error("App shell asset unavailable: " + path + " (" + response.status + ")");
+      await cache.put(path, response);
+    }));
+  }).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith("shopmore-pwa-") && key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));
