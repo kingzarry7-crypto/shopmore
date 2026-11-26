@@ -5,7 +5,7 @@ const path = require('node:path');
 
 test('new customer profiles create an in-app alert for every allowlisted admin', () => {
   const migration = fs.readFileSync(
-    path.join(__dirname, '../supabase/migrations/20261126090000_admin_new_customer_notifications.sql'),
+    path.join(__dirname, '../supabase/migrations/20261126103604_admin_new_customer_notifications.sql'),
     'utf8'
   );
 
