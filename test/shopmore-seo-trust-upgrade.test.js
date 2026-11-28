@@ -76,6 +76,7 @@ test('clean public shop links preserve query filters and trust pages stay noinde
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const privacy = fs.readFileSync(path.join(root, 'privacy.html'), 'utf8');
   const terms = fs.readFileSync(path.join(root, 'terms.html'), 'utf8');
+  const shipping = fs.readFileSync(path.join(root, 'shipping.html'), 'utf8');
   const worker = fs.readFileSync(path.join(root, 'cloudflare/worker.mjs'), 'utf8');
   assert.equal(html.includes('href="#/shop'), false);
   assert.equal(html.includes("href='#/shop"), false);
@@ -83,6 +84,9 @@ test('clean public shop links preserve query filters and trust pages stay noinde
   assert.ok(html.includes('cleanQuery=new URLSearchParams(location.search||"")'));
   assert.ok(privacy.includes('name="robots" content="noindex,nofollow"'));
   assert.ok(terms.includes('name="robots" content="noindex,nofollow"'));
+  assert.ok(shipping.includes('name="robots" content="noindex,nofollow"'));
+  assert.ok(worker.includes("const isNoindexTrustPage = isTrustPage || url.pathname === '/returns' || url.pathname === '/contact'"));
+  assert.ok(worker.includes('async function injectTrustPageNoindex(response)'));
   assert.ok(privacy.includes('href="https://shopmore.best/privacy"'));
   assert.ok(terms.includes('href="https://shopmore.best/terms"'));
   assert.ok(worker.includes("headers.set('X-Robots-Tag', 'noindex, nofollow')"));
