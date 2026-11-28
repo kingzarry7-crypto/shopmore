@@ -1,0 +1,34 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+
+const read = file => fs.readFileSync(file, 'utf8');
+
+test('ShopMore exposes shipping, privacy, terms, returns and contact information', () => {
+  const html = read('index.html');
+  assert.match(html, /href="\/shipping"/);
+  assert.match(html, /href="\/privacy"/);
+  assert.match(html, /href="\/terms"/);
+  assert.match(html, /href="#\/returns"/);
+  assert.match(html, /href="#\/contact"/);
+  assert.match(html, /href="tel:\+2349121392118"/);
+  assert.match(html, /https:\/\/wa\.me\/2349121392118/);
+});
+
+test('public policy pages contain operational guidance rather than draft placeholders', () => {
+  const privacy = read('privacy.html');
+  const terms = read('terms.html');
+  const shipping = read('shipping.html');
+  assert.match(privacy, /Information we collect/);
+  assert.match(privacy, /Your privacy rights/);
+  assert.doesNotMatch(privacy, /should be reviewed|should add its verified/i);
+  assert.match(terms, /Payment safety/);
+  assert.match(terms, /will never ask you to pay the same order a second time/i);
+  assert.match(shipping, /Delivery charges/);
+  assert.match(shipping, /Order tracking/);
+});
+
+test('Cloudflare asset build includes the public shipping policy', () => {
+  const build = read('scripts/build-cloudflare.js');
+  assert.match(build, /'shipping\.html'/);
+});
