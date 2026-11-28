@@ -32,3 +32,10 @@ test('Cloudflare asset build includes the public shipping policy', () => {
   const build = read('scripts/build-cloudflare.js');
   assert.match(build, /'shipping\.html'/);
 });
+
+test('payment account settings cannot change while a manual transfer order is awaiting payment', () => {
+  const adminSettings = read('api/admin/store-settings.js');
+  assert.match(adminSettings, /payment_provider=in\.\(opay,palmpay\)/);
+  assert.match(adminSettings, /payment_status=eq\.pending/);
+  assert.match(adminSettings, /Payment account details cannot be changed while a customer transfer order is awaiting payment/);
+});
