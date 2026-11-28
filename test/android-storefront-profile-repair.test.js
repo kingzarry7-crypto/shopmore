@@ -16,7 +16,7 @@ test('Android receives a dedicated mobile hero and visible two-column product gr
 });
 
 test('product API failures are retried and shown with a working retry control instead of a blank homepage', () => {
-  assert.match(html, /function loadProducts\(attempt\)/);
+  assert.match(html, /function loadProducts\(\)\{if\(productLoadPromise\)return productLoadPromise/);
   assert.match(html, /attempt<2/);
   assert.match(html, /data-retry-products/);
   assert.match(html, /We couldn’t load the products just now/);
