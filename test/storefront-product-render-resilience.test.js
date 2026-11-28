@@ -49,3 +49,17 @@ test('mobile shopping header stays fixed while the document scrolls beneath it',
   assert.match(html, /new ResizeObserver\(schedule\)/);
   assert.match(html, /getBoundingClientRect\(\)\.height/);
 });
+
+test('product catalogue is saved locally and restored after temporary API failures', () => {
+  assert.match(html, /shopmore_product_catalog_cache_v1/);
+  assert.match(html, /function readCachedProducts\(\)/);
+  assert.match(html, /Date\.now\(\)-Number\(cache\.savedAt\|\|0\)>259200000/);
+  assert.match(html, /localStorage\.setItem\("shopmore_product_catalog_cache_v1"/);
+  assert.match(html, /if\(cached&&cached\.length\)\{products=cached;productsLoadError="";productsLoaded=true/);
+});
+
+test('product requests are deduplicated while a catalogue request is already running', () => {
+  assert.match(html, /var productLoadPromise=null/);
+  assert.match(html, /function loadProducts\(\)\{if\(productLoadPromise\)return productLoadPromise/);
+  assert.match(html, /productLoadPromise=request\(0\)\.finally\(function\(\)\{productLoadPromise=null\}\)/);
+});
