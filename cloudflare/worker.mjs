@@ -45,6 +45,18 @@ function markPreviewSeoSkip(response, env, reason) {
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
+async function injectTrustPageNoindex(response) {
+  const contentType = response.headers.get('content-type') || '';
+  if (!contentType.includes('text/html')) return response;
+  const html = await response.text();
+  if (/name=["']robots["']/i.test(html)) return new Response(html, response);
+  const meta = '<meta name="robots" content="noindex,nofollow">';
+  const updated = /<head(?:\s[^>]*)?>/i.test(html) ? html.replace(/<head(?:\s[^>]*)?>/i, match => match + meta) : html;
+  const headers = new Headers(response.headers);
+  headers.delete('Content-Length');
+  return new Response(updated, { status: response.status, statusText: response.statusText, headers });
+}
+
 async function injectProductDetailMetadata(response, request, env) {
   const url = new URL(request.url);
   const match = url.pathname.match(/^\/product\/([^/]+)\/?$/);
@@ -236,7 +248,8 @@ export default {
     // Cloudflare Static Assets with auto-trailing-slash resolves /privacy and /terms
     // directly to their .html files. Do not rewrite to .html here: that redirects back
     // to the clean URL and creates a Worker redirect loop.
-    const isTrustPage = url.pathname === '/privacy' || url.pathname === '/terms';
+    const isTrustPage = url.pathname === '/privacy' || url.pathname === '/terms' || url.pathname === '/shipping';
+    const isNoindexTrustPage = isTrustPage || url.pathname === '/returns' || url.pathname === '/contact';
     const adminPath = String(env.ADMIN_PATH || '');
     const isApi = url.pathname === '/api' || url.pathname.startsWith('/api/');
     const isPrivateAdmin = isValidAdminPath(adminPath) && url.pathname === adminPath;
@@ -333,14 +346,15 @@ export default {
         ? await injectProductDetailStyles(await env.ASSETS.fetch(assetRequest))
         : await injectProductDetailStyles(await env.ASSETS.fetch(request));
       const transformedResponse = await injectProductDetailMetadata(styledResponse, request, env);
-      const headers = new Headers(transformedResponse.headers);
+      const trustResponse = isNoindexTrustPage ? await injectTrustPageNoindex(transformedResponse) : transformedResponse;
+      const headers = new Headers(trustResponse.headers);
       if (isReleaseCritical) headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
       else if (url.pathname.startsWith('/assets/')) headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
-      if (isTrustPage) headers.set('X-Robots-Tag', 'noindex, nofollow');
+      if (isNoindexTrustPage) headers.set('X-Robots-Tag', 'noindex, nofollow');
       // Preserve the transformed response body while applying the storefront cache policy.
-      return new Response(transformedResponse.body, {
-        status: transformedResponse.status,
-        statusText: transformedResponse.statusText,
+      return new Response(trustResponse.body, {
+        status: trustResponse.status,
+        statusText: trustResponse.statusText,
         headers
       });
     }
@@ -366,7 +380,8 @@ export default {
       const styledResponse = await injectProductDetailStyles(new Response(response.body, { status: 200, headers }));
       // Keep product metadata consistent when the Worker serves the repository fallback.
       // Search engines receive Product JSON-LD in the initial HTML response, not after SPA hydration.
-      return injectProductDetailMetadata(styledResponse, request, env);
+      const metadataResponse = await injectProductDetailMetadata(styledResponse, request, env);
+      return isNoindexTrustPage ? injectTrustPageNoindex(metadataResponse) : metadataResponse;
     } catch {
       return new Response('Storefront temporarily unavailable', { status: 502 });
     }
