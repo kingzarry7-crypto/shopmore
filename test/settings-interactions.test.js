@@ -33,6 +33,7 @@ test('notification preferences persist through the account API, not browser-only
   assert.doesNotMatch(html, /localStorage\.setItem\(['"]shopmore_settings_preferences/);
 });
 
-test('settings disclose that browser permission is not equivalent to push delivery', () => {
-  assert.match(html, /push delivery are not configured/i);
+test('the App permissions panel explains that browser permission alone does not deliver push alerts', () => {
+  assert.match(html, /Browser permission alone does not deliver notifications/i);
+  assert.match(html, /ShopMore web push delivery is not configured yet/i);
 });
