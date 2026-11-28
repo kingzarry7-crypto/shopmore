@@ -404,9 +404,33 @@ html[data-shopmore-theme="dark"] #app .checkout-terms,
 html[data-shopmore-theme="dark"] #app .checkout-support{color:var(--sm-muted)!important}
 </style>
 
+
+<style id="shopmore-launch-screen-styles">
+#shopmore-launch-screen{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:#fff;color:#142b25;opacity:1;visibility:visible;transition:opacity .22s ease,visibility .22s ease}
+#shopmore-launch-screen[hidden]{display:none!important}
+#shopmore-launch-screen.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+.shopmore-launch-content{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;width:min(100%,360px)}
+.shopmore-launch-emblem{display:block;width:clamp(112px,29vw,154px);height:auto;object-fit:contain;background:transparent}
+.shopmore-launch-title{margin:0;color:#143c35;font-family:Georgia,"Times New Roman",serif;font-size:clamp(25px,6vw,32px);font-weight:600;letter-spacing:-.035em}
+.shopmore-launch-subtitle{margin:-10px 0 0;color:#66756e;font-size:13px;letter-spacing:.08em}
+.shopmore-launch-zigzag{display:block;width:76px;height:48px;overflow:visible}
+.shopmore-launch-zigzag path{fill:none;stroke:url(#shopmore-launch-gradient);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:shopmoreLaunchDraw 1.15s ease-in-out infinite alternate}
+@keyframes shopmoreLaunchDraw{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){#shopmore-launch-screen{transition:none}.shopmore-launch-zigzag path{animation:none;stroke-dashoffset:0}}
+@media(prefers-color-scheme:dark){html[data-shopmore-theme="dark"] #shopmore-launch-screen{background:#101a18;color:#f4eee3}html[data-shopmore-theme="dark"] .shopmore-launch-title{color:#f5e6c8}html[data-shopmore-theme="dark"] .shopmore-launch-subtitle{color:#b9c8c0}}
+</style>
 </head>
 <body>
 
+
+<div id="shopmore-launch-screen" role="status" aria-live="polite" aria-label="Welcome to ShopMore, loading storefront">
+  <div class="shopmore-launch-content">
+    <img class="shopmore-launch-emblem" src="/assets/shop-more-app-icon-v2.svg" alt="ShopMore emblem" width="512" height="512" fetchpriority="high" decoding="async">
+    <h1 class="shopmore-launch-title">Welcome to ShopMore</h1>
+    <p class="shopmore-launch-subtitle">Everything you need. One easy shop.</p>
+    <svg class="shopmore-launch-zigzag" viewBox="0 0 64 40" aria-hidden="true" focusable="false"><defs><linearGradient id="shopmore-launch-gradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d4af6a"/><stop offset=".5" stop-color="#f5e6c8"/><stop offset="1" stop-color="#15803d"/></linearGradient></defs><path pathLength="1" d="M3 20 13 6 23 34 33 6 43 34 53 6 61 20"/></svg>
+  </div>
+</div>
 <div id="app"></div><div id="navigation-loading" class="shopmore-navigation-loading" role="status" aria-live="polite" aria-label="Loading page" aria-hidden="true" hidden><div class="shopmore-navigation-loading-card"><svg class="shopmore-navigation-spinner" viewBox="0 0 64 40" aria-hidden="true" focusable="false"><defs><linearGradient id="shopmore-zigzag-gradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d4af6a"/><stop offset=".5" stop-color="#f5e6c8"/><stop offset="1" stop-color="#15803d"/></linearGradient></defs><path pathLength="1" d="M3 20 13 6 23 34 33 6 43 34 53 6 61 20"/></svg></div></div><div id="modal-root" class="modal-root" hidden></div><div id="toast-root"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -790,10 +814,11 @@ function render(scroll){
     loadFooterSocialLinks();updateHeader();bind();initHeroSlider();syncShopMoreSEO();
     if(route.route==="product")loadProductReviews();if(route.route==="checkout")syncAbandonedCart();
     setNavigationLoading(false);
+    if(!window.__shopmoreInitialRenderComplete){window.__shopmoreInitialRenderComplete=true;var launchScreen=document.getElementById("shopmore-launch-screen");if(launchScreen){launchScreen.classList.add("is-leaving");window.setTimeout(function(){launchScreen.hidden=true;},240);}}
     if(scroll&&!routeChanged)restoreShopMoreViewport(previousY);
 
   }).catch(function(error){
-    if(navigationRenderId!==renderId)return;setNavigationLoading(false);console.error("Shop More route rendering failed:",error);
+    if(navigationRenderId!==renderId)return;setNavigationLoading(false);if(!window.__shopmoreInitialRenderComplete){window.__shopmoreInitialRenderComplete=true;var launchScreen=document.getElementById("shopmore-launch-screen");if(launchScreen){launchScreen.classList.add("is-leaving");window.setTimeout(function(){launchScreen.hidden=true;},240);}}console.error("Shop More route rendering failed:",error);
     var errorView='<div class="container empty"><h2>This page could not be loaded</h2><p>Please try again or return home.</p><button class="btn primary" onclick="render(true)">Retry</button> <a class="btn light" href="#/">Return home</a></div>';
     appRoot=document.getElementById("app");currentView=appRoot&&appRoot.querySelector("#view");
     if(currentView)currentView.innerHTML=errorView;else if(appRoot)appRoot.innerHTML=shell(errorView);
