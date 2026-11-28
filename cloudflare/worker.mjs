@@ -376,7 +376,7 @@ export default {
       const headers = new Headers(response.headers);
       headers.set('Cache-Control', isReleaseCritical ? 'no-store, no-cache, must-revalidate, max-age=0' : (url.pathname.startsWith('/assets/') ? 'public, max-age=0, must-revalidate' : 'no-store'));
       headers.set('X-Content-Type-Options', 'nosniff');
-      if (isTrustPage) headers.set('X-Robots-Tag', 'noindex, nofollow');
+      if (isNoindexTrustPage) headers.set('X-Robots-Tag', 'noindex, nofollow');
       const styledResponse = await injectProductDetailStyles(new Response(response.body, { status: 200, headers }));
       // Keep product metadata consistent when the Worker serves the repository fallback.
       // Search engines receive Product JSON-LD in the initial HTML response, not after SPA hydration.
