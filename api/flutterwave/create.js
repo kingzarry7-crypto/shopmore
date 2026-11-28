@@ -12,6 +12,7 @@ module.exports=async function(req,res){
   if(!lookup.ok)throw new Error('Could not load your order');
   const order=(await lookup.json())[0];if(!order)throw new Error('Order not found');
   if(order.payment_provider!=='flutterwave'||order.payment_status!=='pending'||order.status!=='pending')throw new Error('This order is not awaiting Flutterwave payment');
+  if(order.flutterwave_tx_ref)return json(res,409,{error:'A card payment session has already been created for this order. Do not start another payment or pay again. If you lost the payment page, contact ShopMore support with your order reference.'});
   if(!order.payment_expires_at||Date.parse(order.payment_expires_at)<=Date.now())throw new Error('Payment window expired. Please place a new order.');
   const txRef='SMORD_'+String(order.id).replace(/-/g,'')+'_'+crypto.randomBytes(6).toString('hex');
   const origin=String(process.env.SITE_URL||('https://'+req.headers.host)).replace(/\/$/,'');
