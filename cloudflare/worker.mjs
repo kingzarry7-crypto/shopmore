@@ -380,8 +380,11 @@ export default {
       const styledResponse = await injectProductDetailStyles(new Response(response.body, { status: 200, headers }));
       // Keep product metadata consistent when the Worker serves the repository fallback.
       // Search engines receive Product JSON-LD in the initial HTML response, not after SPA hydration.
-      const metadataResponse = await injectProductDetailMetadata(styledResponse, request, env);
-      return isNoindexTrustPage ? injectTrustPageNoindex(metadataResponse) : metadataResponse;
+      if (isNoindexTrustPage) {
+        const metadataResponse = await injectProductDetailMetadata(styledResponse, request, env);
+        return injectTrustPageNoindex(metadataResponse);
+      }
+      return injectProductDetailMetadata(styledResponse, request, env);
     } catch {
       return new Response('Storefront temporarily unavailable', { status: 502 });
     }
