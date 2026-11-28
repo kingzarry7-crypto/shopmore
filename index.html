@@ -403,9 +403,24 @@ html[data-shopmore-theme="dark"] #app .checkout-summary-card p,
 html[data-shopmore-theme="dark"] #app .checkout-terms,
 html[data-shopmore-theme="dark"] #app .checkout-support{color:var(--sm-muted)!important}
 </style>
+<style id="shopmore-install-banner-style">
+.shopmore-install-banner{box-sizing:border-box;display:flex;align-items:center;gap:13px;width:calc(100% - 28px);max-width:650px;min-height:86px;margin:12px auto 16px;padding:13px 17px;border:1px solid #e5e7eb;border-radius:20px;background:#fff;color:#171717;box-shadow:0 5px 18px rgba(0,0,0,.10);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.shopmore-install-banner[hidden]{display:none!important}
+.shopmore-install-banner>img{display:block;flex:0 0 48px;width:48px;height:48px;object-fit:contain;border-radius:11px}
+.shopmore-install-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px;text-align:left}
+.shopmore-install-copy strong{font-size:15px;line-height:1.25;font-weight:750;color:#171717}
+.shopmore-install-copy small{font-size:12px;color:#6b7280}
+#shopmore-install-action{flex:0 0 auto;min-height:42px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#15803d;font-size:14px;font-weight:750;cursor:pointer;touch-action:manipulation}
+#shopmore-install-action:focus-visible{outline:2px solid #15803d;outline-offset:3px}
+@media(max-width:380px){.shopmore-install-banner{gap:9px;padding:11px 12px}.shopmore-install-copy strong{font-size:14px}#shopmore-install-action{padding:0 8px}}
+</style>
 </head>
 <body>
-<button id="shopmore-install-button" type="button" aria-label="Install ShopMore app" hidden>Install app</button>
+<aside id="shopmore-install-banner" class="shopmore-install-banner" aria-label="Install ShopMore" hidden>
+  <img src="/assets/shop-more-icon-192.png" width="48" height="48" alt="" aria-hidden="true">
+  <span class="shopmore-install-copy"><strong>Install ShopMore</strong><small>shopmore.best</small></span>
+  <button id="shopmore-install-action" type="button">Install</button>
+</aside>
 <div id="app"></div><div id="navigation-loading" class="shopmore-navigation-loading" role="status" aria-live="polite" aria-label="Loading page" aria-hidden="true" hidden><div class="shopmore-navigation-loading-card"><svg class="shopmore-navigation-spinner" viewBox="0 0 64 40" aria-hidden="true" focusable="false"><defs><linearGradient id="shopmore-zigzag-gradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d4af6a"/><stop offset=".5" stop-color="#f5e6c8"/><stop offset="1" stop-color="#15803d"/></linearGradient></defs><path pathLength="1" d="M3 20 13 6 23 34 33 6 43 34 53 6 61 20"/></svg></div></div><div id="modal-root" class="modal-root" hidden></div><div id="toast-root"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -1135,70 +1150,70 @@ body.lux-menu-open{overflow:hidden}
 <script>
 (function(){
   "use strict";
-  // Capture Chrome's install event immediately: this script is in <head>,
-  // while the install button is created later in <body>.
+  // Capture the browser's native PWA install event as early as possible.
   var installPrompt=null;
-  var supportsWebInstall=typeof Navigator!=="undefined"&&typeof Navigator.prototype.install==="function";
+  var installBanner=null;
+  var installAction=null;
+  var isStandalone=function(){
+    return (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches) ||
+      window.navigator.standalone===true;
+  };
   window.addEventListener("beforeinstallprompt",function(event){
     event.preventDefault();
     installPrompt=event;
-    var button=document.getElementById("shopmore-install-button");
-    if(button)button.hidden=false;
+    if(installBanner)installBanner.hidden=false;
+    if(installAction)installAction.textContent="Install";
   });
   window.addEventListener("appinstalled",function(){
     installPrompt=null;
-    var button=document.getElementById("shopmore-install-button");
-    if(button)button.hidden=true;
+    if(installBanner)installBanner.hidden=true;
   });
-  function initialiseInstallButton(){
-    var button=document.getElementById("shopmore-install-button");
-    if(!button)return;
-    var standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
-    if(standalone){button.hidden=true;return;}
+  function showInstallHelp(isIOS){
+    var message=isIOS
+      ? "Install ShopMore on your iPhone or iPad:\n1. Open this page in Safari.\n2. Tap the Share button.\n3. Choose ‘Add to Home Screen’.\n4. Tap Add."
+      : "To install ShopMore:\n1. Open the browser menu (⋮).\n2. Choose ‘Install app’ or ‘Add to Home screen’.\n3. Confirm the installation.\n\nIf you do not see that option, open shopmore.best directly in Chrome and try again.";
+    window.alert(message);
+  }
+  function initialiseInstallBanner(){
+    installBanner=document.getElementById("shopmore-install-banner");
+    installAction=document.getElementById("shopmore-install-action");
+    if(!installBanner||!installAction)return;
+    if(isStandalone()){installBanner.hidden=true;return;}
     var agent=navigator.userAgent||"";
     var isIOS=/iphone|ipad|ipod/i.test(agent)&&!window.MSStream;
     var isAndroid=/android/i.test(agent);
-    if(isIOS){
-      button.textContent="＋ Add ShopMore";
-      button.hidden=false;
-    }else if(supportsWebInstall||installPrompt){
-      button.textContent="Install app";
-      button.hidden=false;
+    if(isIOS||isAndroid||installPrompt||typeof navigator.install==="function"){
+      installBanner.hidden=false;
+      installAction.textContent=installPrompt||typeof navigator.install==="function"?"Install":(isIOS?"Add":"Install");
     }else{
-      // Never display a fake install control when Chrome has not offered an
-      // install prompt and the modern Web Install API is unavailable.
-      button.hidden=true;
+      installBanner.hidden=true;
     }
-    button.setAttribute("aria-label",isIOS?"Add ShopMore to Home Screen":"Install ShopMore");
-    button.style.cssText="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99999;display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 12px;max-width:calc(100vw - 24px);border:1px solid #d4af6a;border-radius:999px;background:#171719;color:#f2efe8;font:700 12px system-ui,sans-serif;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.22);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;";
-    button.addEventListener("click",async function(){
-      if(isIOS){
-        alert("Add ShopMore to your Home Screen:\\n1. Open this page in Safari.\\n2. Tap the Share button.\\n3. Choose ‘Add to Home Screen’.\\n4. Tap Add.");
+    installAction.addEventListener("click",async function(){
+      if(isIOS){showInstallHelp(true);return;}
+      if(typeof navigator.install==="function"){
+        try{await navigator.install();installBanner.hidden=true;}
+        catch(error){console.warn("ShopMore installation was not completed:",error);showInstallHelp(false);}
         return;
       }
-      button.disabled=true;
-      try{
-        if(supportsWebInstall){
-          await navigator.install();
-          button.hidden=true;
-        }else if(installPrompt){
-          var promptEvent=installPrompt;
-          installPrompt=null;
+      if(installPrompt){
+        var promptEvent=installPrompt;
+        installPrompt=null;
+        try{
           await promptEvent.prompt();
           var choice=await promptEvent.userChoice;
-          if(choice&&choice.outcome==="accepted")button.hidden=true;
-          else button.hidden=true;
+          if(choice&&choice.outcome==="accepted")installBanner.hidden=true;
+          else showInstallHelp(false);
+        }catch(error){
+          console.warn("ShopMore installation was not completed:",error);
+          showInstallHelp(false);
         }
-      }catch(error){
-        console.warn("ShopMore installation was not completed:",error);
-        button.disabled=false;
-      }finally{
-        if(!button.hidden)button.disabled=false;
+        return;
       }
+      showInstallHelp(false);
     });
   }
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initialiseInstallButton,{once:true});
-  else initialiseInstallButton();
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initialiseInstallBanner,{once:true});
+  else initialiseInstallBanner();
   if("serviceWorker" in navigator){
     var shopmoreControllerReloaded=false;
     navigator.serviceWorker.addEventListener("controllerchange",function(){
