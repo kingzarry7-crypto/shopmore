@@ -7,3 +7,13 @@ node_modules/
 npm-debug.log*
 
 dist/
+
+# Android / Gradle local state and signing material
+android/.gradle/
+android/**/build/
+android/local.properties
+android/.idea/
+*.jks
+*.keystore
+*.p12
+*.pfx
