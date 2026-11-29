@@ -6,7 +6,11 @@ const routePath = require.resolve('../api/admin/coupons');
 const originalLoad = Module._load;
 let calls = [];
 let stored = null;
+let announcementCalls = [];
 Module._load = function (request, parent, isMain) {
+  if (request === '../_promotion-notifications' && parent && parent.filename === routePath) {
+    return { async notifyAllCustomers(payload) { announcementCalls.push(payload); return { notified: 2, pushSent: 1, pushConfigured: true }; } };
+  }
   if (request === '../_supabase' && parent && parent.filename === routePath) {
     return {
       json(res, status, payload) { res.statusCode = status; res.payload = payload; return payload; },
@@ -31,6 +35,7 @@ Module._load = originalLoad;
 
 async function call(method, body) {
   calls = [];
+  announcementCalls = [];
   const req = { method, body };
   const res = { status(code) { this.statusCode = code; return this; }, json(payload) { this.payload = payload; return payload; } };
   await handler(req, res);
@@ -44,6 +49,10 @@ test('coupon creation normalizes code and persists validated server fields as ow
   assert.equal(stored.discount_type, 'percentage');
   assert.equal(stored.discount_value, 10);
   assert.equal(stored.created_by, '11111111-1111-4111-8111-111111111111');
+  assert.equal(result.payload.announcement.notified, 2);
+  assert.equal(announcementCalls.length, 1);
+  assert.match(announcementCalls[0].body, /WELCOME10/);
+  assert.equal(announcementCalls[0].createdBy, '11111111-1111-4111-8111-111111111111');
 });
 
 test('coupon API rejects invalid percentages before any database write', async () => {
