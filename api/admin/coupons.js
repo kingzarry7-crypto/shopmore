@@ -1,4 +1,5 @@
 const { json, requireAdmin, supa } = require('../_supabase');
+const { notifyAllCustomers } = require('../_promotion-notifications');
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -84,7 +85,29 @@ module.exports = async function (req, res) {
         body: JSON.stringify(payload)
       }, true);
       if (!response.ok) throw new Error('Could not create coupon: ' + (await response.text()).slice(0, 200));
-      return json(res, 201, { coupon: (await response.json())[0] });
+      const coupon = (await response.json())[0];
+      let announcement = { notified: 0, pushSent: 0, pushConfigured: false };
+      if (coupon && coupon.active) {
+        const discount = coupon.discount_type === 'percentage'
+          ? Number(coupon.discount_value) + '% off'
+          : '₦' + Number(coupon.discount_value).toLocaleString('en-NG') + ' off';
+        const timing = coupon.starts_at && Date.parse(coupon.starts_at) > Date.now()
+          ? ' Starts ' + new Date(coupon.starts_at).toLocaleString('en-NG') + '.'
+          : '';
+        const expiry = coupon.ends_at ? ' Ends ' + new Date(coupon.ends_at).toLocaleString('en-NG') + '.' : '';
+        try {
+          announcement = await notifyAllCustomers({
+            title: 'New discount: ' + coupon.code,
+            body: 'Use code ' + coupon.code + ' for ' + discount + ' at ShopMore.' + timing + expiry,
+            url: '/#/shop',
+            tag: 'shopmore-coupon-' + coupon.id,
+            createdBy: admin.user.id
+          });
+        } catch (notificationError) {
+          console.warn('Coupon was created but customer announcements failed:', notificationError.message);
+        }
+      }
+      return json(res, 201, { coupon, announcement });
     }
     if (req.method === 'PATCH') {
       const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
