@@ -1,0 +1,10 @@
+ShopMore is a Nigerian online shopping marketplace.
+
+Discover products, browse categories, search the catalog, save favourites,
+manage your cart, and place orders from your Android device.
+
+ShopMore supports Nigerian Naira pricing and provides order and account
+information in one place.
+
+ShopMore connects to the ShopMore online service. An internet connection and
+a ShopMore account may be required for some features.
