@@ -1,4 +1,5 @@
 const { json, requireAdmin, supa } = require('../_supabase');
+const { notifyAllCustomers } = require('../_promotion-notifications');
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 function parse(body, partial) {
   const src=body||{}, out={};
@@ -43,7 +44,23 @@ module.exports=async function(req,res){
    const b=typeof req.body==='string'?JSON.parse(req.body):(req.body||{}),payload=parse(b,false);payload.created_by=admin.user.id;
    const r=await supa('/rest/v1/promotions',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(payload)},true);
    if(!r.ok)throw new Error('Could not create promotion: '+(await r.text()).slice(0,200));
-   return json(res,201,{promotion:(await r.json())[0]});
+   const promotion=(await r.json())[0];
+   let announcement={notified:0,pushSent:0,pushConfigured:false};
+   if(promotion&&promotion.active){
+    const discount=promotion.discount_type==='percentage'?Number(promotion.discount_value)+'% off':'₦'+Number(promotion.discount_value).toLocaleString('en-NG')+' off';
+    const timing=promotion.starts_at&&Date.parse(promotion.starts_at)>Date.now()?' Starts '+new Date(promotion.starts_at).toLocaleString('en-NG')+'.':'';
+    const expiry=promotion.ends_at?' Ends '+new Date(promotion.ends_at).toLocaleString('en-NG')+'.':'';
+    try{
+     announcement=await notifyAllCustomers({
+      title:'New ShopMore offer: '+promotion.name,
+      body:(promotion.description||promotion.name)+' — '+discount+' at ShopMore.'+timing+expiry,
+      url:'/#/shop',
+      tag:'shopmore-promotion-'+promotion.id,
+      createdBy:admin.user.id
+     });
+    }catch(notificationError){console.warn('Promotion was created but customer announcements failed:',notificationError.message);}
+   }
+   return json(res,201,{promotion,announcement});
   }
   if(req.method==='PATCH'){
    const b=typeof req.body==='string'?JSON.parse(req.body):(req.body||{}),id=String(b.id||'');if(!UUID.test(id))throw new Error('A valid promotion identifier is required');
