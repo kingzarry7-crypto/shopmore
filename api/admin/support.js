@@ -34,7 +34,7 @@ module.exports=async function(req,res){
        const payload=await signed.json();
        let signedPath=String(payload.signedURL||payload.signedUrl||'');
        if(signedPath.startsWith('/object/'))signedPath='/storage/v1'+signedPath;
-       const url=/^https?:\\/\\//i.test(signedPath)?signedPath:SUPABASE_URL+signedPath;
+       const url = /^https?:\/\//i.test(signedPath) ? signedPath : SUPABASE_URL + signedPath;
        return {...attachment,url};
       }catch(_error){return {...attachment,url:''};}
      }));
