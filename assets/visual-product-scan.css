@@ -58,3 +58,70 @@
  .smvs-result-link{grid-column:2;justify-self:start}
 }
 @media(prefers-reduced-motion:reduce){.smvs-overlay,.smvs-dialog{scroll-behavior:auto;transition:none!important;animation:none!important}}
+
+/* Keep the scanner control clearly visible on both light and dark headers. */
+#app .lux-topbar>.lux-search #shopmore-visual-scan.lux-scan-button{
+  background:#171719!important;
+  color:#fff!important;
+  border:2px solid #d4af6a!important;
+  box-shadow:0 2px 10px rgba(0,0,0,.28),0 0 0 1px rgba(23,23,25,.18)!important;
+}
+#app .lux-topbar>.lux-search #shopmore-visual-scan.lux-scan-button svg{
+  display:block!important;
+  width:23px!important;
+  height:23px!important;
+  stroke:#fff!important;
+  stroke-width:2.2!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+#app .lux-topbar>.lux-search #shopmore-visual-scan.lux-scan-button:hover{
+  background:#29282a!important;
+  border-color:#f0cf8a!important;
+}
+
+/* Match the search button to the high-contrast scanner control. */
+#app .lux-topbar>.lux-search #search-button{
+  flex:0 0 42px!important;
+  width:42px!important;
+  min-width:42px!important;
+  height:42px!important;
+  display:inline-grid!important;
+  place-items:center!important;
+  padding:0!important;
+  border:2px solid #d4af6a!important;
+  border-radius:50%!important;
+  background:#171719!important;
+  color:#fff!important;
+  box-shadow:0 2px 10px rgba(0,0,0,.28),0 0 0 1px rgba(23,23,25,.18)!important;
+}
+#app .lux-topbar>.lux-search #search-button svg{
+  display:block!important;
+  width:22px!important;
+  height:22px!important;
+  fill:none!important;
+  stroke:#fff!important;
+  stroke-width:2.2!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+#app .lux-topbar>.lux-search #search-button:hover{
+  background:#29282a!important;
+  border-color:#f0cf8a!important;
+}
+
+/* Compact header controls: keep both icons clear without taking space from search. */
+#app .lux-topbar>.lux-search #search-button,
+#app .lux-topbar>.lux-search #shopmore-visual-scan.lux-scan-button{
+  flex:0 0 34px!important;
+  width:34px!important;
+  min-width:34px!important;
+  height:34px!important;
+}
+#app .lux-topbar>.lux-search #search-button svg,
+#app .lux-topbar>.lux-search #shopmore-visual-scan.lux-scan-button svg{
+  width:18px!important;
+  height:18px!important;
+}
