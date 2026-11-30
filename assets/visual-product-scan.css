@@ -111,3 +111,17 @@
   background:#29282a!important;
   border-color:#f0cf8a!important;
 }
+
+/* Compact header controls: keep both icons clear without taking space from search. */
+#app .lux-topbar>.lux-search #search-button,
+#app .lux-topbar>.lux-search #shopmore-visual-scan.lux-scan-button{
+  flex:0 0 34px!important;
+  width:34px!important;
+  min-width:34px!important;
+  height:34px!important;
+}
+#app .lux-topbar>.lux-search #search-button svg,
+#app .lux-topbar>.lux-search #shopmore-visual-scan.lux-scan-button svg{
+  width:18px!important;
+  height:18px!important;
+}
