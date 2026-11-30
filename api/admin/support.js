@@ -1,4 +1,4 @@
-const {json,requireAdmin,supa}=require('../_supabase');
+const {json,requireAdmin,supa,SUPABASE_URL}=require('../_supabase');
 function bodyOf(req){return typeof req.body==='string'?JSON.parse(req.body):(req.body||{});}
 module.exports=async function(req,res){
  const adminSession=await requireAdmin(req,res);if(!adminSession)return;
@@ -22,7 +22,24 @@ module.exports=async function(req,res){
     const conversation=(await c.json())[0];if(!conversation)return json(res,404,{error:'Conversation not found'});
     const m=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(id)+'&select=*&order=created_at.asc&limit=200',{},true);
     if(!m.ok)throw new Error('Could not load conversation messages');
-    return json(res,200,{conversation,messages:await m.json()});
+    const messages=await m.json();
+    for(const message of messages){
+     if(!Array.isArray(message.attachments))continue;
+     message.attachments=await Promise.all(message.attachments.map(async attachment=>{
+      const path=String(attachment.path||'');
+      if(!path.startsWith(id+'/'))return {...attachment,url:''};
+      try{
+       const signed=await supa('/storage/v1/object/sign/support-attachments/'+path.split('/').map(encodeURIComponent).join('/'),{method:'POST',body:JSON.stringify({expiresIn:3600})},true);
+       if(!signed.ok)return {...attachment,url:''};
+       const payload=await signed.json();
+       let signedPath=String(payload.signedURL||payload.signedUrl||'');
+       if(signedPath.startsWith('/object/'))signedPath='/storage/v1'+signedPath;
+       const url=/^https?:\\/\\//i.test(signedPath)?signedPath:SUPABASE_URL+signedPath;
+       return {...attachment,url};
+      }catch(_error){return {...attachment,url:''};}
+     }));
+    }
+    return json(res,200,{conversation,messages});
    }
    const status=String(req.query?.status||'');
    const filter=status?'&status=eq.'+encodeURIComponent(status):'';
