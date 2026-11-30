@@ -28,6 +28,7 @@ const API_ROUTES = {
   '/api/support/chat': './api/support/chat.js',
   '/api/support/config': './api/support/config.js',
   '/api/support/attachment': './api/support/attachment.js',
+  '/api/visual-search': './api/visual-search.js',
   '/api/admin/support': './api/admin/support.js',
   '/api/push-subscriptions': './api/push-subscriptions.js',
   '/api/wishlist': './api/wishlist.js',
