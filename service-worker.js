@@ -5,7 +5,7 @@ const APP_SHELL = [
   "/index.html",
   "/manifest.webmanifest",
   "/assets/shop-more-mark.svg",
-  "/assets/shop-more-mark.svg",
+  "/assets/shop-more-icon-192.png",
   "/assets/shop-more-icon-512.png",
   "/assets/inbox.js"
 ];
