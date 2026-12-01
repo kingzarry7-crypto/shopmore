@@ -1,0 +1,25 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+test('ShopMore rewards only a verified referral and binds the coupon to the referrer', () => {
+  const sql = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '20261201143933_shopmore_verified_referrals.sql'), 'utf8');
+  assert.match(sql, /after insert or update of confirmed_at on auth\.users/i);
+  assert.match(sql, /if\s+new\.confirmed_at\s+is\s+null\s+then[\s\S]*?return\s+new/i);
+  assert.match(sql, /unique references auth\.users\(id\)/i);
+  assert.match(sql, /restricted_user_id is not null and v_coupon/i);
+  assert.match(sql, /'percentage',\s*10/i);
+  assert.match(sql, /interval '30 days'/i);
+  const lockSql = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '20261201144238_lock_shopmore_referral_codes.sql'), 'utf8');
+  assert.match(lockSql, /new\.referral_code is distinct from old\.referral_code/i);
+});
+
+test('signup forms carry referral attribution and show the welcome sharing modal after success', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /shopmore_referral_code:getShopMoreReferralCode\(\)/);
+  assert.match(html, /async function showReferralWelcome\(\)/);
+  assert.match(html, /Earn 10% off your next order/);
+  assert.match(html, /data-account-share-referral/);
+  assert.match(html, /data-copy-referral-coupon/);
+});
