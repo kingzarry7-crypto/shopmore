@@ -31,6 +31,11 @@ test('preference API validates and persists the supported customer preference sw
   assert.match(api, /avatarSharing: false/);
   assert.match(api, /preferences: \{ \.\.\.DEFAULT_PREFERENCES, \.\.\.\(session\.profile\?\.preferences \|\| \{\}\) \}/);
   assert.match(api, /marketing_opt_in/);
+  const migration = fs.readFileSync(path.join(root, 'supabase', 'migrations', '202612010002_customer_preference_defaults.sql'), 'utf8');
+  assert.match(migration, /ALTER COLUMN preferences SET DEFAULT/);
+  assert.match(migration, /'avatarSharing'/);
+  assert.match(migration, /UPDATE public\.profiles/);
+  assert.match(migration, /'false'::jsonb/);
 });
 
 test('About Us page has original ShopMore story, shipping clarity, strengths and values', () => {
