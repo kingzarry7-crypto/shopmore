@@ -15,9 +15,13 @@ test('ShopMore has branded app information, payment information and notification
   for (const brand of ['VISA', 'Mastercard', 'Verve', 'AfriGo', 'AMEX', 'Discover', 'OPay', 'PalmPay']) {
     assert.ok(html.includes(brand), 'missing payment method ' + brand);
   }
-  for (const preference of ['promotions', 'orderUpdates', 'chatMessages', 'activitySharing', 'avatarSharing']) {
+  for (const preference of ['promotions', 'orderUpdates', 'chatMessages', 'activitySharing']) {
     assert.ok(html.includes('data-setting-pref="' + preference + '"'), 'missing preference ' + preference);
   }
+  // Avatar sharing is rendered from the notification rows array, so its
+  // attribute is assembled at runtime rather than appearing as a literal.
+  assert.ok(html.includes('["avatarSharing","Profile photo and username"'), 'missing avatar-sharing notification row');
+  assert.ok(html.includes('prefs.avatarSharing===true'), 'avatar sharing must default to off');
   assert.match(html, /Push, SMS and email notification delivery preferences are not yet available/);
 });
 
