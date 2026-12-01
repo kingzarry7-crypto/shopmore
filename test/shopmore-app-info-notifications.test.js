@@ -12,6 +12,12 @@ test('ShopMore has branded app information, payment information and notification
   }
   assert.match(html, /Shop smarter\. Live better\./);
   assert.match(html, /Powered by Flutterwave/);
+  assert.match(html, /src="\/assets\/shop-more-mark\.svg" alt="ShopMore logo"/);
+  for (const brandClass of ['visa', 'mastercard', 'verve', 'afrigo', 'amex', 'discover']) {
+    assert.ok(html.includes('sm-payment-brand-' + brandClass), 'missing branded card style ' + brandClass);
+  }
+  assert.match(html, /sm-about-hero>p\{color:#f4f0e7!important/);
+  assert.match(html, /sm-about-hero h1\{color:#fff!important/);
   for (const brand of ['VISA', 'Mastercard', 'Verve', 'AfriGo', 'AMEX', 'Discover', 'OPay', 'PalmPay']) {
     assert.ok(html.includes(brand), 'missing payment method ' + brand);
   }
