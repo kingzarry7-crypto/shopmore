@@ -471,8 +471,8 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
 #app :is(input,select,textarea),#dashboard :is(input,select,textarea){width:100%;min-height:42px}
 #app textarea,#dashboard textarea{max-width:100%;resize:vertical}
 #app :is(.products,.category-grid,.trust,.why-grid,.account-grid,.saved-product-grid),
-#dashboard :is(.stats,.grid2,.product-form,.order-grid,.delivery-form){
-  grid-template-columns:repeat(2,minmax(0,1fr));
+#dashboard :is(.stats,.grid2,.product-form,.order-grid,.delivery-form)>*{
+  min-width:0;
 }
 #app :is(.detail,.layout,.contact-layout){grid-template-columns:minmax(0,1fr)}
 #app :is(.detail-buybox,.summary){position:static;top:auto}
