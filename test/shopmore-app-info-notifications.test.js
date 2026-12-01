@@ -47,6 +47,6 @@ test('signed-in settings page exposes a working payments destination and chat me
   assert.ok(start >= 0 && end > start, 'settingsPage function must exist');
   const settings = html.slice(start, end);
   assert.match(settings, /data-settings-action="payments"/);
-  assert.match(settings, /href="#\\/payment-info"/);
+  assert.ok(settings.includes('href="#/payment-info"'), "payments action must open payment information");
   assert.match(settings, /data-setting-pref="chatMessages"/);
 });
