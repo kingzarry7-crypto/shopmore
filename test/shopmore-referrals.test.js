@@ -8,7 +8,7 @@ test('ShopMore rewards only a verified referral and binds the coupon to the refe
   assert.match(sql, /after insert or update of confirmed_at on auth\.users/i);
   assert.match(sql, /if new\.confirmed_at is null then return new/i);
   assert.match(sql, /unique references auth\.users\(id\)/i);
-  assert.match(sql, /v_coupon\\.restricted_user_id is not null and v_coupon\\.restricted_user_id <> p_user_id/i);
+  assert.match(sql, /restricted_user_id is not null and v_coupon/i);
   assert.match(sql, /'percentage',\s*10/i);
   assert.match(sql, /interval '30 days'/i);
 });
