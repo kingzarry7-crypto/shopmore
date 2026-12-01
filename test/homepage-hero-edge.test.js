@@ -12,7 +12,7 @@ test('homepage hero has no pale border or outline while retaining its responsive
   const end = html.indexOf('</style>', start);
   assert.ok(end > start, 'hero edge cleanup stylesheet should be closed');
   const fix = html.slice(start, end);
-  assert.match(fix, /\.hero-slider,[\\s\\S]*?\.hero-slide\\s*\\{[\\s\\S]*?border:0!important/);
+  assert.match(fix, /hero-slider,[\s\S]*?hero-slide\s*\{[\s\S]*?border:0!important/);
   assert.match(fix, /outline:0!important/);
   assert.doesNotMatch(fix, /min-height|height:|aspect-ratio|background-position/);
 });
