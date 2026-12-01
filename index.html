@@ -674,11 +674,12 @@ async function saveSettingsPreference(input){
  var key=input.dataset.settingPref,checked=input.checked,previous=!checked;
  input.disabled=true;
  try{
-  var payload=key==="promotions"?{marketing_opt_in:checked}:{preferences:{orderUpdates:checked}};
+  var payload=key==="promotions"?{marketing_opt_in:checked}:{preferences:(function(){var p={};p[key]=checked;return p})()};
   var saved=await api("/api/preferences",payload,"PATCH");
   profile.profile=profile.profile||{};
   if(saved.preferences)profile.profile.preferences=saved.preferences;
   if(saved.marketingOptIn!==undefined)profile.profile.marketing_opt_in=saved.marketingOptIn;
+  var state=document.querySelector('[data-pref-state="'+key+'"]');if(state)state.textContent=checked?"On":"Off";
   toast("Preference saved to your account");
  }catch(error){
   input.checked=previous;
