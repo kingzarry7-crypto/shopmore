@@ -2,6 +2,9 @@ const { json, requireUser, supa } = require('./_supabase');
 
 const DEFAULT_PREFERENCES = Object.freeze({
   orderUpdates: true,
+  chatMessages: true,
+  activitySharing: false,
+  avatarSharing: true,
   country: 'NG',
   language: 'en',
   currency: 'NGN'
@@ -27,12 +30,19 @@ module.exports = async function handler(req, res) {
         return json(res, 400, { error: 'Preferences must be an object' });
       }
       const supplied = body.preferences;
-      if (Object.keys(supplied).some(key => key !== 'orderUpdates')) {
+      if (Object.keys(supplied).some(key => !['orderUpdates', 'chatMessages', 'activitySharing', 'avatarSharing'].includes(key))) {
         return json(res, 400, { error: 'One or more preferences cannot be changed' });
       }
-      if (supplied.orderUpdates !== undefined) {
-        if (typeof supplied.orderUpdates !== 'boolean') return json(res, 400, { error: 'Order updates must be true or false' });
-        updates.preferences = { ...DEFAULT_PREFERENCES, ...(session.profile?.preferences || {}), orderUpdates: supplied.orderUpdates };
+      const preferenceKeys = ['orderUpdates', 'chatMessages', 'activitySharing', 'avatarSharing'];
+      for (const key of preferenceKeys) {
+        if (supplied[key] !== undefined && typeof supplied[key] !== 'boolean') {
+          return json(res, 400, { error: key + ' must be true or false' });
+        }
+      }
+      const changed = preferenceKeys.filter(key => supplied[key] !== undefined);
+      if (changed.length) {
+        updates.preferences = { ...DEFAULT_PREFERENCES, ...(session.profile?.preferences || {}) };
+        for (const key of changed) updates.preferences[key] = supplied[key];
       }
     }
     if (body.marketing_opt_in !== undefined) {
