@@ -813,9 +813,6 @@ document.addEventListener("click",function(e){
 function ensureBottomNavViewportHost(){
   var nav=document.querySelector("body > .lux-mobile-nav")||document.querySelector(".lux-mobile-nav");
   if(!nav)return;
-  document.querySelectorAll(".lux-mobile-nav").forEach(function(candidate){
-    if(candidate!==nav&&candidate.parentNode)candidate.parentNode.removeChild(candidate);
-  });
   if(nav.parentNode!==document.body)document.body.appendChild(nav);
   /* Repair older/stale app-shell markup that shipped without the Account item. */
   var account=nav.querySelector('a[href="#/account"]');
