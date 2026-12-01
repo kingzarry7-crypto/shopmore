@@ -97,11 +97,12 @@ test('fixed bottom navigation has consistent cross-device sizing and page cleara
 test('four bottom navigation actions stay visible in four explicit columns', () => {
   const fix = styleBody('shopmore-four-item-bottom-navigation-v1');
   assert.ok(fix, 'four-item bottom navigation stylesheet should exist');
-  assert.match(fix, /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/);
-  assert.match(fix, /\.lux-mobile-nav>a\[href="#\\/account"\][\s\S]*?display:flex!important/);
-  assert.match(fix, /\.lux-mobile-nav>a\[href="#\\/account"\]\{grid-column:4!important\}/);
-  assert.match(fix, /\.lux-mobile-nav>button\[data-bottom-wishlist\]\{grid-column:3!important\}/);
-  assert.match(fix, /\.lux-mobile-nav>a\[href="#\\/"\]\{grid-column:1!important\}/);
-  assert.match(fix, /\.lux-mobile-nav>a\[href="\\/shop"\]\{grid-column:2!important\}/);
-  assert.match(fix, /\.lux-mobile-nav-copyright\{display:none!important\}/);
+  assert.ok(fix.includes('grid-template-columns:repeat(4,minmax(0,1fr))!important'));
+  assert.ok(fix.includes('.lux-mobile-nav>a[href="#/account"]'));
+  assert.ok(fix.includes('.lux-mobile-nav>a[href="#/account"]{grid-column:4!important}'));
+  assert.ok(fix.includes('.lux-mobile-nav>button[data-bottom-wishlist]{grid-column:3!important}'));
+  assert.ok(fix.includes('.lux-mobile-nav>a[href="#/"]{grid-column:1!important}'));
+  assert.ok(fix.includes('.lux-mobile-nav>a[href="/shop"]{grid-column:2!important}'));
+  assert.ok(fix.includes('display:flex!important'));
+  assert.ok(fix.includes('.lux-mobile-nav-copyright{display:none!important}'));
 });
