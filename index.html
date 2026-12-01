@@ -817,6 +817,16 @@ function ensureBottomNavViewportHost(){
     if(candidate!==nav&&candidate.parentNode)candidate.parentNode.removeChild(candidate);
   });
   if(nav.parentNode!==document.body)document.body.appendChild(nav);
+  /* Repair older/stale app-shell markup that shipped without the Account item. */
+  var account=nav.querySelector('a[href="#/account"]');
+  if(!account){
+    account=document.createElement("a");
+    account.href="#/account";
+    account.setAttribute("aria-label","Account");
+    account.innerHTML="◎<small>Account</small>";
+    var copyright=nav.querySelector(".lux-mobile-nav-copyright");
+    nav.insertBefore(account,copyright||null);
+  }
   nav.hidden=false;
   nav.setAttribute("aria-hidden","false");
 }
@@ -4247,6 +4257,10 @@ body>.lux-mobile-nav{
   align-items:stretch!important;
   overflow:visible!important;
 }
+body>.lux-mobile-nav>a[href="#/"]{grid-column:1!important;grid-row:1!important}
+body>.lux-mobile-nav>a[href="/shop"]{grid-column:2!important;grid-row:1!important}
+body>.lux-mobile-nav>button[data-bottom-wishlist]{grid-column:3!important;grid-row:1!important}
+body>.lux-mobile-nav>a[href="#/account"]{grid-column:4!important;grid-row:1!important}
 body>.lux-mobile-nav>a,
 body>.lux-mobile-nav>button[data-bottom-wishlist]{
   display:flex!important;
