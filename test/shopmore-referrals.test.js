@@ -11,6 +11,8 @@ test('ShopMore rewards only a verified referral and binds the coupon to the refe
   assert.match(sql, /restricted_user_id is not null and v_coupon/i);
   assert.match(sql, /'percentage',\s*10/i);
   assert.match(sql, /interval '30 days'/i);
+  const lockSql = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '20261201144238_lock_shopmore_referral_codes.sql'), 'utf8');
+  assert.match(lockSql, /new\.referral_code is distinct from old\.referral_code/i);
 });
 
 test('signup forms carry referral attribution and show the welcome sharing modal after success', () => {
