@@ -420,6 +420,40 @@ html[data-shopmore-theme="dark"] #app .checkout-support{color:var(--sm-muted)!im
 @media(prefers-reduced-motion:reduce){#shopmore-launch-screen{transition:none}.shopmore-launch-zigzag path{animation:none;stroke-dashoffset:0}}
 @media(prefers-color-scheme:dark){html[data-shopmore-theme="dark"] #shopmore-launch-screen{background:#101a18;color:#f4eee3}html[data-shopmore-theme="dark"] .shopmore-launch-title{color:#f5e6c8}html[data-shopmore-theme="dark"] .shopmore-launch-subtitle{color:#b9c8c0}}
 </style>
+
+<style id="shopmore-bottom-nav-zero-side-gutters-v1">
+/* Use the entire viewport width: no side gutters or hidden fourth item. */
+.lux-mobile-nav{
+  left:0!important;right:0!important;width:auto!important;max-width:none!important;
+  margin:0!important;padding-left:0!important;padding-right:0!important;
+  gap:0!important;column-gap:0!important;
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-template-rows:minmax(0,1fr)!important;grid-auto-flow:row!important;
+  box-sizing:border-box!important;overflow:visible!important;
+}
+.lux-mobile-nav>a,
+.lux-mobile-nav>button[data-bottom-wishlist]{
+  box-sizing:border-box!important;min-width:0!important;max-width:none!important;
+  width:100%!important;margin:0!important;padding:3px 0!important;
+  overflow:visible!important;justify-self:stretch!important;
+  align-self:stretch!important;text-align:center!important;
+}
+.lux-mobile-nav>a:nth-of-type(1){grid-column:1!important;grid-row:1!important}
+.lux-mobile-nav>a:nth-of-type(2){grid-column:2!important;grid-row:1!important}
+.lux-mobile-nav>button[data-bottom-wishlist]{grid-column:3!important;grid-row:1!important}
+.lux-mobile-nav>a:nth-of-type(3){grid-column:4!important;grid-row:1!important}
+.lux-mobile-nav>a small,
+.lux-mobile-nav>button small{
+  display:block!important;max-width:100%!important;min-width:0!important;
+  font-size:clamp(8px,2.5vw,10px)!important;line-height:1.15!important;
+  white-space:nowrap!important;overflow:visible!important;
+}
+@media(min-width:760px){
+  .lux-mobile-nav{left:50%!important;right:auto!important;width:min(100%,760px)!important;
+    padding-left:0!important;padding-right:0!important;transform:translateX(-50%)!important}
+}
+</style>
+
 </head>
 <body>
 
