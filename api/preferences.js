@@ -4,7 +4,7 @@ const DEFAULT_PREFERENCES = Object.freeze({
   orderUpdates: true,
   chatMessages: true,
   activitySharing: false,
-  avatarSharing: true,
+  avatarSharing: false,
   country: 'NG',
   language: 'en',
   currency: 'NGN'
