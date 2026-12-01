@@ -188,3 +188,17 @@ test('runtime reconciles Home, Search, Saved and Account in a stable four-column
   assert.ok(html.includes('html,body{width:100%!important;max-width:100%!important;min-width:0!important}'));
   assert.ok(html.includes('#app,#app>#view{width:100vw!important;max-width:100vw!important;min-width:0!important;align-self:stretch!important}'));
 });
+
+
+test('ATM checkout displays supported card-network badges without changing payment processing', () => {
+  assert.match(html, /cardNetworks:\['VISA','Mastercard','Verve','AfriGo','AMEX','Discover'\]/);
+  assert.match(html, /checkout-card-networks/);
+  assert.match(html, /checkout-card-network-note/);
+  assert.match(html, /checkout-card-network-visa/);
+  assert.match(html, /checkout-card-network-mastercard/);
+  assert.match(html, /checkout-card-network-verve/);
+  assert.match(html, /checkout-card-network-afrigo/);
+  assert.match(html, /checkout-card-network-amex/);
+  assert.match(html, /checkout-card-network-discover/);
+  assert.match(html, /paymentProvider:provider==="flutterwave"\?"flutterwave"/);
+});
