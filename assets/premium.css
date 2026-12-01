@@ -1680,3 +1680,16 @@ html body #app .lux-footer .footer-brand .footer-brand-name{
 @media(prefers-reduced-motion:reduce){
   .shopmore-zigzag-loader>svg path{animation:none!important;stroke-dasharray:1!important;stroke-dashoffset:0!important}
 }
+
+/* Mobile browsers should not animate layout sections against the scroll
+   timeline: transforms can shift painted content while the viewport scrolls. */
+@media(max-width:767px){
+ .lux-section .section-head,.lux-section .products,.lux-trust,.category-grid,.trust,
+ .products .card{
+   animation:none!important;
+   animation-timeline:auto!important;
+   animation-range:normal!important;
+   opacity:1!important;
+   transform:none!important;
+ }
+}
