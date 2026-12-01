@@ -154,8 +154,9 @@ test('final bottom navigation override defeats later side padding and desktop wi
 test('bottom navigation is moved outside the app shell and fixed to the body viewport', () => {
   assert.ok(html.includes('function ensureBottomNavViewportHost()'));
   assert.ok(html.includes('document.body.appendChild(nav)'));
-  assert.ok(html.includes('if(!account)'));
-  assert.ok(html.includes('account.innerHTML="◎<small>Account</small>"'));
+  assert.ok(html.includes('if(!home||!search||!saved||!account)'));
+  assert.ok(html.includes('nav.innerHTML='));
+  assert.ok(html.includes('grid-template-columns","repeat(4,minmax(0,1fr))","important"'));
   assert.ok(html.includes('function bind(){ensureBottomNavViewportHost();'));
   const hostFix = styleBody('shopmore-bottom-nav-body-viewport-host-v1');
   assert.ok(hostFix, 'body-level viewport host styles should exist');
@@ -165,4 +166,25 @@ test('bottom navigation is moved outside the app shell and fixed to the body vie
   assert.ok(hostFix.includes('bottom:0!important'));
   assert.ok(hostFix.includes('grid-template-columns:repeat(4,minmax(0,1fr))!important'));
   assert.ok(hostFix.includes('body>.lux-mobile-nav>a[href="#/account"]{grid-column:4!important'));
+});
+
+
+
+test('runtime reconciles Home, Search, Saved and Account in a stable four-column viewport bar', () => {
+  const start = html.indexOf('function ensureBottomNavViewportHost()');
+  const end = html.indexOf('function bindFooterNavVisibility()', start);
+  assert.ok(start >= 0 && end > start, 'bottom navigation repair helper should exist');
+  const repair = html.slice(start, end);
+  assert.ok(repair.includes("var home=nav.querySelector('a[href=\"#/\"]');"));
+  assert.ok(repair.includes("var search=nav.querySelector('a[href=\"/shop\"]');"));
+  assert.ok(repair.includes("var saved=nav.querySelector('button[data-bottom-wishlist]');"));
+  assert.ok(repair.includes("var account=nav.querySelector('a[href=\"#/account\"]');"));
+  assert.ok(repair.includes('if(!home||!search||!saved||!account){'));
+  assert.ok(repair.includes('grid-template-columns","repeat(4,minmax(0,1fr))","important"'));
+  assert.ok(repair.includes('width","100vw","important"'));
+  assert.ok(repair.includes('nav.appendChild(item)'));
+  assert.doesNotMatch(repair, /querySelectorAll|getBoundingClientRect/);
+  assert.ok(html.includes('window.addEventListener("pageshow",ensureBottomNavViewportHost)'));
+  assert.ok(html.includes('html,body{width:100%!important;max-width:100%!important;min-width:0!important}'));
+  assert.ok(html.includes('#app,#app>#view{width:100vw!important;max-width:100vw!important;min-width:0!important;align-self:stretch!important}'));
 });
