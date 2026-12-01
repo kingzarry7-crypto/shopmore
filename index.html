@@ -4046,3 +4046,42 @@ body.shopmore-checkout-route .lux-mobile-nav{
   .lux-mobile-nav{left:0!important;right:0!important;width:100%!important}
 }
 </style>
+
+<style id="shopmore-account-bottom-nav-dom-position-v1">
+/* The quick-nav markup order is Home, Search, Saved, Account.
+   Target the third anchor (Account) by element position rather than href,
+   so URL normalization cannot make the final action disappear. */
+.lux-mobile-nav{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  grid-auto-flow:row!important;
+  overflow:visible!important;
+}
+.lux-mobile-nav>a:nth-of-type(1){
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  grid-column:1!important;grid-row:1!important;
+}
+.lux-mobile-nav>a:nth-of-type(2){
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  grid-column:2!important;grid-row:1!important;
+}
+.lux-mobile-nav>button[data-bottom-wishlist]{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  grid-column:3!important;grid-row:1!important;
+}
+.lux-mobile-nav>a:nth-of-type(3){
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  grid-column:4!important;grid-row:1!important;
+  position:relative!important;inset:auto!important;
+  width:100%!important;min-width:0!important;max-width:none!important;
+  height:100%!important;min-height:0!important;margin:0!important;
+  transform:none!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;
+  white-space:nowrap!important;
+}
+.lux-mobile-nav>a:nth-of-type(3) small{
+  display:block!important;visibility:visible!important;opacity:1!important;
+}
+.lux-mobile-nav>.lux-mobile-nav-copyright{display:none!important}
+</style>
