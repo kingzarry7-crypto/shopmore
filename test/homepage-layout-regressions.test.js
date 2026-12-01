@@ -166,3 +166,21 @@ test('bottom navigation is moved outside the app shell and fixed to the body vie
   assert.ok(hostFix.includes('grid-template-columns:repeat(4,minmax(0,1fr))!important'));
   assert.ok(hostFix.includes('body>.lux-mobile-nav>a[href="#/account"]{grid-column:4!important'));
 });
+
+
+test('runtime reconciles Home, Search, Saved and Account in a stable four-column viewport bar', () => {
+  const start = html.indexOf('function ensureBottomNavViewportHost()');
+  const end = html.indexOf('function bindFooterNavVisibility()', start);
+  assert.ok(start >= 0 && end > start, 'bottom navigation repair helper should exist');
+  const repair = html.slice(start, end);
+  assert.match(repair, /var home=nav\.querySelector\('a\\[href="#\\/"\\]'\)/);
+  assert.match(repair, /var search=nav\.querySelector\('a\\[href="\\/shop"\\]'\)/);
+  assert.match(repair, /var saved=nav\.querySelector\('button\\[data-bottom-wishlist\\]'\)/);
+  assert.match(repair, /var account=nav\.querySelector\('a\\[href="#\\/account"\\]'\)/);
+  assert.match(repair, /if\(!home\|\|!search\|\|!saved\|\|!account\)/);
+  assert.match(repair, /grid-template-columns","repeat\(4,minmax\(0,1fr\)\)","important"/);
+  assert.match(repair, /width","100vw","important"/);
+  assert.match(repair, /nav\.appendChild\(item\)/);
+  assert.doesNotMatch(repair, /querySelectorAll|getBoundingClientRect/);
+  assert.ok(html.includes('window.addEventListener("pageshow",ensureBottomNavViewportHost)'));
+});
