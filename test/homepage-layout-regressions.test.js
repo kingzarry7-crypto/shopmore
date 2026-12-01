@@ -152,9 +152,9 @@ test('final bottom navigation override defeats later side padding and desktop wi
 
 
 test('bottom navigation is moved outside the app shell and fixed to the body viewport', () => {
-  assert.match(html, /function ensureBottomNavViewportHost\\(\\)/);
-  assert.match(html, /document\\.body\\.appendChild\\(nav\\)/);
-  assert.match(html, /function bind\\(\\)\\{ensureBottomNavViewportHost\\(\\)/);
+  assert.ok(html.includes('function ensureBottomNavViewportHost()'));
+  assert.ok(html.includes('document.body.appendChild(nav)'));
+  assert.ok(html.includes('function bind(){ensureBottomNavViewportHost();'));
   const hostFix = styleBody('shopmore-bottom-nav-body-viewport-host-v1');
   assert.ok(hostFix, 'body-level viewport host styles should exist');
   assert.ok(hostFix.includes('position:fixed!important'));
