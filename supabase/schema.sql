@@ -6,6 +6,7 @@ create table if not exists public.profiles (
   email text,
   phone text,
   full_name text,
+  avatar_url text not null default '',
   role text not null default 'customer' check (role in ('customer','admin')),
   marketing_opt_in boolean not null default false,
   created_at timestamptz not null default now(),
@@ -165,6 +166,15 @@ drop policy if exists broadcasts_admin_read on public.broadcasts;
 create policy broadcasts_admin_read on public.broadcasts for select to authenticated using (public.is_admin());
 
 insert into storage.buckets(id,name,public) values('product-images','product-images',true) on conflict (id) do update set public=true;
+insert into storage.buckets(id,name,public) values('profile-avatars','profile-avatars',true) on conflict (id) do update set public=true;
+drop policy if exists profile_avatars_public_read on storage.objects;
+create policy profile_avatars_public_read on storage.objects for select to anon,authenticated using (bucket_id='profile-avatars');
+drop policy if exists profile_avatars_user_insert on storage.objects;
+create policy profile_avatars_user_insert on storage.objects for insert to authenticated with check (bucket_id='profile-avatars' and (storage.foldername(name))[1]=auth.uid()::text);
+drop policy if exists profile_avatars_user_update on storage.objects;
+create policy profile_avatars_user_update on storage.objects for update to authenticated using (bucket_id='profile-avatars' and (storage.foldername(name))[1]=auth.uid()::text) with check (bucket_id='profile-avatars' and (storage.foldername(name))[1]=auth.uid()::text);
+drop policy if exists profile_avatars_user_delete on storage.objects;
+create policy profile_avatars_user_delete on storage.objects for delete to authenticated using (bucket_id='profile-avatars' and (storage.foldername(name))[1]=auth.uid()::text);
 drop policy if exists product_images_public_read on storage.objects;
 create policy product_images_public_read on storage.objects for select to anon,authenticated using (bucket_id='product-images');
 drop policy if exists product_images_admin_insert on storage.objects;
