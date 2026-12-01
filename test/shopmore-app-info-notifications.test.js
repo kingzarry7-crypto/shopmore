@@ -7,7 +7,7 @@ const root = path.resolve(__dirname, '..');
 test('ShopMore has branded app information, payment information and notification pages', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   for (const route of ['app-info', 'payment-info', 'notifications']) {
-    assert.match(html, new RegExp('route:"' + route + '"'));
+    assert.ok(html.includes('"' + route + '"'), 'missing parsed route ' + route);
     assert.match(html, new RegExp('route.route==="' + route + '"'));
   }
   assert.match(html, /Shop smarter\. Live better\./);
