@@ -35,7 +35,7 @@ test('admin dashboard keeps panels fluid and data tables locally scrollable', ()
   assert.match(admin, /#dashboard \.wrap\{width:calc\(100% - 24px\)\}/);
   assert.match(admin, /#dashboard \.table\{min-width:640px\}/);
   assert.match(admin, /\.stats\{display:grid;grid-template-columns:repeat\(4,1fr\)/);
-  assert.match(admin, /#dashboard :is\(\.stats,\.grid2,\.product-form,\.order-grid,\.delivery-form\)>\*\{min-width:0\}/);
+  assert.match(admin, /#dashboard :is\(\.stats,\.grid2,\.product-form,\.order-grid,\.delivery-form\)>\*\{\s*min-width:0;\s*\}/);
   assert.doesNotMatch(admin, /#dashboard :is\(\.stats,\.grid2,\.product-form,\.order-grid,\.delivery-form\)\{\s*grid-template-columns:repeat\(2/);
   assert.match(admin, /overscroll-behavior-x:contain/);
   assert.match(admin, /@media\(max-width:359px\)/);
