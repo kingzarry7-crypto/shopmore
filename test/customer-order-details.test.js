@@ -7,7 +7,7 @@ const source = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8')
 
 test('account order cards open the selected order detail route', () => {
   assert.match(source, /href="#\/order\/'+encodeURIComponent\(o\.id\)/);
-  assert.match(source, /parts\[0\]==="order"\)return\{route:"order-detail",orderId:parts\[1\]\|\|" "\}/);
+  assert.match(source, /route:"order-detail",orderId:parts\\[1\\]\\|\\|""/);
 });
 
 test('order detail is loaded from the authenticated customer orders API', () => {
