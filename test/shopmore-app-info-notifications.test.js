@@ -32,7 +32,7 @@ test('preference API validates and persists the supported customer preference sw
   assert.match(api, /function preferenceResponse\(source, marketingOptIn\)/);
   assert.match(api, /return \{ \.\.\.preferences, preferences, marketingOptIn: Boolean\(marketingOptIn\) \}/);
   assert.match(api, /typeof preferences\[key\] !== 'boolean'/);
-  assert.match(api, /preferenceResponse\\(session\\.profile\\?\\.preferences, session\\.profile\\?\\.marketing_opt_in\\)/);
+  assert.ok(api.includes('preferenceResponse(session.profile?.preferences, session.profile?.marketing_opt_in)'), 'GET must return normalized customer preferences');
   assert.match(api, /marketing_opt_in/);
   const migration = fs.readFileSync(path.join(root, 'supabase', 'migrations', '202612010002_customer_preference_defaults.sql'), 'utf8');
   assert.match(migration, /ALTER COLUMN preferences SET DEFAULT/);
