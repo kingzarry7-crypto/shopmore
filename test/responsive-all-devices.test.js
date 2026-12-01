@@ -17,9 +17,9 @@ test('storefront has responsive breakpoints for small phones, phones and larger 
   assert.match(responsiveCss, /@media\s*\(max-width:\s*359px\)/);
   assert.match(responsiveCss, /@media\s*\(max-width:\s*767px\)/);
   assert.match(responsiveCss, /@media\s*\(min-width:\s*900px\)/);
-  assert.match(responsiveCss, /@media\\(min-width:768px\\) and \\(max-width:899px\\)/);
-  assert.match(responsiveCss, /grid-template-columns:repeat\\(3,minmax\\(0,1fr\\)\\)!important/);
-  assert.match(responsiveCss, /grid-template-columns:repeat\\(4,minmax\\(0,1fr\\)\\)!important/);
+  assert.match(responsiveCss, /@media\(min-width:768px\) and \(max-width:899px\)/);
+  assert.match(responsiveCss, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/);
+  assert.match(responsiveCss, /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/);
 });
 
 test('storefront grids and controls can shrink without changing specialized inputs', () => {
@@ -30,8 +30,8 @@ test('storefront grids and controls can shrink without changing specialized inpu
   assert.match(responsiveCss, /input:not\(\[type="checkbox"\]\):not\(\[type="radio"\]\)/);
   assert.doesNotMatch(responsiveCss, /height:\s*min\(78vh/);
   assert.match(responsiveCss, /Existing 9:16 mobile hero sizing/);
-  assert.doesNotMatch(responsiveCss, /footer-grid\\)\\{grid-template-columns/);
-  assert.doesNotMatch(responsiveCss, /category-grid\\)\\{grid-template-columns/);
+  assert.doesNotMatch(responsiveCss, /footer-grid\)\{grid-template-columns/);
+  assert.doesNotMatch(responsiveCss, /category-grid\)\{grid-template-columns/);
 });
 
 test('admin dashboard keeps panels fluid and data tables locally scrollable', () => {
