@@ -106,3 +106,15 @@ test('four bottom navigation actions stay visible in four explicit columns', () 
   assert.ok(fix.includes('display:flex!important'));
   assert.ok(fix.includes('.lux-mobile-nav-copyright{display:none!important}'));
 });
+
+test('account bottom navigation is forced into the fourth slot by DOM order', () => {
+  const fix = styleBody('shopmore-account-bottom-nav-dom-position-v1');
+  assert.ok(fix, 'DOM-position bottom navigation stylesheet should exist');
+  assert.ok(fix.includes('grid-template-columns:repeat(4,minmax(0,1fr))!important'));
+  assert.ok(fix.includes('.lux-mobile-nav>a:nth-of-type(3)'));
+  assert.ok(fix.includes('grid-column:4!important'));
+  assert.ok(fix.includes('display:flex!important'));
+  assert.ok(fix.includes('visibility:visible!important'));
+  assert.ok(fix.includes('.lux-mobile-nav>button[data-bottom-wishlist]'));
+  assert.ok(fix.includes('grid-column:3!important'));
+});
