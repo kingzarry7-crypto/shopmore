@@ -60,10 +60,10 @@ test('assistant launcher has an iOS-safe visible fallback while its avatar image
   assert.ok(css.includes('@supports (-webkit-touch-callout:none)'));
 });
 
-test('service worker is valid JavaScript and uses a fresh route-recovery cache', () => {
+test('service worker is valid JavaScript and uses a fresh Account navigation route-recovery cache', () => {
   const sw = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
   assert.doesNotThrow(() => new vm.Script(sw), 'service worker must parse before browser installation');
-  assert.ok(sw.includes('shopmore-pwa-v24-official-app-icon'));
+  assert.ok(sw.includes('shopmore-pwa-v25-account-bottom-nav'));
   assert.match(sw, /fetch\(request\)\.then\(async response =>/);
   assert.match(sw, /await caches\.match\("\/"\)/);
   assert.ok(sw.includes('cache.put(cacheKey, copy)'));

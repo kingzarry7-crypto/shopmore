@@ -149,3 +149,20 @@ test('final bottom navigation override defeats later side padding and desktop wi
     'final override must come after the older responsive navigation styles'
   );
 });
+
+
+test('bottom navigation is moved outside the app shell and fixed to the body viewport', () => {
+  assert.ok(html.includes('function ensureBottomNavViewportHost()'));
+  assert.ok(html.includes('document.body.appendChild(nav)'));
+  assert.ok(html.includes('if(!account)'));
+  assert.ok(html.includes('account.innerHTML="◎<small>Account</small>"'));
+  assert.ok(html.includes('function bind(){ensureBottomNavViewportHost();'));
+  const hostFix = styleBody('shopmore-bottom-nav-body-viewport-host-v1');
+  assert.ok(hostFix, 'body-level viewport host styles should exist');
+  assert.ok(hostFix.includes('position:fixed!important'));
+  assert.ok(hostFix.includes('left:0!important'));
+  assert.ok(hostFix.includes('right:0!important'));
+  assert.ok(hostFix.includes('bottom:0!important'));
+  assert.ok(hostFix.includes('grid-template-columns:repeat(4,minmax(0,1fr))!important'));
+  assert.ok(hostFix.includes('body>.lux-mobile-nav>a[href="#/account"]{grid-column:4!important'));
+});
