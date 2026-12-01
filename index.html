@@ -3797,9 +3797,11 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
 }
 #app :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),select,textarea),#dashboard :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),select,textarea){width:100%;min-height:42px}
 #app textarea,#dashboard textarea{max-width:100%;resize:vertical}
-#app :is(.products,.account-grid),
-#dashboard :is(.stats,.grid2,.product-form,.order-grid,.delivery-form){
+#app :is(.products,.account-grid){
   grid-template-columns:repeat(2,minmax(0,1fr));
+}
+#dashboard :is(.stats,.grid2,.product-form,.order-grid,.delivery-form)>*{
+  min-width:0;
 }
 #app :is(.detail,.layout,.contact-layout){grid-template-columns:minmax(0,1fr)}
 #app :is(.detail-buybox,.summary){position:static;top:auto}
