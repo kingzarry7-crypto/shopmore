@@ -27,6 +27,8 @@ test('storefront grids and controls can shrink without changing specialized inpu
   assert.match(responsiveCss, /input:not\(\[type="checkbox"\]\):not\(\[type="radio"\]\)/);
   assert.doesNotMatch(responsiveCss, /height:\s*min\(78vh/);
   assert.match(responsiveCss, /Existing 9:16 mobile hero sizing/);
+  assert.doesNotMatch(responsiveCss, /footer-grid\\)\\{grid-template-columns/);
+  assert.doesNotMatch(responsiveCss, /category-grid\\)\\{grid-template-columns/);
 });
 
 test('admin dashboard keeps panels fluid and data tables locally scrollable', () => {
