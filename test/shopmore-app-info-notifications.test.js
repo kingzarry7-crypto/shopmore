@@ -30,3 +30,12 @@ test('preference API validates and persists the supported customer preference sw
   assert.match(api, /updates\.preferences\[key\] = supplied\[key\]/);
   assert.match(api, /marketing_opt_in/);
 });
+
+test('About Us page has original ShopMore story, shipping clarity, strengths and values', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  for (const phrase of ['What does ShopMore mean?', 'Where do products ship from?', 'What we\'re building', 'Our values', 'Empowerment', 'Inclusion', 'Integrity', 'Responsibility', 'Contact us']) {
+    assert.ok(html.includes(phrase), 'missing About Us content: ' + phrase);
+  }
+  assert.match(html, /dispatch locations and delivery timelines can vary by seller and item/i);
+  assert.ok(!html.includes('\\\\nfunction about(){'), 'literal escaped newline must not precede about()');
+});
