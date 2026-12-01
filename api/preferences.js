@@ -10,15 +10,27 @@ const DEFAULT_PREFERENCES = Object.freeze({
   currency: 'NGN'
 });
 
+function normalizedPreferences(source) {
+  const preferences = { ...DEFAULT_PREFERENCES, ...(source && typeof source === 'object' ? source : {}) };
+  for (const key of ['orderUpdates', 'chatMessages', 'activitySharing', 'avatarSharing']) {
+    if (typeof preferences[key] !== 'boolean') preferences[key] = DEFAULT_PREFERENCES[key];
+  }
+  return preferences;
+}
+
+function preferenceResponse(source, marketingOptIn) {
+  const preferences = normalizedPreferences(source);
+  // Keep the nested contract used by the storefront and expose the fields
+  // at the top level for clients that consume the customer preferences object directly.
+  return { ...preferences, preferences, marketingOptIn: Boolean(marketingOptIn) };
+}
+
 module.exports = async function handler(req, res) {
   const session = await requireUser(req, res);
   if (!session) return;
 
   if (req.method === 'GET') {
-    return json(res, 200, {
-      preferences: { ...DEFAULT_PREFERENCES, ...(session.profile?.preferences || {}) },
-      marketingOptIn: Boolean(session.profile?.marketing_opt_in)
-    });
+    return json(res, 200, preferenceResponse(session.profile?.preferences, session.profile?.marketing_opt_in));
   }
   if (req.method !== 'PATCH') return json(res, 405, { error: 'Method not allowed' });
 
@@ -63,8 +75,7 @@ module.exports = async function handler(req, res) {
     const rows = await response.json();
     const saved = rows[0] || {};
     return json(res, 200, {
-      preferences: { ...DEFAULT_PREFERENCES, ...(saved.preferences || updates.preferences || {}) },
-      marketingOptIn: saved.marketing_opt_in === undefined ? Boolean(updates.marketing_opt_in) : Boolean(saved.marketing_opt_in)
+      ...preferenceResponse(saved.preferences || updates.preferences || session.profile?.preferences, saved.marketing_opt_in === undefined ? (updates.marketing_opt_in === undefined ? session.profile?.marketing_opt_in : updates.marketing_opt_in) : saved.marketing_opt_in)
     });
   } catch (error) {
     return json(res, 400, { error: error.message || 'Could not save account preferences' });
