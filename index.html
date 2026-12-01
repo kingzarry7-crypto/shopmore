@@ -3790,20 +3790,20 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
 .account-content,.checkout-page,.checkout-layout,.checkout-main,.checkout-summary,
 .detail,.detail-gallery,.detail-buybox,.layout,.summary,.form,.contact-layout,
 .footer-grid,.footer-bottom{min-width:0;max-width:100%}
-#app .container,.container{width:min(100% - 32px,1240px);margin-inline:auto}
+#app .container{width:min(1180px,calc(100% - 24px));margin-inline:auto}
 #app :is(h1,h2,h3,h4,p,a,strong,span,label,small,td,th),
 #dashboard :is(h1,h2,h3,h4,p,a,strong,span,label,small,td,th){
   overflow-wrap:anywhere;
 }
 #app :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),select,textarea),#dashboard :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),select,textarea){width:100%;min-height:42px}
 #app textarea,#dashboard textarea{max-width:100%;resize:vertical}
-#app :is(.products,.category-grid,.trust,.why-grid,.account-grid,.saved-product-grid),
+#app :is(.products,.account-grid),
 #dashboard :is(.stats,.grid2,.product-form,.order-grid,.delivery-form){
   grid-template-columns:repeat(2,minmax(0,1fr));
 }
 #app :is(.detail,.layout,.contact-layout){grid-template-columns:minmax(0,1fr)}
 #app :is(.detail-buybox,.summary){position:static;top:auto}
-#app :is(.hero-inner,.footer-grid){grid-template-columns:repeat(2,minmax(0,1fr))}
+#app .hero-inner{grid-template-columns:repeat(2,minmax(0,1fr))}
 #app :is(.nav,.actions,.toolbar,.section-head,.banner,.footer-bottom),
 #dashboard :is(.top-in,.top-actions,.row){min-width:0;flex-wrap:wrap}
 #app :is(.nav,.search,.actions){min-width:0}
@@ -3824,17 +3824,17 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
 #dashboard .order-card,#dashboard .order-content,#dashboard .order-activity,
 #dashboard .order-delivery,#dashboard .product-row{min-width:0;max-width:100%}
 @media(min-width:600px){
-  #app :is(.products,.category-grid){grid-template-columns:repeat(3,minmax(0,1fr))}
+  #app .products{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(min-width:900px){
-  #app :is(.products,.category-grid){grid-template-columns:repeat(4,minmax(0,1fr))}
+  #app .products{grid-template-columns:repeat(4,minmax(0,1fr))}
   #app .detail{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)}
   #app .layout{grid-template-columns:minmax(0,1fr) minmax(280px,350px)}
   #app .contact-layout{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
 }
 @media(max-width:767px){
   #app .container{width:calc(100% - 24px)}
-  #app :is(.hero-inner,.footer-grid){grid-template-columns:minmax(0,1fr)}
+  #app .hero-inner{grid-template-columns:minmax(0,1fr)}
   #app .hero-inner{padding-block:28px}
   #app .hero-copy{max-width:100%;padding-inline:20px}
   #app .hero-copy h1{font-size:clamp(30px,8vw,44px);overflow-wrap:normal}
@@ -3854,7 +3854,7 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
   #dashboard .table{min-width:640px}
 }
 @media(max-width:359px){
-  #app :is(.products,.category-grid,.trust,.why-grid,.account-grid,.saved-product-grid){
+  #app :is(.products,.account-grid){
     grid-template-columns:minmax(0,1fr);
   }
   #app .container{width:calc(100% - 20px)}
