@@ -79,3 +79,17 @@ test('mobile homepage footer fills spare viewport space and meets the fixed navi
   assert.match(html, /\.lux-mobile-nav\{position:fixed;z-index:100;left:0;right:0;bottom:0/);
   assert.match(html, /\.footer-bottom\{[^}]*padding:12px /);
 });
+
+
+test('fixed bottom navigation has consistent cross-device sizing and page clearance', () => {
+  const fix = styleBody('shopmore-cross-device-bottom-navigation-clearance');
+  assert.ok(fix, 'cross-device bottom navigation clearance stylesheet should exist');
+  assert.match(fix, /:root\{--nav-h:64px\}/);
+  assert.match(fix, /#app\{[\s\S]*?padding-bottom:calc\(76px \+ env\(safe-area-inset-bottom,0px\)\)!important/);
+  assert.match(fix, /\.lux-mobile-nav\{[\s\S]*?height:calc\(64px \+ env\(safe-area-inset-bottom,0px\)\)!important/);
+  assert.match(fix, /grid-template-rows:minmax\(0,1fr\)!important/);
+  assert.match(fix, /\.lux-mobile-nav small\{[\s\S]*?white-space:nowrap!important/);
+  assert.match(fix, /@media\(min-width:760px\)[\s\S]*?width:min\(100%,760px\)!important/);
+  assert.match(fix, /body\.shopmore-checkout-route \.lux-mobile-nav\{display:none!important\}/);
+  assert.match(fix, /#app>\.lux-footer[\s\S]*?padding-bottom:12px!important/);
+});
