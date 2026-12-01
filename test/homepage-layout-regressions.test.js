@@ -93,3 +93,15 @@ test('fixed bottom navigation has consistent cross-device sizing and page cleara
   assert.match(fix, /body\.shopmore-checkout-route \.lux-mobile-nav\s*\{\s*display:none!important;\s*\}/);
   assert.match(fix, /#app>\.lux-footer[\s\S]*?padding-bottom:12px!important/);
 });
+
+test('four bottom navigation actions stay visible in four explicit columns', () => {
+  const fix = styleBody('shopmore-four-item-bottom-navigation-v1');
+  assert.ok(fix, 'four-item bottom navigation stylesheet should exist');
+  assert.match(fix, /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/);
+  assert.match(fix, /\.lux-mobile-nav>a\[href="#\\/account"\][\s\S]*?display:flex!important/);
+  assert.match(fix, /\.lux-mobile-nav>a\[href="#\\/account"\]\{grid-column:4!important\}/);
+  assert.match(fix, /\.lux-mobile-nav>button\[data-bottom-wishlist\]\{grid-column:3!important\}/);
+  assert.match(fix, /\.lux-mobile-nav>a\[href="#\\/"\]\{grid-column:1!important\}/);
+  assert.match(fix, /\.lux-mobile-nav>a\[href="\\/shop"\]\{grid-column:2!important\}/);
+  assert.match(fix, /\.lux-mobile-nav-copyright\{display:none!important\}/);
+});
