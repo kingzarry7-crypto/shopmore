@@ -814,19 +814,59 @@ function ensureBottomNavViewportHost(){
   var nav=document.querySelector("body > .lux-mobile-nav")||document.querySelector(".lux-mobile-nav");
   if(!nav)return;
   if(nav.parentNode!==document.body)document.body.appendChild(nav);
-  /* Repair older/stale app-shell markup that shipped without the Account item. */
+
+  /* Older cached shells have shipped with either Home or Account missing.
+     Reconcile the complete navigation every time instead of repairing only
+     one assumed-missing item. */
+  var home=nav.querySelector('a[href="#/"]');
+  var search=nav.querySelector('a[href="/shop"]');
+  var saved=nav.querySelector('button[data-bottom-wishlist]');
   var account=nav.querySelector('a[href="#/account"]');
-  if(!account){
-    account=document.createElement("a");
-    account.href="#/account";
-    account.setAttribute("aria-label","Account");
-    account.innerHTML="◎<small>Account</small>";
-    var copyright=nav.querySelector(".lux-mobile-nav-copyright");
-    nav.insertBefore(account,copyright||null);
+  if(!home||!search||!saved||!account){
+    nav.innerHTML='<a href="#/" aria-label="Home">⌂<small>Home</small></a><a href="/shop" aria-label="Search">⌕<small>Search</small></a><button type="button" data-bottom-wishlist aria-label="Saved items">♡<small>Saved</small></button><a href="#/account" aria-label="Account">◎<small>Account</small></a>';
+    home=nav.querySelector('a[href="#/"]');
+    search=nav.querySelector('a[href="/shop"]');
+    saved=nav.querySelector('button[data-bottom-wishlist]');
+    account=nav.querySelector('a[href="#/account"]');
   }
+
+  /* Normalize ordering and the four equal slots even when cached markup has
+     the right links in a different order or carries an old grid stylesheet. */
+  [home,search,saved,account].forEach(function(item,index){
+    nav.appendChild(item);
+    item.style.setProperty("display","flex","important");
+    item.style.setProperty("visibility","visible","important");
+    item.style.setProperty("opacity","1","important");
+    item.style.setProperty("position","relative","important");
+    item.style.setProperty("width","100%","important");
+    item.style.setProperty("min-width","0","important");
+    item.style.setProperty("max-width","none","important");
+    item.style.setProperty("grid-column",String(index+1),"important");
+    item.style.setProperty("grid-row","1","important");
+    item.style.setProperty("justify-self","stretch","important");
+    item.style.setProperty("align-self","stretch","important");
+  });
   nav.hidden=false;
+  nav.setAttribute("aria-label","Quick navigation");
   nav.setAttribute("aria-hidden","false");
+  nav.style.setProperty("position","fixed","important");
+  nav.style.setProperty("left","0","important");
+  nav.style.setProperty("right","0","important");
+  nav.style.setProperty("bottom","0","important");
+  nav.style.setProperty("width","100vw","important");
+  nav.style.setProperty("max-width","100vw","important");
+  nav.style.setProperty("min-width","0","important");
+  nav.style.setProperty("transform","none","important");
+  nav.style.setProperty("box-sizing","border-box","important");
+  nav.style.setProperty("display","grid","important");
+  nav.style.setProperty("grid-template-columns","repeat(4,minmax(0,1fr))","important");
+  nav.style.setProperty("grid-template-rows","minmax(0,1fr)","important");
+  nav.style.setProperty("gap","0","important");
+  nav.style.setProperty("padding-left","0","important");
+  nav.style.setProperty("padding-right","0","important");
 }
+ensureBottomNavViewportHost();
+window.addEventListener("pageshow",ensureBottomNavViewportHost);
 function bindFooterNavVisibility(){
   ensureBottomNavViewportHost();
 }
@@ -4301,4 +4341,9 @@ body>.lux-mobile-nav>button[data-bottom-wishlist] small{
 }
 body>.lux-mobile-nav>.lux-mobile-nav-copyright{display:none!important}
 body.shopmore-checkout-route>.lux-mobile-nav{display:none!important}
+
+/* Standalone Android and browser entry points must share the same content
+   viewport; the bottom bar is independently anchored to the device width. */
+html,body{width:100%!important;max-width:100%!important;min-width:0!important}
+#app,#app>#view{width:100vw!important;max-width:100vw!important;min-width:0!important;align-self:stretch!important}
 </style>
