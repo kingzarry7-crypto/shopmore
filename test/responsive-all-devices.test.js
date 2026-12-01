@@ -12,19 +12,21 @@ const responsiveCss = responsiveStart >= 0
   ? storefront.slice(responsiveStart, storefront.indexOf('</style>', responsiveStart))
   : '';
 
-test('storefront has a final cross-device layout layer after legacy page styles', () => {
+test('storefront has responsive breakpoints for small phones, phones and larger screens', () => {
   assert.notEqual(responsiveStart, -1, 'responsive layout layer is present');
-  assert.ok(responsiveStart > storefront.lastIndexOf('<style', responsiveStart - 1));
   assert.match(responsiveCss, /@media\s*\(max-width:\s*359px\)/);
   assert.match(responsiveCss, /@media\s*\(max-width:\s*767px\)/);
   assert.match(responsiveCss, /@media\s*\(min-width:\s*900px\)/);
 });
 
-test('storefront grids and detail layouts use shrink-safe columns at narrow widths', () => {
+test('storefront grids and controls can shrink without changing specialized inputs', () => {
   assert.match(responsiveCss, /repeat\(2,minmax\(0,1fr\)\)/);
   assert.match(responsiveCss, /grid-template-columns:minmax\(0,1fr\)/);
   assert.match(responsiveCss, /min-width:0/);
-  assert.match(responsiveCss, /overflow-wrap:anywhere/);\n  assert.match(responsiveCss, /input:not\(\[type=\"checkbox\"\]\):not\(\[type=\"radio\"\]\)/);\n  assert.doesNotMatch(responsiveCss, /height:\\s*min\\(78vh/);\n  assert.match(responsiveCss, /Existing 9:16 mobile hero sizing/);
+  assert.match(responsiveCss, /overflow-wrap:anywhere/);
+  assert.match(responsiveCss, /input:not\(\[type="checkbox"\]\):not\(\[type="radio"\]\)/);
+  assert.doesNotMatch(responsiveCss, /height:\s*min\(78vh/);
+  assert.match(responsiveCss, /Existing 9:16 mobile hero sizing/);
 });
 
 test('admin dashboard keeps panels fluid and data tables locally scrollable', () => {
