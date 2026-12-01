@@ -24,7 +24,7 @@ test('storefront grids and detail layouts use shrink-safe columns at narrow widt
   assert.match(responsiveCss, /repeat\(2,minmax\(0,1fr\)\)/);
   assert.match(responsiveCss, /grid-template-columns:minmax\(0,1fr\)/);
   assert.match(responsiveCss, /min-width:0/);
-  assert.match(responsiveCss, /overflow-wrap:anywhere/);
+  assert.match(responsiveCss, /overflow-wrap:anywhere/);\n  assert.match(responsiveCss, /input:not\(\[type=\"checkbox\"\]\):not\(\[type=\"radio\"\]\)/);\n  assert.doesNotMatch(responsiveCss, /height:\\s*min\\(78vh/);\n  assert.match(responsiveCss, /Existing 9:16 mobile hero sizing/);
 });
 
 test('admin dashboard keeps panels fluid and data tables locally scrollable', () => {
