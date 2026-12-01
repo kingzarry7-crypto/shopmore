@@ -53,7 +53,7 @@ module.exports = async function handler(req, res) {
       }
       const changed = preferenceKeys.filter(key => supplied[key] !== undefined);
       if (changed.length) {
-        updates.preferences = { ...DEFAULT_PREFERENCES, ...(session.profile?.preferences || {}) };
+        updates.preferences = normalizedPreferences(session.profile?.preferences);
         for (const key of changed) updates.preferences[key] = supplied[key];
       }
     }
