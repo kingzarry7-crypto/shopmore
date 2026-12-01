@@ -43,6 +43,6 @@ test('Android assistant launcher remains above the fixed bottom navigation', () 
   assert.match(css, /html\.shopmore-android #shopmore-support-launch\{display:grid!important/);
 });
 
-test('PWA app-shell cache is invalidated for the product route recovery release', () => {
-  assert.match(worker, /shopmore-pwa-v24-official-app-icon/);
+test('PWA app-shell cache is invalidated for the Account bottom navigation and route recovery release', () => {
+  assert.match(worker, /shopmore-pwa-v25-account-bottom-nav/);
 });
