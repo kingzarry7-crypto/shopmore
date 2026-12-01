@@ -4,6 +4,14 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const html = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
+function styleBody(id) {
+  const marker = '<style id="' + id + '">';
+  const start = html.indexOf(marker);
+  if (start < 0) return '';
+  const bodyStart = start + marker.length;
+  const end = html.indexOf('</style>', bodyStart);
+  return end < 0 ? '' : html.slice(bodyStart, end);
+}
 
 test('homepage hero photos are visible after final layout overrides', () => {
   const repair = html.split('id="shopmore-hero-logo-header-checkout-repair"')[1] || '';
@@ -48,7 +56,7 @@ test('footer branding includes the ShopMore wordmark beside the emblem', () => {
 
 
 test('homepage footer follows the final trust strip with balanced spacing', () => {
-  const fix = html.split('id="shopmore-homepage-footer-spacing-fix"')[1] || '';
+  const fix = styleBody('shopmore-homepage-footer-spacing-fix');
   assert.ok(fix, 'homepage footer spacing override should exist');
   assert.match(fix, /#app #view > \.lux-trust\{padding-bottom:12px!important\}/);
   assert.match(fix, /#app:has\(> #view > \.hero-banner\) > \.lux-footer\{padding-top:12px!important\}/);
@@ -56,13 +64,18 @@ test('homepage footer follows the final trust strip with balanced spacing', () =
 });
 
 test('mobile homepage footer fills spare viewport space and meets the fixed navigation edge', () => {
-  const fix = html.split('id="shopmore-homepage-mobile-footer-gap-root-fix"')[1] || '';
+  const fix = styleBody('shopmore-homepage-mobile-footer-gap-root-fix');
   assert.ok(fix, 'homepage mobile footer root-cause fix should exist');
   assert.match(fix, /@media\(max-width:759px\)/);
   assert.match(fix, /#app:has\(> #view > \.hero-banner\)\{flex:1 0 auto!important\}/);
   assert.match(fix, /#app:has\(> #view > \.hero-banner\) > \.lux-footer\{[\s\S]*?margin-top:auto!important/);
   assert.match(fix, /padding-bottom:calc\(var\(--nav-h,54px\)\s*-\s*12px\)!important/);
   assert.doesNotMatch(fix, /lux-mobile-nav|safe-area-inset-bottom/);
+  const bottomPanel = styleBody('shopmore-mobile-footer-bottom-panel-visibility');
+  assert.ok(bottomPanel, 'mobile footer bottom panel visibility override should exist');
+  assert.match(bottomPanel, /padding-bottom:calc\(18px \+ var\(--nav-h,54px\) \+ env\(safe-area-inset-bottom,0px\)\)!important/);
+  assert.match(bottomPanel, /\.footer-bottom[^\{]*\{[\s\S]*?min-height:44px!important/);
+  assert.match(bottomPanel, /flex-wrap:wrap!important/);
   assert.match(html, /\.lux-mobile-nav\{position:fixed;z-index:100;left:0;right:0;bottom:0/);
   assert.match(html, /\.footer-bottom\{[^}]*padding:12px /);
 });
