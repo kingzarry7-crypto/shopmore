@@ -118,3 +118,14 @@ test('account bottom navigation is forced into the fourth slot by DOM order', ()
   assert.ok(fix.includes('.lux-mobile-nav>button[data-bottom-wishlist]'));
   assert.ok(fix.includes('grid-column:3!important'));
 });
+
+test('bottom navigation uses full viewport width without side gutters', () => {
+  const fix = styleBody('shopmore-bottom-nav-zero-side-gutters-v1');
+  assert.ok(fix, 'zero-side-gutter navigation override should exist');
+  assert.ok(fix.includes('padding-left:0!important'));
+  assert.ok(fix.includes('padding-right:0!important'));
+  assert.ok(fix.includes('gap:0!important'));
+  assert.ok(fix.includes('grid-template-columns:repeat(4,minmax(0,1fr))!important'));
+  assert.ok(fix.includes('.lux-mobile-nav>a:nth-of-type(3){grid-column:4!important'));
+  assert.ok(fix.includes('justify-self:stretch!important'));
+});
