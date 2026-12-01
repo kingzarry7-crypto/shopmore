@@ -606,9 +606,9 @@ var savedAddressMarkup=savedAddresses.length?'<div class="field full"><label for
 var payments=[];
 if(settings.opay_account_name&&settings.opay_account_number)payments.push({value:'opay',title:'OPay transfer',description:'Transfer to Shop More’s configured OPay account after placing your order.'});
 if(settings.palmpay_account_name&&settings.palmpay_account_number)payments.push({value:'palmpay',title:'PalmPay transfer',description:'Transfer to Shop More’s configured PalmPay account after placing your order.'});
-payments.push({value:'flutterwave',title:'ATM / Debit card',description:'Pay securely with Visa, Mastercard and supported Nigerian bank cards.'});
+payments.push({value:'flutterwave',title:'ATM / Debit card',description:'Pay securely with supported debit and credit cards.',cardNetworks:['VISA','Mastercard','Verve','AfriGo','AMEX','Discover']});
 
-var paymentMarkup=payments.map(function(method,index){return '<label class="checkout-payment '+(index===0?'active':'')+'"><input type="radio" name="payment" value="'+method.value+'" '+(index===0?'checked':'')+'><span class="checkout-payment-mark" aria-hidden="true">'+(method.value==='opay'?'O':method.value==='palmpay'?'P':'₦')+'</span><span class="checkout-payment-copy"><strong>'+method.title+'</strong><small>'+method.description+'</small></span><span class="checkout-radio" aria-hidden="true"></span></label>'}).join('');
+var paymentMarkup=payments.map(function(method,index){var cardNetworks=method.cardNetworks?'<span class="checkout-card-networks" aria-label="Supported card networks">'+method.cardNetworks.map(function(network){return '<span class="checkout-card-network checkout-card-network-'+network.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'">'+network+'</span>'}).join('')+'</span><small class="checkout-card-network-note">Availability depends on your card issuer and enabled payment methods.</small>':'';return '<label class="checkout-payment '+(index===0?'active':'')+'"><input type="radio" name="payment" value="'+method.value+'" '+(index===0?'checked':'')+'><span class="checkout-payment-mark" aria-hidden="true">'+(method.value==='opay'?'O':method.value==='palmpay'?'P':'₦')+'</span><span class="checkout-payment-copy"><strong>'+method.title+'</strong><small>'+method.description+'</small>'+cardNetworks+'</span><span class="checkout-radio" aria-hidden="true"></span></label>'}).join('');
 var subtotal=sub(),shipping=subtotal>=Number(settings.free_shipping_from)?0:Number(settings.shipping_fee);
 var orderLines=cart.map(function(item){var product=P(item.id);if(!product)return '';var image=product.image||product.image_url;var media=image?'<img src="'+esc(image)+'" alt="'+esc(product.title)+'">':'<span class="checkout-item-placeholder">'+esc(product.emoji||'🛍')+'</span>';var options=item.variantLabel||[item.size?'Size: '+item.size:'',item.color?'Colour: '+item.color:''].filter(Boolean).join(' · ');return '<article class="checkout-order-item"><div class="checkout-item-media">'+media+'</div><div class="checkout-item-info"><strong>'+esc(product.title)+'</strong><small>'+(options?esc(options)+' · ':'')+'Qty '+Number(item.qty||1)+'</small></div><strong class="checkout-item-price">'+money(Number(item.price||0)*Number(item.qty||1))+'</strong></article>'}).join('');
 var support=settings.support_phone?'<p class="checkout-support">Need help? Contact Shop More: <a href="tel:'+esc(settings.support_phone)+'">'+esc(settings.support_phone)+'</a></p>':'';
@@ -3368,6 +3368,19 @@ html,body{scroll-behavior:auto}
   html.shopmore-checkout-route #app .checkout-summary{position:static!important;top:auto!important;align-self:stretch!important}
   body.shopmore-checkout-route #app .checkout-layout{scroll-margin-top:0!important}
 }
+</style>
+<style id="shopmore-checkout-card-network-logos-v1">
+#app .checkout-card-networks{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+#app .checkout-card-network{display:inline-flex;align-items:center;justify-content:center;min-width:43px;height:25px;padding:0 7px;border:1px solid #e5e7eb;border-radius:5px;background:#fff;color:#17202a;font-size:10px;font-weight:800;letter-spacing:-.25px;line-height:1;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+#app .checkout-card-network-visa{color:#1a1f71;font-style:italic;font-size:12px}
+#app .checkout-card-network-mastercard{color:#202124;font-size:9px}
+#app .checkout-card-network-verve{color:#6b287d}
+#app .checkout-card-network-afrigo{color:#167044}
+#app .checkout-card-network-amex{background:#2671b9;color:#fff;border-color:#2671b9}
+#app .checkout-card-network-discover{color:#202124}
+#app .checkout-card-network-note{display:block;margin-top:6px;color:#777;font-size:10px;line-height:1.35}
+#app .checkout-payment-copy{min-width:0;flex:1}
+@media(max-width:480px){#app .checkout-card-networks{gap:4px}#app .checkout-card-network{height:23px;min-width:39px;padding:0 5px;font-size:9px}}
 </style>
 <style id="shopmore-checkout-final-white-mobile-stability-v2">
 html.shopmore-checkout-route,body.shopmore-checkout-route,body:has(#app .checkout-page){color-scheme:light!important;background:#fff!important;color:#171717!important}
