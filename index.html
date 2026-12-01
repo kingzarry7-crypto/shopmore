@@ -858,7 +858,7 @@ function ensureBottomNavViewportHost(){
   nav.style.setProperty("min-width","0","important");
   nav.style.setProperty("transform","none","important");
   nav.style.setProperty("box-sizing","border-box","important");
-  nav.style.setProperty("display","grid","important");
+  if(!document.body.classList.contains("shopmore-checkout-route"))nav.style.setProperty("display","grid","important");
   nav.style.setProperty("grid-template-columns","repeat(4,minmax(0,1fr))","important");
   nav.style.setProperty("grid-template-rows","minmax(0,1fr)","important");
   nav.style.setProperty("gap","0","important");
