@@ -6,7 +6,7 @@ const path = require('node:path');
 const source = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 
 test('account order cards open the selected order detail route', () => {
-  assert.ok(source.includes('href="#/order/'+encodeURIComponent(o.id)+'">View order'));
+  assert.ok(source.includes("href=\"#/order/'+encodeURIComponent(o.id)+'\">View order"));
   assert.ok(source.includes('route:"order-detail",orderId:parts[1]||""'));
 });
 
