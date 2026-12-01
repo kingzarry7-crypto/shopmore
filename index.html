@@ -3605,9 +3605,9 @@ html.shopmore-checkout-route,body.shopmore-checkout-route,body:has(#app .checkou
 #app>#view>.hero.hero-banner:first-child{display:block!important;position:relative!important;inset:auto!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;padding:0!important;transform:none!important}
 #app>#view>.hero.hero-banner:first-child>.hero-slider{margin-block-start:0!important}
 @media(max-width:767px){
- #app>.lux-header{position:static!important;inset:auto!important;width:100%!important;z-index:auto!important;box-sizing:border-box!important;padding-top:env(safe-area-inset-top,0px)!important}
- #app>#shopmore-dynamic-header-clearance{display:none!important;height:0!important}
- #app>#view{padding-top:0!important;margin-block-start:0!important}
+ #app>.lux-header{position:fixed!important;top:0!important;left:0!important;right:0!important;width:100%!important;z-index:1000!important;box-sizing:border-box!important;padding-top:env(safe-area-inset-top,0px)!important;transform:none!important}
+ #app>#shopmore-dynamic-header-clearance{display:block!important;height:0!important}
+ #app>#view{padding-top:var(--shopmore-header-height,154px)!important;margin-block-start:0!important}
  #app>#view>.hero.hero-banner:first-child{padding-block-start:0!important;margin-block-start:0!important}
 }
 </style>
@@ -3615,6 +3615,31 @@ html.shopmore-checkout-route,body.shopmore-checkout-route,body:has(#app .checkou
 
 
 
+<script id="shopmore-dynamic-header-clearance-script">
+(function(){
+ function init(){
+  var header=document.querySelector('#app>.lux-header'),view=document.getElementById('view'),clearance=document.getElementById('shopmore-dynamic-header-clearance');
+  if(!header||!view||!clearance)return;
+  var frame=0,lastHeight=0;
+  function schedule(){
+   if(frame)cancelAnimationFrame(frame);
+   frame=requestAnimationFrame(function(){
+    frame=0;
+    var height=header.getBoundingClientRect().height;
+    if(!Number.isFinite(height)||height<=0||Math.abs(height-lastHeight)<1)return;
+    lastHeight=Math.ceil(height);
+    view.style.setProperty('--shopmore-header-height',lastHeight+'px');
+   });
+  }
+  schedule();
+  if(window.ResizeObserver)new ResizeObserver(schedule).observe(header);
+  window.addEventListener('resize',schedule,{passive:true});
+  window.addEventListener('orientationchange',schedule,{passive:true});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(schedule);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
 <style id="shopmore-hero-logo-header-checkout-repair">
 /* Restore the photographic homepage hero. A previous monochrome override hid
    the photo layer entirely, leaving a blank/flat hero panel. */
@@ -4532,47 +4557,4 @@ html,body,#app,#app>#view{
 }
 </style>
 
-<style id="shopmore-native-mobile-scroll-layout-v3">
-/* One mobile layout model: header remains in document flow; the document is
-   the sole vertical scroller. No fixed-header spacer or scroll-linked transforms. */
-@media(max-width:767px){
-  html,body,#app,#app>#view{
-    height:auto!important;
-    min-height:0!important;
-    max-height:none!important;
-    overflow-y:visible!important;
-    overscroll-behavior-y:auto!important;
-  }
-  #app>.lux-header{
-    position:static!important;
-    inset:auto!important;
-    top:auto!important;
-    left:auto!important;
-    right:auto!important;
-    width:100%!important;
-    max-width:100%!important;
-    transform:none!important;
-    margin:0!important;
-  }
-  #app>#shopmore-dynamic-header-clearance{
-    display:none!important;
-    height:0!important;
-    min-height:0!important;
-  }
-  #app>#view{
-    padding-top:0!important;
-    margin-top:0!important;
-    transform:none!important;
-  }
-  .lux-section .section-head,
-  .lux-section .products,
-  .lux-trust,.category-grid,.trust,
-  .products .card{
-    animation:none!important;
-    animation-timeline:auto!important;
-    animation-range:normal!important;
-    opacity:1!important;
-    transform:none!important;
-  }
-}
-</style>
+
