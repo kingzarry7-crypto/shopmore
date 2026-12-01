@@ -39,3 +39,14 @@ test('About Us page has original ShopMore story, shipping clarity, strengths and
   assert.match(html, /dispatch locations and delivery timelines can vary by seller and item/i);
   assert.ok(!html.includes('\\\\nfunction about(){'), 'literal escaped newline must not precede about()');
 });
+
+test('signed-in settings page exposes a working payments destination and chat messages preference', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const start = html.indexOf('function settingsPage(){');
+  const end = html.indexOf('\nfunction ', start + 10);
+  assert.ok(start >= 0 && end > start, 'settingsPage function must exist');
+  const settings = html.slice(start, end);
+  assert.match(settings, /data-settings-action="payments"/);
+  assert.match(settings, /href="#\\/payment-info"/);
+  assert.match(settings, /data-setting-pref="chatMessages"/);
+});
