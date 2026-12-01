@@ -129,3 +129,23 @@ test('bottom navigation uses full viewport width without side gutters', () => {
   assert.ok(fix.includes('.lux-mobile-nav>a:nth-of-type(3){grid-column:4!important'));
   assert.ok(fix.includes('justify-self:stretch!important'));
 });
+
+
+test('final bottom navigation override defeats later side padding and desktop width caps', () => {
+  const fix = styleBody('shopmore-bottom-nav-final-edge-to-edge-v2');
+  assert.ok(fix, 'final edge-to-edge navigation override should exist');
+  assert.match(fix, /left:0!important/);
+  assert.match(fix, /right:0!important/);
+  assert.match(fix, /width:auto!important/);
+  assert.match(fix, /padding:6px 0 env\\(safe-area-inset-bottom,0px\\)!important/);
+  assert.match(fix, /transform:none!important/);
+  assert.match(fix, /grid-template-columns:repeat\\(4,minmax\\(0,1fr\\)\\)!important/);
+  assert.match(fix, /gap:0!important/);
+  assert.match(fix, /\\.lux-mobile-nav>a:nth-of-type\\(3\\)\\{grid-column:4!important/);
+  assert.doesNotMatch(fix, /width:min\\(100%,760px\\)/);
+  assert.ok(
+    html.lastIndexOf('id="shopmore-bottom-nav-final-edge-to-edge-v2"') >
+    html.lastIndexOf('id="shopmore-account-bottom-nav-dom-position-v1"'),
+    'final override must come after the older responsive navigation styles'
+  );
+});
