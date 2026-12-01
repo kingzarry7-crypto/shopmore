@@ -3773,3 +3773,102 @@ html,body{
 }
 </style>
 
+
+<style id="shopmore-cross-device-layout">
+
+/* Cross-device layout contract: content-first widths, no clipped controls or page-level
+   horizontal scrolling. Wide data tables keep their own horizontal scroll area. */
+*,*::before,*::after{box-sizing:border-box}
+html{width:100%;max-width:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{width:100%;max-width:100%;min-width:0;margin:0}
+img,video,canvas,iframe,svg{max-width:100%}
+img,video{height:auto}
+button,input,select,textarea{max-width:100%;min-width:0}
+button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
+#app,#view,#dashboard,#admin-view,main,header,footer,section,article,aside,
+.container,.wrap,.page,.panel,.card,.account-page,.account-dashboard,
+.account-content,.checkout-page,.checkout-layout,.checkout-main,.checkout-summary,
+.detail,.detail-gallery,.detail-buybox,.layout,.summary,.form,.contact-layout,
+.footer-grid,.footer-bottom{min-width:0;max-width:100%}
+#app .container{width:min(1180px,calc(100% - 24px));margin-inline:auto}
+#app :is(h1,h2,h3,h4,p,a,strong,span,label,small,td,th),
+#dashboard :is(h1,h2,h3,h4,p,a,strong,span,label,small,td,th){
+  overflow-wrap:anywhere;
+}
+#app :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),select,textarea),#dashboard :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),select,textarea){width:100%;min-height:42px}
+#app textarea,#dashboard textarea{max-width:100%;resize:vertical}
+#app :is(.products,.account-grid){
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+#dashboard :is(.stats,.grid2,.product-form,.order-grid,.delivery-form)>*{
+  min-width:0;
+}
+#app :is(.detail,.layout,.contact-layout){grid-template-columns:minmax(0,1fr)}
+#app :is(.nav,.actions,.toolbar,.section-head,.banner,.footer-bottom),
+#dashboard :is(.top-in,.top-actions,.row){min-width:0;flex-wrap:wrap}
+#app :is(.nav,.search,.actions){min-width:0}
+#app .search{width:100%}
+#app .search input{width:100%;min-width:0}
+#app .footer-grid>*{min-width:0}
+#app .footer-bottom{gap:8px}
+#app :is(.table-wrap,.table-responsive,[data-table-scroll]),
+#dashboard :is(.table-wrap,.table-responsive,[data-table-scroll]){
+  display:block;width:100%;max-width:100%;overflow-x:auto;
+  overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;
+}
+#app table,#dashboard table{max-width:100%}
+#dashboard .table{min-width:640px}
+#dashboard .field,#dashboard .field>*{min-width:0;max-width:100%}
+#dashboard .tabs{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+#dashboard .tab{flex:0 0 auto;white-space:nowrap}
+#dashboard .order-card,#dashboard .order-content,#dashboard .order-activity,
+#dashboard .order-delivery,#dashboard .product-row{min-width:0;max-width:100%}
+@media(min-width:768px) and (max-width:899px){
+  #app .products{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(min-width:900px){
+  #app .products{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  #app .detail{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)}
+  #app .layout{grid-template-columns:minmax(0,1fr) minmax(280px,350px)}
+  #app .contact-layout{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
+}
+@media(max-width:767px){
+  #app .container{width:calc(100% - 24px)}
+  #app .hero-copy{max-width:100%;padding-inline:20px}
+  #app .hero-copy h1{font-size:clamp(30px,8vw,44px);overflow-wrap:normal}
+  #app .section{padding-block:28px}
+  #app .section-head{align-items:flex-start}
+  #app .page-head h1{font-size:clamp(27px,7vw,37px)}
+  #app .detail-actions{flex-wrap:wrap}
+  #app .detail-actions>*{min-width:0;flex:1 1 140px}
+  #app .cart-item{grid-template-columns:52px minmax(0,1fr)}
+  #app .cart-item>:last-child{grid-column:2}
+  #app .footer-bottom{align-items:flex-start}
+  #dashboard .wrap{width:calc(100% - 24px)}
+  #dashboard .top-in{align-items:flex-start}
+  #dashboard .top-actions{width:100%;display:flex;flex-wrap:wrap}
+  #dashboard .top-actions .btn{flex:1 1 130px;min-width:0}
+  #dashboard .panel{padding:clamp(10px,3vw,14px)}
+  #dashboard .table{min-width:640px}
+}
+@media(max-width:359px){
+  #app :is(.products,.account-grid){
+    grid-template-columns:minmax(0,1fr);
+  }
+  #app .container{width:calc(100% - 20px)}
+  #app .nav{grid-template-columns:minmax(0,1fr);gap:10px}
+  #app .brand-logo{width:min(170px,100%)}
+  #app .actions{justify-content:space-between}
+  #app .actions .action{padding:8px 7px;font-size:11px}
+  #app .hero-copy{padding-inline:14px}
+  #dashboard .wrap{width:calc(100% - 16px)}
+  #dashboard .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #dashboard .top-actions .btn{flex-basis:100%}
+}
+/* Do not impose viewport-based or fixed heights on content or the hero.
+   Existing 9:16 mobile hero sizing and natural page flow remain authoritative. */
+@media(prefers-reduced-motion:reduce){
+  #app *,#dashboard *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+</style>
