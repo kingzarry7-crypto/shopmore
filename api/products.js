@@ -13,14 +13,14 @@ function aggregateProductSales(products, orders) {
   });
   return (Array.isArray(products) ? products : []).map(product => ({
     ...product,
-    sales_count: counts.get(String(product.id)) || 0
+    sales_count: Math.min(1000000, Math.max(0, Number(product.manual_sales_count) || 0) + (counts.get(String(product.id)) || 0))
   }));
 }
 
 module.exports=async function handler(req,res){
   if(req.method!=='GET')return json(res,405,{error:'Method not allowed'});
   try{
-    const r=await supa('/rest/v1/products?select=id,slug,title,category,price,old_price,rating,reviews,badge,description,options,colors,image_url,images,stock&active=eq.true&seller_id=is.null&order=created_at.desc',{},true);
+    const r=await supa('/rest/v1/products?select=id,slug,title,category,price,old_price,rating,reviews,badge,description,options,colors,image_url,images,stock,manual_sales_count&active=eq.true&seller_id=is.null&order=created_at.desc',{},true);
     if(!r.ok)throw new Error('Product database unavailable');
     const products=await r.json();
 
