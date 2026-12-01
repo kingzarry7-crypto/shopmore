@@ -28,6 +28,8 @@ test('preference API validates and persists the supported customer preference sw
   }
   assert.match(api, /typeof supplied\[key\] !== 'boolean'/);
   assert.match(api, /updates\.preferences\[key\] = supplied\[key\]/);
+  assert.match(api, /avatarSharing: false/);
+  assert.match(api, /preferences: \{ \.\.\.DEFAULT_PREFERENCES, \.\.\.\(session\.profile\?\.preferences \|\| \{\}\) \}/);
   assert.match(api, /marketing_opt_in/);
 });
 
