@@ -1,0 +1,32 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+
+test('ShopMore has branded app information, payment information and notification pages', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  for (const route of ['app-info', 'payment-info', 'notifications']) {
+    assert.match(html, new RegExp('route:"' + route + '"'));
+    assert.match(html, new RegExp('route.route==="' + route + '"'));
+  }
+  assert.match(html, /Shop smarter\. Live better\./);
+  assert.match(html, /Powered by Flutterwave/);
+  for (const brand of ['VISA', 'Mastercard', 'Verve', 'AfriGo', 'AMEX', 'Discover', 'OPay', 'PalmPay']) {
+    assert.ok(html.includes(brand), 'missing payment method ' + brand);
+  }
+  for (const preference of ['promotions', 'orderUpdates', 'chatMessages', 'activitySharing', 'avatarSharing']) {
+    assert.ok(html.includes('data-setting-pref="' + preference + '"'), 'missing preference ' + preference);
+  }
+  assert.match(html, /Push, SMS and email notification delivery preferences are not yet available/);
+});
+
+test('preference API validates and persists the supported customer preference switches', () => {
+  const api = fs.readFileSync(path.join(root, 'api/preferences.js'), 'utf8');
+  for (const key of ['orderUpdates', 'chatMessages', 'activitySharing', 'avatarSharing']) {
+    assert.ok(api.includes("'" + key + "'"), 'missing API preference ' + key);
+  }
+  assert.match(api, /typeof supplied\[key\] !== 'boolean'/);
+  assert.match(api, /updates\.preferences\[key\] = supplied\[key\]/);
+  assert.match(api, /marketing_opt_in/);
+});
