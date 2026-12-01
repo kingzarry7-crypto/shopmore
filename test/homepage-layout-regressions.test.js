@@ -74,7 +74,7 @@ test('mobile homepage footer fills spare viewport space and meets the fixed navi
   const bottomPanel = styleBody('shopmore-mobile-footer-bottom-panel-visibility');
   assert.ok(bottomPanel, 'mobile footer bottom panel visibility override should exist');
   assert.match(bottomPanel, /padding-bottom:calc\(18px \+ var\(--nav-h,54px\) \+ env\(safe-area-inset-bottom,0px\)\)!important/);
-  assert.match(bottomPanel, /[#\\w\\s>.,]*\\.footer-bottom\\s*\\{[\\s\\S]*?min-height:44px!important/);
+  assert.match(bottomPanel, /\.footer-bottom[^\{]*\{[\s\S]*?min-height:44px!important/);
   assert.match(bottomPanel, /flex-wrap:wrap!important/);
   assert.match(html, /\.lux-mobile-nav\{position:fixed;z-index:100;left:0;right:0;bottom:0/);
   assert.match(html, /\.footer-bottom\{[^}]*padding:12px /);
