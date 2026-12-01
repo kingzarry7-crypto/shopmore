@@ -3908,3 +3908,95 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
   }
 }
 </style>
+
+
+<style id="shopmore-cross-device-bottom-navigation-clearance">
+/* Reserve real scroll space for the fixed bottom bar on every route.
+   The previous footer-only padding did not protect the account/dashboard page,
+   and the nav height relied on an unset --nav-h custom property. */
+:root{--nav-h:64px}
+#app{
+  padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;
+}
+.lux-mobile-nav{
+  box-sizing:border-box!important;
+  height:calc(64px + env(safe-area-inset-bottom,0px))!important;
+  min-height:calc(64px + env(safe-area-inset-bottom,0px))!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  padding:6px 8px env(safe-area-inset-bottom,0px)!important;
+  align-items:stretch!important;
+}
+.lux-mobile-nav a,
+.lux-mobile-nav button{
+  min-width:0!important;
+  min-height:0!important;
+  width:100%!important;
+  height:100%!important;
+  justify-content:center!important;
+  gap:3px!important;
+  font-size:20px!important;
+  line-height:1!important;
+}
+.lux-mobile-nav small{
+  display:block!important;
+  font-size:10px!important;
+  line-height:1.2!important;
+  white-space:nowrap!important;
+}
+.lux-mobile-nav-copyright{display:none!important}
+/* The root owns navigation clearance, so the footer must not add a second
+   navigation-sized blank area below its copyright/secure-checkout panel. */
+#app>.lux-footer,
+#app>footer.lux-footer{
+  padding-bottom:12px!important;
+}
+#app>.lux-footer .footer-bottom,
+#app>footer.lux-footer .footer-bottom{
+  position:static!important;
+  display:flex!important;
+  flex-wrap:wrap!important;
+  align-items:center!important;
+  gap:8px 14px!important;
+  width:100%!important;
+  min-height:44px!important;
+  margin:0!important;
+  padding:14px 0 4px!important;
+  transform:none!important;
+  overflow:visible!important;
+}
+#app>.lux-footer .footer-bottom>*,
+#app>footer.lux-footer .footer-bottom>*{
+  min-width:0!important;
+  max-width:100%!important;
+  overflow-wrap:anywhere!important;
+}
+body.shopmore-checkout-route #app{
+  padding-bottom:0!important;
+}
+body.shopmore-checkout-route .lux-mobile-nav{
+  display:none!important;
+}
+@media(min-width:760px){
+  .lux-mobile-nav{
+    left:50%!important;
+    right:auto!important;
+    width:min(100%,760px)!important;
+    transform:translateX(-50%)!important;
+    border:1px solid #2e2e33!important;
+    border-bottom:0!important;
+    border-radius:16px 16px 0 0!important;
+  }
+}
+@media(max-width:759px){
+  #app{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
+  .lux-mobile-nav{
+    left:0!important;
+    right:0!important;
+    width:100%!important;
+    transform:none!important;
+    border-radius:0!important;
+  }
+  #app>.lux-footer,
+  #app>footer.lux-footer{padding-bottom:12px!important}
+}
+</style>
