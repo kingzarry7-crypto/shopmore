@@ -4502,3 +4502,55 @@ html,body,#app,#app>#view{
   }
 }
 </style>
+
+
+<style id="shopmore-mobile-viewport-root-width-v2">
+/* The screenshot shows #app rendering narrower than the visual viewport,
+   while the body-level fixed navigation still spans the device. Anchor the
+   complete app shell to the same viewport width on phones. */
+@media(max-width:767px){
+  html,body{
+    width:100%!important;
+    min-width:100%!important;
+    max-width:100%!important;
+    margin-left:0!important;
+    margin-right:0!important;
+  }
+  body{align-items:stretch!important}
+  body>#app,#app{
+    display:flex!important;
+    flex:0 0 100vw!important;
+    align-self:stretch!important;
+    width:100vw!important;
+    min-width:100vw!important;
+    max-width:100vw!important;
+    margin-left:0!important;
+    margin-right:0!important;
+    box-sizing:border-box!important;
+  }
+  #app>#view,#app>.lux-header,#app>.lux-footer,#app>footer{
+    width:100vw!important;
+    min-width:100vw!important;
+    max-width:100vw!important;
+    margin-left:0!important;
+    margin-right:0!important;
+    box-sizing:border-box!important;
+  }
+  #app>#view>.hero-banner,
+  #app>#view>.lux-hero,
+  #app>#view>.lux-categories,
+  #app>#view>.lux-section,
+  #app>#view>.section{
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    box-sizing:border-box!important;
+  }
+  #app .container,#app .page,.shopmore-product-page{
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    box-sizing:border-box!important;
+  }
+}
+</style>
