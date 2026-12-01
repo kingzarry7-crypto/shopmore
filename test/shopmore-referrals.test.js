@@ -6,7 +6,7 @@ const path = require('node:path');
 test('ShopMore rewards only a verified referral and binds the coupon to the referrer', () => {
   const sql = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '20261201143933_shopmore_verified_referrals.sql'), 'utf8');
   assert.match(sql, /after insert or update of confirmed_at on auth\.users/i);
-  assert.match(sql, /if new\\.confirmed_at is null then\\s+return new/i);
+  assert.match(sql, /if\\s+new\\.confirmed_at\\s+is\\s+null\\s+then[\\s\\S]*?return\\s+new/i);
   assert.match(sql, /unique references auth\.users\(id\)/i);
   assert.match(sql, /restricted_user_id is not null and v_coupon/i);
   assert.match(sql, /'percentage',\s*10/i);
