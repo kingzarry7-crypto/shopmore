@@ -30,3 +30,12 @@ test('profile API accepts only a profile photo URL in the signed-in user folder'
   assert.match(api, /Invalid profile photo URL/);
   assert.match(api, /updates\.avatar_url=avatarUrl/);
 });
+
+test('profile photo editor shows only the active avatar and keeps upload text readable', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /\.account-avatar-preview\[hidden\],\.account-avatar-placeholder\[hidden\]\{display:none!important\}/);
+  assert.match(html, /\.account-avatar-editor\{[^}]*background:#f8f7f3/);
+  assert.match(html, /\.account-avatar-controls label\{color:#181818/);
+  assert.match(html, /\.account-avatar-controls #account-avatar-status:empty\{display:none\}/);
+  assert.match(html, /::file-selector-button\{[^}]*background:#fff;color:#191919/);
+});
