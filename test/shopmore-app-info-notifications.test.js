@@ -48,5 +48,6 @@ test('signed-in settings page exposes a working payments destination and chat me
   const settings = html.slice(start, end);
   assert.match(settings, /data-settings-action="payments"/);
   assert.ok(settings.includes('href="#/payment-info"'), "payments action must open payment information");
-  assert.match(settings, /data-setting-pref="chatMessages"/);\n  assert.match(settings, /data-setting-pref="activitySharing"/);
+  assert.match(settings, /data-setting-pref="chatMessages"/);
+  assert.match(settings, /data-setting-pref="activitySharing"/);
 });
