@@ -4468,3 +4468,37 @@ body.shopmore-checkout-route>.lux-mobile-nav{display:none!important}
 html,body{width:100%!important;max-width:100%!important;min-width:0!important}
 #app,#app>#view{width:100vw!important;max-width:100vw!important;min-width:0!important;align-self:stretch!important}
 </style>
+
+
+<style id="shopmore-fluid-viewport-width-v1">
+/* Remove capped desktop wrappers that create blank side gutters.
+   Retain a small inset so content stays clear of the physical screen edge. */
+html,body,#app,#app>#view{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  box-sizing:border-box!important;
+}
+.container,#app .container{
+  width:100%!important;max-width:none!important;
+  margin-left:0!important;margin-right:0!important;
+  padding-left:clamp(12px,2vw,28px)!important;
+  padding-right:clamp(12px,2vw,28px)!important;
+  box-sizing:border-box!important;
+}
+.lux-hero{
+  width:100%!important;max-width:none!important;
+  margin-left:0!important;margin-right:0!important;
+  box-sizing:border-box!important;border-radius:0!important;
+}
+.shopmore-product-page{
+  width:100%!important;max-width:none!important;
+  margin-left:0!important;margin-right:0!important;
+  padding-left:clamp(12px,2vw,28px)!important;
+  padding-right:clamp(12px,2vw,28px)!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:680px){
+  .container,#app .container,.shopmore-product-page{
+    padding-left:12px!important;padding-right:12px!important;
+  }
+}
+</style>
