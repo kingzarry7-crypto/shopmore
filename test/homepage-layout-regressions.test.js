@@ -90,6 +90,6 @@ test('fixed bottom navigation has consistent cross-device sizing and page cleara
   assert.match(fix, /grid-template-rows:minmax\(0,1fr\)!important/);
   assert.match(fix, /\.lux-mobile-nav small\{[\s\S]*?white-space:nowrap!important/);
   assert.match(fix, /@media\(min-width:760px\)[\s\S]*?width:min\(100%,760px\)!important/);
-  assert.match(fix, /body\.shopmore-checkout-route \.lux-mobile-nav\{display:none!important\}/);
+  assert.match(fix, /body\.shopmore-checkout-route \.lux-mobile-nav\s*\{\s*display:none!important\s*\}/);
   assert.match(fix, /#app>\.lux-footer[\s\S]*?padding-bottom:12px!important/);
 });
