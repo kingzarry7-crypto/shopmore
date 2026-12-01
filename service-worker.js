@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME = "shopmore-pwa-v25-account-bottom-nav";
+const CACHE_NAME = "shopmore-pwa-v26-nav-reconciliation";
 const APP_SHELL = [
   "/",
   "/index.html",
