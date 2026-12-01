@@ -17,6 +17,9 @@ test('storefront has responsive breakpoints for small phones, phones and larger 
   assert.match(responsiveCss, /@media\s*\(max-width:\s*359px\)/);
   assert.match(responsiveCss, /@media\s*\(max-width:\s*767px\)/);
   assert.match(responsiveCss, /@media\s*\(min-width:\s*900px\)/);
+  assert.match(responsiveCss, /@media\\(min-width:768px\\) and \\(max-width:899px\\)/);
+  assert.match(responsiveCss, /grid-template-columns:repeat\\(3,minmax\\(0,1fr\\)\\)!important/);
+  assert.match(responsiveCss, /grid-template-columns:repeat\\(4,minmax\\(0,1fr\\)\\)!important/);
 });
 
 test('storefront grids and controls can shrink without changing specialized inputs', () => {
