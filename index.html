@@ -4000,3 +4000,49 @@ body.shopmore-checkout-route .lux-mobile-nav{
   #app>footer.lux-footer{padding-bottom:12px!important}
 }
 </style>
+
+<style id="shopmore-four-item-bottom-navigation-v1">
+/* Keep all four quick-navigation actions visible on narrow Android viewports.
+   Assign each action its own explicit grid column so implicit grid placement,
+   inherited responsive rules, or zoom cannot push Account out of the bar. */
+.lux-mobile-nav{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  grid-auto-flow:row!important;
+  align-items:stretch!important;
+  overflow:visible!important;
+}
+.lux-mobile-nav>.lux-mobile-nav-copyright{display:none!important}
+.lux-mobile-nav>a[href="#/"],
+.lux-mobile-nav>a[href="/shop"],
+.lux-mobile-nav>button[data-bottom-wishlist],
+.lux-mobile-nav>a[href="#/account"]{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  position:relative!important;
+  inset:auto!important;
+  grid-row:1!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  height:100%!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:4px 2px!important;
+  transform:none!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  white-space:nowrap!important;
+}
+.lux-mobile-nav>a[href="#/"]{grid-column:1!important}
+.lux-mobile-nav>a[href="/shop"]{grid-column:2!important}
+.lux-mobile-nav>button[data-bottom-wishlist]{grid-column:3!important}
+.lux-mobile-nav>a[href="#/account"]{grid-column:4!important}
+.lux-mobile-nav>a[href="#/account"] small{display:block!important;visibility:visible!important}
+@media(max-width:759px){
+  .lux-mobile-nav{left:0!important;right:0!important;width:100%!important}
+}
+</style>
