@@ -23,3 +23,15 @@ test('tracking can resolve the checkout phone from the signed-in customer order'
   assert.match(source, /route\.phone=String\(own\.phone\)/);
   assert.match(source, /fetch\("\/api\/track-order"/);
 });
+
+
+test('main Your orders cards provide a View order action to the selected order details', () => {
+  const ordersStart = source.indexOf('function orders()');
+  const orderDetailsStart = source.indexOf('function orderDetails()', ordersStart);
+  const ordersMarkup = source.slice(ordersStart, orderDetailsStart);
+  assert.ok(ordersMarkup.includes('View order'));
+  assert.match(ordersMarkup, /href="#\\/order\\//);
+  assert.match(source, /Order status/);
+  assert.match(source, /Delivery tracking/);
+  assert.match(source, /Payment/);
+});
