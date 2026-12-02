@@ -1693,3 +1693,24 @@ html body #app .lux-footer .footer-brand .footer-brand-name{
    transform:none!important;
  }
 }
+
+
+/* Temu-inspired checkout: actual ShopMore delivery/payment options only. */
+#app .checkout-delivery-option{display:flex;align-items:center;gap:12px;min-width:0;padding:15px;border:1px solid #dce7e1;border-radius:13px;background:#f8fcfa;color:#172b25}
+#app .checkout-delivery-option-icon{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:11px;background:#e1f5ee;font-size:20px}
+#app .checkout-delivery-option-copy{display:grid;gap:4px;flex:1;min-width:0}
+#app .checkout-delivery-option-copy strong{font-size:13px}
+#app .checkout-delivery-option-copy small{font-size:11px;line-height:1.45;color:#687970}
+#app .checkout-delivery-option-price{flex:0 0 auto;color:#0f6e56;font-size:13px;font-weight:900}
+#app .checkout-discount-note{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:3px 0;color:#687970;font-size:12px}
+#app .checkout-discount-note small{max-width:62%;text-align:right;line-height:1.4;color:#7a8981;font-size:10px}
+#app .checkout-sticky-bar{display:none}
+@media(max-width:640px){
+  #app .checkout-page{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))!important}
+  #app .checkout-sticky-bar{position:fixed;z-index:75;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 16px calc(11px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #e5ece8;box-shadow:0 -8px 24px rgba(15,35,27,.10);color:#172b25}
+  #app .checkout-sticky-total{display:grid;gap:3px;min-width:0}
+  #app .checkout-sticky-total small{font-size:10px;color:#687970}
+  #app .checkout-sticky-total strong{font-size:18px;line-height:1.15;color:#172b25;white-space:nowrap}
+  #app .checkout-sticky-submit{flex:1;max-width:54%;min-height:48px;border-radius:999px;background:#f07800!important;color:#fff!important;font-size:14px;font-weight:900}
+  #app .checkout-sticky-submit:disabled{opacity:.65}
+}
