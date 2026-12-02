@@ -80,23 +80,23 @@ function cleanSettings(body) {
     }
   }
   if ('delivery_areas' in result) {
-    if (!Array.isArray(result.delivery_areas) || result.delivery_areas.length > 100) throw new Error('delivery_areas must be a list of up to 100 areas');
+    if (!Array.isArray(result.delivery_areas) || result.delivery_areas.length > 1000) throw new Error('delivery_areas must be a list of up to 1,000 locations');
     const normalized = result.delivery_areas.map(area => {
-      const value = String(area).trim().replace(/\s+/g, ' ');
-      const parts = value.split(',');
-      if (parts.length !== 2 || !parts[0].trim() || !parts[1].trim() || parts[0].trim().length > 60 || parts[1].trim().length > 60) {
-        throw new Error('Each delivery area must use City, State format (for example, Ikeja, Lagos)');
-      }
-      return parts[0].trim() + ', ' + parts[1].trim();
+      if (!area || typeof area !== 'object' || Array.isArray(area)) throw new Error('Each delivery rate must include city, state and fee');
+      const city = String(area.city || '').trim().replace(/\\s+/g, ' ');
+      const state = String(area.state || '').trim().replace(/\\s+/g, ' ');
+      const fee = Number(area.fee);
+      if (!city || city.length > 60 || !state || state.length > 60) throw new Error('Each delivery rate needs a valid city and state');
+      if (!Number.isSafeInteger(fee) || fee < 0 || fee > 100000000) throw new Error('Each delivery fee must be a valid NGN amount');
+      return { city, state, fee };
     });
     const unique = new Map();
     normalized.forEach(area => {
-      const key = area.toLocaleLowerCase('en-NG');
-      if (!unique.has(key)) unique.set(key, area);
+      const key = (area.city + ',' + area.state).toLocaleLowerCase('en-NG');
+      unique.set(key, area);
     });
     result.delivery_areas = Array.from(unique.values());
-  }
-  return result;
+  }  return result;
 }
 
 module.exports = async function (req, res) {
