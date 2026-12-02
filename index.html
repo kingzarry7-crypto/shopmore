@@ -1021,8 +1021,9 @@ var lastRenderedRouteKey=null;
 var shopMoreViewportTap=null;
 function navigateHash(nextHash){if(!nextHash||nextHash===location.hash)return;history.pushState({shopMoreRoute:true},"",nextHash);closeMobileMenu();render(true);}
 document.addEventListener("click",function(event){
-  var target=event.target,link=target&&target.closest?target.closest('a[href^="/product/"]'):null;
+  var target=event.target,link=target&&target.closest?target.closest("a"):null;
   if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  var href=link.getAttribute("href")||"";if(href.indexOf("/product/")!==0)return;
   var url;try{url=new URL(link.href,location.href)}catch(error){return}
   if(url.origin!==location.origin)return;
   var slug=url.pathname.replace(/^\\/product\\//,"").replace(/\\/$/,"");
