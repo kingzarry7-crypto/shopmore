@@ -34,15 +34,22 @@ test('storefront API returns variant availability flags with authoritative price
   assert.doesNotMatch(source, /product_variants\?[^']*active=eq\.true/i);
 });
 
-test('checkout requires and validates a selected variant for variant-enabled products', () => {
+test('checkout prevalidates catalog variants and the atomic database transaction rechecks locked stock', () => {
   const source = read('api/orders.js');
+  const migration = read('supabase/migrations/20261202210000_atomic_order_creation.sql');
+  assert.match(source, /select=id,title,category,price,stock,seller_id/);
+  assert.match(source, /seller_id=is\.null/);
   assert.match(source, /variantsByProduct\.get\(String\(p\.id\)\)/);
   assert.match(source, /variantMap\.get\(variantId\)/);
-  assert.match(source, /variant\.active===false/);
+  assert.match(source, /variant\.active\s*===\s*false/);
   assert.match(source, /Choose an available option for/);
-  assert.match(source, /qty>Number\(variant\.stock\|\|0\)/);
-  assert.match(source, /variant_id: variant\?variant\.id:null/);
-  assert.match(source, /variant_label: x\.variant_label/);
+  assert.match(source, /qty\s*>\s*Number\(variant\.stock\s*\|\|\s*0\)/);
+  assert.match(source, /variant_id:\s*variant\s*\?\s*variant\.id\s*:\s*null/);
+  assert.doesNotMatch(source, /variant_label:\s*x\.variant_label/);
+  assert.match(migration, /seller_id is null/i);
+  assert.match(migration, /product_variants[\s\S]*?for update/i);
+  assert.match(migration, /Choose an available option for/);
+  assert.match(migration, /reserve_order_stock/);
 });
 
 test('admin saves variant combinations and audits changes to existing variant stock', () => {
