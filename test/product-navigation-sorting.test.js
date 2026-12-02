@@ -34,7 +34,7 @@ test('shop rendering and in-place filter updates both use the same sorting helpe
 });
 
 test('clean product taps use the existing in-memory catalogue and show the zigzag route loader', () => {
-  assert.match(html, /a\[href\^=\"\\/product\\/\"\]/);
+  assert.ok(html.includes('a[href^="/product/"]'));
   assert.match(html, /history\.pushState\(\{shopMoreRoute:true\},\"\",productHref\)/);
   assert.match(html, /route\.route===\"product\"\|\|route\.route===\"orders\"/);
   assert.match(html, /product:\"Loading product details…\"/);
