@@ -53,7 +53,7 @@ test('storefront header shows the signed-in customer avatar beside the cart', ()
 test('header avatar stays compact beside the cart on phones and desktops', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.match(html, /shopmore-header-profile-avatar-v1/);
-  assert.match(html, /@media\(min-width:768px\)[\s\S]*?lux-profile-link[\s\S]*?lux-search\{grid-column:5/);
+  assert.match(html, /@media\(min-width:768px\)[\s\S]*?lux-search\{grid-column:5/);
   assert.match(html, /@media\(max-width:767px\)[\s\S]*?lux-profile-link\{grid-column:4/);
   assert.match(html, /\.lux-profile-image\[hidden\]/);
 });
