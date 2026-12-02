@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
 
 test('product detail shows the live price and crosses out only a higher previous price', () => {
-  assert.ok(html.includes('Number(p.oldPrice)>Number(p.price)'));
+  assert.ok(html.includes('Number(p.oldPrice)>displayPrice&&!selectedVariant'));
   assert.ok(html.includes('text-decoration:line-through;color:var(--muted)'));
 });
 
