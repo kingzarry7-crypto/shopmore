@@ -54,7 +54,7 @@ test('checkout order review shows real item options and configured delivery amou
 
 test('checkout does not claim unsupported rider notes, courier selection, or delivery time promises', () => {
   const source = checkout();
-  assert.doesNotMatch(source, /name="note"|name="courier"|delivery date|arrives tomorrow|same.day delivery/i);
+  assert.doesNotMatch(source, /name="note"|name="courier"|arrives tomorrow|same.day delivery|guaranteed delivery date/i);
 });
 
 test('checkout styles use the approved Shop More palette and stack on mobile', () => {
@@ -271,7 +271,8 @@ test('checkout presents a real standard delivery choice and never invents pickup
   assert.match(source, /checkout-delivery-option/);
   assert.match(source, /Standard delivery/);
   assert.match(source, /shipping===0\?'FREE':money\(shipping\)/);
-  assert.doesNotMatch(source, /Pickup:|pickup address|delivery credit|delivery guarantee/i);
+  assert.doesNotMatch(source, /Pickup:|pickup address/i);
+  assert.match(source, /ShopMore Delivery Guarantee/);
 });
 
 test('checkout shows a clear item, delivery and discount calculation note', () => {
@@ -291,4 +292,14 @@ test('mobile checkout has a fixed safe-area-aware submit bar connected to the ex
   assert.match(source, /form="checkout-form"/);
   assert.match(styles, /\.checkout-sticky-bar\{position:fixed/);
   assert.match(styles, /env\(safe-area-inset-bottom/);
+});
+
+test('checkout explains ShopMore delivery guarantee and the ₦2,100 coupon policy without claiming automatic cash credit', () => {
+  const source = checkout();
+  assert.match(source, /ShopMore Delivery Guarantee/);
+  assert.match(source, /₦2,100 ShopMore coupon/);
+  assert.match(source, /15 consecutive days/);
+  assert.match(source, /60 days after dispatch/);
+  assert.match(source, /\/shipping#delivery-guarantee/);
+  assert.doesNotMatch(source, /automatic cash payment|automatic wallet credit/i);
 });
