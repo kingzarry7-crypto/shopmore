@@ -24,36 +24,23 @@ module.exports=async function handler(req,res){
     if(!r.ok)throw new Error('Product database unavailable');
     const products=await r.json();
 
-    // Product variants are an enhancement, not a dependency for the whole catalog.
-    // If the variants table is temporarily unavailable (for example during a schema
-    // rollout), keep returning the base products and their legacy options.
+    // Product variants and sales enrichment are independent. Fetch concurrently
+    // so a slow reporting query cannot delay the whole product catalogue.
+    let variants=[],orders=null;
     if(products.length){
       const ids=products.map(product=>String(product.id)).map(id=>'"'+id.replace(/"/g,'')+'"').join(',');
-      try {
-        const variantsResponse=await supa('/rest/v1/product_variants?select=id,product_id,sku,attributes,price,stock,low_stock_threshold,active,sort_order&product_id=in.('+encodeURIComponent(ids)+')&order=sort_order.asc',{},true);
-        if(variantsResponse.ok) {
-          const variants=await variantsResponse.json();
-          const byProduct=new Map();
-          (Array.isArray(variants)?variants:[]).forEach(variant=>{const list=byProduct.get(variant.product_id)||[];list.push(variant);byProduct.set(variant.product_id,list)});
-          products.forEach(product=>{product.variants=byProduct.get(product.id)||[]});
-        } else {
-          console.error('ShopMore product variants unavailable:', variantsResponse.status);
-          products.forEach(product=>{product.variants=[]});
-        }
-      } catch (variantError) {
-        console.error('ShopMore product variants request failed:', variantError && variantError.message ? variantError.message : variantError);
-        products.forEach(product=>{product.variants=[]});
-      }
-    } else {
-      products.forEach(product=>{product.variants=[]});
+      const [variantsResult,salesResult]=await Promise.allSettled([
+        supa('/rest/v1/product_variants?select=id,product_id,sku,attributes,price,stock,low_stock_threshold,active,sort_order&product_id=in.('+encodeURIComponent(ids)+')&order=sort_order.asc',{},true),
+        supa('/rest/v1/orders?select=payment_status,status,order_items(product_id,quantity)&payment_status=eq.paid&status=not.in.(cancelled,failed,refunded)&limit=10000',{},true)
+      ]);
+      if(variantsResult.status==='fulfilled'&&variantsResult.value.ok)variants=await variantsResult.value.json();
+      else console.error('ShopMore product variants unavailable:',variantsResult.status==='fulfilled'?variantsResult.value.status:variantsResult.reason);
+      if(salesResult.status==='fulfilled'&&salesResult.value.ok)orders=await salesResult.value.json();
+      else console.warn('ShopMore product sales ranking unavailable:',salesResult.status==='fulfilled'?salesResult.value.status:salesResult.reason);
+      const byProduct=new Map();
+      (Array.isArray(variants)?variants:[]).forEach(variant=>{const list=byProduct.get(variant.product_id)||[];list.push(variant);byProduct.set(variant.product_id,list)});
+      products.forEach(product=>{product.variants=byProduct.get(product.id)||[]});
     }
-
-    let orders=[];
-    try {
-      const sales=await supa('/rest/v1/orders?select=payment_status,status,order_items(product_id,quantity)&payment_status=eq.paid&status=not.in.(cancelled,failed,refunded)&limit=10000',{},true);
-      if(sales.ok) orders=await sales.json();
-      else orders=null;
-    } catch (_) { orders=null; }
     const withSales=orders===null
       ? products.map(product=>({...product,sales_count:null}))
       : aggregateProductSales(products,orders);
