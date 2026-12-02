@@ -21,8 +21,8 @@ async function consumeRateLimit(email, ip) {
   }, true);
   if (!response.ok) throw new Error('Owner OTP rate-limit check failed');
   const allowed = await response.json();
-  if (allowed !== true) throw new Error('Owner OTP rate-limit returned an invalid response');
-  return true;
+  if (allowed !== true && allowed !== false) throw new Error('Owner OTP rate-limit returned an invalid response');
+  return allowed;
 }
 
 module.exports = async function sendOwnerCode(req, res) {
