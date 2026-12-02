@@ -26,9 +26,9 @@ test('AI shared rate-limit migration is atomic and service-role only', () => {
   assert.match(sql, /v_count >= p_limit/);
   assert.match(sql, /make_interval\(secs => p_window_seconds\)/);
   assert.match(sql, /enable row level security/i);
-  assert.match(sql, /revoke all on table public\\.shopmore_ai_rate_limits from public, anon, authenticated/i);
-  assert.match(sql, /grant all on table public\\.shopmore_ai_rate_limits to service_role/i);
-  assert.match(sql, /revoke all on function public\\.consume_shopmore_ai_rate_limit/);
-  assert.match(sql, /grant execute on function public\\.consume_shopmore_ai_rate_limit\\(text, text, integer, integer\\) to service_role/i);
+  assert.match(sql, /revoke all on table public\.shopmore_ai_rate_limits from public, anon, authenticated/i);
+  assert.match(sql, /grant all on table public\.shopmore_ai_rate_limits to service_role/i);
+  assert.match(sql, /revoke all on function public\.consume_shopmore_ai_rate_limit/);
+  assert.match(sql, /grant execute on function public\.consume_shopmore_ai_rate_limit\(text, text, integer, integer\) to service_role/i);
   assert.match(sql, /limit 100/);
 });
