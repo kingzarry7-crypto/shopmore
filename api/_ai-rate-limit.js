@@ -51,14 +51,14 @@ function requestIp(req) {
     error.code = 'CLIENT_IP_ASSERTION_UNAVAILABLE';
     throw error;
   };
-  if (secret.length < 32 || !ip || ip.length > 128 || !timestamp || !/^\\d{10}$/.test(timestamp) || !/^[0-9a-f]{64}$/i.test(signature)) return fail();
+  if (secret.length < 32 || !ip || ip.length > 128 || !timestamp || !/^\d{10}$/.test(timestamp) || !/^[0-9a-f]{64}$/i.test(signature)) return fail();
   const seconds = Number(timestamp);
   if (!Number.isSafeInteger(seconds) || Math.abs(Math.floor(Date.now() / 1000) - seconds) > 60) return fail();
   const net = require('node:net');
   if (!net.isIP(ip)) return fail();
   const path = String(req.url || '/');
-  if (!path.startsWith('/') || path.includes('\\n') || path.includes('\\r')) return fail();
-  const canonical = [timestamp, ip, String(req.method || 'GET').toUpperCase(), path].join('\\n');
+  if (!path.startsWith('/') || path.includes('\n') || path.includes('\\r')) return fail();
+  const canonical = [timestamp, ip, String(req.method || 'GET').toUpperCase(), path].join('\n');
   const expected = crypto.createHmac('sha256', secret).update(canonical).digest();
   const supplied = Buffer.from(signature, 'hex');
   if (supplied.length !== expected.length || !crypto.timingSafeEqual(supplied, expected)) return fail();
