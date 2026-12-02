@@ -24,7 +24,7 @@ test('checkout submits only a coupon code and the atomic server transaction appl
   assert.match(sql, /public\.apply_discount_code/);
   assert.match(sql, /perform public\.apply_discount_code/);
   assert.match(sql, /exception/);
-  assert.match(sql, /discount_amount/);
+  assert.match(sql, /v_subtotal := v_subtotal \+ \(v_price \* v_quantity\)/);\n  assert.match(sql, /v_order\.id, p_user_id, v_coupon, v_subtotal, 'NGN'/);
 });
 
 test('coupon migration enforces atomic limits, dates, private redemption records and order totals', () => {
