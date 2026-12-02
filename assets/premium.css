@@ -1714,3 +1714,9 @@ html body #app .lux-footer .footer-brand .footer-brand-name{
   #app .checkout-sticky-submit{flex:1;max-width:54%;min-height:48px;border-radius:999px;background:#f07800!important;color:#fff!important;font-size:14px;font-weight:900}
   #app .checkout-sticky-submit:disabled{opacity:.65}
 }
+
+#app .checkout-payment-trust{display:grid;gap:7px;margin-top:15px;padding:13px;border:1px solid #dce7e1;border-radius:12px;background:#f8fcfa;color:#52645a}
+#app .checkout-payment-trust strong{color:#0f6e56;font-size:12px}
+#app .checkout-payment-trust span{position:relative;padding-left:17px;font-size:10px;line-height:1.45}
+#app .checkout-payment-trust span:before{content:"✓";position:absolute;left:0;color:#15803d;font-weight:900}
+@media(max-width:640px){#app .checkout-summary-card>.checkout-submit{display:none!important}}
