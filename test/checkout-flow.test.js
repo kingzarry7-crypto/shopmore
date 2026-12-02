@@ -265,3 +265,28 @@ test('ShopMore AI avatar stays clear of the mobile account navigation', () => {
   assert.match(css, /@media\(max-width:767px\)[\s\S]*?#shopmore-support-root\{[^}]*z-index:1000000!important/);
   assert.match(css, /#shopmore-support-launch\{width:48px!important;height:48px!important\}/);
 });
+
+test('checkout presents a real standard delivery choice and never invents pickup or courier options', () => {
+  const source = checkout();
+  assert.match(source, /checkout-delivery-option/);
+  assert.match(source, /Standard delivery/);
+  assert.match(source, /shipping===0\?'FREE':money\(shipping\)/);
+  assert.doesNotMatch(source, /Pickup:|pickup address|delivery credit|delivery guarantee/i);
+});
+
+test('checkout shows a clear item, delivery and discount calculation note', () => {
+  const source = checkout();
+  assert.match(source, /Item\(s\) total/);
+  assert.match(source, /Discounts/);
+  assert.match(source, /verified when your order is created/);
+  assert.match(source, /Order total/);
+});
+
+test('mobile checkout has a fixed safe-area-aware submit bar connected to the existing form', () => {
+  const source = checkout();
+  const styles = read('assets/premium.css');
+  assert.match(source, /class="checkout-sticky-bar"/);
+  assert.match(source, /form="checkout-form"/);
+  assert.match(styles, /\.checkout-sticky-bar\{position:fixed/);
+  assert.match(styles, /env\(safe-area-inset-bottom/);
+});
