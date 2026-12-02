@@ -138,16 +138,16 @@ test('checkout allows an empty optional coupon and submits orders with an async 
 });
 
 
-test('automatic promotion failures do not delete or block a valid checkout order', () => {
-  const source = read('api/orders.js');
-  const start = source.indexOf('// Automatic promotions are optional.');
-  const end = source.indexOf('\n    }\n\n    const ir', start);
-  assert.ok(start >= 0 && end > start, 'automatic promotion block should exist');
-  const block = source.slice(start, end);
-  assert.match(block, /if \(!promotionResponse\.ok\)/);
-  assert.match(block, /continuing checkout/);
-  assert.match(block, /catch \(promotionError\)/);
-  assert.doesNotMatch(block, /deleteOrder\(order\.id\)/);
+test('order creation and optional promotions execute inside one database transaction', () => {
+  const api = read('api/orders.js');
+  const migration = read('supabase/migrations/20261202210000_atomic_order_creation.sql');
+  assert.match(api, /rpc\/create_shopmore_order/);
+  assert.match(api, /p_user_id: session\.user\.id/);
+  assert.match(api, /p_coupon_code: couponCode \|\| null/);
+  assert.doesNotMatch(api, /rest\/v1\/order_items|rpc\/reserve_order_stock|rest\/v1\/orders[\s\S]{0,80}method: 'POST'/);
+  assert.match(migration, /apply_automatic_promotion/);
+  assert.match(migration, /exception when others/);
+  assert.match(migration, /reserve_order_stock/);
 });
 
 test('mobile checkout ends at the footer without a reserved bottom-nav gap', () => {
