@@ -22,6 +22,7 @@ const API_ROUTES = {
   '/api/health': './api/health.js',
   '/api/me': './api/me.js',
   '/api/profile': './api/profile.js',
+  '/api/account': './api/account.js',
   '/api/referrals': './api/referrals.js',
   '/api/preferences': './api/preferences.js',
   '/api/addresses': './api/addresses.js',
@@ -102,7 +103,7 @@ function makeResponse(res) {
 
 function parseBody(req) {
   return new Promise((resolve, reject) => {
-    if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'DELETE') return resolve(undefined);
+    if (req.method === 'GET' || req.method === 'HEAD') return resolve(undefined);
     let size = 0;
     const chunks = [];
     req.on('data', chunk => {
