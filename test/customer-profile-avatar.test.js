@@ -57,3 +57,12 @@ test('header avatar stays compact beside the cart on phones and desktops', () =>
   assert.match(html, /@media\(max-width:767px\)[\s\S]*?lux-profile-link\{grid-column:4/);
   assert.match(html, /\.lux-profile-image\[hidden\]/);
 });
+
+
+test('header uses one profile photo control instead of a duplicate account icon', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /shopmore-single-header-profile-control-v1/);
+  assert.match(html, /\.lux-actions #account-link\{display:none!important\}/);
+  assert.match(html, /id="profile-avatar-link" href="#\/account"/);
+  assert.match(html, /\.lux-profile-link \.lux-profile-image\[hidden\],#app \.lux-profile-link \.lux-profile-placeholder\[hidden\]\{display:none!important\}/);
+});

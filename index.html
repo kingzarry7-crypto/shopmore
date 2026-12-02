@@ -4648,3 +4648,12 @@ html,body,#app,#app>#view{
 @media(min-width:768px){#app .lux-topbar{grid-template-columns:36px minmax(0,1fr) 36px 36px minmax(0,1.5fr) auto!important;gap:9px!important}#app .lux-menu{grid-column:1!important;grid-row:1!important}#app .lux-brand{grid-column:2!important;grid-row:1!important}#app .lux-bag#cart-link{grid-column:3!important;grid-row:1!important}#app .lux-search{grid-column:5!important;grid-row:1!important}#app .lux-actions{grid-column:6!important;grid-row:1!important}}
 @media(max-width:767px){#app .lux-topbar{grid-template-columns:32px minmax(0,1fr) 34px 34px!important;grid-template-rows:52px auto!important;gap:4px 7px!important}#app .lux-menu{grid-column:1!important;grid-row:1!important}#app .lux-brand{grid-column:2!important;grid-row:1!important;justify-self:center!important}#app .lux-bag#cart-link{grid-column:3!important;grid-row:1!important}#app .lux-profile-link{grid-column:4!important;grid-row:1!important}#app .lux-search{grid-column:1/-1!important;grid-row:2!important;margin:0 0 8px!important}#app .lux-actions{display:none!important}}
 </style>
+
+<style id="shopmore-single-header-profile-control-v1">
+/* The photo avatar is the sole header entry point to the customer account. */
+#app .lux-actions #account-link{display:none!important}
+#app .lux-profile-link{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;border-radius:50%!important;padding:0!important;overflow:hidden!important}
+#app .lux-profile-link .lux-profile-image{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important}
+#app .lux-profile-link .lux-profile-image[hidden],#app .lux-profile-link .lux-profile-placeholder[hidden]{display:none!important}
+#app .lux-profile-link .lux-profile-placeholder{width:19px!important;height:19px!important;flex:0 0 19px!important}
+</style>
