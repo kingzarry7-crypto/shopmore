@@ -10,7 +10,7 @@ alter table public.order_delivery_history drop constraint if exists order_delive
 alter table public.order_delivery_history add constraint order_delivery_history_location_length_check
   check (delivery_location is null or char_length(delivery_location) <= 160);
 
-create or replace function public.update_order_delivery_with_history(
+create or replace function public.update_order_delivery_with_location_and_history(
   p_order_id uuid,
   p_delivery_status text,
   p_courier text,
@@ -128,5 +128,5 @@ begin
 end;
 $$;
 
-revoke all on function public.update_order_delivery_with_history(uuid, text, text, text, text, text, text, uuid, text, text) from public, anon, authenticated;
-grant execute on function public.update_order_delivery_with_history(uuid, text, text, text, text, text, text, uuid, text, text) to service_role;
+revoke all on function public.update_order_delivery_with_location_and_history(uuid, text, text, text, text, text, text, uuid, text, text) from public, anon, authenticated;
+grant execute on function public.update_order_delivery_with_location_and_history(uuid, text, text, text, text, text, text, uuid, text, text) to service_role;
