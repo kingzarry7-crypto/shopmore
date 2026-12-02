@@ -1027,7 +1027,7 @@ document.addEventListener("click",function(event){
   var href=link.getAttribute("href")||"";if(href.indexOf("/product/")!==0)return;
   var url;try{url=new URL(link.href,location.href)}catch(error){return}
   if(url.origin!==location.origin)return;
-  var slug=url.pathname.replace(/^\\/product\\//,"").replace(/\\/$/,"");
+  var slug=url.pathname.replace(/^\/product\//,"").replace(/\/$/,"");
   if(!slug)return;
   event.preventDefault();
   navigateHash("#/product/"+slug);
