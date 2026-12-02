@@ -45,6 +45,13 @@ begin
   end if;
 
   if exists (
+    select 1 from public.seller_accounts
+    where user_id = p_user_id
+  ) then
+    raise exception 'SELLER_ACCOUNT_REQUIRES_SUPPORT';
+  end if;
+
+  if exists (
     select 1 from public.orders
     where user_id = p_user_id
       and status in ('pending', 'paid', 'processing', 'shipped')
