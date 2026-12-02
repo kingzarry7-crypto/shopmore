@@ -42,6 +42,8 @@ test('owner OTP shared limiter migration is atomic and service-role only', () =>
   assert.ok(migration.includes('interval \'1 hour\''));
   assert.ok(migration.includes('request_count >= 10'));
   assert.ok(migration.includes('enable row level security'));
+  assert.ok(migration.includes('owner_otp_rate_limits_expiry_idx'));
+  assert.ok(migration.includes('limit 100'));
   assert.ok(migration.includes('to service_role'));
   assert.ok(migration.includes('revoke all on function'));
 });
