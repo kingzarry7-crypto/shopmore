@@ -29,6 +29,7 @@ declare
   v_response_items jsonb;
   v_coupon text := nullif(upper(trim(coalesce(p_coupon_code, ''))), '');
   v_promotion_result jsonb;
+  v_promotion_failed boolean := false;
 begin
   if p_user_id is null then
     raise exception 'Authenticated customer is required';
@@ -112,21 +113,10 @@ begin
 
     select * into v_product
     from public.products
-    where id = v_product_id and active = true
+    where id = v_product_id and active = true and seller_id is null
     for update;
     if not found then
       raise exception 'A product in your cart is no longer available';
-    end if;
-
-    if v_product.seller_id is not null and not exists (
-      select 1
-      from public.seller_accounts sa
-      where sa.user_id = v_product.seller_id
-        and sa.seller_status = 'active'
-        and sa.subscription_status = 'active'
-        and sa.current_period_end > now()
-    ) then
-      raise exception 'A seller product is temporarily unavailable. Please refresh your cart.';
     end if;
 
     if v_variant_id is not null then
@@ -231,6 +221,7 @@ begin
     exception when others then
       raise warning 'Automatic promotion skipped during order %: %', v_order.id, sqlerrm;
       v_promotion_result := null;
+      v_promotion_failed := true;
     end;
   end if;
 
@@ -244,7 +235,8 @@ begin
     'order', to_jsonb(v_order),
     'items', v_response_items,
     'stock_reserved', v_order.stock_reserved,
-    'promotion', v_promotion_result
+    'promotion', v_promotion_result,
+    'promotion_failed', v_promotion_failed
   );
 end;
 $$;
