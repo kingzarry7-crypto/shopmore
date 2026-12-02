@@ -1,5 +1,5 @@
 const { json, requireAdmin, supa } = require('../_supabase');
-const { normalizeStoreSettings, PUBLIC_FIELDS } = require('../_store-settings');
+const { normalizeStoreSettings, PUBLIC_FIELDS, normalizeNigerianState } = require('../_store-settings');
 
 function cleanSettings(body) {
   const source = body && typeof body === 'object' ? body : {};
@@ -82,11 +82,15 @@ function cleanSettings(body) {
   if ('delivery_areas' in result) {
     if (!Array.isArray(result.delivery_areas) || result.delivery_areas.length > 1000) throw new Error('delivery_areas must be a list of up to 1,000 locations');
     const normalized = result.delivery_areas.map(area => {
+      if (typeof area === 'string') {
+        const parts = area.split(',');
+        if (parts.length === 2) area = { city: parts[0], state: parts[1], fee: result.shipping_fee ?? 1500 };
+      }
       if (!area || typeof area !== 'object' || Array.isArray(area)) throw new Error('Each delivery rate must include city, state and fee');
       const city = String(area.city || '').trim().replace(/\s+/g, ' ');
       const state = String(area.state || '').trim().replace(/\s+/g, ' ');
       const fee = Number(area.fee);
-      if (!city || city.length > 60 || !state || state.length > 60) throw new Error('Each delivery rate needs a valid city and state');
+      if (!city || city.length > 60 || !state || state.length > 60 || !normalizeNigerianState(state)) throw new Error('Each delivery rate needs a valid Nigerian city and state');
       if (!Number.isSafeInteger(fee) || fee < 0 || fee > 100000000) throw new Error('Each delivery fee must be a valid NGN amount');
       return { city, state, fee };
     });
