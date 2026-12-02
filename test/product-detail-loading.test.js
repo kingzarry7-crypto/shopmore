@@ -98,9 +98,9 @@ test('assistant launcher supports touch dragging without pointer capture', () =>
 
 test('shop sort modes reorder products consistently for initial and in-place shop renders', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  const match = html.match(/function sortShopProductList\(items,mode\)\{[\\s\\S]*?\\n/);
+  const match = html.match(/function sortShopProductList\(items,mode\)\{[\s\S]*?\n/);
   assert.ok(match, 'shared shop sorting helper should exist');
-  const sort = vm.runInNewContext(match[0] + '\\nsortShopProductList');
+  const sort = vm.runInNewContext(match[0] + '\nsortShopProductList');
   const products = [
     { id: 'a', price: 900, rating: 4, sales_count: 1 },
     { id: 'b', price: 100, rating: 5, sales_count: 9 },
