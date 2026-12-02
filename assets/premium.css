@@ -1720,3 +1720,13 @@ html body #app .lux-footer .footer-brand .footer-brand-name{
 #app .checkout-payment-trust span{position:relative;padding-left:17px;font-size:10px;line-height:1.45}
 #app .checkout-payment-trust span:before{content:"✓";position:absolute;left:0;color:#15803d;font-weight:900}
 @media(max-width:640px){#app .checkout-summary-card>.checkout-submit{display:none!important}}
+
+
+/* ShopMore delivery guarantee panel */
+#app .checkout-delivery-guarantee{margin-top:14px;padding:15px;border:1px solid #dce7e1;border-radius:13px;background:#f7fbf8;color:#24372c}
+#app .checkout-delivery-guarantee h3{margin:0 0 8px;color:#0f6e56;font-size:15px;line-height:1.35}
+#app .checkout-delivery-guarantee p{margin:0 0 9px;font-size:12px;line-height:1.55}
+#app .checkout-delivery-guarantee ul{display:grid;gap:8px;margin:0 0 10px;padding-left:18px}
+#app .checkout-delivery-guarantee li{font-size:11px;line-height:1.5}
+#app .checkout-delivery-guarantee a{color:#0f6e56;font-size:12px;font-weight:800;text-decoration:underline;text-underline-offset:2px}
+#app .order-delivery-guarantee{border:1px solid #dce7e1;background:#f7fbf8}
