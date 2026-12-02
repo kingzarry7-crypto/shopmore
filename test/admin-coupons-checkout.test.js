@@ -14,14 +14,17 @@ test('owner-only coupon management endpoint exists and never exposes write acces
   assert.match(api, /max_redemptions/);
 });
 
-test('checkout submits only a coupon code and server applies the authoritative discount', () => {
+test('checkout submits only a coupon code and the atomic server transaction applies the authoritative discount', () => {
   const orders = read('api/orders.js');
+  const sql = read('supabase/migrations/20261202210000_atomic_order_creation.sql');
   assert.match(orders, /couponCode/);
-  assert.match(orders, /rpc\/apply_discount_code/);
-  assert.match(orders, /p_order_id/);
-  assert.match(orders, /p_user_id/);
-  assert.match(orders, /discount_amount/);
-  assert.match(orders, /await deleteOrder\(order\.id\)/);
+  assert.match(orders, /rpc\/create_shopmore_order/);
+  assert.match(orders, /p_coupon_code: couponCode \|\| null/);
+  assert.doesNotMatch(orders, /discount_amount:\s*Number\(body\.|price:\s*Number\(body\./);
+  assert.match(sql, /public\.apply_discount_code/);
+  assert.match(sql, /perform public\.apply_discount_code/);
+  assert.match(sql, /exception/);
+  assert.match(sql, /discount_amount/);
 });
 
 test('coupon migration enforces atomic limits, dates, private redemption records and order totals', () => {
