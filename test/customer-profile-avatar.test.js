@@ -47,7 +47,7 @@ test('storefront header shows the signed-in customer avatar beside the cart', ()
   assert.match(html, /id="header-profile-image" class="lux-profile-image"/);
   assert.match(html, /profile&&profile\.profile&&profile\.profile\.avatar_url/);
   assert.match(html, /function updateHeader\(\)[\s\S]*?header-profile-image[\s\S]*?header-profile-placeholder/);
-  assert.match(html, /Profile picture saved\.;updateHeader\(\)/);
+  assert.match(html, /Profile picture saved\."\;updateHeader\(\)/);
 });
 
 test('header avatar stays compact beside the cart on phones and desktops', () => {
