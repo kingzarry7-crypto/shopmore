@@ -1,13 +1,6 @@
 const crypto = require('node:crypto');
 const { json, supa, SERVICE_KEY, isConfiguredAdmin } = require('../../_supabase');
-
-function clientIp(req) {
-  const cfIp = String(req.headers['cf-connecting-ip'] || '').trim();
-  if (cfIp) return cfIp;
-  // X-Forwarded-For is client-spoofable unless a trusted proxy overwrites it.
-  // Use the socket peer when the Cloudflare edge header is absent.
-  return String(req.socket?.remoteAddress || 'unknown');
-}
+const { requestIp } = require('../../_ai-rate-limit');
 
 async function consumeRateLimit(email, ip) {
   // Derive opaque identifiers with a server-only key; never persist raw email or IP.
@@ -44,7 +37,7 @@ module.exports = async function sendOwnerCode(req, res) {
   // Keep responses indistinguishable for non-owner addresses.
   if (!isConfiguredAdmin(email)) return json(res, 200, { ok: true });
   try {
-    if (!(await consumeRateLimit(email, clientIp(req)))) {
+    if (!(await consumeRateLimit(email, requestIp(req)))) {
       return json(res, 429, { error: 'Please wait before requesting another owner sign-in code.' });
     }
   } catch (error) {
