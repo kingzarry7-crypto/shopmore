@@ -97,3 +97,11 @@ test('account overview panel uses compact mobile padding', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.match(html, /@media\(max-width:767px\)\{#app #account-section-empty\{padding:12px!important\}/);
 });
+
+test("account details include an explicit, typed-confirmation account deletion flow", () => {
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert.match(html, /id="account-delete-form"/);
+  assert.match(html, /name="confirmation"[^>]*pattern="DELETE"/);
+  assert.match(html, /api\("\/api\/account",\{confirmation:"DELETE"\},"DELETE"\)/);
+  assert.match(html, /Permanently delete my account/);
+});
