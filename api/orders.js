@@ -119,9 +119,9 @@ module.exports = async function (req, res) {
         throw new Error(p.title + ' has only ' + p.stock + ' left in stock');
       }
       return {
-        product_id: String(p.id),
-        variant_id: variant ? variant.id : null,
-        quantity: qty,
+        product_id: String(item.id || '').trim(),
+        variant_id: String(item.variantId || '').trim() || null,
+        quantity: Number(item.qty),
         size: String(item.size || '').slice(0, 40),
         color: String(item.color || '').slice(0, 40)
       };
