@@ -17,23 +17,7 @@ module.exports = async function handler(req, res) {
     const openOrders = await active.json();
     if (openOrders.length) return json(res, 409, { error: 'Your account cannot be deleted while an order is pending, processing or being delivered. Please contact ShopMore support after the order is completed or cancelled.' });
 
-    // Preserve completed order and payment records while removing customer-identifying fields.
-    const anonymized = await supa('/rest/v1/orders?user_id=eq.' + encodeURIComponent(userId), {
-      method: 'PATCH', headers: { Prefer: 'return=minimal' },
-      body: JSON.stringify({
-        user_id: null, first_name: 'Deleted', last_name: 'Customer',
-        phone: '', email: 'deleted@account.invalid', address: '[deleted]',
-        city: '[deleted]', state: '[deleted]'
-      })
-    }, true);
-    if (!anonymized.ok) throw new Error('Could not safely anonymise your order history. Your account has not been deleted.');
-
-    const redemptions = await supa('/rest/v1/discount_redemptions?user_id=eq.' + encodeURIComponent(userId), {
-      method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ user_id: null })
-    }, true);
-    if (!redemptions.ok) throw new Error('Could not safely detach your coupon history. Your account has not been deleted.');
-
-    // Avatar cleanup is best-effort; auth/profile deletion must not be blocked by a stale photo.
+    // Remove the profile photo first; storage cleanup is best-effort.
     try {
       const listed = await supa('/storage/v1/object/list/profile-avatars', {
         method: 'POST', body: JSON.stringify({ prefix: userId, limit: 100 })
@@ -47,8 +31,15 @@ module.exports = async function handler(req, res) {
       }
     } catch (storageError) { console.warn('ShopMore account avatar cleanup failed:', storageError); }
 
-    const removed = await supa('/auth/v1/admin/users/' + encodeURIComponent(userId), { method: 'DELETE' }, true);
-    if (!removed.ok) throw new Error('Supabase could not delete the account. Please contact ShopMore support; your historical order records have been anonymised.');
+    // One database transaction anonymises retained records and deletes the auth identity.
+    const removed = await supa('/rest/v1/rpc/delete_shopmore_customer_account', {
+      method: 'POST', body: JSON.stringify({ p_user_id: userId })
+    }, true);
+    if (!removed.ok) {
+      const detail = await removed.text().catch(() => '');
+      if (detail.includes('OPEN_ORDERS')) return json(res, 409, { error: 'Your account cannot be deleted while an order is pending, processing or being delivered. Please contact ShopMore support after the order is completed or cancelled.' });
+      throw new Error('Could not safely delete your account. ' + (detail || 'Please contact ShopMore support.'));
+    }
     return json(res, 200, { ok: true, message: 'ShopMore account deleted.' });
   } catch (error) {
     return json(res, 500, { error: error.message || 'Account deletion failed.' });
