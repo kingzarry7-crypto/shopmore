@@ -26,22 +26,30 @@ test('direct product routes wait for the product feed and offer a retry after a 
   assert.match(html, /options:normalizeProductChoices\(p\.options\),colors:normalizeProductChoices\(p\.colors\)/);
 });
 
-test('product links use clean iOS WebKit routing and eager product gallery images', () => {
+test('product links use native clean-URL navigation and eager product gallery images', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.ok(html.includes('a[href^="/product/"]'));
-  assert.match(html, /On iOS WebKit/);
-  assert.match(html, /var isIOSWebKit=/);
-  assert.ok(html.includes('var isIOSHomeScreen=!!navigator.standalone'));
-  assert.ok(html.includes('var standaloneRoute="#/product/"+match[1]'));
-  assert.ok(html.includes('history.pushState({shopMoreRoute:"product"},"",standaloneRoute)'),
-    "iOS Home Screen product taps should stay inside the installed app hash router");
-  assert.ok(html.includes('history.pushState({shopMoreRoute:"product"},"",href)'),
-    "iOS Safari product taps should retain the clean product URL");
-  const nativeProductLinkLookup = "closest('a[href^=\"/product/\"]')";
-  assert.ok(html.includes(nativeProductLinkLookup), "product tap handler should locate the native product anchor");
+  assert.ok(html.split('href="/product/').length - 1 >= 5);
+  assert.match(html, /if\(clean\[0\]==="product"\)return\{route:"product",slug:safeDecodeRoutePart\(clean\.slice\(1\)\.join\("\/"\)\)\}/);
+  assert.ok(!html.includes('a[href^="/product/"]'));
+  assert.ok(!html.includes('On iOS WebKit'));
+  assert.ok(!html.includes('history.pushState({shopMoreRoute:"product"}'));
   assert.ok(html.includes('loading="eager" decoding="auto"'));
   assert.ok(!html.includes('style="display:contents"'));
 });
+
+test('header and footer logo images show an SM fallback if the original emblem fails to load', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'assets', 'premium.css'), 'utf8');
+  assert.ok(html.includes('header-logo-wrap'));
+  assert.ok(html.includes('footer-logo-wrap'));
+  assert.ok(html.includes('shopmore-logo-fallback'));
+  assert.ok(html.includes('classList.add(&quot;is-missing&quot;)'));
+  assert.ok(css.includes('.header-logo-wrap.is-missing .shopmore-logo-fallback'));
+  assert.ok(css.includes('.footer-logo-wrap.is-missing .shopmore-logo-fallback'));
+  assert.ok(css.includes('.header-logo-symbol[hidden]'));
+  assert.ok(css.includes('.footer-logo-symbol[hidden]'));
+});
+;
 
 test('homepage hero photos request JPEG explicitly and load eagerly for iOS Safari', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
