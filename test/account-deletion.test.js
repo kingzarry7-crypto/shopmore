@@ -31,3 +31,12 @@ test('account deletion anonymises completed order details before deleting auth i
   assert.match(api, /auth\/v1\/admin\/users/);
   assert.match(api, /isConfiguredAdmin\(session\.user\.email\)/);
 });
+
+test('atomic database deletion anonymises order PII, retains financial rows and deletes the auth user', () => {
+  const migration = fs.readFileSync(path.join(root, 'supabase/migrations/20261202160000_customer_account_deletion.sql'), 'utf8');
+  assert.match(migration, /create or replace function public\.delete_shopmore_customer_account/i);
+  assert.match(migration, /first_name = 'Deleted'[\s\S]*?email = 'deleted@account\.invalid'/);
+  assert.match(migration, /update public\.discount_redemptions[\s\S]*?set user_id = null/i);
+  assert.match(migration, /delete from auth\.users where id = p_user_id/i);
+  assert.match(migration, /grant execute on function public\.delete_shopmore_customer_account\(uuid\) to service_role/i);
+});
