@@ -21,6 +21,7 @@ Module._load = function (request, parent, isMain) {
     return {
       json(res, status, payload) { res.statusCode = status; res.payload = payload; return payload; },
       async requireUser() { return { user: { id: '11111111-1111-4111-8111-111111111111' } }; },
+      adminEmails() { return []; },
       async supa(path, options = {}) {
         calls.push({ path, options });
         if (path === '/rest/v1/store_settings?id=eq.1&select=*') {
