@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { DEFAULT_STORE_SETTINGS, normalizeStoreSettings, loadStoreSettings, normalizeDeliveryArea, normalizeNigerianState, NIGERIAN_STATES, isDeliveryAreaSupported } = require('../api/_store-settings');
+const { DEFAULT_STORE_SETTINGS, normalizeStoreSettings, loadStoreSettings, normalizeDeliveryArea, normalizeNigerianState, NIGERIAN_STATES, isDeliveryAreaSupported, resolveDeliveryFee } = require('../api/_store-settings');
 
 test('store settings preserve the current ShopMore shipping defaults when the row is empty', () => {
   const settings = normalizeStoreSettings(null);
@@ -63,4 +63,16 @@ test('legacy delivery-area formatting helper still rejects ambiguous entries', (
   assert.equal(normalizeDeliveryArea('Lagos'), '');
   assert.equal(normalizeDeliveryArea('Ikeja, Lagos, Nigeria'), '');
   assert.equal(normalizeDeliveryArea(', Lagos'), '');
+});
+
+test('each configured city and state resolves to its own delivery fee', () => {
+  const settings = { shipping_fee: 1500, delivery_areas: [
+    { city: 'Ikeja', state: 'Lagos', fee: 2500 },
+    { city: 'Lekki', state: 'Lagos', fee: 3200 },
+    { city: 'Owerri', state: 'Imo', fee: 2100 }
+  ] };
+  assert.equal(resolveDeliveryFee('ikeja', 'Lagos', settings), 2500);
+  assert.equal(resolveDeliveryFee('Lekki', 'Lagos', settings), 3200);
+  assert.equal(resolveDeliveryFee('Owerri', 'Imo', settings), 2100);
+  assert.equal(resolveDeliveryFee('Uyo', 'Akwa Ibom', settings), 1500);
 });
