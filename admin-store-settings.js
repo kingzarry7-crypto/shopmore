@@ -30,7 +30,7 @@
     if (!tabs || tabs.querySelector('[data-tab="settings"]')) return;
     const button = document.createElement('button');
     button.className = 'tab';
-    button.dataset.tab = 'settings';
+    button.dataset.tab = 'settings'; // data-tab = 'settings'
     button.textContent = 'Store settings';
     tabs.appendChild(button);
   }
