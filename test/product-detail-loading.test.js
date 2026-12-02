@@ -19,7 +19,7 @@ test('product choice fields are normalized before product detail rendering', () 
 
 test('direct product routes wait for the product feed and offer a retry after a feed failure', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.match(html, /productsLoaded=false/);
+  assert.match(html, /products=readCachedProducts\(\)\|\|\[\],productsLoadError="",productsLoaded=!!products\.length/);
   assert.match(html, /if\(!productsLoaded\)return '<div class="container empty shopmore-product-loading"/);
   assert.match(html, /if\(productsLoadError\)return '<div class="container empty shopmore-product-error"/);
   assert.match(html, /data-retry-products/);
@@ -94,4 +94,20 @@ test('assistant launcher supports touch dragging without pointer capture', () =>
   assert.match(js, /window\.addEventListener\('pointerup'/);
   assert.doesNotMatch(js, /setPointerCapture/);
   assert.match(css, /touch-action:none!important/);
+});
+
+test('shop sort modes reorder products consistently for initial and in-place shop renders', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const match = html.match(/function sortShopProductList\(items,mode\)\{[\\s\\S]*?\\n/);
+  assert.ok(match, 'shared shop sorting helper should exist');
+  const sort = vm.runInNewContext(match[0] + '\\nsortShopProductList');
+  const products = [
+    { id: 'a', price: 900, rating: 4, sales_count: 1 },
+    { id: 'b', price: 100, rating: 5, sales_count: 9 },
+    { id: 'c', price: 500, rating: 3, sales_count: 4 }
+  ];
+  assert.deepEqual(Array.from(sort(products, 'price-low'), p => p.id), ['b', 'c', 'a']);
+  assert.deepEqual(Array.from(sort(products, 'price-high'), p => p.id), ['a', 'c', 'b']);
+  assert.deepEqual(Array.from(sort(products, 'rating'), p => p.id), ['b', 'a', 'c']);
+  assert.deepEqual(Array.from(sort(products, 'featured'), p => p.id), ['b', 'c', 'a']);
 });
