@@ -57,7 +57,7 @@ function requestIp(req) {
   const net = require('node:net');
   if (!net.isIP(ip)) return fail();
   const path = String(req.url || '/');
-  if (!path.startsWith('/') || path.includes('\n') || path.includes('\\r')) return fail();
+  if (!path.startsWith('/') || path.includes('\n') || path.includes('\r')) return fail();
   const canonical = [timestamp, ip, String(req.method || 'GET').toUpperCase(), path].join('\n');
   const expected = crypto.createHmac('sha256', secret).update(canonical).digest();
   const supplied = Buffer.from(signature, 'hex');
