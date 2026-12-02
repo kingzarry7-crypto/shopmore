@@ -29,7 +29,7 @@ test('order transaction derives prices and item snapshots from locked catalog ro
   assert.match(sql, /v_price := v_product\.price/);
   assert.match(sql, /v_product\.title/);
   assert.match(sql, /v_product\.seller_id/);
-  assert.match(sql, /sa\.subscription_status = 'active'/);
+  assert.match(sql, /seller_id is null/i);
   assert.match(sql, /v_subtotal := v_subtotal \+ \(v_price \* v_quantity\)/);
 });
 
