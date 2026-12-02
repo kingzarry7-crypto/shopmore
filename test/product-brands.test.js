@@ -13,7 +13,7 @@ const migration = read('supabase/migrations/202612020001_product_brands.sql');
 test('Admin can create and edit a product brand', () => {
   assert.match(admin, /<label>Brand<\/label><input name="brand" maxlength="80"/);
   assert.ok(admin.includes("brand:String(f.get('brand')||'').trim()"));
-  assert.match(admin, /\[name=brand\]\)\.value=p\.brand\|\|''/);
+  assert.match(admin, /\[name=brand\]'\)\.value=p\.brand\|\|''/);
 });
 
 test('Admin product API persists optional brand on create and update', () => {
