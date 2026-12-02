@@ -201,8 +201,29 @@ async function handle(req, res) {
     if (staticFile(res, path.join(ROOT, 'admin.html'))) return;
     return sendText(res, 404, 'Not found');
   }
-  const candidate = path.join(ROOT, pathname.replace(/^\/+/, ''));
-  if (candidate.startsWith(ROOT) && staticFile(res, candidate)) return;
+  // Railway's Node server must expose only the same public storefront surface
+  // that the Cloudflare build publishes. Never serve arbitrary repository files.
+  const segments = pathname.split('/').filter(Boolean);
+  if (segments.some(segment => segment.startsWith('.'))) return sendText(res, 404, 'Not found');
+  const relative = segments.join('/');
+  const publicRootFiles = new Set([
+    'index.html', 'storefront-settings.js', 'support-chat.js', 'support-chat.css',
+    'shopmore-assistant-avatar.jpg', 'shopmore-assistant-avatar.svg',
+    'manifest.webmanifest', 'service-worker.js', 'robots.txt',
+    'privacy.html', 'terms.html', 'shipping.html'
+  ]);
+  const allowedAssetExtensions = new Set([
+    '.html', '.css', '.js', '.json', '.svg', '.png', '.jpg', '.jpeg',
+    '.webp', '.ico', '.txt', '.webmanifest'
+  ]);
+  const isPublicRootFile = publicRootFiles.has(relative);
+  const isPublicAsset = relative.startsWith('assets/') &&
+    !segments.slice(1).some(segment => segment.startsWith('.')) &&
+    allowedAssetExtensions.has(path.extname(relative).toLowerCase());
+  if (isPublicRootFile || isPublicAsset) {
+    const candidate = path.resolve(ROOT, relative);
+    if (candidate.startsWith(ROOT + path.sep) && staticFile(res, candidate)) return;
+  }
   if (!pathname.includes('.') && staticFile(res, path.join(ROOT, 'index.html'))) return;
   return sendText(res, 404, 'Not found');
 }
