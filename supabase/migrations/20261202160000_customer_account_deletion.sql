@@ -37,7 +37,7 @@ security definer
 set search_path = pg_catalog, public, auth
 as $$
 begin
-  if current_setting('request.jwt.claim.role', true) is distinct from 'service_role' then
+  if coalesce(nullif(current_setting('request.jwt.claim.role', true), ''), current_setting('request.jwt.claims', true)::json ->> 'role') is distinct from 'service_role' then
     raise exception 'SERVICE_ROLE_REQUIRED';
   end if;
   if p_user_id is null then
