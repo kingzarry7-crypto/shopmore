@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const html = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
+const premiumCss = fs.readFileSync(path.resolve(__dirname, '..', 'assets', 'premium.css'), 'utf8');
 function styleBody(id) {
   const marker = '<style id="' + id + '">';
   const start = html.indexOf(marker);
