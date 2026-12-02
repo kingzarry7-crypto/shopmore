@@ -24,10 +24,10 @@ Before enabling the updated API, apply the committed migrations in chronological
 
 1. `20261202170000_owner_otp_shared_rate_limit.sql`
 2. `20261202180000_shopmore_ai_shared_rate_limit.sql`
-3. `20261202223000_support_attachment_rate_limit.sql`
+3. `20261202190000_harden_manual_transfer_reference_reuse.sql`
 4. `20261202200000_atomic_customer_default_address.sql`
 5. `20261202210000_atomic_order_creation.sql`
-6. `20261202190000_harden_manual_transfer_reference_reuse.sql`
+6. `20261202223000_support_attachment_rate_limit.sql`
 
 The last three are part of the broader PR hardening work. Confirm the actual migration history and schema state before applying; do not blindly replay migrations that may already have been applied.
 
