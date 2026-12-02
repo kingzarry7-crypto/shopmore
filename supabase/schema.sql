@@ -46,7 +46,7 @@ create table if not exists public.products (
 
 create table if not exists public.orders (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references public.profiles(id) on delete restrict,
+  user_id uuid references public.profiles(id) on delete set null,
   status text not null default 'pending' check (status in ('pending','paid','processing','shipped','delivered','cancelled')),
   payment_method text not null check (payment_method in ('opay','cod','flutterwave')),
   payment_status text not null default 'pending' check (payment_status in ('pending','paid','failed','refunded')),
