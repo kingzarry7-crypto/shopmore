@@ -1,7 +1,7 @@
 const { json, requireUser, supa, adminEmails } = require('./_supabase');
 const { notifyUsers } = require('./_push');
 const { cleanupExpiredOrders } = require('./_cleanup');
-const { loadStoreSettings, isDeliveryAreaSupported, isPaymentMethodConfigured } = require('./_store-settings');
+const { loadStoreSettings, isDeliveryAreaSupported, isPaymentMethodConfigured, resolveDeliveryFee } = require('./_store-settings');
 
 async function getProducts(ids) {
   const cleaned = ids.map(function (x) {
@@ -152,11 +152,12 @@ module.exports = async function (req, res) {
       const providerName = paymentProvider === 'palmpay' ? 'PalmPay' : 'OPay';
       throw new Error(providerName + ' transfer is not configured. Please contact Shop More support.');
     }
-    const shipping = subtotal >= Number(storeSettings.free_shipping_from) ? 0 : Number(storeSettings.shipping_fee);
+    const customer = body.customer || {};
+    const shipping = subtotal >= Number(storeSettings.free_shipping_from) ? 0 : resolveDeliveryFee(customer.city, customer.state, storeSettings);
     const total = subtotal + shipping;
     const couponCode = String(body.couponCode || '').trim().toUpperCase();
     if (couponCode && !/^[A-Z0-9_-]{3,32}$/.test(couponCode)) throw new Error('Enter a valid coupon code');
-    const c = body.customer || {};
+    const c = customer;
 
     const required = ['firstName', 'lastName', 'phone', 'email', 'address', 'city', 'state'];
     for (var ki = 0; ki < required.length; ki++) {
