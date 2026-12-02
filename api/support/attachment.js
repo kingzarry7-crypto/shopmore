@@ -1,12 +1,14 @@
 const crypto=require('crypto');
 const {json,currentUser,supa,SUPABASE_URL}=require('../_supabase');
-const uploads=new Map();
-function tooMany(ip){const now=Date.now(),old=uploads.get(ip);if(!old||now-old.start>5*60*1000){uploads.set(ip,{start:now,count:1});return false}old.count++;return old.count>8}
+const {consumeAiRateLimit,requestIp}=require('../_ai-rate-limit');
 function hash(v){return crypto.createHash('sha256').update(String(v)).digest('hex')}
 module.exports=async function(req,res){
  if(req.method!=='POST')return json(res,405,{error:'Method not allowed'});
  try{
-  const ip=String(req.headers?.['x-forwarded-for']||req.socket?.remoteAddress||'unknown').split(',')[0];if(tooMany(ip))return json(res,429,{error:'Too many image uploads. Please wait a few minutes.'});
+  let allowed;
+  try{allowed=await consumeAiRateLimit({bucket:'support_attachment',subject:requestIp(req),limit:8,windowSeconds:300});}
+  catch(_){return json(res,503,{error:'Image uploads are temporarily unavailable. Please try again shortly.'});}
+  if(!allowed)return json(res,429,{error:'Too many image uploads. Please wait a few minutes.'});
   const b=typeof req.body==='string'?JSON.parse(req.body):(req.body||{}),auth=await currentUser(req),id=String(b.conversationId||''),guestToken=String(b.guestToken||'');
   if(!id)return json(res,400,{error:'Conversation ID is required'});
   const base='/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id);
