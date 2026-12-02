@@ -41,9 +41,24 @@ module.exports=async function handler(req,res){
       (Array.isArray(variants)?variants:[]).forEach(variant=>{const list=byProduct.get(variant.product_id)||[];list.push(variant);byProduct.set(variant.product_id,list)});
       products.forEach(product=>{product.variants=byProduct.get(product.id)||[]});
     }
+    let promotions=[];
+    try{
+      const promotionResponse=await supa('/rest/v1/promotions?select=id,name,description,discount_type,discount_value,scope,categories,product_ids,minimum_subtotal,maximum_discount,priority,starts_at,ends_at,active&active=eq.true&order=priority.desc,created_at.asc&limit=100',{},true);
+      if(promotionResponse.ok)promotions=await promotionResponse.json();
+    }catch(promotionError){console.warn('ShopMore active promotions unavailable:',promotionError.message);}
+    const now=Date.now();
+    const activePromotions=(Array.isArray(promotions)?promotions:[]).filter(p=>p&&p.active===true&&(!p.starts_at||Date.parse(p.starts_at)<=now)&&(!p.ends_at||Date.parse(p.ends_at)>now));
+    const withPromotions=products.map(product=>{
+      const matching=activePromotions.filter(p=>
+        p.scope==='all'||
+        (p.scope==='category'&&Array.isArray(p.categories)&&p.categories.includes(String(product.category||'')))||
+        (p.scope==='products'&&Array.isArray(p.product_ids)&&p.product_ids.map(String).includes(String(product.id)))
+      );
+      return {...product,promotions:matching};
+    });
     const withSales=orders===null
-      ? products.map(product=>({...product,sales_count:null}))
-      : aggregateProductSales(products,orders);
+      ? withPromotions.map(product=>({...product,sales_count:null}))
+      : aggregateProductSales(withPromotions,orders);
     return json(res,200,{products:withSales});
   }catch(e){ console.error('ShopMore product catalog request failed:', e && e.message ? e.message : e); return json(res,503,{error:e.message||'Product database unavailable'}); }
 };
