@@ -66,3 +66,10 @@ test('header uses one profile photo control instead of a duplicate account icon'
   assert.match(html, /id="profile-avatar-link" href="#\/account"/);
   assert.match(html, /\.lux-profile-link \.lux-profile-image\[hidden\],#app \.lux-profile-link \.lux-profile-placeholder\[hidden\]\{display:none!important\}/);
 });
+
+
+test('uploaded header photo hides the fallback person icon despite later display rules', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /shopmore-header-avatar-hide-fallback-v2/);
+  assert.match(html, /#app \.lux-profile-link \.lux-profile-image\[hidden\],[\s\S]*?#app \.lux-profile-link \.lux-profile-placeholder\[hidden\]\{display:none!important\}/);
+});
