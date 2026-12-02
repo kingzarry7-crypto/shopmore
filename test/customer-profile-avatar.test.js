@@ -40,14 +40,13 @@ test('profile photo editor shows only the active avatar and keeps upload text re
   assert.match(html, /::file-selector-button\{[^}]*background:#fff;color:#191919/);
 });
 
-
 test('storefront header shows the signed-in customer avatar beside the cart', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.match(html, /id="profile-avatar-link" href="#\/account"/);
   assert.match(html, /id="header-profile-image" class="lux-profile-image"/);
   assert.match(html, /profile&&profile\.profile&&profile\.profile\.avatar_url/);
   assert.match(html, /function updateHeader\(\)[\s\S]*?header-profile-image[\s\S]*?header-profile-placeholder/);
-  assert.match(html, /Profile picture saved\."\;updateHeader\(\)/);
+  assert.match(html, /Profile picture saved\.\"\;updateHeader\(\)/);
 });
 
 test('header avatar stays compact beside the cart on phones and desktops', () => {
@@ -58,7 +57,6 @@ test('header avatar stays compact beside the cart on phones and desktops', () =>
   assert.match(html, /\.lux-profile-image\[hidden\]/);
 });
 
-
 test('header uses one profile photo control instead of a duplicate account icon', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.match(html, /shopmore-single-header-profile-control-v1/);
@@ -67,13 +65,11 @@ test('header uses one profile photo control instead of a duplicate account icon'
   assert.match(html, /\.lux-profile-link \.lux-profile-image\[hidden\],#app \.lux-profile-link \.lux-profile-placeholder\[hidden\]\{display:none!important\}/);
 });
 
-
 test('uploaded header photo hides the fallback person icon despite later display rules', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.match(html, /shopmore-header-avatar-hide-fallback-v2/);
   assert.match(html, /#app \.lux-profile-link \.lux-profile-image\[hidden\],[\s\S]*?#app \.lux-profile-link \.lux-profile-placeholder\[hidden\]\{display:none!important\}/);
 });
-
 
 test('uploaded profile photo removes the fallback SVG from the DOM', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -83,7 +79,6 @@ test('uploaded profile photo removes the fallback SVG from the DOM', () => {
   assert.match(html, /if\(!avatarUrl&&avatar\)\{fallback=ensureHeaderProfileFallback\(avatar\)/);
 });
 
-
 test('account overview uses concise customer-friendly copy and compact spacing', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.match(html, /id="account-section-empty"><h2>Account overview<\/h2><p class="muted">Your orders, messages, saved items and personal details—all in one place\. Choose a section above to get started\.<\/p><\/div>/);
@@ -91,7 +86,6 @@ test('account overview uses concise customer-friendly copy and compact spacing',
   assert.match(html, /#app #account-section-empty h2\{margin:0 0 7px!important/);
   assert.match(html, /#app #account-section-empty p\{margin:0!important/);
 });
-
 
 test('account overview panel uses compact mobile padding', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -114,5 +108,6 @@ test('customers can remove their profile picture and restore the default avatar'
  assert.match(html,/sb\.storage\.from\("profile-avatars"\)\.remove\(\[objectPath\]\)/);
  assert.match(html,/deleteAvatarButton\.hidden=true/);
  assert.match(api,/body\.avatar_url===null/);
- assert.match(api,/updates\.avatar_url=null/);
+ assert.match(api,/updates\.avatar_url=''/);
+ assert.doesNotMatch(api,/updates\.avatar_url=null/);
 });
