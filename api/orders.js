@@ -3,6 +3,31 @@ const { notifyUsers } = require('./_push');
 const { cleanupExpiredOrders } = require('./_cleanup');
 const { loadStoreSettings, isDeliveryAreaSupported, isPaymentMethodConfigured, resolveDeliveryFee } = require('./_store-settings');
 
+async function loadCheckoutProducts(items) {
+  const ids = Array.from(new Set(items.map(function (item) { return String(item.id || '').trim(); }).filter(Boolean)));
+  if (!ids.length) throw new Error('Invalid cart item');
+  const filter = ids.map(function (id) { return '"' + id.replace(/"/g, '') + '"'; }).join(',');
+  const productResponse = await supa('/rest/v1/products?id=in.(' + encodeURIComponent(filter) + ')&active=eq.true&seller_id=is.null&select=id,title,category,price,stock,seller_id', {}, true);
+  if (!productResponse.ok) throw new Error('Could not load products');
+  const products = await productResponse.json();
+  const productMap = new Map(products.map(function (product) { return [String(product.id), product]; }));
+  const variantsByProduct = new Map();
+  const variantMap = new Map();
+  if (products.length) {
+    const productVariantFilter = products.map(function (product) { return '"' + String(product.id).replace(/"/g, '') + '"'; }).join(',');
+    const variantsResponse = await supa('/rest/v1/product_variants?select=id,product_id,sku,attributes,price,stock,active&product_id=in.(' + encodeURIComponent(productVariantFilter) + ')', {}, true);
+    if (!variantsResponse.ok) throw new Error('Could not verify the selected product options');
+    const variants = await variantsResponse.json();
+    variants.forEach(function (variant) {
+      variantMap.set(String(variant.id), variant);
+      const list = variantsByProduct.get(String(variant.product_id)) || [];
+      list.push(variant);
+      variantsByProduct.set(String(variant.product_id), list);
+    });
+  }
+  return { productMap, variantMap, variantsByProduct };
+}
+
 module.exports = async function (req, res) {
   const session = await requireUser(req, res);
   if (!session) return;
@@ -70,14 +95,33 @@ module.exports = async function (req, res) {
     const couponCode = String(body.couponCode || '').trim().toUpperCase();
     if (couponCode && !/^[A-Z0-9_-]{3,32}$/.test(couponCode)) throw new Error('Enter a valid coupon code');
 
-    // Only identifiers and requested quantities/options cross this boundary.
-    // The database transaction reloads and locks catalog rows, recalculates
-    // prices, creates the order/items, applies discounts, and reserves stock.
+    // Preflight catalog and option checks provide clear checkout errors. The
+    // database RPC repeats every check under row locks and remains authoritative.
+    const catalog = await loadCheckoutProducts(items);
+    const productMap = catalog.productMap;
+    const variantMap = catalog.variantMap;
+    const variantsByProduct = catalog.variantsByProduct;
     const orderItems = items.map(function (item) {
+      const p = productMap.get(String(item.id || '').trim());
+      const qty = Number(item.qty);
+      if (!p || !Number.isInteger(qty) || qty < 1 || qty > 20) throw new Error('Invalid cart item');
+      const variantId = String(item.variantId || '').trim();
+      const variant = variantId ? variantMap.get(variantId) : null;
+      if (variantId && (!variant || String(variant.product_id) !== String(p.id) || variant.active === false)) {
+        throw new Error('The selected product option is no longer available. Please refresh the product page.');
+      }
+      if (!variantId && (variantsByProduct.get(String(p.id)) || []).length) {
+        throw new Error('Choose an available option for ' + p.title);
+      }
+      if (variant) {
+        if (qty > Number(variant.stock || 0)) throw new Error(p.title + ' has only ' + Number(variant.stock || 0) + ' of that option left');
+      } else if (Number.isFinite(Number(p.stock)) && qty > Number(p.stock)) {
+        throw new Error(p.title + ' has only ' + p.stock + ' left in stock');
+      }
       return {
-        product_id: String(item.id || '').trim(),
-        variant_id: String(item.variantId || '').trim() || null,
-        quantity: Number(item.qty),
+        product_id: String(p.id),
+        variant_id: variant ? variant.id : null,
+        quantity: qty,
         size: String(item.size || '').slice(0, 40),
         color: String(item.color || '').slice(0, 40)
       };
@@ -134,10 +178,7 @@ module.exports = async function (req, res) {
 
     // Notify only configured store administrators; push delivery is best-effort.
     try {
-      const emails = (function () {
-        if (typeof adminEmails === 'function') return adminEmails();
-        return String(process.env.ADMIN_EMAILS || '').split(',').map(function (email) { return email.trim().toLowerCase(); }).filter(Boolean);
-      })();
+      const emails = adminEmails();
       if (emails.length) {
         const emailFilter = emails.map(function (email) { return '"' + email.replace(/"/g, '\\"') + '"'; }).join(',');
         const adminResponse = await supa('/rest/v1/profiles?email=in.(' + encodeURIComponent(emailFilter) + ')&select=id,email', {}, true);
@@ -161,7 +202,10 @@ module.exports = async function (req, res) {
       console.warn('Order was placed but admin push notification failed:', notificationError.message);
     }
 
-    return json(res, 201, { order: Object.assign({}, order, { items: created.items || [] }) });
+    return json(res, 201, { order: Object.assign({}, order, {
+      items: created.items || [],
+      promotion_warning: created.promotion_failed === true && !couponCode
+    }) });
   } catch (e) {
     return json(res, 400, { error: e.message || 'Order failed' });
   }
