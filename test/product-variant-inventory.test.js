@@ -44,7 +44,7 @@ test('checkout prevalidates catalog variants and the atomic database transaction
   assert.match(source, /variant\.active\s*===\s*false/);
   assert.match(source, /Choose an available option for/);
   assert.match(source, /qty\s*>\s*Number\(variant\.stock\s*\|\|\s*0\)/);
-  assert.match(source, /variant_id:\s*variant\s*\?\s*variant\.id\s*:\s*null/);
+  assert.match(source, /variant_id:\s*String\(item\.variantId\s*\|\|\s*''\)\.trim\(\)\s*\|\|\s*null/);
   assert.doesNotMatch(source, /variant_label:\s*x\.variant_label/);
   assert.match(migration, /seller_id is null/i);
   assert.match(migration, /product_variants[\s\S]*?for update/i);
