@@ -55,8 +55,8 @@ test('default address changes use one atomic, owner-scoped database transaction'
   assert.match(migration, /where id = p_address_id\s+and user_id = p_user_id/i);
   assert.match(migration, /security definer/i);
   assert.match(migration, /set search_path = pg_catalog, public/i);
-  assert.match(migration, /revoke all on function public\\.set_customer_default_address[\\s\\S]*from public, anon, authenticated/i);
-  assert.match(migration, /grant execute on function public\\.set_customer_default_address[\\s\\S]*to service_role/i);
+  assert.match(migration, /revoke all on function public\.set_customer_default_address[\s\S]*from public, anon, authenticated/i);
+  assert.match(migration, /grant execute on function public\.set_customer_default_address[\s\S]*to service_role/i);
 });
 
 test('responsive repair defines mobile, tablet and desktop-safe layout rules', () => {
