@@ -105,3 +105,14 @@ test("account details include an explicit, typed-confirmation account deletion f
   assert.match(html, /api\("\/api\/account",\{confirmation:"DELETE"\},"DELETE"\)/);
   assert.match(html, /Permanently delete my account/);
 });
+
+test('customers can remove their profile picture and restore the default avatar', () => {
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ const api=fs.readFileSync(path.join(root,'api/profile.js'),'utf8');
+ assert.match(html,/id="account-avatar-delete"[^>]*>Remove profile picture/);
+ assert.match(html,/api\("\/api\/profile",\{avatar_url:null\},"PATCH"\)/);
+ assert.match(html,/sb\.storage\.from\("profile-avatars"\)\.remove\(\[objectPath\]\)/);
+ assert.match(html,/deleteAvatarButton\.hidden=true/);
+ assert.match(api,/body\.avatar_url===null/);
+ assert.match(api,/updates\.avatar_url=null/);
+});
