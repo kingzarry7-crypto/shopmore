@@ -53,6 +53,7 @@ Module._load = function (request, parent, isMain) {
     if (request === './_store-settings') return {
       async loadStoreSettings() { return { shipping_fee: 1500, free_shipping_from: 75000, delivery_areas: [], opay_account_name: 'ShopMore', opay_account_number: '1234567890' }; },
       isDeliveryAreaSupported() { return true; },
+      resolveDeliveryFee(city, state, settings) { return Number(settings.shipping_fee || 0); },
       isPaymentMethodConfigured() { return true; }
     };
   }
