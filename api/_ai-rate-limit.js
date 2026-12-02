@@ -41,12 +41,10 @@ async function consumeAiRateLimit({ bucket, subject, limit, windowSeconds }) {
 }
 
 function requestIp(req) {
-  const raw = req.headers?.['cf-connecting-ip']
-    || req.headers?.['x-real-ip']
-    || req.headers?.['x-forwarded-for']
-    || req.socket?.remoteAddress
-    || 'unknown';
-  return String(raw).split(',')[0].trim().slice(0, 128) || 'unknown';
+  // Trust Cloudflare's edge-populated client IP header, otherwise use the
+  // socket peer. Do not trust client-supplied X-Forwarded-For/X-Real-IP values.
+  const raw = req.headers?.['cf-connecting-ip'] || req.socket?.remoteAddress || 'unknown';
+  return String(raw).trim().slice(0, 128) || 'unknown';
 }
 
 module.exports = { consumeAiRateLimit, requestIp };
