@@ -120,7 +120,7 @@ module.exports = async function (req, res) {
       }
       return {
         product_id: String(item.id || '').trim(),
-        variant_id: String(item.variantId || '').trim() || null,
+        variant_id: variant ? String(variant.id) : null,
         quantity: Number(item.qty),
         size: String(item.size || '').slice(0, 40),
         color: String(item.color || '').slice(0, 40)
