@@ -45,7 +45,8 @@
       '<div class="field full"><h3>Delivery settings</h3><p class="muted small">These values control the delivery information shown to shoppers and the delivery charge used at checkout.</p></div>' +
       '<div class="field"><label for="store-setting-shipping_fee">Standard delivery fee (NGN)</label><input id="store-setting-shipping_fee" name="shipping_fee" type="number" min="0" step="1" value="'+esc(current ? current.shipping_fee : 1500)+'"></div>' +
       '<div class="field"><label for="store-setting-free_shipping_from">Free delivery from (NGN)</label><input id="store-setting-free_shipping_from" name="free_shipping_from" type="number" min="0" step="1" value="'+esc(current ? current.free_shipping_from : 75000)+'"></div>' +
-      '<div class="field full"><div class="notice" role="status"><strong>Delivery coverage: all Nigeria</strong><br>Customers can enter any city or town in all 36 states and the Federal Capital Territory. Delivery fee and free-delivery threshold are configured above.</div></div>' +
+      '<div class="field full"><label for="store-setting-delivery_areas">Location delivery rates</label><textarea id="store-setting-delivery_areas" name="delivery_areas" rows="8" placeholder="Ikeja, Lagos, 2500&#10;Lekki, Lagos, 3000&#10;Owerri, Imo, 2000">'+esc((current && Array.isArray(current.delivery_areas) ? current.delivery_areas : []).map(area => typeof area === 'string' ? area + ', ' + Number(current.shipping_fee || 1500) : [area.city, area.state, area.fee].join(', ')).join('\n'))+'</textarea><small class="muted">One location per line: City, State, delivery fee in NGN. Exact city-and-state matches use their own fee. Locations without a configured rate use the standard delivery fee above. Existing orders are not repriced.</small></div>' +
+      '<div class="field full"><div class="notice" role="status"><strong>Delivery coverage: all Nigeria</strong><br>Add a separate fee for each city or delivery area. The standard fee is the fallback for locations you have not listed.</div></div>' +
       '<div class="row field full"><button class="btn primary" type="submit">Save store settings</button><button class="btn light" type="button" id="reload-store-settings">Reload</button></div></form></section>';
     document.querySelector('#store-settings-form').addEventListener('submit', save);
     document.querySelector('#popup-image-file')?.addEventListener('change', async event => {
@@ -96,7 +97,11 @@
     data.popup_enabled = form.querySelector('[name="popup_enabled"]').checked;
     data.popup_delay_seconds = Number(data.popup_delay_seconds || 2);
     data.popup_repeat_days = Number(data.popup_repeat_days || 1);
-    data.delivery_areas = String(data.delivery_areas || '').split('\n').map(s => s.trim()).filter(Boolean);
+    data.delivery_areas = String(data.delivery_areas || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean).map(line => {
+      const parts = line.split(',');
+      const feeText = parts[2] == null ? '' : parts[2].trim();
+      return { city: parts[0] ? parts[0].trim() : '', state: parts[1] ? parts[1].trim() : '', fee: feeText };
+    });
     const button = form.querySelector('button[type="submit"]');
     button.disabled = true;
     button.textContent = 'Saving…';

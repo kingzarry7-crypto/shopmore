@@ -45,7 +45,7 @@ module.exports = async function (req, res) {
 
     const orderResponse = await supa(
       '/rest/v1/orders?tracking_code=eq.' + encodeURIComponent(code) +
-      '&select=id,tracking_code,created_at,status,delivery_status,delivery_courier,delivery_tracking_reference,delivery_updated_at,delivered_at,city,state,phone&limit=1',
+      '&select=id,tracking_code,created_at,status,delivery_status,delivery_courier,delivery_tracking_reference,delivery_location,delivery_updated_at,delivered_at,city,state,phone&limit=1',
       {},
       true
     );
@@ -59,7 +59,7 @@ module.exports = async function (req, res) {
     const [historyResponse, statusHistoryResponse] = await Promise.all([
       supa(
         '/rest/v1/order_delivery_history?order_id=eq.' + encodeURIComponent(order.id) +
-        '&select=from_status,to_status,courier,tracking_reference,delivery_note,changed_at&order=changed_at.asc&limit=50',
+        '&select=from_status,to_status,courier,tracking_reference,delivery_location,delivery_note,changed_at&order=changed_at.asc&limit=50',
         {},
         true
       ),
@@ -86,6 +86,7 @@ module.exports = async function (req, res) {
         deliveryStatus: order.delivery_status || 'not_started',
         courier: order.delivery_courier || null,
         courierReference: order.delivery_tracking_reference || null,
+        currentLocation: order.delivery_location || null,
         deliveryUpdatedAt: order.delivery_updated_at || null,
         deliveredAt: order.delivered_at || null,
         destination: [order.city, order.state].filter(Boolean).join(', '),
@@ -94,6 +95,7 @@ module.exports = async function (req, res) {
           to: item.to_status,
           courier: item.courier,
           courierReference: item.tracking_reference,
+          location: item.delivery_location || null,
           note: item.delivery_note,
           at: item.changed_at
         }))
