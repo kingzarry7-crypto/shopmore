@@ -3,7 +3,7 @@
 var busy=false,countdownTimer=null;
 function esc(v){return String(v==null?'':v).replace(/[&<>'"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]})}
 function money(v){return '₦'+Number(v||0).toLocaleString('en-NG',{maximumFractionDigits:0})}
-function activeRows(rows){var now=Date.now();return rows.filter(function(p){if(!p||typeof p!=='object')return false;var start=p.starts_at?Date.parse(p.starts_at):0,end=p.ends_at?Date.parse(p.ends_at):Infinity;return (!p.starts_at||Number.isFinite(start)&&start<=now)&&(!p.ends_at||Number.isFinite(end)&&end>now)&&Number(p.discount_value)>0})}
+function activeRows(rows){var now=Date.now();return rows.filter(function(p){if(!p||typeof p!=='object'||p.active===false)return false;var start=p.starts_at?Date.parse(p.starts_at):0,end=p.ends_at?Date.parse(p.ends_at):Infinity;return (!p.starts_at||Number.isFinite(start)&&start<=now)&&(!p.ends_at||Number.isFinite(end)&&end>now)&&Number(p.discount_value)>0})}
 function countdownText(end){if(!end)return 'Ongoing';var ms=Date.parse(end)-Date.now();if(!Number.isFinite(ms))return 'Time unavailable';if(ms<=0)return 'Ended';var s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),sec=s%60;return (d?d+'d ':'')+[h,m,sec].map(function(n){return String(n).padStart(2,'0')}).join(':')}
 function updateCountdowns(){document.querySelectorAll('[data-promo-end]').forEach(function(el){var end=el.getAttribute('data-promo-end');el.textContent=countdownText(end);if(end)el.setAttribute('aria-label','Promotion ends in '+countdownText(end));});}
 function startCountdowns(){updateCountdowns();if(!countdownTimer)countdownTimer=setInterval(updateCountdowns,1000)}
@@ -44,5 +44,5 @@ function renderProductPromotions(){
 }
 function watch(){var root=document.getElementById('app');if(!root)return;var observer=new MutationObserver(function(){render();renderProductPromotions()});observer.observe(root,{childList:true,subtree:true});render();renderProductPromotions()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch,{once:true});else watch();
-window.ShopMorePromotionShowcase={refresh:function(){var section=document.getElementById('shopmore-promotions');if(section)section.dataset.loaded='false';var mount=document.getElementById('product-promotion-offers');if(mount)mount.dataset.loaded='false';render();renderProductPromotions();}};
+function refresh(){var section=document.getElementById('shopmore-promotions');if(section)section.dataset.loaded='false';var mount=document.getElementById('product-promotion-offers');if(mount)mount.dataset.loaded='false';render();renderProductPromotions();}\nwindow.ShopMorePromotionShowcase={refresh:refresh};\nwindow.setInterval(refresh,30000);
 })();
