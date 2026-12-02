@@ -101,6 +101,7 @@ test('valid delivery updates call the atomic history RPC with the authenticated 
     p_delivery_note: 'Parcel handed to courier',
     p_failure_reason: null,
     p_return_reason: null,
+    p_current_location: null,
     p_changed_by: '11111111-1111-4111-8111-111111111111',
     p_changed_by_email: 'kingzarry7@gmail.com'
   });
@@ -108,4 +109,15 @@ test('valid delivery updates call the atomic history RPC with the authenticated 
   assert.equal(result.orderNotification.title, 'Order delivery update');
   assert.match(result.orderNotification.body, /SM-TRACK-123 is now dispatched/);
   assert.match(result.orderNotification.body, /TRK-1001/);
+});
+
+test('admin can record a named custom stop without changing the delivery stage', async () => {
+  const result = await update({
+    deliveryStatus: 'in_transit',
+    courier: 'Local courier',
+    currentLocation: 'Custom stop: Aba sorting centre'
+  }, 'PATCH', { delivery_status: 'in_transit', delivery_courier: 'Local courier' });
+  assert.equal(result.statusCode, 200);
+  assert.equal(result.rpc.p_current_location, 'Custom stop: Aba sorting centre');
+  assert.match(result.orderNotification.body, /Current location: Custom stop: Aba sorting centre/);
 });
