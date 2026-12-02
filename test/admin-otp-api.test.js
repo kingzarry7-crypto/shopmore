@@ -32,6 +32,8 @@ test('owner OTP endpoint uses a shared database rate limiter and fails closed', 
   assert.ok(!api.includes('new Map()'));
   assert.ok(!api.includes('emailCooldowns'));
   assert.ok(!api.includes('ipWindows'));
+  assert.ok(!api.includes("x-forwarded-for"));
+  assert.ok(api.includes("req.socket?.remoteAddress"));
   assert.ok(api.includes('Could not send the owner sign-in code'));
 });
 
