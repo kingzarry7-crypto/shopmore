@@ -4,8 +4,9 @@ const { json, supa, SERVICE_KEY, isConfiguredAdmin } = require('../../_supabase'
 function clientIp(req) {
   const cfIp = String(req.headers['cf-connecting-ip'] || '').trim();
   if (cfIp) return cfIp;
-  const forwarded = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-  return forwarded || String(req.socket?.remoteAddress || 'unknown');
+  // X-Forwarded-For is client-spoofable unless a trusted proxy overwrites it.
+  // Use the socket peer when the Cloudflare edge header is absent.
+  return String(req.socket?.remoteAddress || 'unknown');
 }
 
 async function consumeRateLimit(email, ip) {
