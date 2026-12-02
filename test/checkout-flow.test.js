@@ -280,6 +280,8 @@ test('checkout shows a clear item, delivery and discount calculation note', () =
   assert.match(source, /Discounts/);
   assert.match(source, /verified when your order is created/);
   assert.match(source, /Order total/);
+  assert.match(source, /checkout-payment-trust/);
+  assert.match(source, /remain pending until ShopMore verifies/);
 });
 
 test('mobile checkout has a fixed safe-area-aware submit bar connected to the existing form', () => {
