@@ -62,7 +62,8 @@ test('Railway server mounts the protected admin APIs used by the current dashboa
     '/api/admin/verify-payment',
     '/api/admin/support',
     '/api/support/attachment',
-    '/api/referrals'
+    '/api/referrals',
+    '/api/account'
   ];
   for (const pathname of paths) {
     const response = await fetch(origin + pathname);
@@ -84,4 +85,18 @@ test('seller portal paths and seller API endpoints are retired', async t => {
   for (let i = 0; i < 60; i += 1) { try { if ((await fetch(origin + '/api/health')).ok) { ready = true; break; } } catch {} await new Promise(resolve => setTimeout(resolve, 100)); }
   assert.equal(ready, true);
   for (const pathname of ['/seller', '/seller/', '/seller.html', '/api/seller/apply', '/api/seller/billing', '/api/seller/dashboard', '/api/seller/products']) assert.equal((await fetch(origin + pathname)).status, 404, pathname + ' must be retired');
+});
+
+
+test('account deletion API is mounted and accepts its typed-confirmation DELETE request body', async t => {
+  const port = await freePort();
+  const child = spawn(process.execPath, [path.join(root, 'server.js')], { cwd: root, env: { ...process.env, PORT: String(port) }, stdio: 'ignore' });
+  const origin = 'http://127.0.0.1:' + port;
+  t.after(async () => { if (child.exitCode !== null) return; child.kill('SIGTERM'); await new Promise(resolve => { const timeout = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 1500); child.once('exit', () => { clearTimeout(timeout); resolve(); }); }); });
+  let ready = false;
+  for (let i = 0; i < 60; i += 1) { try { if ((await fetch(origin + '/api/health')).ok) { ready = true; break; } } catch {} await new Promise(resolve => setTimeout(resolve, 100)); }
+  assert.equal(ready, true);
+  const response = await fetch(origin + '/api/account', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ confirmation: 'DELETE' }) });
+  assert.equal(response.status, 401, 'route must exist and require an authenticated customer');
+  assert.deepEqual(await response.json(), { error: 'Login required' });
 });

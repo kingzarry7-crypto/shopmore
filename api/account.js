@@ -1,9 +1,10 @@
 const { json, requireUser, supa, isConfiguredAdmin } = require('./_supabase');
 
 module.exports = async function handler(req, res) {
-  if (req.method !== 'DELETE') return json(res, 405, { error: 'Method not allowed' });
+  // Authenticate before revealing which methods this protected endpoint supports.
   const session = await requireUser(req, res);
   if (!session) return;
+  if (req.method !== 'DELETE') return json(res, 405, { error: 'Method not allowed' });
   const userId = session.user.id;
   if (isConfiguredAdmin(session.user.email)) return json(res, 403, { error: 'The configured ShopMore owner account cannot be deleted from the customer dashboard.' });
   let body = {};
