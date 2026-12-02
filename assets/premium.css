@@ -1781,3 +1781,43 @@ html body #app .lux-footer .footer-brand .footer-brand-name{
  #app .sm-protection-intro{padding:12px}
  #app .sm-order-tracking>.btn{display:flex;width:100%;margin:8px 0 0}
 }
+
+
+/* Full order tracking: consistent high-contrast customer-facing layout. */
+#app .sm-track-page{max-width:920px!important;padding-top:24px;padding-bottom:calc(36px + env(safe-area-inset-bottom,0px))}
+#app .sm-track-back{display:flex;justify-content:flex-end;margin-bottom:8px}
+#app .sm-track-back a{color:#126b3a!important;font-size:13px;font-weight:750;text-decoration:none}
+#app .sm-track-page>h1{margin:0 0 7px;color:#172b22;font-size:clamp(25px,5vw,32px);line-height:1.2;letter-spacing:-.035em}
+#app .sm-track-intro{margin:0 0 18px;color:#586b60;font-size:14px;line-height:1.6}
+#app .sm-track-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:13px;align-items:end;padding:18px;background:#fff!important;border:1px solid #dce7e0!important;border-radius:16px;box-shadow:0 8px 24px rgba(19,54,35,.06)}
+#app .sm-track-form .field{min-width:0;gap:7px}
+#app .sm-track-form .field label{color:#263b30;font-size:12px;font-weight:750}
+#app .sm-track-form .field input{min-width:0;min-height:46px;border:1px solid #cbd8cf;border-radius:10px;background:#fbfdfb!important;color:#172b22!important;padding:11px 12px;font-size:14px}
+#app .sm-track-form .field input::placeholder{color:#89968e}
+#app .sm-track-form .field input:focus{outline:3px solid rgba(22,128,61,.15);border-color:#16803d}
+#app .sm-track-form button{min-height:46px;padding:12px 20px;border-radius:10px;background:#14783c!important;color:#fff!important;font-size:13px;font-weight:800}
+#app .sm-track-result-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.9fr);gap:16px;margin-top:20px;align-items:start}
+#app .sm-track-result-grid>.panel{min-width:0;padding:18px;background:#fff!important;border:1px solid #dce7e0!important;border-radius:16px;color:#20372a!important;box-shadow:0 8px 24px rgba(19,54,35,.055)}
+#app .sm-track-timeline-card>div:first-child{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:15px!important}
+#app .sm-track-timeline-card .muted{color:#64766b!important}
+#app .sm-track-timeline-card h2{color:#173a2b!important;font-size:clamp(16px,3vw,19px)!important;line-height:1.35;overflow-wrap:anywhere}
+#app .sm-track-timeline-card .status{display:inline-flex;align-items:center;padding:7px 11px;border-radius:999px;font-size:11px;font-weight:800}
+#app .sm-track-timeline-card h3,#app .sm-track-details-card h3,#app .sm-track-help-card h3{margin:0 0 12px;color:#173a2b;font-size:15px;line-height:1.4}
+#app .sm-track-timeline-card>div[style*="display:flex"]{padding-bottom:14px!important}
+#app .sm-track-timeline-card>div[style*="display:flex"]>div:last-child{color:#30483a;font-size:13px;line-height:1.55}
+#app .sm-track-timeline-card>div[style*="display:flex"] strong{color:#183d2b;font-size:13px}
+#app .sm-track-timeline-card .small{color:#64766b!important;font-size:11px;line-height:1.5}
+#app .sm-track-side{display:grid;gap:14px;align-content:start}
+#app .sm-track-details-card>div{color:#586b60!important;font-size:13px!important;line-height:1.85!important;overflow-wrap:anywhere}
+#app .sm-track-details-card strong{color:#193d2b!important;font-weight:750}
+#app .sm-track-help-card p{margin:0 0 13px;color:#586b60!important;font-size:13px;line-height:1.6}
+#app .sm-track-help-card .btn{display:flex!important;align-items:center;justify-content:center;min-height:44px;border-radius:10px;background:#14783c!important;color:#fff!important;font-size:13px;font-weight:800}
+#app .sm-track-error{margin-top:16px;padding:16px;background:#fff8f7!important;border:1px solid #f1c9c4!important;color:#8a2e24!important}
+#app .sm-track-error p{margin:0;color:inherit!important;font-size:13px;line-height:1.5}
+@media(max-width:680px){
+ #app .sm-track-page{padding-left:12px!important;padding-right:12px!important}
+ #app .sm-track-form{grid-template-columns:minmax(0,1fr);padding:14px}
+ #app .sm-track-form button{width:100%}
+ #app .sm-track-result-grid{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:14px}
+ #app .sm-track-result-grid>.panel{padding:15px}
+}
