@@ -11,8 +11,8 @@ test('success notifications are compact and sit slightly below center without mo
   assert.notEqual(start, -1);
   assert.notEqual(end, -1);
   const toast = storefront.slice(start, end);
-  assert.match(toast, /top:\\\"\+\\"\(isError\?\\"50%\\":\\"56%\\"\)\+\\"/);
-  assert.match(toast, /max-width:\\\"\+\\"\(isError\?\\"420px\\":\\"min\\\(300px, calc\\\(100vw - 32px\\\)\\\)\\"\)\+\\"/);
-  assert.match(toast, /font-size:\\\"\+\\"\(isError\?\\"15px\\":\\"13px\\"\)\+\\"/);
-  assert.match(toast, /padding:\\\"\+\\"\(isError\?\\"0\\":\\"7px 12px\\"\)\+\\"/);
+  assert.ok(toast.includes('top:"+(isError?"50%":"56%")+";'));
+  assert.ok(toast.includes('max-width:"+(isError?"420px":"min(300px, calc(100vw - 32px))")+";'));
+  assert.ok(toast.includes('font-size:"+(isError?"15px":"13px")+";'));
+  assert.ok(toast.includes('padding:"+(isError?"0":"7px 12px")+";'));
 });
