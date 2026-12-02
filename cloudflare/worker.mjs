@@ -32,7 +32,7 @@ async function signedClientIpHeaders(request, env, target) {
   const ip = String(request.headers.get('CF-Connecting-IP') || '').trim();
   if (secret.length < 32 || !ip || ip.length > 128) return null;
   const timestamp = String(Math.floor(Date.now() / 1000));
-  const canonical = [timestamp, ip, request.method.toUpperCase(), target.pathname + target.search].join('\\n');
+  const canonical = [timestamp, ip, request.method.toUpperCase(), target.pathname + target.search].join('\n');
   const encoder = new TextEncoder();
   const key = await crypto.subtle.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(canonical));
