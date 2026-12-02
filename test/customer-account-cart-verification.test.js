@@ -89,3 +89,14 @@ test('messaging migration gives customers read-only access to their own messages
 
 
 test('saved items use customer ownership and display product actions',()=>{const sql=read('supabase/migrations/20261103170000_shopmore_saved_items.sql'),api=read('api/wishlist.js'),html=read('index.html');assert.ok(sql.includes('using (user_id=auth.uid())'));assert.ok(sql.includes('unique (user_id,product_id)'));assert.match(api,/requireUser/);assert.ok(api.includes('active=eq.true'));assert.match(html,/syncWishlistToAccount/);assert.match(html,/data-saved-remove/);assert.match(html,/data-saved-add/)})
+
+
+test('customer dashboard distinguishes an order API failure from an empty order history', () => {
+  const html = read('index.html');
+  const account = html.slice(html.indexOf('function account()'), html.indexOf('function settingsPage()'));
+  assert.ok(account.includes('api("/api/orders",undefined,"GET").catch'));
+  assert.ok(account.includes('loadError:true'));
+  assert.ok(account.includes('orderLoadError'));
+  assert.ok(account.includes('Your orders could not be loaded right now'));
+  assert.ok(account.includes('No orders yet'));
+});
