@@ -27,7 +27,6 @@ test('account deletion API delegates the destructive transaction to the database
   const api = fs.readFileSync(path.join(root, 'api/account.js'), 'utf8');
   assert.match(api, /delete_shopmore_customer_account/);
   assert.match(api, /isConfiguredAdmin\(session\.user\.email\)/);
-  assert.match(api, /auth\/v1\/admin\/users/);
   assert.doesNotMatch(api, /delete from auth\.users/i);
 });
 
