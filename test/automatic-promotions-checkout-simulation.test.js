@@ -11,6 +11,10 @@ let transactionResponse;
 
 const mockSupa = async (path, options = {}) => {
   calls.push({ path, options });
+  if (path.startsWith('/rest/v1/products?id=in.(')) {
+    return { ok: true, async json() { return [{ id: 'p1', title: 'Dress', category: 'Fashion', price: 10000, stock: 10, seller_id: null }]; } };
+  }
+  if (path.startsWith('/rest/v1/product_variants?')) return { ok: true, async json() { return []; } };
   if (path === '/rest/v1/rpc/create_shopmore_order') {
     if (!transactionResponse.ok) return transactionResponse;
     return {
