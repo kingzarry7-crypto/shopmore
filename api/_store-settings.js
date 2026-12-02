@@ -87,12 +87,12 @@ function isDeliveryAreaSupported(city, state) {
 
 function resolveDeliveryFee(city, state, settings) {
   const value = settings || {};
-  const cityKey = String(city || '').trim().replace(/\\s+/g, ' ').toLocaleLowerCase('en-NG');
+  const cityKey = String(city || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-NG');
   const stateKey = normalizeNigerianState(state);
   const rates = Array.isArray(value.delivery_areas) ? value.delivery_areas : [];
   const match = rates.find(area => {
     if (!area || typeof area !== 'object') return false;
-    return String(area.city || '').trim().replace(/\\s+/g, ' ').toLocaleLowerCase('en-NG') === cityKey &&
+    return String(area.city || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-NG') === cityKey &&
       normalizeNigerianState(area.state) === stateKey;
   });
   if (match && Number.isSafeInteger(Number(match.fee)) && Number(match.fee) >= 0) return Number(match.fee);
