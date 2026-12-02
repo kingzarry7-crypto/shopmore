@@ -52,7 +52,7 @@ test('default address changes use one atomic, owner-scoped database transaction'
   assert.match(api, /p_address_id:\s*req\.method\s*===\s*'PATCH'\s*\?\s*id\s*:\s*null/);
   assert.doesNotMatch(api, /customer_addresses\\?user_id=eq\\.' \\+ encodeURIComponent\\(userId\\), \\{\\s*method: 'PATCH'/);
   assert.match(migration, /pg_advisory_xact_lock/);
-  assert.match(migration, /where id = p_address_id\\s+and user_id = p_user_id/i);
+  assert.match(migration, /where id = p_address_id\s+and user_id = p_user_id/i);
   assert.match(migration, /security definer/i);
   assert.match(migration, /set search_path = pg_catalog, public/i);
   assert.match(migration, /revoke all on function public\\.set_customer_default_address[\\s\\S]*from public, anon, authenticated/i);
