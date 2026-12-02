@@ -7,7 +7,7 @@ test('client IP assertions reject spoofed, stale, malformed and unsigned headers
  const secret='test-only-client-ip-secret-with-32-bytes-minimum';
  process.env.SHOPMORE_CLIENT_IP_SECRET=secret;
  const ip='203.0.113.7',timestamp=String(Math.floor(Date.now()/1000)),method='POST',url='/api/support/chat?x=1';
- const canonical=[timestamp,ip,method,url].join('\\n');
+ const canonical=[timestamp,ip,method,url].join('\n');
  const signature=crypto.createHmac('sha256',secret).update(canonical).digest('hex');
  const req={method,url,headers:{'x-shopmore-client-ip':ip,'x-shopmore-client-ip-ts':timestamp,'x-shopmore-client-ip-signature':signature,'cf-connecting-ip':'198.51.100.2','x-forwarded-for':'192.0.2.9'},socket:{remoteAddress:'127.0.0.1'}};
  assert.equal(requestIp(req),ip);
