@@ -20,7 +20,7 @@ function aggregateProductSales(products, orders) {
 module.exports=async function handler(req,res){
   if(req.method!=='GET')return json(res,405,{error:'Method not allowed'});
   try{
-    const r=await supa('/rest/v1/products?select=id,slug,title,category,price,old_price,rating,reviews,badge,description,options,colors,image_url,images,stock,manual_sales_count&active=eq.true&seller_id=is.null&order=created_at.desc',{},true);
+    const r=await supa('/rest/v1/products?select=id,slug,title,category,brand,price,old_price,rating,reviews,badge,description,options,colors,image_url,images,stock,manual_sales_count&active=eq.true&seller_id=is.null&order=created_at.desc',{},true);
     if(!r.ok)throw new Error('Product database unavailable');
     const products=await r.json();
 
