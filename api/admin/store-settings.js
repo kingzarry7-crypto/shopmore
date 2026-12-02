@@ -83,8 +83,8 @@ function cleanSettings(body) {
     if (!Array.isArray(result.delivery_areas) || result.delivery_areas.length > 1000) throw new Error('delivery_areas must be a list of up to 1,000 locations');
     const normalized = result.delivery_areas.map(area => {
       if (!area || typeof area !== 'object' || Array.isArray(area)) throw new Error('Each delivery rate must include city, state and fee');
-      const city = String(area.city || '').trim().replace(/\\s+/g, ' ');
-      const state = String(area.state || '').trim().replace(/\\s+/g, ' ');
+      const city = String(area.city || '').trim().replace(/\s+/g, ' ');
+      const state = String(area.state || '').trim().replace(/\s+/g, ' ');
       const fee = Number(area.fee);
       if (!city || city.length > 60 || !state || state.length > 60) throw new Error('Each delivery rate needs a valid city and state');
       if (!Number.isSafeInteger(fee) || fee < 0 || fee > 100000000) throw new Error('Each delivery fee must be a valid NGN amount');
