@@ -25,7 +25,7 @@ test('product cards display the saved sale price, crossed-out regular price and 
   assert.match(storefront, /class="sale-percent"/);
   assert.ok(storefront.includes("Math.round((1-Number(p.price)/Number(p.oldPrice))*100)+'% OFF</span>"));
   assert.match(storefront, /discountPercent\?'<span class="sale-percent">/);
-  assert.match(storefront, /route\.category==="Deals"&&Number\(p\.oldPrice\|\|0\)>Number\(p\.price\|\|0\)/);
+  assert.match(storefront, /route\.category==="Deals"&&\(Number\(p\.oldPrice\|\|0\)>Number\(p\.price\|\|0\)\|\|\(Array\.isArray\(p\.promotions\)&&p\.promotions\.length>0\)\)/);
 });
 
 test('active category and selected-product promotions are attached to matching storefront products', () => {
