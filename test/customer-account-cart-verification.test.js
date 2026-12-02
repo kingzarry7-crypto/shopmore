@@ -43,6 +43,22 @@ test('saved addresses are scoped to the authenticated user and RLS owner', () =>
   assert.match(sql, /with check \(user_id = auth\.uid\(\)\)/i);
 });
 
+
+test('default address changes use one atomic, owner-scoped database transaction', () => {
+  const api = read('api/addresses.js');
+  const migration = read('supabase/migrations/20261202200000_atomic_customer_default_address.sql');
+  assert.match(api, /set_customer_default_address/);
+  assert.match(api, /p_user_id: userId/);
+  assert.match(api, /p_address_id: req\\.method === 'PATCH' \\? id : null/);
+  assert.doesNotMatch(api, /customer_addresses\\?user_id=eq\\.' \\+ encodeURIComponent\\(userId\\), \\{\\s*method: 'PATCH'/);
+  assert.match(migration, /pg_advisory_xact_lock/);
+  assert.match(migration, /where id = p_address_id\\s+and user_id = p_user_id/i);
+  assert.match(migration, /security definer/i);
+  assert.match(migration, /set search_path = pg_catalog, public/i);
+  assert.match(migration, /revoke all on function public\\.set_customer_default_address[\\s\\S]*from public, anon, authenticated/i);
+  assert.match(migration, /grant execute on function public\\.set_customer_default_address[\\s\\S]*to service_role/i);
+});
+
 test('responsive repair defines mobile, tablet and desktop-safe layout rules', () => {
   const html = read('index.html');
   assert.match(html, /@media\(max-width:768px\)/);
