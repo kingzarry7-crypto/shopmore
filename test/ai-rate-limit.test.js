@@ -23,8 +23,8 @@ test('AI endpoint limits are shared, HMAC-hashed and fail closed', () => {
 test('AI shared rate-limit migration is atomic and service-role only', () => {
   const sql = read('supabase/migrations/20261202180000_shopmore_ai_shared_rate_limit.sql');
   assert.match(sql, /pg_advisory_xact_lock/);
-  assert.match(sql, /v_count\\s*>=\\s*p_limit/);
-  assert.match(sql, /make_interval\\(secs => p_window_seconds\\)/);
+  assert.match(sql, /v_count >= p_limit/);
+  assert.match(sql, /make_interval\(secs => p_window_seconds\)/);
   assert.match(sql, /enable row level security/i);
   assert.match(sql, /revoke all on table public\\.shopmore_ai_rate_limits from public, anon, authenticated/i);
   assert.match(sql, /grant all on table public\\.shopmore_ai_rate_limits to service_role/i);
