@@ -312,3 +312,9 @@ test("checkout amounts use high-contrast text and checkout route shows the zigza
   assert.match(css, /body\.shopmore-checkout-route #app \.checkout-grand-total strong\{color:#0f6e56!important;font-size:22px!important/);
   assert.match(css, /body\.shopmore-checkout-route #app \.checkout-item-price[^}]*color:#172b25!important/);
 });
+
+test("checkout reports saved-address fetch failures instead of silently hiding them", () => {
+  const source = html();
+  assert.match(source, /savedAddressLoadError=true/);
+  assert.match(source, /Saved addresses could not be loaded\. You can still enter a new delivery address/);
+});
