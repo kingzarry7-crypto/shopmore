@@ -33,10 +33,11 @@ test('shop rendering and in-place filter updates both use the same sorting helpe
   assert.match(html, /function updateShopInPlace\(nextHash\)/);
 });
 
-test('clean product taps use the existing in-memory catalogue and show the zigzag route loader', () => {
-  assert.ok(html.includes('a[href^="/product/"]'));
-  assert.match(html, /history\.pushState\(\{shopMoreRoute:true\},\"\",productHref\)/);
-  assert.match(html, /route\.route===\"product\"\|\|route\.route===\"orders\"/);
-  assert.match(html, /product:\"Loading product details…\"/);
-  assert.match(html, /route\.route===\"product\"\?new Promise\(function\(resolve\)\{requestAnimationFrame/);
+test('product links use native clean URLs and direct product routes show the zigzag loader', () => {
+  assert.ok(html.split('href="/product/').length - 1 >= 5);
+  assert.ok(!html.includes('href="#/product/'));
+  assert.ok(!html.includes('a[href^="/product/"]'));
+  assert.match(html, /if\(clean\[0\]==="product"\)return\{route:"product",slug:safeDecodeRoutePart\(clean\.slice\(1\)\.join\("\/"\)\)\}/);
+  assert.match(html, /route\.route==="product"\|\|route\.route==="orders"/);
+  assert.match(html, /product:"Loading product details…"/);
 });
