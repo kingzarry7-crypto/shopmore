@@ -4657,3 +4657,11 @@ html,body,#app,#app>#view{
 #app .lux-profile-link .lux-profile-image[hidden],#app .lux-profile-link .lux-profile-placeholder[hidden]{display:none!important}
 #app .lux-profile-link .lux-profile-placeholder{width:19px!important;height:19px!important;flex:0 0 19px!important}
 </style>
+
+<style id="shopmore-header-avatar-hide-fallback-v2">
+/* A later avatar sizing rule used display:block!important and overrode the
+   browser's hidden attribute on the fallback SVG. The more-specific rule below
+   guarantees that an uploaded photo replaces, rather than sits beside, it. */
+#app .lux-profile-link .lux-profile-image[hidden],
+#app .lux-profile-link .lux-profile-placeholder[hidden]{display:none!important}
+</style>
