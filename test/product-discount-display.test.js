@@ -53,7 +53,9 @@ test('automatic promotions show percentage text without replacing product prices
   assert.match(storefront, /promoDeal=productPromotion\(p,cardPrice\),shownPrice=cardPrice/);
   assert.match(storefront, /campaignDeal=productPromotion\(p,displayPrice\),discountPercent=/);
   assert.doesNotMatch(storefront, /campaignShownPrice|OFF AT CHECKOUT/);
-  assert.ok(storefront.indexOf('money(p.oldPrice)')<storefront.indexOf('money(displayPrice)'));
+  const detailPriceStart=storefront.indexOf("'<div class=\"price-row\" style=\"display:flex;align-items:baseline");
+  const detailPriceMarkup=storefront.slice(detailPriceStart,detailPriceStart+1100);
+  assert.ok(detailPriceMarkup.indexOf('money(p.oldPrice)')<detailPriceMarkup.indexOf('money(displayPrice)'));
 });
 
 test('discount label is red text only with a breathing animation and no badge panel', () => {
