@@ -28,6 +28,22 @@ module.exports = async function handler(req, res) {
     if (reviewBody.length < 10 || reviewBody.length > 1200) return json(res, 400, { error: 'Review must be 10–1,200 characters' });
 
 
+    // Mark the badge only when this customer has a paid, non-cancelled
+    // order containing this exact product. Fail closed if verification lookup fails.
+    const purchaseCheck = await supa(
+      '/rest/v1/order_items?product_id=eq.' + encodeURIComponent(productId) +
+      '&select=order_id,orders!inner(id,user_id,payment_status,status)' +
+      '&orders.user_id=eq.' + encodeURIComponent(session.user.id) +
+      '&orders.payment_status=eq.paid&orders.status=not.in.(cancelled,refunded)&limit=1',
+      {},
+      true
+    );
+    let verifiedPurchase = false;
+    if (purchaseCheck.ok) {
+      const purchases = await purchaseCheck.json();
+      verifiedPurchase = Array.isArray(purchases) && purchases.length > 0;
+    }
+
     const insert = await supa('/rest/v1/product_reviews', {
       method: 'POST',
       headers: { Prefer: 'return=representation' },
@@ -37,7 +53,7 @@ module.exports = async function handler(req, res) {
         rating,
         title: title.slice(0, 100),
         body: reviewBody.slice(0, 1200),
-        verified_purchase: false,
+        verified_purchase: verifiedPurchase,
         status: 'pending'
       })
     }, true);
