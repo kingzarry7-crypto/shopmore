@@ -92,7 +92,7 @@ test('valid delivery updates call the atomic history RPC with the authenticated 
     deliveryNote: 'Parcel handed to courier'
   });
   assert.equal(result.statusCode, 200);
-  assert.equal(result.rpcPath, '/rest/v1/rpc/update_order_delivery_with_history');
+  assert.equal(result.rpcPath, '/rest/v1/rpc/update_order_delivery_with_location_and_history');
   assert.deepEqual(result.rpc, {
     p_order_id: order.id,
     p_delivery_status: 'dispatched',
