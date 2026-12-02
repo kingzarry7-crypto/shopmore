@@ -4,6 +4,20 @@ if(document.getElementById('shopmore-support-root'))return;
 const root=document.createElement('div');root.id='shopmore-support-root';
 root.innerHTML=`<section id="shopmore-support-panel" role="dialog" aria-label="ShopMore customer support" aria-modal="false"><header class="sm-chat-head"><button class="sm-chat-avatar" id="sm-chat-avatar-toggle" type="button" title="Close assistant" aria-label="Close assistant dashboard"><img src="/shopmore-assistant-avatar.svg?v=20261109-human1" alt="ShopMore assistant avatar"><span class="sm-chat-avatar-fallback" aria-hidden="true">SM</span><span class="sm-chat-online-indicator" role="img" aria-label="Online"></span></button><div class="sm-chat-brand"><strong>SHOPMORE ASSISTANT</strong><small><i class="sm-chat-dot"></i> AI assistant · Here to help</small></div><div class="sm-chat-head-actions"><button class="sm-chat-icon" type="button" id="sm-chat-new" title="New conversation" aria-label="New conversation">↻</button><button class="sm-chat-icon" type="button" id="sm-chat-close" title="Close chat" aria-label="Close chat">×</button></div></header><nav class="sm-chat-tools"><button type="button" id="sm-chat-clear">Clear conversation</button><button type="button" id="sm-chat-whatsapp">WhatsApp support</button><button type="button" id="sm-chat-email">Email support</button><button type="button" id="sm-chat-human">Speak to a Human</button></nav><div class="sm-chat-messages" id="sm-chat-messages" aria-live="polite"></div><div class="sm-chat-composer"><form id="sm-chat-form"><div class="sm-chat-compose-row"><textarea id="sm-chat-input" rows="1" placeholder="Type your message…" aria-label="Type your message"></textarea><button class="sm-chat-send" id="sm-chat-send" type="submit" aria-label="Send message">➤</button></div><label class="sm-chat-attachment">Attach screenshot or product photo <input id="sm-chat-file" type="file" accept="image/png,image/jpeg,image/webp"></label></form><div class="sm-chat-footnote">SHOPMORE support · Never share your card PIN or OTP</div></div></section><button id="shopmore-support-launch" type="button" aria-label="Open SHOPMORE customer support"><img class="sm-chat-launch-avatar" src="/shopmore-assistant-avatar.svg?v=20261109-human1" alt=""><span class="sm-chat-launch-fallback" aria-hidden="true">SM</span><span class="sm-chat-online-indicator" role="img" aria-label="Online"></span></button>`;
 document.body.appendChild(root);
+// The assistant is a homepage feature only. The storefront is an SPA, so
+// re-check after route renders and browser back/forward navigation.
+root.style.setProperty('display','none','important');
+function syncAssistantHomepageVisibility(){
+ const view=document.getElementById('view');
+ const isHomepage=!!(view&&view.querySelector(':scope > .hero-banner'));
+ root.style.setProperty('display',isHomepage?'block':'none','important');
+ if(!isHomepage){const greetingNode=root.querySelector('.sm-chat-greeting');if(greetingNode)greetingNode.remove();}
+}
+window.addEventListener('hashchange',syncAssistantHomepageVisibility);
+window.addEventListener('popstate',syncAssistantHomepageVisibility);
+const assistantRouteObserver=new MutationObserver(syncAssistantHomepageVisibility);
+assistantRouteObserver.observe(document.body,{childList:true,subtree:true});
+syncAssistantHomepageVisibility();
 const greeting=document.createElement('div');greeting.className='sm-chat-greeting';greeting.setAttribute('role','status');const greetingMessages=[
  "Hi, I'm your ShopMore assistant.",
  "Need help? I'm here.",

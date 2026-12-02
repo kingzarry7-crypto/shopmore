@@ -1893,3 +1893,25 @@ body.shopmore-checkout-route #app .checkout-load-error{display:block;margin:10px
 @media(max-width:640px){.account-danger-zone{padding:13px}}
 
 .account-avatar-delete{justify-self:start;padding:8px 11px;border:1px solid #c75b5b;border-radius:9px;background:#fff;color:#a52828;font:700 12px sans-serif;cursor:pointer}.account-avatar-delete[hidden]{display:none!important}.account-avatar-delete:disabled{opacity:.6;cursor:wait}
+
+
+/* Prevent horizontal rubber-band movement from exposing blank side gutters
+   while users scroll vertically on mobile Safari and Chrome. Keep the document
+   as the sole vertical scroller and preserve the existing content gutters. */
+@media(max-width:767px){
+  html,body{
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    overflow-x:clip!important;
+    overscroll-behavior-x:none!important;
+    touch-action:pan-y pinch-zoom!important;
+  }
+  #app,#app>#view,#view{
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    margin-left:0!important;
+    margin-right:0!important;
+  }
+}

@@ -518,6 +518,63 @@ html[data-shopmore-theme="dark"] #app .checkout-support{color:var(--sm-muted)!im
 .modal.auth-modal .auth-brand-lockup:focus-visible{outline:2px solid #d4af6a;outline-offset:5px;border-radius:8px}
 @media(max-width:520px){.modal.auth-modal .auth-brand-lockup{margin-bottom:14px}.modal.auth-modal .auth-brand-lockup img{width:66px;height:66px}.modal.auth-modal .auth-brand-lockup span{font-size:11px}}
 </style>
+
+<style id="shopmore-mobile-auth-modal-fit-v1">
+/* Keep authentication above the fixed quick-nav and inside the safe viewport.
+   The form itself scrolls when its contents exceed a short phone screen. */
+.modal-root.shopmore-auth-modal-root{
+  z-index:10050!important;
+  display:grid!important;
+  place-items:center!important;
+  box-sizing:border-box!important;
+  padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+.modal-root.shopmore-auth-modal-root .modal.auth-modal{
+  box-sizing:border-box!important;
+  width:min(460px,100%)!important;
+  max-width:100%!important;
+  min-height:0!important;
+  max-height:calc(100vh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;
+  max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;
+  height:auto!important;
+  margin:auto!important;
+  padding:clamp(17px,4vw,25px)!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+.modal-root.shopmore-auth-modal-root .auth-brand-lockup{
+  margin:0 auto 12px!important;
+  flex:0 0 auto!important;
+}
+.modal-root.shopmore-auth-modal-root .auth-brand-lockup img{
+  display:block!important;
+  width:60px!important;
+  height:60px!important;
+  max-width:100%!important;
+  object-fit:contain!important;
+  flex:none!important;
+}
+.modal-root.shopmore-auth-modal-root .auth-brand-lockup span{line-height:1.25!important}
+.modal-root.shopmore-auth-modal-root .modal-actions{margin-top:12px!important}
+.modal-root.shopmore-auth-modal-root .auth-method{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+.modal-root.shopmore-auth-modal-root .auth-method button{min-width:0!important;min-height:48px!important;padding:10px 8px!important;white-space:normal!important}
+.modal-root.shopmore-auth-modal-root .field input,
+.modal-root.shopmore-auth-modal-root .country-select{box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:48px!important}
+@media(max-width:520px){
+  .modal-root.shopmore-auth-modal-root{padding:calc(8px + env(safe-area-inset-top,0px)) 10px calc(8px + env(safe-area-inset-bottom,0px))!important}
+  .modal-root.shopmore-auth-modal-root .modal.auth-modal{width:100%!important;padding:17px 16px!important;border-radius:18px!important}
+  .modal-root.shopmore-auth-modal-root .auth-brand-lockup img{width:54px!important;height:54px!important}
+  .modal-root.shopmore-auth-modal-root .auth-brand-lockup{margin-bottom:9px!important}
+  .modal-root.shopmore-auth-modal-root .modal.auth-modal h2{font-size:21px!important;line-height:1.25!important}
+  .modal-root.shopmore-auth-modal-root .modal.auth-modal>p{margin:7px 0 10px!important;font-size:12px!important;line-height:1.5!important}
+  .modal-root.shopmore-auth-modal-root .auth-tabs{margin:9px 0!important}
+}
+</style>
 </head>
 <body>
 
@@ -1151,7 +1208,7 @@ function productGalleryImages(){var p=products.find(function(x){return x.slug===
 function renderProductGallery(){var root=document.getElementById("modal-root");if(!root||!galleryImages.length)return;var p=products.find(function(x){return x.slug===route.slug});var title=p&&p.title?p.title:"Product photos";var src=galleryImages[galleryIndex];root.innerHTML='<section class="product-gallery-viewer" role="dialog" aria-modal="true" aria-label="'+esc(title)+' photo gallery"><button class="product-gallery-close" type="button" data-close aria-label="Close photo gallery and return to product">×</button><button class="product-gallery-arrow product-gallery-prev" type="button" data-gallery-prev aria-label="Previous photo" '+(galleryIndex===0?'disabled':'')+'>‹</button><figure class="product-gallery-figure"><img id="product-gallery-image" src="'+esc(src)+'" alt="'+esc(title)+' photo '+(galleryIndex+1)+' of '+galleryImages.length+'"><figcaption data-gallery-index>Photo '+(galleryIndex+1)+' of '+galleryImages.length+' · Tap × or use your device Back button to return</figcaption></figure><button class="product-gallery-arrow product-gallery-next" type="button" data-gallery-next aria-label="Next photo" '+(galleryIndex===galleryImages.length-1?'disabled':'')+'>›</button><div class="product-gallery-dots" aria-label="Choose photo">'+galleryImages.map(function(image,i){return '<button type="button" data-gallery-to="'+i+'" class="'+(i===galleryIndex?'active':'')+'" aria-label="Show photo '+(i+1)+'" aria-pressed="'+(i===galleryIndex?'true':'false')+'"></button>'}).join('')+'</div></section>'}
 function openProductGallery(index){galleryImages=productGalleryImages();if(!galleryImages.length)return;galleryIndex=Math.max(0,Math.min(galleryImages.length-1,Number(index)||0));var root=document.getElementById("modal-root");if(!root)return;if(!galleryHistoryOpen){history.pushState({shopMoreGallery:true},"",location.href);galleryHistoryOpen=true}root.hidden=false;renderProductGallery()}
 function moveProductGallery(delta){if(!galleryImages.length)return;galleryIndex=Math.max(0,Math.min(galleryImages.length-1,galleryIndex+delta));renderProductGallery()}
-function closeModal(){var goBack=galleryHistoryOpen;galleryHistoryOpen=false;if(goBack)history.back();var r=document.getElementById("modal-root");r.hidden=true;r.innerHTML="";galleryImages=[];galleryIndex=0;galleryTouchX=null;clearInterval(opayPoll);opayPoll=null}
+function closeModal(){var goBack=galleryHistoryOpen;galleryHistoryOpen=false;if(goBack)history.back();var r=document.getElementById("modal-root");r.hidden=true;r.classList.remove("shopmore-auth-modal-root");r.innerHTML="";galleryImages=[];galleryIndex=0;galleryTouchX=null;clearInterval(opayPoll);opayPoll=null}
 
 function authInputMode(mode){authMode=mode;authMethod="email";authCountry="+234";loginModal()}
 function authSelectMethod(method){authMethod=method;renderAuthForm()}
@@ -1163,7 +1220,7 @@ function authError(m){var e=document.getElementById("auth-error");if(e){e.hidden
 async function loadShopMoreReferral(){return api("/api/referrals",undefined,"GET")}
 async function shareShopMoreReferral(){try{var data=await loadShopMoreReferral();var message="Join me on ShopMore! Register with my link and I earn a 10% discount after your account is verified: "+data.referralUrl;if(navigator.share){try{await navigator.share({title:"Join ShopMore",text:message,url:data.referralUrl});return}catch(error){if(error&&error.name==="AbortError")return}}await navigator.clipboard.writeText(data.referralUrl);toast("Your ShopMore referral link was copied")}catch(error){toast(error.message||"Your referral link could not be loaded")}}
 async function showReferralWelcome(){try{var data=await loadShopMoreReferral();var root=document.getElementById("modal-root");if(!root)return;root.hidden=false;root.innerHTML='<div class="modal" role="dialog" aria-modal="true"><div style="font-size:34px;text-align:center">🎉</div><h2>Welcome to ShopMore!</h2><p>Your account is ready. Share your personal link with friends.</p><div class="auth-note" style="margin:12px 0"><strong>Earn 10% off your next order</strong><br>Your discount unlocks only after a friend registers and verifies their account using your link. Each reward is personal and valid for 30 days.</div><label for="shopmore-referral-link">Your personal referral link</label><input id="shopmore-referral-link" readonly value="'+esc(data.referralUrl)+'" style="width:100%;margin:7px 0 12px"><button class="btn primary" type="button" id="shopmore-referral-share" style="width:100%">Share ShopMore</button><button class="outline" type="button" id="shopmore-referral-copy" style="width:100%;margin-top:8px">Copy referral link</button><div class="modal-actions"><button class="outline" type="button" data-close>Maybe later</button></div></div>';root.querySelector("[data-close]").onclick=closeModal;root.querySelector("#shopmore-referral-share").onclick=shareShopMoreReferral;root.querySelector("#shopmore-referral-copy").onclick=async function(){try{await navigator.clipboard.writeText(data.referralUrl);toast("Referral link copied")}catch(error){var field=root.querySelector("#shopmore-referral-link");field.focus();field.select();document.execCommand("copy");toast("Referral link copied")}}}catch(error){console.warn("ShopMore referral welcome unavailable:",error.message)}}
-function loginModal(){authMode=authMode||"login";authMethod=authMethod||"email";var r=document.getElementById("modal-root");r.hidden=false;renderAuthForm();if(authInitError)authError("Sign-in service unavailable: "+authInitError+". Refresh the page and try again.");else if(!sb)authError("Connecting securely to sign-in… please try again in a moment.")}
+function loginModal(){authMode=authMode||"login";authMethod=authMethod||"email";var r=document.getElementById("modal-root");r.classList.add("shopmore-auth-modal-root");r.hidden=false;renderAuthForm();if(authInitError)authError("Sign-in service unavailable: "+authInitError+". Refresh the page and try again.");else if(!sb)authError("Connecting securely to sign-in… please try again in a moment.")}
 async function submitEmailAuth(){if(!sb)return authError("Authentication is temporarily unavailable. Please try again in a moment.");var email=(document.getElementById("auth-email")||{}).value.trim().toLowerCase();var password=(document.getElementById("auth-password")||{}).value;if(!email||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return authError("Enter a valid email address.");if(password.length<6)return authError("Password must be at least 6 characters.");var b=document.getElementById("auth-submit");if(b){b.disabled=true;b.textContent=authMode==="signup"?"Creating account…":"Logging in…"}try{if(authMode==="signup"){var p2=document.getElementById("auth-password2").value;if(p2!==password)throw new Error("Passwords do not match.");var first=(document.getElementById("auth-first")||{}).value.trim();var last=(document.getElementById("auth-last")||{}).value.trim();if(!first||!last)throw new Error("Enter your first and last name.");var marketing=!!document.getElementById("auth-marketing").checked;var sr=await sb.auth.signUp({email:email,password:password,options:{data:{full_name:(first+" "+last).trim(),marketing_opt_in:marketing,shopmore_referral_code:getShopMoreReferralCode()}}});if(sr.error)throw sr.error;if(sr.data.session){await hydrate(sr.data.session.access_token);closeModal();toast("Account created");render(false);await showReferralWelcome()}else{pendingEmailSignup={email:email};var cw=document.getElementById("auth-email-code-wrap");if(cw)cw.hidden=false;startAuthResendCooldown(document.getElementById("auth-email-resend"),"signup");authError("Verification code sent to "+email+". If you do not see it, check your Spam or Junk folder (and Promotions, if available). Enter the 8-digit code to finish creating your account.")}}else{var lr=await sb.auth.signInWithPassword({email:email,password:password});if(lr.error)throw lr.error;if(lr.data.session)await hydrate(lr.data.session.access_token);closeModal();toast("Signed in");render(false)}}catch(e){var message=String(e&&e.message||"");if(/invalid login credentials|invalid password|email or password/i.test(message)){authError("Incorrect email or password. Check your details and try again.");}else{authError(message||"We could not sign you in. Please try again.");}}finally{if(b){b.disabled=false;b.textContent=authMode==="signup"?"Create account":"Login"} }}
 var pendingEmailSignup=null;
 var pendingPasswordResetEmail=null;
