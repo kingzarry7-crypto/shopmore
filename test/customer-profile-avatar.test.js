@@ -73,3 +73,12 @@ test('uploaded header photo hides the fallback person icon despite later display
   assert.match(html, /shopmore-header-avatar-hide-fallback-v2/);
   assert.match(html, /#app \.lux-profile-link \.lux-profile-image\[hidden\],[\s\S]*?#app \.lux-profile-link \.lux-profile-placeholder\[hidden\]\{display:none!important\}/);
 });
+
+
+test('uploaded profile photo removes the fallback SVG from the DOM', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /function ensureHeaderProfileFallback\(avatar\)/);
+  assert.match(html, /if\(avatarUrl&&fallback\)\{fallback\.remove\(\);fallback=null\}/);
+  assert.match(html, /avatar\.onerror=function\(\)\{avatar\.hidden=true;var icon=ensureHeaderProfileFallback\(avatar\)/);
+  assert.match(html, /if\(!avatarUrl&&avatar\)\{fallback=ensureHeaderProfileFallback\(avatar\)/);
+});
