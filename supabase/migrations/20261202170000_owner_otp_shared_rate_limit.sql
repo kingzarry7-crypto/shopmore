@@ -28,8 +28,6 @@ declare
   v_now timestamptz := clock_timestamp();
   v_email_lock bigint;
   v_ip_lock bigint;
-  v_ip_count integer;
-  v_ip_expiry timestamptz;
 begin
   if p_email_hash is null or p_email_hash !~ '^[0-9a-f]{64}$'
      or p_ip_hash is null or p_ip_hash !~ '^[0-9a-f]{64}$' then
@@ -59,17 +57,22 @@ begin
 
   if exists (
     select 1 from public.owner_otp_rate_limits
-    where bucket = 'email' and subject_hash = p_email_hash and expires_at > v_now
+    where bucket = 'email'
+      and subject_hash = p_email_hash
+      and expires_at > v_now
   ) then
     return false;
   end if;
 
-  select request_count, expires_at
-    into v_ip_count, v_ip_expiry
-  from public.owner_otp_rate_limits
-  where bucket = 'ip' and subject_hash = p_ip_hash;
-
-  if found and v_ip_expiry > v_now and v_ip_count >= 10 then
+  -- Enforce the hourly IP ceiling against the stored counter while holding its
+  -- transaction-scoped advisory lock, so concurrent requests cannot pass together.
+  if exists (
+    select 1 from public.owner_otp_rate_limits
+    where bucket = 'ip'
+      and subject_hash = p_ip_hash
+      and expires_at > v_now
+      and request_count >= 10
+  ) then
     return false;
   end if;
 
