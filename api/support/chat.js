@@ -1,12 +1,6 @@
 const crypto = require('crypto');
 const { json, currentUser, supa, SUPABASE_URL } = require('../_supabase');
-
-const rate = new Map();
-function limited(key) {
-  const now = Date.now(), old = rate.get(key);
-  if (!old || now - old.start > 5 * 60 * 1000) { rate.set(key, { start: now, count: 1 }); return false; }
-  old.count += 1; return old.count > 25;
-}
+const { consumeAiRateLimit, requestIp } = require('../_ai-rate-limit');
 function hash(value) { return crypto.createHash('sha256').update(String(value)).digest('hex'); }
 function parseBody(req) { return typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {}); }
 function normalizePhone(value) { return String(value || '').replace(/\D/g, ''); }
@@ -89,8 +83,11 @@ async function askAI(message, history, context) {
 module.exports=async function(req,res){
  if(req.method!=='POST')return json(res,405,{error:'Method not allowed'});
  try{
-  const body=parseBody(req), ip=String(req.headers?.['x-forwarded-for']||req.socket?.remoteAddress||'unknown').split(',')[0];
-  if(limited(ip))return json(res,429,{error:'You are sending messages too quickly. Please wait a moment.'});
+  const body=parseBody(req), ip=requestIp(req);
+  let allowed;
+  try { allowed=await consumeAiRateLimit({bucket:'support_chat',subject:ip,limit:25,windowSeconds:300}); }
+  catch (_) { return json(res,503,{error:'Support chat is temporarily unavailable. Please try again shortly.'}); }
+  if(!allowed)return json(res,429,{error:'You are sending messages too quickly. Please wait a moment.'});
   const auth=await currentUser(req);
   const action=String(body.action||'send');
   if(action==='resume'){
@@ -176,5 +173,5 @@ module.exports=async function(req,res){
   const assistantMessage=await saveMessage(id,'assistant',null,answer,[]);
   await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:'pending_customer',last_message_at:new Date().toISOString(),updated_at:new Date().toISOString(),order_id:verifiedOrder?.id||conversation.order_id||null,order_number:verifiedOrder?.tracking_code||code||conversation.order_number||''})},true);
   return json(res,200,{messages:[customerMessage,assistantMessage],humanAvailable:true});
- }catch(e){return json(res,500,{error:e.message||'Support chat is temporarily unavailable'});}
+ }catch(e){return json(res,['AI_RATE_LIMIT_UNAVAILABLE','CLIENT_IP_ASSERTION_UNAVAILABLE'].includes(e.code)?503:500,{error:['AI_RATE_LIMIT_UNAVAILABLE','CLIENT_IP_ASSERTION_UNAVAILABLE'].includes(e.code)?'Support chat is temporarily unavailable. Please try again shortly.':e.message||'Support chat is temporarily unavailable'});}
 };

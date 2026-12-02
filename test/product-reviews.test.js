@@ -10,7 +10,7 @@ test('reviews API only publishes approved reviews and allows any signed-in custo
   assert.ok(api.includes('status=eq.approved'));
   assert.ok(api.includes('requireUser(req, res)'));
   assert.ok(!api.includes('delivery_status=eq.delivered'));
-  assert.ok(api.includes('verified_purchase: false'));
+  assert.ok(api.includes('verified_purchase: review.verified_purchase === true ? true : false'));
   assert.ok(api.includes("status: 'pending'"));
   assert.ok(api.includes('rating'));
   assert.ok(api.includes('already reviewed'));

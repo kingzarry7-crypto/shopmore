@@ -11,7 +11,14 @@ module.exports = async function handler(req, res) {
       if (!productId || productId.length > 100) return json(res, 400, { error: 'A valid product is required' });
       const r = await supa('/rest/v1/product_reviews?product_id=eq.' + encodeURIComponent(productId) + '&status=eq.approved&select=id,product_id,rating,title,body,verified_purchase,created_at&order=created_at.desc&limit=50', {}, true);
       if (!r.ok) throw new Error('Could not load product reviews');
-      return json(res, 200, { reviews: await r.json() });
+      const reviews = await r.json();
+      return json(res, 200, {
+        reviews: reviews.map(review => ({
+          ...review,
+          // Only an explicit database boolean can earn the verified-purchase badge.
+          verified_purchase: review.verified_purchase === true ? true : false
+        }))
+      });
     }
 
     if (req.method !== 'POST') return json(res, 405, { error: 'Method not allowed' });
@@ -28,6 +35,22 @@ module.exports = async function handler(req, res) {
     if (reviewBody.length < 10 || reviewBody.length > 1200) return json(res, 400, { error: 'Review must be 10–1,200 characters' });
 
 
+    // Mark the badge only when this customer has a paid, non-cancelled
+    // order containing this exact product. Fail closed if verification lookup fails.
+    const purchaseCheck = await supa(
+      '/rest/v1/order_items?product_id=eq.' + encodeURIComponent(productId) +
+      '&select=order_id,orders!inner(id,user_id,payment_status,status)' +
+      '&orders.user_id=eq.' + encodeURIComponent(session.user.id) +
+      '&orders.payment_status=eq.paid&orders.status=not.in.(cancelled,refunded)&limit=1',
+      {},
+      true
+    );
+    let verifiedPurchase = false;
+    if (purchaseCheck.ok) {
+      const purchases = await purchaseCheck.json();
+      verifiedPurchase = Array.isArray(purchases) && purchases.length > 0;
+    }
+
     const insert = await supa('/rest/v1/product_reviews', {
       method: 'POST',
       headers: { Prefer: 'return=representation' },
@@ -37,7 +60,7 @@ module.exports = async function handler(req, res) {
         rating,
         title: title.slice(0, 100),
         body: reviewBody.slice(0, 1200),
-        verified_purchase: false,
+        verified_purchase: verifiedPurchase,
         status: 'pending'
       })
     }, true);

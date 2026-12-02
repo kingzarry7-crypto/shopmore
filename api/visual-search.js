@@ -1,16 +1,5 @@
 const { json, supa } = require('./_supabase');
-
-const requests = new Map();
-function rateLimited(ip) {
-  const now = Date.now();
-  const old = requests.get(ip);
-  if (!old || now - old.start > 10 * 60 * 1000) {
-    requests.set(ip, { start: now, count: 1 });
-    return false;
-  }
-  old.count += 1;
-  return old.count > 8;
-}
+const { consumeAiRateLimit, requestIp } = require('./_ai-rate-limit');
 function parseBody(req) {
   return typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
 }
@@ -32,8 +21,14 @@ function imagePayload(value) {
 module.exports = async function visualProductSearch(req, res) {
   if (req.method !== 'POST') return json(res, 405, { error: 'Method not allowed' });
   try {
-    const ip = String(req.headers?.['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0];
-    if (rateLimited(ip)) return json(res, 429, { error: 'Too many scans. Please wait a few minutes and try again.' });
+    const ip = requestIp(req);
+    let allowed;
+    try {
+      allowed = await consumeAiRateLimit({ bucket: 'visual_search', subject: ip, limit: 8, windowSeconds: 600 });
+    } catch (_) {
+      return json(res, 503, { error: 'Visual matching is temporarily unavailable. Please try again shortly.' });
+    }
+    if (!allowed) return json(res, 429, { error: 'Too many scans. Please wait a few minutes and try again.' });
 
     const body = parseBody(req);
     const image = imagePayload(body.image);

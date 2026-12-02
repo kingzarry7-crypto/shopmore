@@ -14,16 +14,32 @@ Module._load = function (request, parent, isMain) {
     return {
       json(res, status, payload) { res.statusCode = status; res.payload = payload; return payload; },
       async requireUser() { return { user: { id: '11111111-1111-4111-8111-111111111111' } }; },
+      adminEmails() { return []; },
       async supa(url, options = {}) {
-        if (url.startsWith('/rest/v1/products')) {
-          return { ok: true, async json() { return [{ id: 'product-1', title: 'Real product', price: 12000, stock: 5 }]; } };
+        if (url.startsWith('/rest/v1/products?id=in.(')) {
+          return { ok: true, async json() { return [{ id: 'product-1', title: 'Test product', category: 'General', price: 12000, stock: 5, seller_id: null }]; } };
         }
+        if (url.startsWith('/rest/v1/product_variants?')) return { ok: true, async json() { return []; } };
         if (url.startsWith('/rest/v1/store_settings')) {
           return { ok: true, async json() { return [settings]; } };
         }
-        if (url === '/rest/v1/orders' && options.method === 'POST') {
+        if (url === '/rest/v1/rpc/create_shopmore_order') {
           orderCreated = true;
-          return { ok: true, async json() { return [{ id: 'order-' + orderNumber++, total: 13500, payment_provider: 'flutterwave', payment_expires_at: new Date(Date.now() + 20 * 60 * 1000).toISOString() }]; } };
+          const args = JSON.parse(options.body);
+          return {
+            ok: true,
+            async json() {
+              return {
+                order: {
+                  id: 'order-' + orderNumber++,
+                  total: 13500,
+                  payment_provider: args.p_order.payment_provider,
+                  payment_expires_at: args.p_order.payment_expires_at
+                },
+                items: []
+              };
+            }
+          };
         }
         return { ok: true, async json() { return []; }, async text() { return ''; } };
       }
