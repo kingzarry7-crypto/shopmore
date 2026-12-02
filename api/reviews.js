@@ -11,7 +11,14 @@ module.exports = async function handler(req, res) {
       if (!productId || productId.length > 100) return json(res, 400, { error: 'A valid product is required' });
       const r = await supa('/rest/v1/product_reviews?product_id=eq.' + encodeURIComponent(productId) + '&status=eq.approved&select=id,product_id,rating,title,body,verified_purchase,created_at&order=created_at.desc&limit=50', {}, true);
       if (!r.ok) throw new Error('Could not load product reviews');
-      return json(res, 200, { reviews: await r.json() });
+      const reviews = await r.json();
+      return json(res, 200, {
+        reviews: reviews.map(review => ({
+          ...review,
+          // Only an explicit database boolean can earn the verified-purchase badge.
+          verified_purchase: review.verified_purchase === true ? true : false
+        }))
+      });
     }
 
     if (req.method !== 'POST') return json(res, 405, { error: 'Method not allowed' });
