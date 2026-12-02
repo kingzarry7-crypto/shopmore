@@ -1,7 +1,5 @@
-const { json, supa, isConfiguredAdmin } = require('../../_supabase');
-
-const emailCooldowns = new Map();
-const ipWindows = new Map();
+const crypto = require('node:crypto');
+const { json, supa, SERVICE_KEY, isConfiguredAdmin } = require('../../_supabase');
 
 function clientIp(req) {
   const cfIp = String(req.headers['cf-connecting-ip'] || '').trim();
@@ -10,26 +8,20 @@ function clientIp(req) {
   return forwarded || String(req.socket?.remoteAddress || 'unknown');
 }
 
-function consumeRateLimit(email, ip) {
-  const now = Date.now();
-  const cooldown = emailCooldowns.get(email) || 0;
-  if (now < cooldown) return false;
-
-  const window = ipWindows.get(ip);
-  if (!window || now >= window.resetAt) {
-    ipWindows.set(ip, { count: 1, resetAt: now + 60 * 60 * 1000 });
-  } else {
-    if (window.count >= 10) return false;
-    window.count += 1;
-  }
-
-  emailCooldowns.set(email, now + 60 * 1000);
-  if (emailCooldowns.size > 5000) {
-    for (const [key, until] of emailCooldowns) if (until <= now) emailCooldowns.delete(key);
-  }
-  if (ipWindows.size > 5000) {
-    for (const [key, value] of ipWindows) if (value.resetAt <= now) ipWindows.delete(key);
-  }
+async function consumeRateLimit(email, ip) {
+  // Derive opaque identifiers with a server-only key; never persist raw email or IP.
+  if (!SERVICE_KEY) throw new Error('Supabase service role is unavailable for OTP rate limiting');
+  const hash = value => crypto.createHmac('sha256', SERVICE_KEY).update(value).digest('hex');
+  const response = await supa('/rest/v1/rpc/consume_owner_otp_rate_limit', {
+    method: 'POST',
+    body: JSON.stringify({
+      p_email_hash: hash(email),
+      p_ip_hash: hash(ip)
+    })
+  }, true);
+  if (!response.ok) throw new Error('Owner OTP rate-limit check failed');
+  const allowed = await response.json();
+  if (allowed !== true) throw new Error('Owner OTP rate-limit returned an invalid response');
   return true;
 }
 
@@ -50,8 +42,13 @@ module.exports = async function sendOwnerCode(req, res) {
 
   // Keep responses indistinguishable for non-owner addresses.
   if (!isConfiguredAdmin(email)) return json(res, 200, { ok: true });
-  if (!consumeRateLimit(email, clientIp(req))) {
-    return json(res, 429, { error: 'Please wait before requesting another owner sign-in code.' });
+  try {
+    if (!(await consumeRateLimit(email, clientIp(req)))) {
+      return json(res, 429, { error: 'Please wait before requesting another owner sign-in code.' });
+    }
+  } catch (error) {
+    console.error('Shop More owner OTP rate-limit check failed:', error.message || 'unknown error');
+    return json(res, 503, { error: 'Owner sign-in is temporarily unavailable. Please try again shortly.' });
   }
 
   const resendKey = process.env.RESEND_API_KEY || '';
