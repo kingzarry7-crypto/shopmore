@@ -60,3 +60,13 @@ test('native document scrolling is not replaced with a nested app scroller', () 
   assert.match(premium, /html,body\{[\\s\\S]*?overscroll-behavior-y:auto!important/);
   assert.doesNotMatch(premium, /html,body\{[^}]*overflow-y:hidden/);
 });
+
+
+test('mobile vertical scrolling cannot expose oversized horizontal side gutters', () => {
+  const horizontalGuard = premium.slice(premium.lastIndexOf('/* Prevent horizontal rubber-band movement'));
+  assert.ok(horizontalGuard.includes('overflow-x:clip!important'));
+  assert.ok(horizontalGuard.includes('overscroll-behavior-x:none!important'));
+  assert.ok(horizontalGuard.includes('touch-action:pan-y pinch-zoom!important'));
+  assert.match(horizontalGuard, /#app,#app>\#view,#view\{[\s\S]*?width:100%!important;[\s\S]*?max-width:100%!important;[\s\S]*?min-width:0!important/);
+  assert.doesNotMatch(horizontalGuard, /overflow-y:hidden/);
+});
