@@ -1891,3 +1891,5 @@ body.shopmore-checkout-route #app .checkout-load-error{display:block;margin:10px
 .account-delete-button{background:#a52828!important;color:#fff!important;border:1px solid #a52828!important}
 .account-load-error{padding:12px 0;color:#9a3c20;font-size:13px}
 @media(max-width:640px){.account-danger-zone{padding:13px}}
+
+.account-avatar-delete{justify-self:start;padding:8px 11px;border:1px solid #c75b5b;border-radius:9px;background:#fff;color:#a52828;font:700 12px sans-serif;cursor:pointer}.account-avatar-delete[hidden]{display:none!important}.account-avatar-delete:disabled{opacity:.6;cursor:wait}
