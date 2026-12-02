@@ -292,3 +292,13 @@ test('mobile checkout has a fixed safe-area-aware submit bar connected to the ex
   assert.match(styles, /\.checkout-sticky-bar\{position:fixed/);
   assert.match(styles, /env\(safe-area-inset-bottom/);
 });
+
+test('checkout explains ShopMore delivery guarantee and the ₦2,100 coupon policy without claiming automatic cash credit', () => {
+  const source = checkout();
+  assert.match(source, /ShopMore Delivery Guarantee/);
+  assert.match(source, /₦2,100 ShopMore coupon/);
+  assert.match(source, /15 consecutive days/);
+  assert.match(source, /60 days after dispatch/);
+  assert.match(source, /\/shipping#delivery-guarantee/);
+  assert.doesNotMatch(source, /automatic cash payment|automatic wallet credit/i);
+});
