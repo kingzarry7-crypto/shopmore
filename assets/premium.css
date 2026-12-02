@@ -1884,7 +1884,7 @@ body.shopmore-checkout-route #app .checkout-totals>div{border-color:#dce7df!impo
 body.shopmore-checkout-route #app .checkout-load-error{display:block;margin:10px 0;padding:10px 12px;border-radius:10px;background:#fff4e5;color:#75420b;border:1px solid #f0d3a8;font-size:12px;line-height:1.5}
 .account-danger-zone{margin-top:22px;padding:16px;border:1px solid #efc5c5;border-radius:14px;background:#fff7f7;color:#432323}
 .account-danger-zone h3{margin:0 0 8px;color:#9f2525;font-size:16px}
-.account-danger-zone p{color:#604747;font-size:12px;line-height:1.6}
+.account-danger-zone p{color:#c62828!important;font-size:12px;line-height:1.6}
 .account-danger-zone .field label{color:#432323}
 .account-danger-zone input{background:#fff!important;color:#191919!important;border:1px solid #d8b8b8!important}
 .account-danger-zone #account-delete-status{color:#7b2929;font-size:12px}
