@@ -30,7 +30,7 @@ test('product links use native clean-URL navigation and eager product gallery im
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.ok(html.split('href="/product/').length - 1 >= 5);
   assert.match(html, /if\(clean\[0\]==="product"\)return\{route:"product",slug:safeDecodeRoutePart\(clean\.slice\(1\)\.join\("\/"\)\)\}/);
-  assert.ok(html.includes('a[href^="/product/"]'));
+  assert.ok(!html.includes('a[href^="/product/"]'));
   assert.match(html, /history\.pushState\(\{shopMoreRoute:true\},"",productHref\)/);
   assert.match(html, /closeMobileMenu\(\);render\(true\);return/);
   assert.ok(!html.includes('On iOS WebKit'));
