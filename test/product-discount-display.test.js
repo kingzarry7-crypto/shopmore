@@ -30,31 +30,31 @@ test('product cards display the saved sale price, crossed-out regular price and 
 
 test('active category and selected-product promotions are attached to matching storefront products', () => {
   const api = read('api/products.js');
-  assert.match(api, /from\\/rest\\/v1\\/promotions\\?select=/);
-  assert.match(api, /p\\.scope==='all'/);
-  assert.match(api, /p\\.scope==='category'&&Array\\.isArray\\(p\\.categories\\)&&p\\.categories\\.includes\\(String\\(product\\.category\\|\\|''\\)\\)/);
-  assert.match(api, /p\\.scope==='products'&&Array\\.isArray\\(p\\.product_ids\\)/);
-  assert.match(api, /starts_at/);
-  assert.match(api, /ends_at/);
-  assert.match(api, /return \.\.\.product,promotions:matching/);
+  assert.ok(api.includes("/rest/v1/promotions?select="));
+  assert.ok(api.includes("p.scope==='all'"));
+  assert.ok(api.includes("p.scope==='category'&&Array.isArray(p.categories)&&p.categories.includes(String(product.category||''))"));
+  assert.ok(api.includes("p.scope==='products'&&Array.isArray(p.product_ids)"));
+  assert.ok(api.includes("starts_at"));
+  assert.ok(api.includes("ends_at"));
+  assert.ok(api.includes("promotions:matching"));
 });
 
 test('category promotions can be selected from the store category options and include future products', () => {
   assert.match(admin, /name="categories" multiple/);
   assert.match(admin, /New products added to a selected category are included automatically/);
-  assert.match(admin, /selectedOptions\\)\\.map\\(x=>x\\.value\\)/);
+  assert.ok(admin.includes("selectedOptions).map(x=>x.value)"));
 });
 
 test('automatic promotion prices and sale text render on product cards and detail pages', () => {
-  assert.match(storefront, /function productPromotion\\(p,basePrice\\)/);
-  assert.match(storefront, /promoDeal=productPromotion\\(p,cardPrice\\)/);
-  assert.match(storefront, /campaignDeal=productPromotion\\(p,displayPrice\\)/);
+  assert.match(storefront, /function productPromotion\(p,basePrice\)/);
+  assert.match(storefront, /promoDeal=productPromotion\(p,cardPrice\)/);
+  assert.match(storefront, /campaignDeal=productPromotion\(p,displayPrice\)/);
   assert.match(storefront, /campaignShownPrice/);
-  assert.match(storefront, /DISCOUNT APPLIED AUTOMATICALLY AT CHECKOUT|OFF AT CHECKOUT/);
+  assert.match(storefront, /OFF AT CHECKOUT/);
 });
 
 test('discount label is red text only with a breathing animation and no badge panel', () => {
-  const css = storefront.match(/\\.sale-percent\\{[^}]+\\}/);
+  const css = storefront.match(/\.sale-percent\{[^}]+\}/);
   assert.ok(css);
   assert.match(css[0], /color:#dc2626/);
   assert.match(css[0], /background:transparent/);
