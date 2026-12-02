@@ -8,7 +8,7 @@ module.exports=async function handler(req,res){
     if(body.marketing_opt_in!==undefined)updates.marketing_opt_in=Boolean(body.marketing_opt_in);
     if(body.avatar_url!==undefined){
       const avatarUrl=body.avatar_url===null?'':String(body.avatar_url||'').trim();
-      if(!avatarUrl){updates.avatar_url=null;}else{
+      if(!avatarUrl){updates.avatar_url='';}else{
       const prefix=SUPABASE_URL+'/storage/v1/object/public/profile-avatars/'+session.user.id+'/';
       if(!avatarUrl.startsWith(prefix)||!/^https:\/\/[^/]+\/storage\/v1\/object\/public\/profile-avatars\/[0-9a-f-]{36}\/avatar\.(?:jpg|png|webp)(?:\?v=\d+)?$/i.test(avatarUrl))return json(res,400,{error:'Invalid profile photo URL'});
       updates.avatar_url=avatarUrl;
