@@ -49,3 +49,17 @@ test('account deletion anonymises retained audit actor labels and safely detache
   assert.match(migration, /broadcasts_created_by_fkey[\s\S]*?on delete set null/);
   assert.match(migration, /status in \('pending', 'paid', 'processing', 'shipped'\)/);
 });
+
+test('seller accounts are protected from customer self-deletion', () => {
+  const api = fs.readFileSync(path.join(root, 'api/account.js'), 'utf8');
+  const migration = fs.readFileSync(path.join(root, 'supabase/migrations/20261202160000_customer_account_deletion.sql'), 'utf8');
+  assert.match(api, /seller_accounts\?user_id=eq\./);
+  assert.match(api, /active seller profile or seller records/);
+  assert.match(migration, /from public\.seller_accounts[\s\S]*?SELLER_ACCOUNT_REQUIRES_SUPPORT/);
+});
+test('account deletion removes profile and customer support attachment storage objects', () => {
+  const api = fs.readFileSync(path.join(root, 'api/account.js'), 'utf8');
+  assert.match(api, /profile-avatars/);
+  assert.match(api, /support-attachments/);
+  assert.match(api, /support_conversations\?user_id=eq\./);
+});
