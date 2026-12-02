@@ -60,6 +60,7 @@ module.exports = async function handler(req, res) {
     if (!removed.ok) {
       const detail = await removed.text().catch(() => '');
       if (detail.includes('OPEN_ORDERS')) return json(res, 409, { error: 'Your account cannot be deleted while an order is pending, processing or being delivered. Please contact ShopMore support after the order is completed or cancelled.' });
+      if (detail.includes('SELLER_ACCOUNT_REQUIRES_SUPPORT')) return json(res, 409, { error: 'Please contact ShopMore support to close your seller account and protect its listings and commission history.' });
       throw new Error('Could not safely delete your account. ' + (detail || 'Please contact ShopMore support.'));
     }
     return json(res, 200, { ok: true, message: 'ShopMore account deleted.' });
