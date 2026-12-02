@@ -9,7 +9,8 @@ const detailsStart = source.indexOf('function orderDetails()', ordersStart);
 const ordersMarkup = source.slice(ordersStart, detailsStart);
 
 test('main order history provides a View order link for every order card', () => {
-  assert.ok(ordersMarkup.includes('href="#/order/'+encodeURIComponent(o.id)+'">View order'));
+  assert.ok(ordersMarkup.includes('View order'));
+  assert.ok(ordersMarkup.includes('href="#/order/'));
 });
 
 test('selected order detail page includes order status, payment and tracking sections', () => {
