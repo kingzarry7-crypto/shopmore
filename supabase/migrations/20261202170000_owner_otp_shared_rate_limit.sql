@@ -8,6 +8,9 @@ create table if not exists public.owner_otp_rate_limits (
   primary key (bucket, subject_hash)
 );
 
+create index if not exists owner_otp_rate_limits_expiry_idx
+  on public.owner_otp_rate_limits (expires_at);
+
 alter table public.owner_otp_rate_limits enable row level security;
 revoke all on table public.owner_otp_rate_limits from public, anon, authenticated;
 grant all on table public.owner_otp_rate_limits to service_role;
@@ -45,9 +48,14 @@ begin
     if v_email_lock <> v_ip_lock then perform pg_advisory_xact_lock(v_email_lock); end if;
   end if;
 
+  -- Bound cleanup work so unique, expired attacker identifiers do not accumulate forever.
   delete from public.owner_otp_rate_limits
-  where (bucket = 'email' and subject_hash = p_email_hash and expires_at <= v_now)
-     or (bucket = 'ip' and subject_hash = p_ip_hash and expires_at <= v_now);
+  where ctid in (
+    select ctid from public.owner_otp_rate_limits
+    where expires_at <= v_now
+    order by expires_at
+    limit 100
+  );
 
   if exists (
     select 1 from public.owner_otp_rate_limits
