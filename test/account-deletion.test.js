@@ -23,19 +23,21 @@ test('account deletion requires explicit typed confirmation and refuses open ord
   assert.match(api, /Your account cannot be deleted while an order is pending/);
 });
 
-test('account deletion API delegates the destructive transaction to the database and protects owner accounts', () => {
+test('account deletion API delegates to the database transaction and protects the configured owner', () => {
   const api = fs.readFileSync(path.join(root, 'api/account.js'), 'utf8');
   assert.match(api, /delete_shopmore_customer_account/);
   assert.match(api, /isConfiguredAdmin\(session\.user\.email\)/);
   assert.doesNotMatch(api, /delete from auth\.users/i);
 });
 
-test('atomic database deletion anonymises order PII, retains financial rows and deletes the auth user', () => {
+test('private service-role transaction anonymises order PII and deletes auth identity atomically', () => {
   const migration = fs.readFileSync(path.join(root, 'supabase/migrations/20261202160000_customer_account_deletion.sql'), 'utf8');
-  assert.match(migration, /create or replace function public\.delete_shopmore_customer_account/i);
+  assert.match(migration, /create or replace function private\.delete_shopmore_customer_account/i);
+  assert.match(migration, /security definer[\s\S]*?SERVICE_ROLE_REQUIRED/);
   assert.match(migration, /first_name = 'Deleted'[\s\S]*?email = 'deleted@account\.invalid'/);
   assert.match(migration, /update public\.discount_redemptions[\s\S]*?set user_id = null/i);
   assert.match(migration, /delete from auth\.users where id = p_user_id/i);
+  assert.match(migration, /grant execute on function private\.delete_shopmore_customer_account\(uuid\) to service_role/i);
   assert.match(migration, /grant execute on function public\.delete_shopmore_customer_account\(uuid\) to service_role/i);
 });
 
