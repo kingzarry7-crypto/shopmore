@@ -45,12 +45,14 @@ test('category promotions can be selected from the store category options and in
   assert.ok(admin.includes("selectedOptions).map(x=>x.value)"));
 });
 
-test('automatic promotion prices and sale text render on product cards and detail pages', () => {
+test('automatic promotions show percentage text without replacing product prices', () => {
   assert.match(storefront, /function productPromotion\(p,basePrice\)/);
-  assert.match(storefront, /promoDeal=productPromotion\(p,cardPrice\)/);
-  assert.match(storefront, /campaignDeal=productPromotion\(p,displayPrice\)/);
-  assert.match(storefront, /campaignShownPrice/);
-  assert.match(storefront, /OFF AT CHECKOUT/);
+  assert.match(storefront, /var canShowPrice=false/);
+  assert.match(storefront, /var label=promo\.discount_type==='percentage'\?Number\(promo\.discount_value\)\+'%'/);
+  assert.match(storefront, /promoDeal=productPromotion\(p,cardPrice\),shownPrice=cardPrice/);
+  assert.match(storefront, /campaignDeal=productPromotion\(p,displayPrice\),discountPercent=/);
+  assert.doesNotMatch(storefront, /campaignShownPrice|OFF AT CHECKOUT/);
+  assert.match(storefront, /money\(p\.oldPrice\)<\/span>'\)<span class="price"/);
 });
 
 test('discount label is red text only with a breathing animation and no badge panel', () => {
