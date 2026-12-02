@@ -12,6 +12,19 @@ alter table public.discount_redemptions
   add constraint discount_redemptions_user_id_fkey
   foreign key (user_id) references auth.users(id) on delete set null;
 
+-- Customer messages are deleted with the profile; broadcast author references are detached.
+alter table public.messages alter column created_by drop not null;
+alter table public.messages drop constraint if exists messages_created_by_fkey;
+alter table public.messages
+  add constraint messages_created_by_fkey
+  foreign key (created_by) references public.profiles(id) on delete set null;
+
+alter table public.broadcasts alter column created_by drop not null;
+alter table public.broadcasts drop constraint if exists broadcasts_created_by_fkey;
+alter table public.broadcasts
+  add constraint broadcasts_created_by_fkey
+  foreign key (created_by) references public.profiles(id) on delete set null;
+
 -- Former staff/customer admin activity remains auditable without retaining a deleted auth identity.
 alter table public.admin_order_notes alter column created_by drop not null;
 alter table public.admin_order_notes drop constraint if exists admin_order_notes_created_by_fkey;
