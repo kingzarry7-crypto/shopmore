@@ -24,3 +24,9 @@ test('navigation loader is connected to route rendering, not global click interc
   assert.match(html, /setNavigationLoading\(isAsyncRoute\)/);
   assert.doesNotMatch(html, /document\.addEventListener\(["']click["'][^;]*shopmore-navigation-loading/);
 });
+
+test("checkout is covered by the shared zigzag route loader before delivery settings resolve", () => {
+  assert.match(html, /checkout:"Loading checkout items and delivery fees…"/);
+  assert.match(html, /isAsyncRoute=[^;]*route\.route==="checkout"/);
+  assert.match(html, /route.route==="checkout"\?checkout\(\):track\(\)/);
+});

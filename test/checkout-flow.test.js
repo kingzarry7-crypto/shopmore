@@ -303,3 +303,25 @@ test('checkout explains ShopMore delivery guarantee and the ₦2,100 coupon poli
   assert.match(source, /\/shipping#delivery-guarantee/);
   assert.doesNotMatch(source, /automatic cash payment|automatic wallet credit/i);
 });
+
+test("checkout amounts use high-contrast text and checkout route shows the zigzag loader while data loads", () => {
+  const source = html();
+  const css = styles();
+  assert.match(source, /checkout:"Loading checkout items and delivery fees…"/);
+  assert.match(source, /route.route==="checkout"\?checkout\(\):track\(\)/);
+  assert.match(css, /body\.shopmore-checkout-route #app \.checkout-grand-total strong\{color:#0f6e56!important;font-size:22px!important/);
+  assert.match(css, /body\.shopmore-checkout-route #app \.checkout-item-price[^}]*color:#172b25!important/);
+});
+
+test("checkout reports saved-address fetch failures instead of silently hiding them", () => {
+  const source = html();
+  assert.match(source, /savedAddressLoadError=true/);
+  assert.match(source, /Saved addresses could not be loaded\. You can still enter a new delivery address/);
+});
+
+test("order creation and transfer-reference submission use the shared zigzag loader", () => {
+  const source = html();
+  assert.match(source, /btn\.innerHTML=shopmoreZigzagLoaderMarkup\("Creating secure order…"/);
+  assert.match(source, /button\.innerHTML=shopmoreZigzagLoaderMarkup\("Submitting payment reference…"/);
+  assert.match(source, /Loading secure payment instructions…/);
+});

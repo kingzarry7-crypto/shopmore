@@ -82,3 +82,37 @@ test('uploaded profile photo removes the fallback SVG from the DOM', () => {
   assert.match(html, /avatar\.onerror=function\(\)\{avatar\.hidden=true;var icon=ensureHeaderProfileFallback\(avatar\)/);
   assert.match(html, /if\(!avatarUrl&&avatar\)\{fallback=ensureHeaderProfileFallback\(avatar\)/);
 });
+
+
+test('account overview uses concise customer-friendly copy and compact spacing', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /id="account-section-empty"><h2>Account overview<\/h2><p class="muted">Your orders, messages, saved items and personal details—all in one place\. Choose a section above to get started\.<\/p><\/div>/);
+  assert.match(html, /shopmore-account-overview-polish-v1/);
+  assert.match(html, /#app #account-section-empty h2\{margin:0 0 7px!important/);
+  assert.match(html, /#app #account-section-empty p\{margin:0!important/);
+});
+
+
+test('account overview panel uses compact mobile padding', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /@media\(max-width:767px\)\{#app #account-section-empty\{padding:12px!important\}/);
+});
+
+test("account details include an explicit, typed-confirmation account deletion flow", () => {
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert.match(html, /id="account-delete-form"/);
+  assert.match(html, /name="confirmation"[^>]*pattern="DELETE"/);
+  assert.match(html, /api\("\/api\/account",\{confirmation:"DELETE"\},"DELETE"\)/);
+  assert.match(html, /Permanently delete my account/);
+});
+
+test('customers can remove their profile picture and restore the default avatar', () => {
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ const api=fs.readFileSync(path.join(root,'api/profile.js'),'utf8');
+ assert.match(html,/id="account-avatar-delete"[^>]*>Remove profile picture/);
+ assert.match(html,/api\("\/api\/profile",\{avatar_url:null\},"PATCH"\)/);
+ assert.match(html,/sb\.storage\.from\("profile-avatars"\)\.remove\(\[objectPath\]\)/);
+ assert.match(html,/deleteAvatarButton\.hidden=true/);
+ assert.match(api,/body\.avatar_url===null/);
+ assert.match(api,/updates\.avatar_url=null/);
+});

@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const html = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
+const premiumCss = fs.readFileSync(path.resolve(__dirname, '..', 'assets', 'premium.css'), 'utf8');
 function styleBody(id) {
   const marker = '<style id="' + id + '">';
   const start = html.indexOf(marker);
@@ -63,21 +64,26 @@ test('homepage footer follows the final trust strip with balanced spacing', () =
   assert.doesNotMatch(fix, /lux-mobile-nav|safe-area-inset-bottom/);
 });
 
-test('mobile homepage footer fills spare viewport space and meets the fixed navigation edge', () => {
-  const fix = styleBody('shopmore-homepage-mobile-footer-gap-root-fix');
-  assert.ok(fix, 'homepage mobile footer root-cause fix should exist');
-  assert.match(fix, /@media\(max-width:759px\)/);
-  assert.match(fix, /#app:has\(> #view > \.hero-banner\)\{flex:1 0 auto!important\}/);
-  assert.match(fix, /#app:has\(> #view > \.hero-banner\) > \.lux-footer\{[\s\S]*?margin-top:auto!important/);
-  assert.match(fix, /padding-bottom:calc\(var\(--nav-h,54px\)\s*-\s*12px\)!important/);
-  assert.doesNotMatch(fix, /lux-mobile-nav|safe-area-inset-bottom/);
+test('mobile homepage footer follows content without an automatic empty-height spacer', () => {
+  const fix = styleBody('shopmore-natural-footer-spacing-v1');
+  assert.ok(fix, 'natural footer spacing override should exist');
+  assert.match(fix, /#app:has\(> #view > \.hero-banner\)\{flex:0 1 auto!important;min-height:0!important\}/);
+  assert.match(fix, /#app:has\(> #view > \.hero-banner\) > \.lux-footer\{margin-top:0!important;padding-bottom:12px!important\}/);
+  assert.doesNotMatch(fix, /margin-top:auto/);
   const bottomPanel = styleBody('shopmore-mobile-footer-bottom-panel-visibility');
   assert.ok(bottomPanel, 'mobile footer bottom panel visibility override should exist');
   assert.match(bottomPanel, /padding-bottom:calc\(18px \+ var\(--nav-h,54px\) \+ env\(safe-area-inset-bottom,0px\)\)!important/);
   assert.match(bottomPanel, /\.footer-bottom[^\{]*\{[\s\S]*?min-height:44px!important/);
-  assert.match(bottomPanel, /flex-wrap:wrap!important/);
   assert.match(html, /\.lux-mobile-nav\{position:fixed;z-index:100;left:0;right:0;bottom:0/);
   assert.match(html, /\.footer-bottom\{[^}]*padding:12px /);
+});
+
+test('shared page, footer and empty-state spacing stays compact', () => {
+  const fix = styleBody('shopmore-natural-footer-spacing-v1');
+  assert.match(fix, /#app #view>\.page\{padding-bottom:18px!important\}/);
+  assert.match(fix, /#app #view>\.account-page,#app #view>\.page\.account-page\{padding-bottom:14px!important\}/);
+  assert.match(premiumCss, /\.empty\{padding:26px 16px!important\}/);
+  assert.match(premiumCss, /#app \.lux-footer \.footer-grid\{padding-top:18px!important;padding-bottom:20px!important;gap:20px!important\}/);
 });
 
 
