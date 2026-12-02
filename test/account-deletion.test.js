@@ -19,7 +19,7 @@ test('account deletion requires explicit typed confirmation and refuses open ord
   const api = fs.readFileSync(path.join(root, 'api/account.js'), 'utf8');
   assert.match(api, /req\.method !== 'DELETE'/);
   assert.match(api, /body\.confirmation !== 'DELETE'/);
-  assert.match(api, /status=in\.\(pending,processing,shipped\)/);
+  assert.match(api, /status=in\.\(pending,paid,processing,shipped\)/);
   assert.match(api, /Your account cannot be deleted while an order is pending/);
 });
 
@@ -38,4 +38,13 @@ test('atomic database deletion anonymises order PII, retains financial rows and 
   assert.match(migration, /update public\.discount_redemptions[\s\S]*?set user_id = null/i);
   assert.match(migration, /delete from auth\.users where id = p_user_id/i);
   assert.match(migration, /grant execute on function public\.delete_shopmore_customer_account\(uuid\) to service_role/i);
+});
+
+test('account deletion anonymises retained audit actor labels and safely detaches profile authors', () => {
+  const migration = fs.readFileSync(path.join(root, 'supabase/migrations/20261202160000_customer_account_deletion.sql'), 'utf8');
+  assert.match(migration, /created_by_email = 'Deleted account'/);
+  assert.match(migration, /changed_by_email = 'Deleted account'/);
+  assert.match(migration, /messages_created_by_fkey[\s\S]*?on delete set null/);
+  assert.match(migration, /broadcasts_created_by_fkey[\s\S]*?on delete set null/);
+  assert.match(migration, /status in \('pending', 'paid', 'processing', 'shipped'\)/);
 });
