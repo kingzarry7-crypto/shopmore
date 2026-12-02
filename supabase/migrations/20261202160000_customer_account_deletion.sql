@@ -25,6 +25,43 @@ alter table public.broadcasts
   add constraint broadcasts_created_by_fkey
   foreign key (created_by) references public.profiles(id) on delete set null;
 
+-- Retain fulfilment, payment, refund and inventory audit rows without blocking identity removal.
+alter table public.manual_payment_verifications alter column verified_by drop not null;
+alter table public.manual_payment_verifications drop constraint if exists manual_payment_verifications_verified_by_fkey;
+alter table public.manual_payment_verifications
+  add constraint manual_payment_verifications_verified_by_fkey
+  foreign key (verified_by) references auth.users(id) on delete set null;
+
+alter table public.inventory_adjustments alter column adjusted_by drop not null;
+alter table public.inventory_adjustments drop constraint if exists inventory_adjustments_adjusted_by_fkey;
+alter table public.inventory_adjustments
+  add constraint inventory_adjustments_adjusted_by_fkey
+  foreign key (adjusted_by) references auth.users(id) on delete set null;
+
+alter table public.order_delivery_history alter column changed_by drop not null;
+alter table public.order_delivery_history drop constraint if exists order_delivery_history_changed_by_fkey;
+alter table public.order_delivery_history
+  add constraint order_delivery_history_changed_by_fkey
+  foreign key (changed_by) references auth.users(id) on delete set null;
+
+alter table public.order_refunds alter column refunded_by drop not null;
+alter table public.order_refunds drop constraint if exists order_refunds_refunded_by_fkey;
+alter table public.order_refunds
+  add constraint order_refunds_refunded_by_fkey
+  foreign key (refunded_by) references auth.users(id) on delete set null;
+
+alter table public.manual_payment_rejections alter column rejected_by drop not null;
+alter table public.manual_payment_rejections drop constraint if exists manual_payment_rejections_rejected_by_fkey;
+alter table public.manual_payment_rejections
+  add constraint manual_payment_rejections_rejected_by_fkey
+  foreign key (rejected_by) references auth.users(id) on delete set null;
+
+alter table public.variant_inventory_adjustments alter column adjusted_by drop not null;
+alter table public.variant_inventory_adjustments drop constraint if exists variant_inventory_adjustments_adjusted_by_fkey;
+alter table public.variant_inventory_adjustments
+  add constraint variant_inventory_adjustments_adjusted_by_fkey
+  foreign key (adjusted_by) references auth.users(id) on delete set null;
+
 -- Former staff/customer admin activity remains auditable without retaining a deleted auth identity.
 alter table public.admin_order_notes alter column created_by drop not null;
 alter table public.admin_order_notes drop constraint if exists admin_order_notes_created_by_fkey;
@@ -89,6 +126,10 @@ begin
 
   update public.admin_order_notes set created_by_email = 'Deleted account' where created_by = p_user_id;
   update public.order_status_history set changed_by_email = 'Deleted account' where changed_by = p_user_id;
+  update public.inventory_adjustments set adjusted_by_email = 'Deleted account' where adjusted_by = p_user_id;
+  update public.order_delivery_history set changed_by_email = 'Deleted account' where changed_by = p_user_id;
+  update public.manual_payment_rejections set rejected_by_email = 'Deleted account' where rejected_by = p_user_id;
+  update public.variant_inventory_adjustments set adjusted_by_email = 'Deleted account' where adjusted_by = p_user_id;
 
   delete from auth.users where id = p_user_id;
   if not found then
