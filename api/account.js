@@ -12,7 +12,7 @@ module.exports = async function handler(req, res) {
   if (body.confirmation !== 'DELETE') return json(res, 400, { error: 'Type DELETE to confirm account deletion.' });
 
   try {
-    const active = await supa('/rest/v1/orders?user_id=eq.' + encodeURIComponent(userId) + '&status=in.(pending,processing,shipped)&select=id,status&limit=1', {}, true);
+    const active = await supa('/rest/v1/orders?user_id=eq.' + encodeURIComponent(userId) + '&status=in.(pending,paid,processing,shipped)&select=id,status&limit=1', {}, true);
     if (!active.ok) throw new Error('Could not verify your open orders. Please try again.');
     const openOrders = await active.json();
     if (openOrders.length) return json(res, 409, { error: 'Your account cannot be deleted while an order is pending, processing or being delivered. Please contact ShopMore support after the order is completed or cancelled.' });
