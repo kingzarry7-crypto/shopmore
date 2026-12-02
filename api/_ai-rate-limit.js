@@ -41,10 +41,28 @@ async function consumeAiRateLimit({ bucket, subject, limit, windowSeconds }) {
 }
 
 function requestIp(req) {
-  // Trust Cloudflare's edge-populated client IP header, otherwise use the
-  // socket peer. Do not trust client-supplied X-Forwarded-For/X-Real-IP values.
-  const raw = req.headers?.['cf-connecting-ip'] || req.socket?.remoteAddress || 'unknown';
-  return String(raw).trim().slice(0, 128) || 'unknown';
+  const secret = String(process.env.SHOPMORE_CLIENT_IP_SECRET || '');
+  const headers = req.headers || {};
+  const ip = String(headers['x-shopmore-client-ip'] || '').trim();
+  const timestamp = String(headers['x-shopmore-client-ip-ts'] || '').trim();
+  const signature = String(headers['x-shopmore-client-ip-signature'] || '').trim();
+  const fail = () => {
+    const error = new Error('A verified Cloudflare client IP assertion is required');
+    error.code = 'CLIENT_IP_ASSERTION_UNAVAILABLE';
+    throw error;
+  };
+  if (secret.length < 32 || !ip || ip.length > 128 || !timestamp || !/^\\d{10}$/.test(timestamp) || !/^[0-9a-f]{64}$/i.test(signature)) return fail();
+  const seconds = Number(timestamp);
+  if (!Number.isSafeInteger(seconds) || Math.abs(Math.floor(Date.now() / 1000) - seconds) > 60) return fail();
+  const net = require('node:net');
+  if (!net.isIP(ip)) return fail();
+  const path = String(req.url || '/');
+  if (!path.startsWith('/') || path.includes('\\n') || path.includes('\\r')) return fail();
+  const canonical = [timestamp, ip, String(req.method || 'GET').toUpperCase(), path].join('\\n');
+  const expected = crypto.createHmac('sha256', secret).update(canonical).digest();
+  const supplied = Buffer.from(signature, 'hex');
+  if (supplied.length !== expected.length || !crypto.timingSafeEqual(supplied, expected)) return fail();
+  return ip;
 }
 
 module.exports = { consumeAiRateLimit, requestIp };
