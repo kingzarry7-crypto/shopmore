@@ -152,23 +152,11 @@ begin
     end if;
 
     v_subtotal := v_subtotal + (v_price * v_quantity);
-    insert into public.order_items (
-      order_id, product_id, variant_id, variant_label, seller_id,
-      title, price, quantity, size, color
-    ) values (
-      null, v_product.id, v_variant_id, coalesce(v_variant_label, ''),
-      v_product.seller_id, v_product.title, v_price, v_quantity,
-      left(coalesce(v_input->>'size', ''), 40),
-      left(coalesce(v_input->>'color', ''), 40)
-    );
-    -- The order_id is assigned after the parent order is inserted below.
-    -- This insert is intentionally not used; line snapshots are accumulated first.
+    -- Prices, option ownership, seller status, and available stock are checked
+    -- while catalog rows are locked. Item snapshots are inserted after the order.
   end loop;
 
-  -- The line snapshots are inserted only after the parent order exists.
-  -- Rebuild the server-authoritative item set from the locked catalog rows.
-  delete from public.order_items where order_id is null;
-
+  -- Insert item snapshots only after the parent order exists.
   v_shipping := case
     when v_subtotal >= v_free_shipping_from then 0
     else v_delivery_fee
