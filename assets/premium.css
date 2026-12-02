@@ -1854,3 +1854,17 @@ html body #app .lux-footer .footer-brand .footer-brand-name{
  #app .sm-visual-card>img{height:190px}
  #app .sm-visual-card-copy{padding:15px 16px 17px}
 }
+
+/* Reliable ShopMore identity and iOS-native product navigation support. */
+#app .header-logo-wrap,
+#app .footer-logo-wrap{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;line-height:0!important;visibility:visible!important;opacity:1!important}
+#app .header-logo-wrap{width:34px!important;height:34px!important;min-width:34px!important}
+#app .footer-logo-wrap{width:42px!important;height:42px!important;min-width:42px!important}
+#app .header-logo-wrap .header-logo-symbol{display:block!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;flex:0 0 34px!important;object-fit:contain!important;visibility:visible!important;opacity:1!important}
+#app .footer-logo-wrap .footer-logo-symbol{display:block!important;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;flex:0 0 42px!important;object-fit:contain!important;visibility:visible!important;opacity:1!important}
+#app .shopmore-logo-fallback{display:none!important;align-items:center!important;justify-content:center!important;width:34px!important;height:34px!important;min-width:34px!important;border:1.5px solid #c0c0c0!important;border-radius:50%!important;background:#111!important;color:#e5e7eb!important;font-size:12px!important;font-weight:950!important;letter-spacing:-.08em!important;line-height:1!important;box-sizing:border-box!important}
+#app .footer-logo-wrap .shopmore-logo-fallback{width:42px!important;height:42px!important;min-width:42px!important;font-size:15px!important}
+#app .header-logo-wrap.is-missing .shopmore-logo-fallback,
+#app .footer-logo-wrap.is-missing .shopmore-logo-fallback{display:inline-flex!important}
+#app .header-logo-wrap .header-logo-symbol[hidden],
+#app .footer-logo-wrap .footer-logo-symbol[hidden]{display:none!important}
