@@ -66,6 +66,12 @@ begin
     raise exception 'Unsupported order currency';
   end if;
 
+  if p_order->>'payment_expires_at' is null
+     or (p_order->>'payment_expires_at')::timestamptz <= now()
+     or (p_order->>'payment_expires_at')::timestamptz > now() + interval '30 minutes' then
+    raise exception 'Payment expiry window is invalid';
+  end if;
+
   v_delivery_fee := coalesce((p_order->>'delivery_fee')::numeric, -1);
   v_free_shipping_from := coalesce((p_order->>'free_shipping_from')::numeric, -1);
   if v_delivery_fee < 0 or v_free_shipping_from < 0
