@@ -11,7 +11,7 @@ test("My Orders supports opening an order by hash and clean URL", () => {
 });
 
 test("order detail navigation has an order-specific render key", () => {
-  assert.match(source, /route\.route==="order-detail"\?":\+"\+route\.orderId/);
+  assert.match(source, /route\.route==="order-detail"\?":\+route\.orderId/);
 });
 
 test("order detail page reuses the authenticated My Orders result before refetching", () => {
