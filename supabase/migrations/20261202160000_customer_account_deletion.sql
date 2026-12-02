@@ -24,3 +24,49 @@ alter table public.order_status_history drop constraint if exists order_status_h
 alter table public.order_status_history
   add constraint order_status_history_changed_by_fkey
   foreign key (changed_by) references auth.users(id) on delete set null;
+
+-- Perform the account data cleanup and auth deletion atomically.
+create or replace function public.delete_shopmore_customer_account(p_user_id uuid)
+returns boolean
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+begin
+  if p_user_id is null then
+    raise exception 'ACCOUNT_ID_REQUIRED';
+  end if;
+
+  if exists (
+    select 1 from public.orders
+    where user_id = p_user_id
+      and status in ('pending', 'processing', 'shipped')
+  ) then
+    raise exception 'OPEN_ORDERS';
+  end if;
+
+  update public.orders
+  set user_id = null,
+      first_name = 'Deleted',
+      last_name = 'Customer',
+      phone = '',
+      email = 'deleted@account.invalid',
+      address = '[deleted]',
+      city = '[deleted]',
+      state = '[deleted]'
+  where user_id = p_user_id;
+
+  update public.discount_redemptions
+  set user_id = null
+  where user_id = p_user_id;
+
+  delete from auth.users where id = p_user_id;
+  if not found then
+    raise exception 'ACCOUNT_NOT_FOUND';
+  end if;
+  return true;
+end;
+$$;
+
+revoke all on function public.delete_shopmore_customer_account(uuid) from public, anon, authenticated;
+grant execute on function public.delete_shopmore_customer_account(uuid) to service_role;
