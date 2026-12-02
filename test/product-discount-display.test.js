@@ -23,7 +23,7 @@ test('admin editing restores the existing product discount percentage', () => {
 
 test('product cards display the saved sale price, crossed-out regular price and discount badge', () => {
   assert.match(storefront, /class="sale-percent"/);
-  assert.ok(storefront.includes("Math.round((1-Number(p.price)/Number(p.oldPrice))*100)+'% OFF'"));
+  assert.ok(storefront.includes("Math.round((1-Number(p.price)/Number(p.oldPrice))*100)+'% OFF</span>"));
   assert.match(storefront, /discountPercent\?'<span class="sale-percent">/);
   assert.match(storefront, /route\.category==="Deals"&&Number\(p\.oldPrice\|\|0\)>Number\(p\.price\|\|0\)/);
 });
