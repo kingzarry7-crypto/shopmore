@@ -626,13 +626,13 @@ var productLoadPromise=null;
 function normalizeProductFeed(list){return list.map(function(p){var gallery=Array.isArray(p.images)?p.images.filter(Boolean):[];if(!gallery.length&&p.image_url)gallery=[p.image_url];return Object.assign({},p,{brand:String(p.brand||'').trim(),images:gallery,options:normalizeProductChoices(p.options),colors:normalizeProductChoices(p.colors),variants:Array.isArray(p.variants)?p.variants.filter(function(v){return v&&v.id}).map(function(v){return Object.assign({},v,{attributes:v.attributes&&typeof v.attributes==='object'?v.attributes:{},price:Number(v.price),stock:Number(v.stock||0),active:v.active!==false})}):[],oldPrice:p.old_price==null?p.oldPrice:p.old_price,image:gallery[0]||p.image_url||p.image})})}
 function productPromotion(p,basePrice){
 var list=Array.isArray(p&&p.promotions)?p.promotions:[];
-var base=Math.max(0,Number(basePrice)||0),cartSubtotal=Array.isArray(cart)?cart.reduce(function(total,item){return total+(String(item.id)!==String(p&&p.id)?Number(item.price||0)*Number(item.qty||0):0)},0):0;
+var base=Math.max(0,Number(basePrice)||0),cartSubtotal=typeof sub==='function'?sub():0;
 var candidates=list.filter(function(x){return x&&x.active!==false&&['percentage','fixed'].includes(x.discount_type)}).map(function(x){
 var value=Number(x.discount_value),raw=x.discount_type==='percentage'?base*value/100:Math.min(base,value),cap=x.maximum_discount==null?null:Number(x.maximum_discount),amount=cap==null?raw:Math.min(raw,cap);
 return Object.assign({},x,{_estimatedDiscount:Math.round(amount*100)/100});
 }).filter(function(x){return Number.isFinite(x._estimatedDiscount)&&x._estimatedDiscount>0}).sort(function(a,b){return b._estimatedDiscount-a._estimatedDiscount||Number(b.priority||0)-Number(a.priority||0)});
 if(!candidates.length)return null;
-var promo=candidates[0],minimum=Math.max(0,Number(promo.minimum_subtotal)||0),qualifies=cartSubtotal+base>=minimum,hasCap=promo.maximum_discount!=null;
+var promo=candidates[0],minimum=Math.max(0,Number(promo.minimum_subtotal)||0),qualifies=cartSubtotal>=minimum||cartSubtotal+base>=minimum,hasCap=promo.maximum_discount!=null;
 var canShowPrice=promo.discount_type==='percentage'&&qualifies&&!hasCap;
 var label=promo.discount_type==='percentage'?Number(promo.discount_value)+'% OFF':'₦'+Number(promo.discount_value).toLocaleString('en-NG')+' OFF AT CHECKOUT';
 if(hasCap&&promo.discount_type==='percentage')label+=' UP TO ₦'+Number(promo.maximum_discount).toLocaleString('en-NG');
