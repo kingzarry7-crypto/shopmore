@@ -27,6 +27,30 @@ function isValidAdminPath(value) {
   return true;
 }
 
+async function signedClientIpHeaders(request, env, target) {
+  const secret = String(env.SHOPMORE_CLIENT_IP_SECRET || '');
+  const ip = String(request.headers.get('CF-Connecting-IP') || '').trim();
+  if (secret.length < 32 || !ip || ip.length > 128) return null;
+  const timestamp = String(Math.floor(Date.now() / 1000));
+  const canonical = [timestamp, ip, request.method.toUpperCase(), target.pathname + target.search].join('\\n');
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(canonical));
+  const hex = Array.from(new Uint8Array(signature), byte => byte.toString(16).padStart(2, '0')).join('');
+  return {
+    'x-shopmore-client-ip': ip,
+    'x-shopmore-client-ip-ts': timestamp,
+    'x-shopmore-client-ip-signature': hex
+  };
+}
+
+function requiresVerifiedClientIp(pathname) {
+  return pathname === '/api/visual-search' ||
+    pathname === '/api/support/chat' ||
+    pathname === '/api/support/attachment' ||
+    pathname === '/api/admin/auth/send-code';
+}
+
 function getBackendOrigin(value) {
   const url = new URL(String(value || ''));
   if (url.protocol !== 'https:' || url.username || url.password) throw new Error('API_ORIGIN must be an HTTPS origin');
@@ -304,7 +328,19 @@ export default {
       catch { return Response.json({ error: 'Shop More backend is not configured' }, { status: 503 }); }
       try {
         const target = new URL(url.pathname + url.search, origin);
-        return await fetch(new Request(target, request));
+        const proxyRequest = new Request(target, request);
+        const headers = new Headers(proxyRequest.headers);
+        // Never forward caller-supplied assertion headers. The Worker signs the
+        // edge-observed client IP for endpoints whose abuse limits depend on it.
+        headers.delete('x-shopmore-client-ip');
+        headers.delete('x-shopmore-client-ip-ts');
+        headers.delete('x-shopmore-client-ip-signature');
+        if (requiresVerifiedClientIp(url.pathname)) {
+          const assertion = await signedClientIpHeaders(request, env, target);
+          if (!assertion) return Response.json({ error: 'This service is temporarily unavailable.' }, { status: 503 });
+          for (const [name, value] of Object.entries(assertion)) headers.set(name, value);
+        }
+        return await fetch(new Request(proxyRequest, { headers }));
       } catch {
         return Response.json({ error: 'Shop More backend is temporarily unavailable' }, { status: 502 });
       }
