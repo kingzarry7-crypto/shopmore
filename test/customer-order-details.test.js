@@ -23,3 +23,9 @@ test('tracking can resolve the checkout phone from the signed-in customer order'
   assert.match(source, /route\.phone=String\(own\.phone\)/);
   assert.match(source, /fetch\("\/api\/track-order"/);
 });
+
+test('customer order details link to the ShopMore Delivery Guarantee policy', () => {
+  assert.match(source, /order-delivery-guarantee/);
+  assert.match(source, /₦2,100 ShopMore coupon/);
+  assert.match(source, /\/shipping#delivery-guarantee/);
+});
