@@ -14,7 +14,8 @@
   }
   function draw(bar,p){
     var offer=p.discount_type==='percentage'?Number(p.discount_value)+'% OFF':'₦'+Number(p.discount_value).toLocaleString('en-NG')+' OFF';
-    var label='LIMITED-TIME OFFER · '+String(p.name||'SHOP MORE DEALS')+' · '+offer+' · DISCOUNT APPLIED AUTOMATICALLY AT CHECKOUT';
+    var minimum=Number(p.minimum_subtotal||0),eligibility=minimum>0?' · MINIMUM ORDER ₦'+minimum.toLocaleString('en-NG'):'';
+    var label='LIMITED-TIME OFFER · '+String(p.name||'SHOP MORE DEALS')+' · '+offer+eligibility+' · DISCOUNT APPLIED AUTOMATICALLY AT CHECKOUT';
     bar.textContent='';
     var inner=document.createElement('div');inner.className='promo-inner';
     var marquee=document.createElement('div');marquee.className='promo-marquee';marquee.setAttribute('aria-hidden','true');
