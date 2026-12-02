@@ -16,17 +16,18 @@ test('automatic promotions use a private owner-managed campaign table and servic
  assert.match(sql,/starts_at/i);assert.match(sql,/ends_at/i);
  assert.match(sql,/promotion_discount_amount = 0/i);
 });
-test('checkout uses trusted catalog category and never accepts a browser-calculated promotion amount',()=>{
+test('checkout sends no browser price or discount and promotion eligibility uses locked database catalog values',()=>{
  const orders=read('api/orders.js');
- assert.match(orders,/select=id,title,category,price,stock/);
- assert.match(orders,/rpc\/apply_automatic_promotion/);
- assert.match(orders,/p_cart_items/);
- assert.match(orders,/line_total: line\.price \* line\.quantity/);
- assert.match(orders,/else\s*\{\s*\/\/ Automatic promotions are optional\.[\s\S]*const promotionResponse/);
- assert.match(orders,/Automatic promotions are optional/);
- assert.match(orders,/continuing checkout/);
- assert.match(orders,/catch \(promotionError\)/);
- assert.doesNotMatch(orders,/body\.promotionDiscountAmount/);
+ const sql=read('supabase/migrations/20261202210000_atomic_order_creation.sql');
+ assert.match(orders,/rpc\/create_shopmore_order/);
+ assert.match(orders,/p_items: orderItems/);
+ assert.match(orders,/p_coupon_code: couponCode \|\| null/);
+ assert.doesNotMatch(orders,/body\.promotionDiscountAmount|body\.discountAmount|body\.total/);
+ assert.match(sql,/v_cart_items := v_cart_items \|\| jsonb_build_array/);
+ assert.match(sql,/v_product\.category/);
+ assert.match(sql,/v_price \* v_quantity/);
+ assert.match(sql,/public\.apply_automatic_promotion/);
+ assert.match(sql,/for update/);
 });
 test('owner promotion manager validates campaign scope and date windows',()=>{
  const api=read('api/admin/promotions.js');
