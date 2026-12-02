@@ -40,7 +40,7 @@ begin
   if exists (
     select 1 from public.orders
     where user_id = p_user_id
-      and status in ('pending', 'processing', 'shipped')
+      and status in ('pending', 'paid', 'processing', 'shipped')
   ) then
     raise exception 'OPEN_ORDERS';
   end if;
@@ -60,7 +60,7 @@ begin
   set user_id = null
   where user_id = p_user_id;
 
-  delete from auth.users where id = p_user_id;
+  update public.admin_order_notes set created_by_email = 'Deleted account' where created_by = p_user_id;\n  update public.order_status_history set changed_by_email = 'Deleted account' where changed_by = p_user_id;\n\n  delete from auth.users where id = p_user_id;
   if not found then
     raise exception 'ACCOUNT_NOT_FOUND';
   end if;
@@ -70,3 +70,13 @@ $$;
 
 revoke all on function public.delete_shopmore_customer_account(uuid) from public, anon, authenticated;
 grant execute on function public.delete_shopmore_customer_account(uuid) to service_role;
+
+-- Keep authored support and broadcast records while detaching deleted profile references.
+alter table public.messages drop constraint if exists messages_created_by_fkey;
+alter table public.messages
+  add constraint messages_created_by_fkey
+  foreign key (created_by) references public.profiles(id) on delete set null;
+alter table public.broadcasts drop constraint if exists broadcasts_created_by_fkey;
+alter table public.broadcasts
+  add constraint broadcasts_created_by_fkey
+  foreign key (created_by) references public.profiles(id) on delete set null;
