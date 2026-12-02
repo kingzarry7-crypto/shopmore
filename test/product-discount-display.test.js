@@ -21,10 +21,11 @@ test('admin editing restores the existing product discount percentage', () => {
   assert.ok(admin.includes("f.querySelector('[name=discount_percent]').disabled=Array.isArray(p.variants)&&p.variants.length>0"));
 });
 
-test('product cards display the saved sale price, crossed-out regular price and discount badge', () => {
+test('product cards keep the saved product price and show the crossed-out old price first', () => {
   assert.match(storefront, /class="sale-percent"/);
-  assert.ok(storefront.includes("Math.round((1-Number(p.price)/Number(p.oldPrice))*100)+'% OFF</span>"));
-  assert.match(storefront, /discountPercent\?'<span class="sale-percent">/);
+  assert.match(storefront, /shownPrice=cardPrice/);
+  assert.match(storefront, /struckPrice=Number\(p\.oldPrice\)>cardPrice\?Number\(p\.oldPrice\):0/);
+  assert.ok(storefront.indexOf('money(struckPrice)')<storefront.indexOf('money(shownPrice)'));
   assert.match(storefront, /route\.category==="Deals"&&\(Number\(p\.oldPrice\|\|0\)>Number\(p\.price\|\|0\)\|\|\(Array\.isArray\(p\.promotions\)&&p\.promotions\.length>0\)\)/);
 });
 
@@ -45,12 +46,16 @@ test('category promotions can be selected from the store category options and in
   assert.ok(admin.includes("selectedOptions).map(x=>x.value)"));
 });
 
-test('automatic promotion prices and sale text render on product cards and detail pages', () => {
+test('automatic promotions show percentage text without replacing product prices', () => {
   assert.match(storefront, /function productPromotion\(p,basePrice\)/);
-  assert.match(storefront, /promoDeal=productPromotion\(p,cardPrice\)/);
-  assert.match(storefront, /campaignDeal=productPromotion\(p,displayPrice\)/);
-  assert.match(storefront, /campaignShownPrice/);
-  assert.match(storefront, /OFF AT CHECKOUT/);
+  assert.match(storefront, /var canShowPrice=false/);
+  assert.match(storefront, /var label=promo\.discount_type==='percentage'\?Number\(promo\.discount_value\)\+'%'/);
+  assert.match(storefront, /promoDeal=productPromotion\(p,cardPrice\),shownPrice=cardPrice/);
+  assert.match(storefront, /campaignDeal=productPromotion\(p,displayPrice\),discountPercent=/);
+  assert.doesNotMatch(storefront, /campaignShownPrice|OFF AT CHECKOUT/);
+  const detailPriceStart=storefront.indexOf("'<div class=\"price-row\" style=\"display:flex;align-items:baseline");
+  const detailPriceMarkup=storefront.slice(detailPriceStart,detailPriceStart+1100);
+  assert.ok(detailPriceMarkup.indexOf('money(p.oldPrice)')<detailPriceMarkup.indexOf('money(displayPrice)'));
 });
 
 test('discount label is red text only with a breathing animation and no badge panel', () => {
