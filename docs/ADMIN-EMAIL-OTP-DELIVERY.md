@@ -13,4 +13,4 @@ The owner sign-in code is now delivered through the ShopMore server:
 
 No Supabase email-template change, custom SMTP setup, database migration, or service-role key exposure in the browser is required.
 
-The endpoint applies a 60-second per-email cooldown and a 10-per-hour per-IP limit. It fails closed if the Supabase allowlist lookup, OTP generation, or Resend delivery fails.
+The endpoint applies a shared, database-backed 60-second per-email cooldown and 10-per-hour per-IP limit. Requests are serialized with transaction-scoped advisory locks, so limits are consistent across server instances and concurrent requests. Email and IP identifiers are HMAC-SHA-256 digests derived with the server-only Supabase service-role key; raw identifiers are not stored. The database function and table are inaccessible to browser roles, with execution granted only to `service_role`. If the limiter is unavailable or returns an unexpected result, the endpoint fails closed with a temporary-unavailable response. The endpoint also fails closed if the Supabase allowlist lookup, OTP generation, or Resend delivery fails.
