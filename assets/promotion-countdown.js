@@ -32,7 +32,7 @@
   function load(){
     if(busy)return;busy=true;
     fetch('/api/promotions',{cache:'no-store'}).then(function(r){return r.ok?r.json():{promotions:[]};}).then(function(data){
-      var list=Array.isArray(data.promotions)?data.promotions:[],now=Date.now();
+      var list=Array.isArray(data.promotions)?data.promotions.filter(function(x){return x&&x.active!==false;}):[],now=Date.now();
       var p=list.find(function(x){return !x.ends_at||Date.parse(x.ends_at)>now;}),bar=document.querySelector('.promo');
       if(!bar)return;
       if(!p){current=null;bar.classList.remove('has-promotion');bar.removeAttribute('aria-label');bar.textContent='';if(tick){clearInterval(tick);tick=null;}return;}
