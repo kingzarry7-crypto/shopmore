@@ -14,7 +14,8 @@
   }
   function draw(bar,p){
     var offer=p.discount_type==='percentage'?Number(p.discount_value)+'% OFF':'₦'+Number(p.discount_value).toLocaleString('en-NG')+' OFF';
-    var label='LIMITED-TIME OFFER · '+String(p.name||'SHOP MORE DEALS')+' · '+offer+' · DISCOUNT APPLIED AUTOMATICALLY AT CHECKOUT';
+    var minimum=Number(p.minimum_subtotal||0),eligibility=minimum>0?' · MINIMUM ORDER ₦'+minimum.toLocaleString('en-NG'):'';
+    var label='LIMITED-TIME OFFER · '+String(p.name||'SHOP MORE DEALS')+' · '+offer+eligibility+' · DISCOUNT APPLIED AUTOMATICALLY AT CHECKOUT';
     bar.textContent='';
     var inner=document.createElement('div');inner.className='promo-inner';
     var marquee=document.createElement('div');marquee.className='promo-marquee';marquee.setAttribute('aria-hidden','true');
@@ -31,7 +32,7 @@
   function load(){
     if(busy)return;busy=true;
     fetch('/api/promotions',{cache:'no-store'}).then(function(r){return r.ok?r.json():{promotions:[]};}).then(function(data){
-      var list=Array.isArray(data.promotions)?data.promotions:[],now=Date.now();
+      var list=Array.isArray(data.promotions)?data.promotions.filter(function(x){return x&&x.active!==false;}):[],now=Date.now();
       var p=list.find(function(x){return !x.ends_at||Date.parse(x.ends_at)>now;}),bar=document.querySelector('.promo');
       if(!bar)return;
       if(!p){current=null;bar.classList.remove('has-promotion');bar.removeAttribute('aria-label');bar.textContent='';if(tick){clearInterval(tick);tick=null;}return;}

@@ -1675,7 +1675,7 @@ html body #app .lux-footer .footer-brand .footer-brand-name{
 .shopmore-zigzag-loader>svg path{
   fill:none!important;stroke-width:4!important;stroke-linecap:round!important;stroke-linejoin:round!important;
   stroke-dasharray:1!important;stroke-dashoffset:1!important;
-  animation:shopmoreZigzagDraw 1.25s cubic-bezier(.35,.02,.3,1) infinite!important;
+  animation:shopmoreZigzagDraw .65s cubic-bezier(.35,.02,.3,1) infinite!important;
 }
 @media(prefers-reduced-motion:reduce){
   .shopmore-zigzag-loader>svg path{animation:none!important;stroke-dasharray:1!important;stroke-dashoffset:0!important}
