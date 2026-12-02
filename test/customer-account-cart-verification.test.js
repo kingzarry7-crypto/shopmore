@@ -49,7 +49,7 @@ test('default address changes use one atomic, owner-scoped database transaction'
   const migration = read('supabase/migrations/20261202200000_atomic_customer_default_address.sql');
   assert.match(api, /set_customer_default_address/);
   assert.match(api, /p_user_id: userId/);
-  assert.match(api, /p_address_id:\\s*req\\.method\\s*===\\s*'PATCH'\\s*\\?\\s*id\\s*:\\s*null/);
+  assert.match(api, /p_address_id:\s*req\.method\s*===\s*'PATCH'\s*\?\s*id\s*:\s*null/);
   assert.doesNotMatch(api, /customer_addresses\\?user_id=eq\\.' \\+ encodeURIComponent\\(userId\\), \\{\\s*method: 'PATCH'/);
   assert.match(migration, /pg_advisory_xact_lock/);
   assert.match(migration, /where id = p_address_id\\s+and user_id = p_user_id/i);
