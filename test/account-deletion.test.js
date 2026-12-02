@@ -23,13 +23,12 @@ test('account deletion requires explicit typed confirmation and refuses open ord
   assert.match(api, /Your account cannot be deleted while an order is pending/);
 });
 
-test('account deletion anonymises completed order details before deleting auth identity', () => {
+test('account deletion API delegates the destructive transaction to the database and protects owner accounts', () => {
   const api = fs.readFileSync(path.join(root, 'api/account.js'), 'utf8');
-  assert.match(api, /user_id: null, first_name: 'Deleted', last_name: 'Customer'/);
-  assert.match(api, /email: 'deleted@account\.invalid'/);
-  assert.match(api, /discount_redemptions/);
-  assert.match(api, /auth\/v1\/admin\/users/);
+  assert.match(api, /delete_shopmore_customer_account/);
   assert.match(api, /isConfiguredAdmin\(session\.user\.email\)/);
+  assert.match(api, /auth\/v1\/admin\/users/);
+  assert.doesNotMatch(api, /delete from auth\.users/i);
 });
 
 test('atomic database deletion anonymises order PII, retains financial rows and deletes the auth user', () => {
