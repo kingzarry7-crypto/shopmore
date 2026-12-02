@@ -29,6 +29,17 @@ test('checkout sends no browser price or discount and promotion eligibility uses
  assert.match(sql,/public\.apply_automatic_promotion/);
  assert.match(sql,/for update/);
 });
+test('automatic promotion failure is surfaced without blocking a valid checkout order',()=>{
+ const sql=read('supabase/migrations/20261202210000_atomic_order_creation.sql');
+ const orders=read('api/orders.js');
+ const html=read('index.html');
+ assert.match(sql,/v_promotion_failed\s+boolean/i);
+ assert.match(sql,/'promotion_failed',\s*v_promotion_failed/i);
+ assert.match(orders,/promotion_warning:\s*created\.promotion_failed\s*===\s*true/);
+ assert.match(html,/id="promotion-failure-block"/);
+ assert.match(html,/Automatic promotions could not be applied, but your order was created successfully/);
+ assert.match(html,/promotionFailureBlock\.hidden=false/);
+});
 test('owner promotion manager validates campaign scope and date windows',()=>{
  const api=read('api/admin/promotions.js');
  const admin=read('admin.html');
