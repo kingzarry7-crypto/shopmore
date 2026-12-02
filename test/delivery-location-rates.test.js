@@ -9,6 +9,7 @@ test('admin delivery controls support custom parcel stops', () => {
   const api = read('api/admin/delivery.js');
   assert.match(admin, /Current location \/ stop/);
   assert.match(admin, /name="currentLocation"/);
+  assert.match(admin, /Keep current:/);
   assert.match(admin, /currentLocation:f\.get\('currentLocation'\)/);
   assert.match(api, /p_current_location: currentLocation/);
 });
