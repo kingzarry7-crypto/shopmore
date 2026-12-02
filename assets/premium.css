@@ -1781,3 +1781,30 @@ html body #app .lux-footer .footer-brand .footer-brand-name{
  #app .sm-protection-intro{padding:12px}
  #app .sm-order-tracking>.btn{display:flex;width:100%;margin:8px 0 0}
 }
+
+
+/* Editorial image cards for About, Why ShopMore and Returns/Delivery information. */
+#app .sm-visual-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0 30px}
+#app .sm-visual-card{min-width:0;overflow:hidden;background:#fff;border:1px solid #e8e0d2;border-radius:16px;box-shadow:0 10px 28px rgba(24,34,29,.07);color:#18251f}
+#app .sm-visual-card>img{display:block;width:100%;height:clamp(155px,19vw,230px);object-fit:cover;background:#eee9df}
+#app .sm-visual-card-copy{padding:17px 18px 19px}
+#app .sm-visual-kicker{display:block;margin:0 0 8px;color:#9a7539;font-size:10px;font-weight:850;letter-spacing:.14em}
+#app .sm-visual-card-copy h3{margin:0 0 7px;color:#192820;font-size:18px;line-height:1.25;font-weight:800}
+#app .sm-visual-card-copy p{margin:0;color:#5c675f;font-size:13px;line-height:1.65}
+#app .sm-about-feature-cards{margin-top:22px}
+#app .sm-policy-card-grid{margin-top:8px;margin-bottom:32px}
+#app .sm-why-photo-cards{margin-top:8px}
+#app .info-page .info-hero{position:relative}
+#app .info-page .info-hero+.container.info-copy{padding-top:24px}
+@media(max-width:760px){
+ #app .sm-visual-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0 24px}
+ #app .sm-visual-card>img{height:clamp(132px,28vw,190px)}
+ #app .sm-visual-card-copy{padding:13px 13px 15px}
+ #app .sm-visual-card-copy h3{font-size:16px}
+ #app .sm-visual-card-copy p{font-size:12px;line-height:1.55}
+}
+@media(max-width:430px){
+ #app .sm-visual-card-grid{grid-template-columns:minmax(0,1fr);gap:13px}
+ #app .sm-visual-card>img{height:190px}
+ #app .sm-visual-card-copy{padding:15px 16px 17px}
+}
