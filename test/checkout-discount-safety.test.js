@@ -40,6 +40,8 @@ Module._load = function (request, parent, isMain) {
             }
           };
         }
+        if (path.startsWith('/rest/v1/products?id=in.(')) return { ok: true, async json() { return [{ id: 'p1', title: 'Bag', category: 'Fashion', price: 1000, stock: 10, seller_id: null }]; } };
+        if (path.startsWith('/rest/v1/product_variants?')) return { ok: true, async json() { return []; } };
         if (path === '/rest/v1/rpc/create_shopmore_order') return createResponse;
         if (path.startsWith('/rest/v1/abandoned_carts?') && options.method === 'PATCH') return { ok: true };
         if (path.startsWith('/rest/v1/profiles?')) return { ok: true, async json() { return []; } };
