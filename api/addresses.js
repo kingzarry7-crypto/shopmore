@@ -38,10 +38,25 @@ module.exports = async function handler(req, res) {
         if (!(await owned.json()).length) return json(res, 404, { error: 'Saved address not found.' });
       }
       if (values.is_default) {
-        const clear = await supa('/rest/v1/customer_addresses?user_id=eq.' + encodeURIComponent(userId), {
-          method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ is_default: false })
+        // Clear the previous default and save the new one inside one database
+        // transaction. userId comes only from the verified server-side session.
+        const r = await supa('/rest/v1/rpc/set_customer_default_address', {
+          method: 'POST',
+          headers: { Prefer: 'return=representation' },
+          body: JSON.stringify({
+            p_user_id: userId,
+            p_address_id: req.method === 'PATCH' ? id : null,
+            p_label: values.label,
+            p_recipient_name: values.recipient_name,
+            p_phone: values.phone,
+            p_address: values.address,
+            p_city: values.city,
+            p_state: values.state
+          })
         }, true);
-        if (!clear.ok) throw new Error(await clear.text());
+        if (!r.ok) throw new Error(await r.text());
+        const rows = await r.json();
+        return json(res, req.method === 'POST' ? 201 : 200, { address: rows[0] || null });
       }
       const path = req.method === 'PATCH'
         ? '/rest/v1/customer_addresses?id=eq.' + encodeURIComponent(id) + '&user_id=eq.' + encodeURIComponent(userId)
