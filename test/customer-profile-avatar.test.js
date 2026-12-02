@@ -91,3 +91,9 @@ test('account overview uses concise customer-friendly copy and compact spacing',
   assert.match(html, /#app #account-section-empty h2\{margin:0 0 7px!important/);
   assert.match(html, /#app #account-section-empty p\{margin:0!important/);
 });
+
+
+test('account overview panel uses compact mobile padding', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /@media\(max-width:767px\)\{#app #account-section-empty\{padding:12px!important\}/);
+});
