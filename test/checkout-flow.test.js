@@ -318,3 +318,10 @@ test("checkout reports saved-address fetch failures instead of silently hiding t
   assert.match(source, /savedAddressLoadError=true/);
   assert.match(source, /Saved addresses could not be loaded\. You can still enter a new delivery address/);
 });
+
+test("order creation and transfer-reference submission use the shared zigzag loader", () => {
+  const source = html();
+  assert.match(source, /btn\.innerHTML=shopmoreZigzagLoaderMarkup\("Creating secure order…"/);
+  assert.match(source, /button\.innerHTML=shopmoreZigzagLoaderMarkup\("Submitting payment reference…"/);
+  assert.match(source, /Loading secure payment instructions…/);
+});
