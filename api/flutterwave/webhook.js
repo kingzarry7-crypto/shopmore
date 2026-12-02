@@ -1,4 +1,10 @@
+const crypto = require('crypto');
 const { json, supa } = require('../_supabase');
+function timingSafeStringEqual(a, b) {
+  const left = Buffer.from(String(a), 'utf8');
+  const right = Buffer.from(String(b), 'utf8');
+  return left.length === right.length && crypto.timingSafeEqual(left, right);
+}
 async function verifyTransaction(secret,id) {
   const r=await fetch('https://api.flutterwave.com/v3/transactions/'+encodeURIComponent(String(id))+'/verify',{
     headers:{Authorization:'Bearer '+secret,Accept:'application/json'}
@@ -11,7 +17,7 @@ module.exports=async function(req,res) {
   if(req.method!=='POST') return json(res,405,{error:'Method not allowed'});
   const expected=String(process.env.FLW_WEBHOOK_SECRET_HASH || process.env.FLUTTERWAVE_WEBHOOK_SECRET_HASH || '');
   if(!expected) return json(res,503,{error:'Flutterwave webhook secret is not configured'});
-  if(String(req.headers['verif-hash'] || '')!==expected) return json(res,401,{error:'Invalid webhook signature'});
+  if(!timingSafeStringEqual(req.headers['verif-hash'] || '', expected)) return json(res,401,{error:'Invalid webhook signature'});
   try {
     const body=typeof req.body==='string'?JSON.parse(req.body):(req.body||{});
     const event=String(body.event || ''),data=body.data||{};
