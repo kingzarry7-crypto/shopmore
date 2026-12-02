@@ -1821,3 +1821,10 @@ html body #app .lux-footer .footer-brand .footer-brand-name{
  #app .sm-track-result-grid{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:14px}
  #app .sm-track-result-grid>.panel{padding:15px}
 }
+
+/* Account navigation icons: consistent alignment and touch-friendly sizing. */
+#app .account-sidebar .account-nav{display:flex!important;align-items:center!important;gap:11px!important;text-align:left!important}
+#app .account-sidebar .account-nav-icon{display:inline-grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:9px;background:#edf5ef;color:#176b3b;font-size:17px;line-height:1}
+#app .account-sidebar .account-nav>span:last-child{min-width:0;flex:1}
+#app .account-sidebar button.account-nav .account-nav-icon{font-size:19px}
+@media(max-width:680px){#app .account-sidebar .account-nav{min-height:46px;padding:8px 10px!important}#app .account-sidebar .account-nav-icon{width:30px;height:30px;flex-basis:30px}}

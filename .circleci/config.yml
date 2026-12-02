@@ -63,15 +63,47 @@ jobs:
       - run:
           name: Install Android SDK platform and build tools
           command: |
-            # sdkmanager exits as soon as all licenses are accepted. With
-            # CircleCI's pipefail shell, the remaining `yes` process can get
-            # SIGPIPE (141) and falsely fail this otherwise successful step.
-            # Disable pipefail for this pipeline so sdkmanager's exit code
-            # remains authoritative; set -e still fails on a real SDK error.
+            # Accept licenses without treating yes(1)'s expected SIGPIPE as
+            # an SDK installation failure.
             set +o pipefail
             yes | sdkmanager --licenses >/dev/null
             set -o pipefail
-            sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+            SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+            if [ -z "$SDK_ROOT" ]; then
+              echo "ANDROID_SDK_ROOT and ANDROID_HOME are both unset."
+              exit 1
+            fi
+
+            # A truncated SDK archive can leave a broken package in the
+            # SDK cache. Check space before downloading and retry from a
+            # clean package/cache directory when sdkmanager fails.
+            df -h "$SDK_ROOT"
+            available_kb="$(df -Pk "$SDK_ROOT" | awk 'NR==2 {print $4}')"
+            if [ -z "$available_kb" ] || [ "$available_kb" -lt 2097152 ]; then
+              echo "At least 2 GiB of free space is required for Android SDK installation."
+              exit 1
+            fi
+
+            installed=0
+            for attempt in 1 2 3; do
+              echo "Android SDK install attempt $attempt/3"
+              if sdkmanager "platforms;android-36" "build-tools;36.0.0"; then
+                installed=1
+                break
+              fi
+
+              echo "SDK installation failed; clearing incomplete Build-Tools 36 files and SDK download cache."
+              rm -rf "$SDK_ROOT/build-tools/36.0.0"
+              rm -rf "$SDK_ROOT/temp/"*
+              rm -rf "$HOME/.android/cache/"*
+              sleep "$((attempt * 5))"
+            done
+
+            if [ "$installed" -ne 1 ] || [ ! -d "$SDK_ROOT/build-tools/36.0.0" ]; then
+              echo "Android SDK platform/build-tools installation failed after 3 attempts."
+              exit 1
+            fi
       - run:
           name: Install Node dependencies
           command: npm install
