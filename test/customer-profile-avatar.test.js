@@ -39,3 +39,21 @@ test('profile photo editor shows only the active avatar and keeps upload text re
   assert.match(html, /\.account-avatar-controls #account-avatar-status:empty\{display:none\}/);
   assert.match(html, /::file-selector-button\{[^}]*background:#fff;color:#191919/);
 });
+
+
+test('storefront header shows the signed-in customer avatar beside the cart', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /id="profile-avatar-link" href="#\/account"/);
+  assert.match(html, /id="header-profile-image" class="lux-profile-image"/);
+  assert.match(html, /profile&&profile\.profile&&profile\.profile\.avatar_url/);
+  assert.match(html, /function updateHeader\(\)[\s\S]*?header-profile-image[\s\S]*?header-profile-placeholder/);
+  assert.match(html, /Profile picture saved\.;updateHeader\(\)/);
+});
+
+test('header avatar stays compact beside the cart on phones and desktops', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /shopmore-header-profile-avatar-v1/);
+  assert.match(html, /@media\(min-width:768px\)[\s\S]*?lux-profile-link[\s\S]*?lux-search\{grid-column:5/);
+  assert.match(html, /@media\(max-width:767px\)[\s\S]*?lux-profile-link\{grid-column:4/);
+  assert.match(html, /\.lux-profile-image\[hidden\]/);
+});
