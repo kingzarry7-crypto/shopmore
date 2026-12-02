@@ -56,6 +56,6 @@ test('client-supplied prices and totals are not sent to the order transaction', 
   const api = read('api/orders.js');
   assert.match(api, /product_id: String\(item\.id/);
   assert.match(api, /quantity: Number\(item\.qty\)/);
-  assert.match(api, /variant_id: String\(item\.variantId/);
+  assert.match(api, /variant_id:\s*variant\s*\?\s*String\(variant\.id\)\s*:\s*null/);
   assert.doesNotMatch(api, /price:\s*Number\(item\.|subtotal:\s*body\.|total:\s*body\./);
 });
