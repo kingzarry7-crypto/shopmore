@@ -50,6 +50,33 @@ test('account deletion anonymises retained audit actor labels and safely detache
   assert.match(migration, /status in \('pending', 'paid', 'processing', 'shipped'\)/);
 });
 
+test('account deletion retains payment, refund, delivery and inventory audit rows without FK blockers', () => {
+  const migration = fs.readFileSync(path.join(root, 'supabase/migrations/20261202160000_customer_account_deletion.sql'), 'utf8');
+  for (const constraint of [
+    'manual_payment_verifications_verified_by_fkey',
+    'inventory_adjustments_adjusted_by_fkey',
+    'order_delivery_history_changed_by_fkey',
+    'order_refunds_refunded_by_fkey',
+    'manual_payment_rejections_rejected_by_fkey',
+    'variant_inventory_adjustments_adjusted_by_fkey',
+    'messages_created_by_fkey',
+    'broadcasts_created_by_fkey'
+  ]) {
+    assert.match(migration, new RegExp(constraint + '[\\s\\S]*?on delete set null'));
+  }
+  assert.match(migration, /manual_payment_rejections set rejected_by_email = 'Deleted account'/);
+  assert.match(migration, /order_delivery_history set changed_by_email = 'Deleted account'/);
+  assert.match(migration, /inventory_adjustments set adjusted_by_email = 'Deleted account'/);
+  assert.match(migration, /variant_inventory_adjustments set adjusted_by_email = 'Deleted account'/);
+});
+
+test('storage objects are deleted only after the account transaction succeeds', () => {
+  const api = fs.readFileSync(path.join(root, 'api/account.js'), 'utf8');
+  const transaction = api.indexOf('delete_shopmore_customer_account');
+  const cleanup = api.indexOf("'/storage/v1/object/' + cleanup.bucket");
+  assert.ok(transaction >= 0 && cleanup > transaction);
+});
+
 test('seller accounts are protected from customer self-deletion', () => {
   const api = fs.readFileSync(path.join(root, 'api/account.js'), 'utf8');
   const migration = fs.readFileSync(path.join(root, 'supabase/migrations/20261202160000_customer_account_deletion.sql'), 'utf8');
