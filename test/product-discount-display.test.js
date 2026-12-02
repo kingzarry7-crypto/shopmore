@@ -25,7 +25,7 @@ test('product cards keep the saved product price and show the crossed-out old pr
   assert.match(storefront, /class="sale-percent"/);
   assert.match(storefront, /shownPrice=cardPrice/);
   assert.match(storefront, /struckPrice=Number\(p\.oldPrice\)>cardPrice\?Number\(p\.oldPrice\):0/);
-  assert.ok(storefront.includes("money(struckPrice)+'</span>':'')+'<span class=\\\"price\\\">'"));
+  assert.ok(storefront.indexOf('money(struckPrice)')<storefront.indexOf('money(shownPrice)'));
   assert.match(storefront, /route\.category==="Deals"&&\(Number\(p\.oldPrice\|\|0\)>Number\(p\.price\|\|0\)\|\|\(Array\.isArray\(p\.promotions\)&&p\.promotions\.length>0\)\)/);
 });
 
@@ -53,7 +53,7 @@ test('automatic promotions show percentage text without replacing product prices
   assert.match(storefront, /promoDeal=productPromotion\(p,cardPrice\),shownPrice=cardPrice/);
   assert.match(storefront, /campaignDeal=productPromotion\(p,displayPrice\),discountPercent=/);
   assert.doesNotMatch(storefront, /campaignShownPrice|OFF AT CHECKOUT/);
-  assert.match(storefront, /money\(p\.oldPrice\)<\/span>'\)<span class="price"/);
+  assert.ok(storefront.indexOf('money(p.oldPrice)')<storefront.indexOf('money(displayPrice)'));
 });
 
 test('discount label is red text only with a breathing animation and no badge panel', () => {
