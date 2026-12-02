@@ -1,3 +1,23 @@
+function applySecurityHeaders(response) {
+  const headers = new Headers(response.headers);
+  headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  headers.set('X-Frame-Options', 'DENY');
+  headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  headers.set('X-Content-Type-Options', 'nosniff');
+  // Report-only first: the storefront still has inline scripts and third-party
+  // payment/Supabase integrations. Tighten the origin list after reviewing reports.
+  headers.set('Content-Security-Policy-Report-Only',
+    "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; " +
+    "script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; " +
+    "img-src 'self' data: blob: https:; font-src 'self' data: https:; " +
+    "connect-src 'self' https: wss:; frame-src https:; form-action 'self' https:");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers
+  });
+}
+
 function isValidAdminPath(value) {
   if (typeof value !== 'string' || value.length < 12) return false;
   if (!value.startsWith('/') || value.endsWith('/')) return false;
@@ -231,6 +251,7 @@ export default {
     else await pending;
   },
   async fetch(request, env) {
+    const response = await (async () => {
     const url = new URL(request.url);
     // Consolidate the www hostname at the edge before routing assets or APIs.
     // Preserve the full path and query string; the apex hostname does not redirect back.
@@ -388,5 +409,7 @@ export default {
     } catch {
       return new Response('Storefront temporarily unavailable', { status: 502 });
     }
+    })();
+    return applySecurityHeaders(response);
   }
 };
