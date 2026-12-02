@@ -12,7 +12,7 @@ const migration = read('supabase/migrations/202612020001_product_brands.sql');
 
 test('Admin can create and edit a product brand', () => {
   assert.match(admin, /<label>Brand<\/label><input name="brand" maxlength="80"/);
-  assert.match(admin, /brand:String\(f\.get\('brand'\)\|\|' '\)\.trim\(\)/);
+  assert.ok(admin.includes("brand:String(f.get('brand')||'').trim()"));
   assert.match(admin, /\[name=brand\]\)\.value=p\.brand\|\|''/);
 });
 
