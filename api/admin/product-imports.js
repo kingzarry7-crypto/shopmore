@@ -95,11 +95,16 @@ module.exports = async function(req, res) {
           image_url: draft.image_url || '', images: draft.image_url ? [draft.image_url] : [],
           stock: Number(draft.source_stock || 0), active: true
         };
-        const created = await supa('/rest/v1/products', {
-          method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(product)
-        }, true);
-        if (!created.ok) throw new Error('Product publishing failed: ' + (await created.text()).slice(0, 220));
-        const saved = (await created.json())[0];
+        const existingProduct = await supa('/rest/v1/products?id=eq.' + encodeURIComponent(productId) + '&select=*', {}, true);
+        if (!existingProduct.ok) throw new Error('Could not check whether this draft was already published.');
+        let saved = (await existingProduct.json())[0] || null;
+        if (!saved) {
+          const created = await supa('/rest/v1/products', {
+            method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(product)
+          }, true);
+          if (!created.ok) throw new Error('Product publishing failed: ' + (await created.text()).slice(0, 220));
+          saved = (await created.json())[0];
+        }
         const done = await supa('/rest/v1/product_import_drafts?id=eq.' + encodeURIComponent(id), {
           method: 'PATCH', headers: { Prefer: 'return=minimal' },
           body: JSON.stringify({ status: 'approved', product_id: saved.id, reviewed_at: new Date().toISOString(), reviewed_by: admin.user.id })
