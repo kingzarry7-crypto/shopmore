@@ -703,7 +703,7 @@ async function loadSupplierConnectionStatus(){
  try{
   const result=await api('/api/admin/supplier-connections',undefined,'GET');
   const providers=Array.isArray(result.providers)?result.providers:[];
-  root.innerHTML=providers.map(provider=>'<article class="notice"><strong>'+escapeHtml(provider.name)+'</strong><p class="small">'+escapeHtml(provider.adapter_status)+'</p><p class="small muted">'+escapeHtml(provider.connection_status)+'</p></article>').join('');
+  root.innerHTML=providers.map(provider=>'<article class="notice"><strong>'+escapeHtml(provider.name)+'</strong><p class="small">'+escapeHtml(provider.adapter_status)+'</p><p class="small muted">'+escapeHtml(provider.connection_status)+'</p><p class="small">'+(provider.setup_url?'<a href="'+escapeHtml(provider.setup_url)+'" target="_blank" rel="noopener noreferrer">Account setup</a>':'')+(provider.setup_url&&provider.api_docs_url?' · ':'')+(provider.api_docs_url?'<a href="'+escapeHtml(provider.api_docs_url)+'" target="_blank" rel="noopener noreferrer">Official API documentation</a>':'')+'</p></article>').join('');
  }catch(error){root.textContent=error.message||'Could not load supplier connection status.'}
 }
 async function loadProductImports(){

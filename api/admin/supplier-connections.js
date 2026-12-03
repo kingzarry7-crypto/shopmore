@@ -1,9 +1,30 @@
 const { json, requireAdmin } = require('../_supabase');
 
 const PROVIDERS = [
-  { id: 'aliexpress', name: 'AliExpress', adapter_status: 'Adapter prepared', connection_status: 'Account not connected — API credentials and authorization are still required.' },
-  { id: 'cjdropshipping', name: 'CJdropshipping', adapter_status: 'Adapter prepared', connection_status: 'Account not connected — API credentials and authorization are still required.' },
-  { id: 'alibaba', name: 'Alibaba', adapter_status: 'Adapter prepared', connection_status: 'Account not connected — API credentials and authorization are still required.' }
+  {
+    id: 'aliexpress',
+    name: 'AliExpress',
+    adapter_status: 'Product-field adapter prepared',
+    connection_status: 'Not connected. Product lookup requires a developer app, the relevant approved API permission group and an authorized session.',
+    setup_url: 'https://open.aliexpress.com/',
+    api_docs_url: 'https://developer.alibaba.com/docs/api.htm?apiId=60452'
+  },
+  {
+    id: 'cjdropshipping',
+    name: 'CJdropshipping',
+    adapter_status: 'Product-field adapter prepared',
+    connection_status: 'Not connected. Requires the CJ API app and API key; the official API exchanges the key for an access token.',
+    setup_url: 'https://www.cjdropshipping.com/my.html#/authorize/API',
+    api_docs_url: 'https://developers.cjdropshipping.com/en/api/api2/api/product.html'
+  },
+  {
+    id: 'alibaba',
+    name: 'Alibaba.com',
+    adapter_status: 'Product-field adapter prepared',
+    connection_status: 'Not connected. Requires developer registration, app credentials and user authorization; product API access depends on the account and API entitlement.',
+    setup_url: 'https://developer.alibaba.com/',
+    api_docs_url: 'https://developer.alibaba.com/docs/doc.htm?articleId=118416&docType=1&treeId=684'
+  }
 ];
 
 module.exports = async function(req, res) {

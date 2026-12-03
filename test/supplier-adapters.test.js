@@ -74,3 +74,13 @@ test('supplier adapter rejects landed costs that exceed the database numeric ran
     subject: 'Expensive item', minPrice: 1000000000
   }, { exchangeRate: 100000000 }), /database amount range/);
 });
+
+test('supplier status endpoint provides provider-specific official setup and API documentation links', () => {
+  const fs = require('node:fs');
+  const source = fs.readFileSync(require.resolve('../api/admin/supplier-connections'), 'utf8');
+  assert.match(source, /open\\.aliexpress\\.com/);
+  assert.match(source, /cjdropshipping\\.com\\/my/);
+  assert.match(source, /developer\\.alibaba\\.com/);
+  assert.match(source, /api_docs_url/);
+  assert.doesNotMatch(source, /process\\.env/);
+});

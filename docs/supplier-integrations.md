@@ -35,3 +35,21 @@ AI title/description enrichment is not enabled in this phase. It should be a ser
 The admin-only `POST /api/admin/supplier-imports` endpoint now accepts up to 100 product records already returned by an approved supplier API client. It normalizes the selected provider's fields, validates the NGN exchange rate and product data, calculates the existing 50% markup, and inserts the records into `product_import_drafts` as pending review items. Supplier product IDs are used for duplicate suppression when supplied. The endpoint never writes to the public `products` table and returns `published: false`.
 
 This endpoint is an ingestion boundary, not a supplier connector: it does not authenticate to supplier accounts, fetch catalogues, or schedule synchronization. Until official API clients are implemented and authorized, the current CSV import remains the available way to bring products into the queue.
+
+## Official supplier API requirements checked for this phase
+
+These are account-connection prerequisites, not active integrations:
+
+- **CJdropshipping:** install/authorize the API app and create an API key in the CJ account. The current API v2 product catalogue supports keyword search through `/product/listV2`, with up to 100 products per page and optional description/category fields. API calls use the `CJ-Access-Token` header. The authentication documentation has differing lifetime statements in its overview and refresh section, so the implementation must trust the expiry timestamps returned by CJ rather than hard-code a token lifetime.
+  - [CJ API key setup](https://www.cjdropshipping.com/my.html#/authorize/API)
+  - [CJ authentication](https://developers.cjdropshipping.com/en/api/api2/api/auth.html)
+  - [CJ product API](https://developers.cjdropshipping.com/en/api/api2/api/product.html)
+- **AliExpress:** product lookup APIs require an app with the relevant API permission group and an authorized session. Access is not equivalent to unrestricted catalogue search; the exact API group must be enabled for the developer app.
+  - [AliExpress developer portal](https://open.aliexpress.com/)
+  - [Product lookup API](https://developer.alibaba.com/docs/api.htm?apiId=60452)
+  - [API permission groups](https://developer.alibaba.com/docs/doc.htm?articleId=120676&docType=1&treeId=727)
+- **Alibaba.com:** the official Open API process requires developer registration, app credentials and an authorization-code/access-token flow. Product listing/query scope depends on the developer account and API entitlement; it must be confirmed for the actual account before a catalogue connector is enabled.
+  - [Alibaba Open API onboarding](https://developer.alibaba.com/docs/doc.htm?articleId=118416&docType=1&treeId=684)
+  - [Alibaba API catalogue](https://developer.alibaba.com/docs/api_list.htm)
+
+The admin status panel links to each provider's setup and official API documentation. No supplier credentials are collected by the panel.
