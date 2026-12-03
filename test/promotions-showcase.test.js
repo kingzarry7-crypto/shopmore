@@ -52,3 +52,15 @@ test('homepage and product promotions show live countdowns and animate percentag
   assert.match(styles, /min-height:126px/);
   assert.match(styles, /minmax\(min\(100%,245px\),300px\)/);
 });
+
+
+test('homepage template includes the promotion ticker mount required by the countdown script', () => {
+  assert.match(html, /function home\(\)\{return '<div class="promo" role="region" aria-label="Current promotion"><\\/div>/);
+  assert.match(fs.readFileSync(path.join(root, 'assets', 'promotion-countdown.js'), 'utf8'), /document\.querySelector\('\.promo'\)/);
+});
+
+test('promotion API reports backend failures instead of returning a successful empty campaign list', () => {
+  const api = fs.readFileSync(path.join(root, 'api', 'promotions.js'), 'utf8');
+  assert.match(api, /json\(res, 503, \{ error:/);
+  assert.match(api, /console\.error\('\[promotions\]/);
+});
