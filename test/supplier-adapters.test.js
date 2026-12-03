@@ -82,7 +82,8 @@ test('supplier status endpoint provides provider-specific official setup and API
   assert.ok(source.includes('https://www.cjdropshipping.com/my.html#/authorize/API'));
   assert.ok(source.includes('https://developer.alibaba.com/'));
   assert.ok(source.includes('api_docs_url'));
-  assert.match(source, /Boolean\(process\.env\.CJ_API_KEY\)/);\n  assert.doesNotMatch(source, /process\\.env\\.(?:CJ_API_KEY|SUPABASE_SERVICE_ROLE_KEY)\\s*[,}]/);
+  assert.match(source, /Boolean\(process\.env\.CJ_API_KEY\)/);
+  assert.doesNotMatch(source, /SUPABASE_SERVICE_ROLE_KEY/);
 });
 
 test('CJ API client authenticates once and searches the official Product List V2 endpoint', async () => {
