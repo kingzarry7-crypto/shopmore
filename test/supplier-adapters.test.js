@@ -1,0 +1,43 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { PROVIDERS, normalizeSupplierProduct } = require('../lib/suppliers/registry');
+
+const examples = {
+  aliexpress: { product_id: 'ali-1', product_title: 'Cotton shirt', product_description: 'Soft cotton shirt', first_level_category_name: 'Fashion', target_sale_price: '12.50', shipping_cost: '2.50', target_currency: 'USD', product_main_image_url: 'https://images.example.com/ali.jpg', product_detail_url: 'https://www.aliexpress.com/item/ali-1.html', stock: 7 },
+  cjdropshipping: { productId: 'cj-1', productName: 'Canvas bag', description: 'Reusable canvas bag', categoryName: 'Bags', sellPrice: '8', shippingCost: '1', currencyCode: 'USD', productImage: 'https://images.example.com/cj.jpg', productUrl: 'https://cjdropshipping.com/product/cj-1', availableStock: 9 },
+  alibaba: { offerId: 'ab-1', subject: 'LED desk lamp', productDescription: 'Adjustable LED lamp', categoryName: 'Home', minPrice: '10', shippingCost: '2', tradeCurrency: 'USD', mainImage: 'https://images.example.com/ab.jpg', detailUrl: 'https://www.alibaba.com/product-detail/ab-1.html', availableQuantity: 12 }
+};
+
+test('all three supplier adapters normalize into the private import draft schema', () => {
+  for (const provider of Object.keys(PROVIDERS)) {
+    const draft = normalizeSupplierProduct(provider, examples[provider], { exchangeRate: 1500 });
+    assert.equal(draft.supplier, provider);
+    assert.equal(draft.markup_percent, 50);
+    assert.equal(draft.landed_cost, 22500);
+    assert.equal(draft.suggested_price, 33750);
+    assert.equal(draft.status, undefined);
+    assert.ok(draft.supplier_product_id);
+    assert.ok(draft.image_url.startsWith('https://'));
+  }
+});
+
+test('supplier adapter rejects unsupported providers, missing prices and unsafe URLs', () => {
+  assert.throws(() => normalizeSupplierProduct('unknown', {}), /Unsupported/);
+  assert.throws(() => normalizeSupplierProduct('aliexpress', { product_title: 'No price' }), /price greater than zero/);
+  assert.throws(() => normalizeSupplierProduct('cjdropshipping', { productName: 'Bag', sellPrice: 2, productUrl: 'http://unsafe.example/item' }), /HTTPS/);
+});
+
+test('supplier adapters validate currency, stock and exchange rates', () => {
+  assert.throws(() => normalizeSupplierProduct('alibaba', { subject: 'Lamp', minPrice: 2, tradeCurrency: 'US dollars' }), /ISO code/);
+  assert.throws(() => normalizeSupplierProduct('alibaba', { subject: 'Lamp', minPrice: 2, availableQuantity: -1 }), /stock/);
+  assert.throws(() => normalizeSupplierProduct('alibaba', { subject: 'Lamp', minPrice: 2 }, { exchangeRate: 0 }), /exchange rate/);
+});
+
+test('supplier connection endpoint exposes readiness only, never credentials', () => {
+  const fs = require('node:fs');
+  const source = fs.readFileSync(require.resolve('../api/admin/supplier-connections'), 'utf8');
+  assert.match(source, /requireAdmin/);
+  assert.match(source, /credentials_exposed: false/);
+  assert.match(source, /live_api_enabled: false/);
+  assert.doesNotMatch(source, /process\.env/);
+});

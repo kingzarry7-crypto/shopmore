@@ -50,6 +50,7 @@ const API_ROUTES = {
   '/api/admin/dashboard': './api/admin/dashboard.js',
   '/api/admin/products': './api/admin/products.js',
   '/api/admin/product-imports': './api/admin/product-imports.js',
+  '/api/admin/supplier-connections': './api/admin/supplier-connections.js',
   '/api/admin/orders': './api/admin/orders.js',
   '/api/admin/messages': './api/admin/messages.js',
   '/api/admin/broadcast': './api/admin/broadcast.js',
