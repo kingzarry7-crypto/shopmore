@@ -9,7 +9,7 @@
     var slides = Array.from(root.querySelectorAll('.hero-slide'));
     if (!slides.length) return;
     activeIndex = (index + slides.length) % slides.length;
-    slides.forEach(function (slide, i) { slide.classList.toggle('active', i === activeIndex); slide.setAttribute('aria-hidden', i === activeIndex ? 'false' : 'true'); });
+    slides.forEach(function (slide, i) { slide.classList.toggle('active', i === activeIndex); slide.style.display = i === activeIndex ? 'block' : 'none'; slide.setAttribute('aria-hidden', i === activeIndex ? 'false' : 'true'); });
     root.querySelectorAll('.hero-dot').forEach(function (dot, i) { dot.classList.toggle('active', i === activeIndex); dot.setAttribute('aria-pressed', i === activeIndex ? 'true' : 'false'); });
   }
   function bind(root) {
@@ -29,11 +29,12 @@
       if (!banners.length) return;
       root.innerHTML = banners.map(function (b, i) {
         var image = b.image_url, mobile = b.mobile_image_url || image;
-        return '<article class="hero-slide ' + (i === 0 ? 'active' : '') + '" aria-hidden="' + (i === 0 ? 'false' : 'true') + '"><div class="hero-photo" style="background-image:linear-gradient(90deg,rgba(10,18,30,.76),rgba(10,18,30,.12)),url(&quot;' + esc(image) + '&quot;);background-position:center;background-size:cover"></div><picture class="hero-managed-picture"><source media="(max-width:700px)" srcset="' + esc(mobile) + '"><img src="' + esc(image) + '" alt="" loading="' + (i === 0 ? 'eager' : 'lazy') + '" decoding="async"></picture><div class="hero-copy">' + (b.eyebrow ? '<span>' + esc(b.eyebrow) + '</span>' : '') + '<h1>' + esc(b.title) + '</h1>' + (b.description ? '<p>' + esc(b.description) + '</p>' : '') + '<a class="hero-real-cta" href="' + esc(safeUrl(b.button_url)) + '">' + esc(b.button_label || 'Shop now') + ' →</a></div>' + (b.badge_text ? '<div class="hero-badge">' + esc(b.badge_text) + '</div>' : '') + '</article>';
+        return '<article class="hero-slide ' + (i === 0 ? 'active' : '') + '" aria-hidden="' + (i === 0 ? 'false' : 'true') + '"><div class="hero-photo"></div><picture class="hero-managed-picture"><source media="(max-width:700px)" srcset="' + esc(mobile) + '"><img class="hero-managed-image" src="' + esc(image) + '" alt="" loading="' + (i === 0 ? 'eager' : 'lazy') + '" decoding="async"></picture><div class="hero-copy">' + (b.eyebrow ? '<span>' + esc(b.eyebrow) + '</span>' : '') + '<h1>' + esc(b.title) + '</h1>' + (b.description ? '<p>' + esc(b.description) + '</p>' : '') + '<a class="hero-real-cta" href="' + esc(safeUrl(b.button_url)) + '">' + esc(b.button_label || 'Shop now') + ' →</a></div>' + (b.badge_text ? '<div class="hero-badge">' + esc(b.badge_text) + '</div>' : '') + '</article>';
       }).join('') + '<button class="hero-arrow hero-prev" type="button" aria-label="Previous promotion">‹</button><button class="hero-arrow hero-next" type="button" aria-label="Next promotion">›</button><div class="hero-dots" role="tablist" aria-label="Choose homepage promotion">' + banners.map(function (_, i) { return '<button class="hero-dot ' + (i === 0 ? 'active' : '') + '" type="button" data-hero-index="' + i + '" aria-label="Promotion ' + (i + 1) + '" aria-pressed="' + (i === 0 ? 'true' : 'false') + '"></button>'; }).join('') + '</div>';
       root.dataset.adminHeroManaged = 'true';
-      root.querySelectorAll('.hero-slide').forEach(function (slide) { slide.style.display = 'none'; });
-      root.querySelector('.hero-slide').style.display = 'block';
+      var style = document.createElement('style');
+      style.textContent = '.hero-managed-picture{position:absolute;inset:0;z-index:0;display:block}.hero-managed-image{width:100%;height:100%;object-fit:cover;display:block}.hero-managed-picture:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,18,30,.82),rgba(10,18,30,.12));pointer-events:none}.hero-managed-picture~.hero-copy{z-index:2}.hero-managed-picture~.hero-badge{z-index:3}';
+      document.head.appendChild(style);
       bind(root);
     } catch (_) { /* Keep the existing built-in carousel as a resilient fallback. */ }
   }
