@@ -1925,7 +1925,7 @@ body.shopmore-checkout-route #app .checkout-load-error{display:block;margin:10px
   bottom:24px!important;transform:translate(-50%,14px)!important;
   z-index:2147483647!important;display:flex!important;align-items:center!important;
   justify-content:flex-start!important;gap:13px!important;
-  width:max-content!important;max-width:min( min(560px, calc(100vw - 28px)), 92vw)!important;
+  width:max-content!important;max-width:min(560px,calc(100vw - 28px))!important;
   min-width:0!important;max-height:calc(100dvh - 120px)!important;overflow:auto!important;
   box-sizing:border-box!important;padding:14px 22px!important;
   border:1px solid rgba(255,255,255,.08)!important;border-radius:999px!important;
