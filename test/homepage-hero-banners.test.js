@@ -62,6 +62,7 @@ test('Homepage heroes manager is inline and tab taps invoke it without a separat
 test('hero manager preserves the admin session and intercepts form submission before navigation', () => {
   const admin = read('admin.html');
   assert.ok(admin.includes("event.stopImmediatePropagation(); save(event);"));
+  assert.ok(admin.includes("var form = event.target, button = form && form.querySelector('[type=submit]');"), 'submit handler must read the form from event.target, not the document listener currentTarget');
   assert.ok(admin.includes("addEventListener('submit', function (event)"));
   assert.ok(admin.includes("await sb.auth.getSession()"));
   assert.ok(admin.includes('Your admin session has expired.'));
