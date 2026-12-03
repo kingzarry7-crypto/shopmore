@@ -578,6 +578,14 @@ html[data-shopmore-theme="dark"] #app .checkout-support{color:var(--sm-muted)!im
   .modal-root.shopmore-auth-modal-root .auth-tabs{margin:9px 0!important}
 }
 </style>
+<style id="shopmore-view-order-link-blue-v1">
+/* Give customer order-history actions a clear blue link colour without
+   changing their button size, spacing, or route behaviour. */
+#app #view .account-order-actions a[href^="#/order/"],
+#app #view a.btn.light[href^="#/order/"]{
+  color:#2563eb!important;
+}
+</style>
 </head>
 <body>
 
