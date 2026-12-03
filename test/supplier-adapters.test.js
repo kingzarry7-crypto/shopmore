@@ -349,11 +349,13 @@ test('AliExpress image handling upgrades only official CDN HTTP URLs to HTTPS', 
   assert.equal(safeAliExpressImageUrl('http://user:pass@g01.a.alicdn.com/image.jpg'), '');
 });
 
-test('AliExpress parser preserves SKU minimum order quantities and defaults missing values to one', () => {
+test('AliExpress parser preserves SKU minimum order quantities and fails closed when MOQ is missing or invalid', () => {
   const { minimumOrderQuantity, unwrapDropshipProduct } = require('../lib/suppliers/aliexpress-dropship-client');
   assert.equal(minimumOrderQuantity({ sku_bulk_order: '10' }), 10);
-  assert.equal(minimumOrderQuantity({ sku_bulk_order: 0 }), 1);
-  assert.equal(minimumOrderQuantity({ sku_bulk_order: 'unknown' }), 1);
+  assert.equal(minimumOrderQuantity({ sku_bulk_order: 1 }), 1);
+  assert.equal(minimumOrderQuantity({ sku_bulk_order: 0 }), null);
+  assert.equal(minimumOrderQuantity({}), null);
+  assert.equal(minimumOrderQuantity({ sku_bulk_order: 'unknown' }), null);
   const result = unwrapDropshipProduct({
     aliexpress_ds_product_get_response: { rsp_code: '200', result: {
       ae_item_base_info_dto: { product_id: 32982857990, subject: 'Batch product' },
@@ -448,8 +450,8 @@ test('AliExpress unit quote and import routes block supplier SKUs with a minimum
   const path = require('node:path');
   const quote = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin', 'aliexpress', 'shipping-quote.js'), 'utf8');
   const importer = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin', 'aliexpress', 'import.js'), 'utf8');
-  assert.match(quote, /quantity<minimumOrder/);
-  assert.match(importer, /minimumOrder>1/);
+  assert.match(quote, /!Number\.isInteger\(minimumOrder\)\|\|minimumOrder!==1/);
+  assert.match(importer, /!Number\.isInteger\(minimumOrder\)\|\|minimumOrder!==1/);
   assert.match(importer, /current ShopMore unit importer only supports one-unit SKUs/);
 });
 
@@ -535,6 +537,6 @@ test('AliExpress admin variant options disclose the supplier minimum quantity', 
   const fs = require('node:fs');
   const path = require('node:path');
   const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
-  assert.match(html, /MOQ '\+Number\(v\.minimum_order_quantity\|\|1\)/);
-  assert.match(html, /Number\(v\.minimum_order_quantity\|\|1\)<=1/);
+  assert.match(html, /v\.minimum_order_quantity===1/);
+  assert.match(html, /MOQ '\+\(Number\.isInteger\(v\.minimum_order_quantity\)\?Number\(v\.minimum_order_quantity\):'unknown'\)/);
 });
