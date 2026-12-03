@@ -42,3 +42,17 @@ test('supplier connection endpoint exposes readiness only, never credentials', (
   assert.match(source, /live_api_enabled: false/);
   assert.doesNotMatch(source, /process\.env/);
 });
+
+test('supplier ingestion is admin-only, batch-limited and writes only to pending import drafts', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const source = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin', 'supplier-imports.js'), 'utf8');
+  const server = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
+  assert.ok(source.indexOf('requireAdmin(req, res)') < source.indexOf("if (req.method !== 'POST')"));
+  assert.match(source, /MAX_BATCH = 100/);
+  assert.match(source, /normalizeSupplierProduct/);
+  assert.match(source, /product_import_drafts/);
+  assert.match(source, /published: false/);
+  assert.doesNotMatch(source, /rest\/v1\/products(?:['"`])/);
+  assert.match(server, /'\/api\/admin\/supplier-imports': '\.\/api\/admin\/supplier-imports\.js'/);
+});

@@ -29,3 +29,9 @@ AI title/description enrichment is not enabled in this phase. It should be a ser
 - Exchange rates must be supplied and checked before conversion to NGN.
 - Supplier product IDs should be retained for duplicate detection.
 - Approval continues through the existing admin review action only.
+
+## Provider-normalized ingestion endpoint
+
+The admin-only `POST /api/admin/supplier-imports` endpoint now accepts up to 100 product records already returned by an approved supplier API client. It normalizes the selected provider's fields, validates the NGN exchange rate and product data, calculates the existing 50% markup, and inserts the records into `product_import_drafts` as pending review items. Supplier product IDs are used for duplicate suppression when supplied. The endpoint never writes to the public `products` table and returns `published: false`.
+
+This endpoint is an ingestion boundary, not a supplier connector: it does not authenticate to supplier accounts, fetch catalogues, or schedule synchronization. Until official API clients are implemented and authorized, the current CSV import remains the available way to bring products into the queue.
