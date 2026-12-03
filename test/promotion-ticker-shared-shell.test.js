@@ -38,10 +38,10 @@ test('ticker shows the configured campaign value and actual end-time countdown',
   assert.ok(ticker.includes('Number.isFinite(end)'));
 });
 
-test('December animation respects reduced-motion preferences and mobile layouts', () => {
+test('photographic slap-sale animation respects reduced-motion preferences and mobile layouts', () => {
   assert.ok(css.includes('@media(max-width:620px)'));
   assert.ok(css.includes('@media(prefers-reduced-motion:reduce)'));
-  assert.ok(css.includes('shopmoreSlapHand'));
+  assert.ok(css.includes('shopmorePhotoSlap'));
+  assert.ok(css.includes('shopmoreMoneyFall'));
   assert.ok(css.includes('#app .promo.has-promotion'));
-  assert.ok(css.includes('shopmoreCashDrop'));
 });
