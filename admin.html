@@ -701,11 +701,80 @@ function formatImportMoney(value){return new Intl.NumberFormat('en-NG',{style:'c
 
 let cjSearchDefaults={exchangeRate:0,destinationCountry:'NG',stockCountry:''};
 function renderCJQuoteForm(product,variants){
- const available=variants.filter(variant=>Array.isArray(variant.inventories)&&variant.inventories.some(item=>item.available>0));
- if(!available.length)return '<p class="small muted">CJ has not reported available stock for the returned variants. No product was imported.</p>';
+ const available=variants.filter(v=>Array.isArray(v.inventories)&&v.inventories.some(x=>x.available>0));
+ if(!available.length)return '<p class="small muted">No variants with reported stock. Nothing was imported.</p>';
+ const options=available.map(v=>'<option value="'+escapeHtml(v.id)+'" data-inventories="'+escapeHtml(JSON.stringify(v.inventories.filter(x=>x.available>0)))+'">'+escapeHtml(v.name||v.sku)+' · '+escapeHtml(v.sku)+' · USD '+Number(v.price_usd).toFixed(2)+'</option>').join('');
  const first=available[0];
- const variantsHtml=available.map(variant=>'<option value="'+escapeHtml(variant.id)+'" data-inventories="'+escapeHtml(JSON.stringify(variant.inventories.filter(item=>item.available>0)))+'">'+escapeHtml(variant.name||variant.sku)+' · '+escapeHtml(variant.sku)+' · 
- const root=document.querySelector('#supplier-connection-status');if(!root)return;
+ const origins=first.inventories.filter(x=>x.available>0).map(x=>'<option value="'+escapeHtml(x.country_code)+'">'+escapeHtml(x.country_code)+' · '+Number(x.available).toLocaleString('en-NG')+' available</option>').join('');
+ return '<form class="product-form" data-cj-quote-form><input type="hidden" name="product_id" value="'+escapeHtml(product.id)+'"><input type="hidden" name="exchange_rate" value="'+cjSearchDefaults.exchangeRate+'"><input type="hidden" name="destination_country" value="'+escapeHtml(cjSearchDefaults.destinationCountry)+'"><div class="field full"><label>Variant</label><select name="variant_id" data-cj-variant-select required>'+options+'</select></div><div class="field"><label>Shipping origin</label><select name="origin_country" data-cj-origin-select required>'+origins+'</select></div><div class="field"><label>Quantity</label><input type="number" name="quantity" min="1" max="99" step="1" value="1" required></div><div class="field"><label>Destination postcode (optional)</label><input name="destination_postcode" maxlength="32"></div><div class="field full"><button class="btn primary" type="submit">Calculate shipping to '+escapeHtml(cjSearchDefaults.destinationCountry)+'</button></div><div class="field full" data-cj-quote-results aria-live="polite"></div></form>';
+}
+async function submitCJSearch(form){
+ const status=document.querySelector('#cj-product-search-status'),root=document.querySelector('#cj-product-search-results'),button=form.querySelector('[type=submit]');
+ button.disabled=true;root.innerHTML='';status.textContent='Searching CJ catalogue…';
+ try{
+  const data=new FormData(form),rate=Number(data.get('exchange_rate')),dest=String(data.get('destination_country')||'').trim().toUpperCase();
+  if(!Number.isFinite(rate)||rate<=0)throw new Error('Enter the current USD-to-NGN exchange rate.');
+  if(!/^[A-Z]{2}$/.test(dest))throw new Error('Destination must be a two-letter country code.');
+  cjSearchDefaults={exchangeRate:rate,destinationCountry:dest,stockCountry:String(data.get('stock_country')||'').trim().toUpperCase()};
+  const result=await api('/api/admin/cjdropshipping/search',{keyword:String(data.get('keyword')||'').trim(),size:10,stock_country:cjSearchDefaults.stockCountry});
+  const products=Array.isArray(result.results)?result.results:[];
+  root.innerHTML=products.length?products.map(p=>'<article class="product-row" data-cj-product-card><div class="thumb">'+(p.image_url?'<img src="'+escapeHtml(p.image_url)+'" alt="" loading="lazy">':'<span>📦</span>')+'</div><div style="min-width:0"><strong>'+escapeHtml(p.title)+'</strong><p class="small muted">'+escapeHtml(p.category||p.sku)+' · '+escapeHtml(p.sku)+'</p><p class="small">CJ price: USD '+Number(p.source_cost_usd).toFixed(2)+' · Stock: '+Number(p.stock||0).toLocaleString('en-NG')+'</p><button class="btn light" type="button" data-cj-load-product="'+escapeHtml(p.id)+'">Choose variant &amp; quote shipping</button></div><div data-cj-product-detail class="field full"></div></article>').join(''):'<p class="muted small">No matching products were returned.</p>';
+  status.textContent=products.length+' products found. Select a variant and quote shipping before importing.';
+ }catch(error){status.textContent=error.message||'CJ search failed.'}
+ finally{button.disabled=false}
+}
+async function loadCJProductDetails(button){
+ const card=button.closest('[data-cj-product-card]'),root=card&&card.querySelector('[data-cj-product-detail]');if(!root)return;
+ button.disabled=true;root.textContent='Loading variants and stock locations…';
+ try{
+  const result=await api('/api/admin/cjdropshipping/product',{product_id:button.dataset.cjLoadProduct,stock_country:cjSearchDefaults.stockCountry});
+  root.innerHTML=renderCJQuoteForm(result.product,result.variants);
+ }catch(error){root.textContent=error.message||'Could not load CJ variants.'}
+ finally{button.disabled=false}
+}
+async function requestCJShippingQuote(form){
+ const root=form.querySelector('[data-cj-quote-results]'),button=form.querySelector('[type=submit]');button.disabled=true;root.textContent='Calculating shipping…';
+ try{
+  const data=new FormData(form);
+  const result=await api('/api/admin/cjdropshipping/shipping-quote',{
+   product_id:data.get('product_id'),variant_id:data.get('variant_id'),origin_country:data.get('origin_country'),
+   destination_country:data.get('destination_country'),quantity:Number(data.get('quantity')),
+   exchange_rate:Number(data.get('exchange_rate')),destination_postcode:data.get('destination_postcode')
+  });
+  const quotes=Array.isArray(result.quotes)?result.quotes:[];
+  root.innerHTML=quotes.length?'<p class="small muted">The selected option will be re-quoted before import.</p>'+quotes.map(q=>'<div class="notice"><strong>'+escapeHtml(q.name)+'</strong><p class="small">USD '+Number(q.cost_usd).toFixed(2)+' · '+formatImportMoney(q.cost_ngn)+' · '+escapeHtml(q.delivery_estimate||'Delivery estimate unavailable')+'</p><button class="btn primary" type="button" data-cj-import data-product-id="'+escapeHtml(result.product_id)+'" data-variant-id="'+escapeHtml(result.variant_id)+'" data-origin-country="'+escapeHtml(result.origin_country)+'" data-destination-country="'+escapeHtml(result.destination_country)+'" data-quantity="'+result.quantity+'" data-exchange-rate="'+result.exchange_rate+'" data-logistic-name="'+escapeHtml(q.name)+'" data-destination-postcode="'+escapeHtml(String(data.get('destination_postcode')||''))+'">Add to product review queue</button></div>').join(''):'<p class="muted small">No shipping options were returned.</p>';
+ }catch(error){root.textContent=error.message||'Could not calculate CJ shipping.'}
+ finally{button.disabled=false}
+}
+async function importCJProduct(button){
+ button.disabled=true;const label=button.textContent;button.textContent='Rechecking stock and shipping…';
+ try{
+  const result=await api('/api/admin/cjdropshipping/import',{
+   product_id:button.dataset.productId,variant_id:button.dataset.variantId,origin_country:button.dataset.originCountry,
+   destination_country:button.dataset.destinationCountry,quantity:Number(button.dataset.quantity),
+   exchange_rate:Number(button.dataset.exchangeRate),logistic_name:button.dataset.logisticName,
+   destination_postcode:button.dataset.destinationPostcode
+  });
+  msg(result.imported?'CJ product added to review queue':'This CJ variant is already in the review queue');
+  button.textContent=result.imported?'Added to review queue':'Already imported';
+  await loadProductImports();
+ }catch(error){msg(error.message||'CJ import failed');button.disabled=false;button.textContent=label}
+}
+document.addEventListener('submit',function(event){
+ if(event.target&&event.target.id==='cj-product-search-form'){event.preventDefault();submitCJSearch(event.target);return}
+ if(event.target&&event.target.matches('[data-cj-quote-form]')){event.preventDefault();requestCJShippingQuote(event.target)}
+});
+document.addEventListener('change',function(event){
+ if(event.target&&event.target.matches('[data-cj-variant-select]')){
+  const form=event.target.closest('[data-cj-quote-form]'),origin=form&&form.querySelector('[data-cj-origin-select]'),selected=event.target.selectedOptions[0];
+  if(origin&&selected){
+   let inventory=[];try{inventory=JSON.parse(selected.dataset.inventories||'[]')}catch{}
+   origin.innerHTML=inventory.filter(x=>x.available>0).map(x=>'<option value="'+escapeHtml(x.country_code)+'">'+escapeHtml(x.country_code)+' · '+Number(x.available).toLocaleString('en-NG')+' available</option>').join('');
+  }
+ }
+});
+async function loadSupplierConnectionStatus(){
+const root=document.querySelector('#supplier-connection-status');if(!root)return;
  try{
   const result=await api('/api/admin/supplier-connections',undefined,'GET');
   const providers=Array.isArray(result.providers)?result.providers:[];
