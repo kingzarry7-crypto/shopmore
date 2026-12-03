@@ -1,7 +1,7 @@
 'use strict';
 
 const { json, requireAdmin } = require('../../_supabase');
-const { createCjClient } = require('../../../lib/suppliers/cjdropshipping-client');
+const { getCjClient } = require('./_client');
 
 module.exports = async function(req, res) {
   const admin = await requireAdmin(req, res);
@@ -12,7 +12,7 @@ module.exports = async function(req, res) {
   }
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
-    const result = await createCjClient({ apiKey: process.env.CJ_API_KEY }).searchProducts({
+    const result = await getCjClient().searchProducts({
       keyword: body.keyword,
       page: body.page == null ? 1 : body.page,
       size: body.size == null ? 10 : Math.min(Number(body.size), 20),

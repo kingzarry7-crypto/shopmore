@@ -1,7 +1,7 @@
 'use strict';
 
 const { json, requireAdmin } = require('../../_supabase');
-const { createCjClient } = require('../../../lib/suppliers/cjdropshipping-client');
+const { getCjClient } = require('./_client');
 
 function quoteTotalUsd(option) {
   const explicit = Number(option && option.totalPostageFee);
@@ -35,7 +35,7 @@ module.exports = async function(req, res) {
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) return json(res, 400, { error: 'Quantity must be from 1 to 99.' });
     if (!Number.isFinite(exchangeRate) || exchangeRate <= 0 || exchangeRate > 100000000) return json(res, 400, { error: 'Enter a valid USD-to-NGN exchange rate.' });
 
-    const client = createCjClient({ apiKey: process.env.CJ_API_KEY });
+    const client = getCjClient();
     const details = await client.getProductDetails({ productId: pid, countryCode: origin });
     const variant = (Array.isArray(details.product.variants) ? details.product.variants : []).find(item => String(item.vid) === vid);
     if (!variant) return json(res, 404, { error: 'That CJ variant is not available for the selected product.' });

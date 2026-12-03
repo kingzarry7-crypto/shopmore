@@ -1,6 +1,6 @@
 'use strict';
 const { json, requireAdmin, supa } = require('../../_supabase');
-const { createCjClient } = require('../../../lib/suppliers/cjdropshipping-client');
+const { getCjClient } = require('./_client');
 const { normalizeSupplierProduct } = require('../../../lib/suppliers/registry');
 const { quoteTotalUsd } = require('./shipping-quote');
 const MAX_RAW_DATA = 30000;
@@ -25,7 +25,7 @@ module.exports = async function(req,res) {
     if(!/^[A-Z]{2}$/.test(origin)||!/^[A-Z]{2}$/.test(destination))return json(res,400,{error:'Shipping origin and destination must be valid two-letter country codes.'});
     if(!Number.isInteger(quantity)||quantity<1||quantity>99)return json(res,400,{error:'Quantity must be from 1 to 99.'});
     if(!Number.isFinite(exchangeRate)||exchangeRate<=0||exchangeRate>100000000)return json(res,400,{error:'Enter a valid USD-to-NGN exchange rate.'});
-    const client=createCjClient({apiKey:process.env.CJ_API_KEY});
+    const client=getCjClient();
     const details=await client.getProductDetails({productId:pid,countryCode:origin});
     const product=details.product;
     const variant=(Array.isArray(product.variants)?product.variants:[]).find(item=>String(item.vid)===vid);

@@ -153,3 +153,15 @@ test('CJ import rechecks selected variant stock and freight server-side', () => 
   assert.match(source, /order_created: false/);
   assert.doesNotMatch(source, /rest\/v1\/products(?:['"`])/);
 });
+
+test('CJ admin routes reuse one in-process client and access-token cache', () => {
+  const previous = process.env.CJ_API_KEY;
+  try {
+    process.env.CJ_API_KEY = 'private-test-key';
+    const { getCjClient } = require('../api/admin/cjdropshipping/_client');
+    assert.strictEqual(getCjClient(), getCjClient());
+  } finally {
+    if (previous === undefined) delete process.env.CJ_API_KEY;
+    else process.env.CJ_API_KEY = previous;
+  }
+});
