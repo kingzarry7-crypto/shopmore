@@ -54,7 +54,9 @@ test('homepage and product promotions show live countdowns and animate percentag
 });
 
 
-test('homepage template includes the promotion ticker mount required by the countdown script', () => {
+test('promotion ticker is mounted in the shared shell before the homepage hero', () => {
+  assert.match(html, /<header class="lux-header"[\\s\\S]*?<\\/header><div class="promo" role="region" aria-label="Current promotion" aria-live="polite"><\\/div>/);
+  assert.match(html, /function home\\(\\)\\{return '<section class="hero hero-banner">/);
 });
 
 test('promotion API reports backend failures instead of returning a successful empty campaign list', () => {
