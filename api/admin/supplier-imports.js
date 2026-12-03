@@ -31,8 +31,8 @@ module.exports = async function(req, res) {
         currency: body.currency,
         defaultCategory: body.default_category
       });
-      const rawSize = Buffer.byteLength(JSON.stringify(normalized.raw_data || {}), 'utf8');
-      if (rawSize > 30000) throw new Error('A supplier product record is too large to import.');
+      const rawJson = JSON.stringify(normalized.raw_data || {});
+      if (rawJson.length > 30000) throw new Error('A supplier product record is too large to import.');
       return normalized;
     });
 
