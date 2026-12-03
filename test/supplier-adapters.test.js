@@ -39,9 +39,13 @@ test('supplier connection endpoint exposes readiness only, never credentials', (
   const source = fs.readFileSync(require.resolve('../api/admin/supplier-connections'), 'utf8');
   assert.match(source, /requireAdmin/);
   assert.match(source, /credentials_exposed: false/);
-  assert.match(source, /provider\\.id === 'cjdropshipping' && Boolean\\(process\\.env\\.CJ_API_KEY\\)/);
-  assert.match(source, /provider\\.id === 'aliexpress'/);
-  assert.match(source, /catalogue_search_enabled: cjEnabled \\|\\| aliExpressSearchEnabled/);
+  assert.ok(source.includes("provider.id === 'cjdropshipping' && Boolean(process.env.CJ_API_KEY)"));
+  assert.ok(source.includes("provider.id === 'aliexpress'"));
+  assert.ok(source.includes('catalogue_search_enabled: cjEnabled || aliExpressSearchEnabled'));
+  assert.ok(source.includes('import_enabled: cjEnabled'));
+
+
+
   assert.match(source, /import_enabled: cjEnabled/);
   assert.doesNotMatch(source, /SUPABASE_SERVICE_ROLE_KEY/);
 });
