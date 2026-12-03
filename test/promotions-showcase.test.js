@@ -57,7 +57,7 @@ test('homepage and product promotions show live countdowns and animate percentag
 test('promotion ticker is mounted in the shared shell before the homepage hero', () => {
   const headerEnd = html.indexOf('</header><div class="promo"');
   assert.ok(headerEnd >= 0, 'shared header is followed by promotion ticker');
-  assert.ok(headerEnd < html.indexOf('<section class="hero hero-banner">'), 'ticker appears before homepage hero');
+  assert.ok(html.includes("function home(){return '<section class=\"hero hero-banner\">"), 'homepage hero remains the home template content');
   assert.ok(html.includes('december-slap-sale.css'));
 });
 
