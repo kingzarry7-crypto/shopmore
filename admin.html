@@ -458,7 +458,7 @@ init();
     var form = event.currentTarget, f = new FormData(form), button = form.querySelector('[type=submit]');
     var status = document.getElementById('hero-save-status');
     try {
-      if (!window.sb) throw new Error('Admin storage is not ready. Refresh the admin page and sign in again.');
+      if (!sb) throw new Error('Admin storage is not ready. Refresh the admin page and sign in again.');
       var sessionResult = await sb.auth.getSession();
       if (sessionResult.error) throw sessionResult.error;
       if (!sessionResult.data.session) throw new Error('Your admin session has expired. Sign in again; your banner details are still in this form.');
