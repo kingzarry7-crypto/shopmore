@@ -43,6 +43,6 @@ test('promotion message, configured discount and countdown remain readable on mo
 
 test('discount breathing animation remains enabled unless the device requests reduced motion', () => {
   assert.ok(css.includes('@keyframes shopmoreDiscountBreath'));
-  assert.ok(css.includes('.promo.has-promotion [data-promo-countdown]'));
+  assert.ok(css.includes('#app .promo [data-promo-countdown]'));
   assert.ok(css.includes('@media(prefers-reduced-motion:reduce)'));
 });
