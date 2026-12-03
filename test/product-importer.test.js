@@ -12,6 +12,38 @@ test('product importer endpoint requires administrator authentication before any
   assert.match(source, /safeHttps/);
 });
 
+test('CSV draft normalization rejects zero supplier cost and invalid currency codes', () => {
+  const { normalizeDraft } = require('../api/admin/product-imports');
+  const base = {
+    supplier: 'other',
+    title: 'Sample item',
+    description: 'Sample description',
+    category: 'Home',
+    source_cost: 10,
+    shipping_cost: 2,
+    currency: 'USD',
+    exchange_rate: 1500
+  };
+  assert.throws(() => normalizeDraft({ ...base, source_cost: 0 }), /greater than zero/);
+  assert.throws(() => normalizeDraft({ ...base, currency: 'US Dollars' }), /three-letter ISO code/);
+  assert.equal(normalizeDraft(base).currency, 'USD');
+});
+
+test('CSV draft normalization rejects landed costs and suggested prices above numeric(14,2)', () => {
+  const { normalizeDraft } = require('../api/admin/product-imports');
+  const base = {
+    supplier: 'other',
+    title: 'Sample item',
+    description: 'Sample description',
+    category: 'Home',
+    source_cost: 1000000000,
+    shipping_cost: 0,
+    currency: 'USD',
+    exchange_rate: 100000000
+  };
+  assert.throws(() => normalizeDraft(base), /database amount range/);
+});
+
 test('supplier import migration keeps drafts private and restricts markup to 50 percent', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '202612030001_product_import_drafts.sql'), 'utf8');
   assert.match(source, /markup_percent numeric\(5,2\) not null default 50 check \(markup_percent = 50\)/);

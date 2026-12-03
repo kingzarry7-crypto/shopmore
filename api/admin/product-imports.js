@@ -1,6 +1,7 @@
 const { json, requireAdmin, supa } = require('../_supabase');
 const SUPPLIERS = new Set(['aliexpress', 'cjdropshipping', 'alibaba', 'other']);
 const MAX_BATCH = 100;
+const MAX_DB_AMOUNT = 999999999999.99;
 function clean(value, max = 1500) { return String(value == null ? '' : value).trim().slice(0, max); }
 function safeHttps(value, label) {
   const text = clean(value, 1000);
@@ -22,19 +23,26 @@ function normalizeDraft(raw) {
   const title = clean(raw.title, 150), description = clean(raw.description, 1500), category = clean(raw.category, 60);
   if (!title || !description || !category) throw new Error('Every imported product needs a title, description and category.');
   const sourceCost = money(raw.source_cost, 'Supplier cost'), shippingCost = money(raw.shipping_cost || 0, 'Shipping cost');
+  if (sourceCost <= 0) throw new Error('Supplier cost must be greater than zero.');
+  const currency = clean(raw.currency || 'NGN', 8).toUpperCase();
+  if (!/^[A-Z]{3}$/.test(currency)) throw new Error('Supplier currency must be a three-letter ISO code.');
   const exchangeRate = Number(raw.exchange_rate == null ? 1 : raw.exchange_rate);
   if (!Number.isFinite(exchangeRate) || exchangeRate <= 0 || exchangeRate > 100000000) throw new Error('Enter a valid currency-to-NGN exchange rate.');
   const sourceStock = Number(raw.stock == null || raw.stock === '' ? 0 : raw.stock);
   if (!Number.isInteger(sourceStock) || sourceStock < 0 || sourceStock > 1000000) throw new Error('Supplier stock must be a whole number from 0 to 1,000,000.');
   const landedCost = Math.round((sourceCost + shippingCost) * exchangeRate * 100) / 100;
   const suggestedPrice = Math.ceil(landedCost * 1.5);
-  if (suggestedPrice <= 0) throw new Error('The calculated ShopMore price must be greater than zero.');
+  if (!Number.isFinite(landedCost) || !Number.isFinite(suggestedPrice) ||
+      landedCost < 0 || suggestedPrice <= 0 ||
+      landedCost > MAX_DB_AMOUNT || suggestedPrice > MAX_DB_AMOUNT) {
+    throw new Error('Calculated landed cost or selling price exceeds the database amount range.');
+  }
   return {
     supplier, supplier_product_id: clean(raw.supplier_product_id, 180) || null,
     source_url: safeHttps(raw.source_url, 'Product source link'), title, description, category,
     brand: clean(raw.brand, 80), image_url: safeHttps(raw.image_url, 'Product image link'),
     source_cost: sourceCost, shipping_cost: shippingCost, source_stock: sourceStock,
-    currency: clean(raw.currency || 'NGN', 8).toUpperCase(), exchange_rate: exchangeRate,
+    currency, exchange_rate: exchangeRate,
     landed_cost: landedCost, markup_percent: 50, suggested_price: suggestedPrice,
     raw_data: raw.raw_data && typeof raw.raw_data === 'object' ? raw.raw_data : {}
   };
@@ -123,3 +131,5 @@ module.exports = async function(req, res) {
     return json(res, 400, { error: error.message || 'Product import failed.' });
   }
 };
+
+module.exports.normalizeDraft = normalizeDraft;
