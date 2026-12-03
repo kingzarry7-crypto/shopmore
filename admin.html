@@ -803,7 +803,7 @@ const root=document.querySelector('#supplier-connection-status');if(!root)return
 async function loadProductImports(){
  loadSupplierConnectionStatus();const root=document.querySelector('#product-import-queue');if(!root)return;root.textContent='Loading import drafts…';
  try{const result=await api('/api/admin/product-imports',undefined,'GET');const drafts=Array.isArray(result.drafts)?result.drafts:[];
- root.innerHTML=drafts.length?drafts.map(item=>'<article class="product-row" style="grid-template-columns:64px minmax(0,1fr);align-items:start"><div class="thumb">'+(item.image_url?'<img src="'+escapeHtml(item.image_url)+'" alt="" loading="lazy">':'<span>📦</span>')+'</div><div style="min-width:0"><div class="row" style="justify-content:space-between"><strong>'+escapeHtml(item.title)+'</strong><span class="status '+(item.status==='approved'?'status-success':item.status==='rejected'?'status-danger':'status-pending')+'">'+escapeHtml(item.status)+'</span></div><p class="small muted">'+escapeHtml(item.supplier)+' · '+escapeHtml(item.category)+' · '+escapeHtml(item.currency)+'</p><p class="small">Supplier: '+escapeHtml(item.currency)+' '+Number(item.source_cost||0).toLocaleString('en-NG')+' · Shipping: '+escapeHtml(item.currency)+' '+Number(item.shipping_cost||0).toLocaleString('en-NG')+' · Landed: '+formatImportMoney(item.landed_cost)+'</p><p><strong>Suggested ShopMore price: '+formatImportMoney(item.suggested_price)+'</strong> <span class="small muted">(50% markup)</span></p>'+(item.source_url?'<p class="small"><a href="'+escapeHtml(item.source_url)+'" target="_blank" rel="noopener noreferrer">View supplier listing</a></p>':'')+(item.status==='pending'?'<div class="row"><button class="btn primary" type="button" data-import-approve="'+escapeHtml(item.id)+'">Approve & publish</button><button class="btn light" type="button" data-import-reject="'+escapeHtml(item.id)+'">Reject</button></div>':'')+'</div></article>').join(''):'<p class="muted small">No imported products yet. Upload a supplier CSV to begin.</p>';
+ root.innerHTML=drafts.length?drafts.map(item=>'<article class="product-row" style="grid-template-columns:64px minmax(0,1fr);align-items:start"><div class="thumb">'+(item.image_url?'<img src="'+escapeHtml(item.image_url)+'" alt="" loading="lazy">':'<span>📦</span>')+'</div><div style="min-width:0"><div class="row" style="justify-content:space-between"><strong>'+escapeHtml(item.title)+'</strong><span class="status '+(item.status==='approved'?'status-success':item.status==='rejected'?'status-danger':'status-pending')+'">'+escapeHtml(item.status)+'</span></div><p class="small muted">'+escapeHtml(item.supplier)+' · '+escapeHtml(item.category)+' · '+escapeHtml(item.currency)+'</p><p class="small">Supplier: '+escapeHtml(item.currency)+' '+Number(item.source_cost||0).toLocaleString('en-NG')+' · Shipping: '+escapeHtml(item.currency)+' '+Number(item.shipping_cost||0).toLocaleString('en-NG')+' · Landed: '+formatImportMoney(item.landed_cost)+'</p><p><strong>Suggested ShopMore price: '+formatImportMoney(item.suggested_price)+'</strong> <span class="small muted">(50% markup)</span></p>'+(item.source_url?'<p class="small"><a href="'+escapeHtml(item.source_url)+'" target="_blank" rel="noopener noreferrer">View supplier listing</a></p>':'')+(item.status==='pending'?'<div class="row"><button class="btn light" type="button" data-import-enrich="'+escapeHtml(item.id)+'">Improve text with AI</button><button class="btn primary" type="button" data-import-approve="'+escapeHtml(item.id)+'">Approve & publish</button><button class="btn light" type="button" data-import-reject="'+escapeHtml(item.id)+'">Reject</button></div>':'')+'</div></article>').join(''):'<p class="muted small">No imported products yet. Upload a supplier CSV to begin.</p>';
  }catch(error){root.textContent=error.message||'Could not load imported products.'}
 }
 async function submitProductImport(form){
@@ -820,6 +820,16 @@ async function submitProductImport(form){
 }
 document.addEventListener('submit',function(event){if(event.target&&event.target.id==='product-import-form'){event.preventDefault();submitProductImport(event.target)}});
 document.addEventListener('click',async function(event){
+ const enrich=event.target.closest('[data-import-enrich]');
+ if(enrich){
+  const original=enrich.textContent;enrich.disabled=true;enrich.textContent='Improving text…';
+  try{
+   await api('/api/admin/product-imports/enrich',{id:enrich.dataset.importEnrich});
+   msg('AI copy updated in the pending draft. Review it before publishing.');
+   await loadProductImports();
+  }catch(error){msg(error.message||'AI writing assist failed');enrich.disabled=false;enrich.textContent=original}
+  return;
+ }
  const cjLoad=event.target.closest('[data-cj-load-product]');
  if(cjLoad){loadCJProductDetails(cjLoad);return}
  const cjImport=event.target.closest('[data-cj-import]');

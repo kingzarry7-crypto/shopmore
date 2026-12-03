@@ -82,3 +82,9 @@ Backend-only settings:
 The admin-only `POST /api/admin/aliexpress/search` endpoint is deliberately **search-only**. The official affiliate query response exposes a sale price and delivery-day hint, but does not establish current stock or provide a freight price. ShopMore therefore labels these results as not import-ready and does not insert them into `product_import_drafts`. Adding them to the review queue requires a separately authorized AliExpress dropshipping product/variant and freight flow, with inventory and shipping independently verified. The app key, secret and tracking ID are never returned to the browser.
 
 The AliExpress affiliate search flow is intentionally marked `catalogue_search_enabled` when its app key and secret exist, but `import_enabled` remains false. CJ is marked import-enabled only when its backend API key is configured. Alibaba remains disabled until its permitted buyer/supplier sourcing API scope is established.
+
+## Optional AI writing assist for supplier drafts
+
+The importer now offers an explicit **Improve text with AI** action on pending review drafts. It uses the existing backend OpenAI-compatible settings: `OPENAI_API_KEY` (or the existing fallback `AI_API_KEY`), optional `OPENAI_BASE_URL`, and `OPENAI_MODEL`. These settings stay server-side.
+
+The endpoint re-reads the draft and only updates `title` and `description`, with a second pending-status filter on the database update. It instructs the model to preserve product facts and not invent specifications, warranties, compatibility, certifications, delivery promises, stock or pricing. If the draft is no longer pending, the update is rejected. Price, shipping, markup, stock, supplier identifiers, status and product rows are not changed. AI copy editing does not publish the item; the administrator must still review and approve it separately.

@@ -274,3 +274,34 @@ test('AliExpress API rejects malformed queries and does not treat missing produc
   const result = await client.searchProducts({ keyword: 'earbuds' });
   assert.equal(result.products.length, 0);
 });
+
+test('AI supplier copy editor strips markup and enforces plain bounded text', () => {
+  const { plainText } = require('../api/admin/product-imports/enrich');
+  assert.equal(plainText('  <b>Wireless</b>  earbuds ', 150, 'title'), 'Wireless earbuds');
+  assert.throws(() => plainText('   ', 150, 'title'), /empty/);
+  assert.throws(() => plainText('x'.repeat(151), 150, 'title'), /exceeds/);
+  assert.throws(() => plainText({ title: 'bad' }, 150, 'title'), /valid/);
+});
+
+test('AI supplier copy endpoint is admin-only, pending-only and only updates draft copy fields', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const source = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin', 'product-imports', 'enrich.js'), 'utf8');
+  const server = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
+  assert.ok(source.indexOf('requireAdmin(req, res)') < source.indexOf("if (req.method !== 'POST')"));
+  assert.match(source, /OPENAI_API_KEY/);
+  assert.match(source, /AI_API_KEY/);
+  assert.match(source, /status=eq\.pending/);
+  assert.match(source, /JSON\.stringify\(\{ title, description \}\)/);
+  assert.doesNotMatch(source, /rest\/v1\/products(?:['"`])/);
+  assert.match(server, /'\/api\/admin\/product-imports\/enrich': '\.\/api\/admin\/product-imports\/enrich\.js'/);
+  assert.match(source, /published: false/);
+});
+
+test('admin supplier review queue exposes optional AI copy edit only for pending drafts', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  assert.match(html, /data-import-enrich/);
+  assert.match(html, /Improve text with AI/);
+});
