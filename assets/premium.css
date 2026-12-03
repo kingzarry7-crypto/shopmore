@@ -1915,3 +1915,35 @@ body.shopmore-checkout-route #app .checkout-load-error{display:block;margin:10px
     margin-right:0!important;
   }
 }
+
+
+/* Native-style feedback toast: anchored low, above the mobile nav, and always
+   above dialogs, sheets, and other storefront panels. */
+#toast-root{position:static!important;z-index:auto!important;pointer-events:none!important}
+.shopmore-toast-notice{
+  position:fixed!important;left:50%!important;right:auto!important;top:auto!important;
+  bottom:24px!important;transform:translate(-50%,14px)!important;
+  z-index:2147483647!important;display:flex!important;align-items:center!important;
+  justify-content:flex-start!important;gap:13px!important;
+  width:max-content!important;max-width:min( min(560px, calc(100vw - 28px)), 92vw)!important;
+  min-width:0!important;max-height:calc(100dvh - 120px)!important;overflow:auto!important;
+  box-sizing:border-box!important;padding:14px 22px!important;
+  border:1px solid rgba(255,255,255,.08)!important;border-radius:999px!important;
+  background:rgba(29,25,25,.97)!important;color:#fff!important;
+  box-shadow:0 12px 34px rgba(0,0,0,.32)!important;
+  font:600 15px/1.35 Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+  text-align:left!important;text-shadow:none!important;white-space:normal!important;
+  overflow-wrap:anywhere!important;pointer-events:none!important;opacity:0!important;
+  visibility:hidden!important;transition:opacity .18s ease,transform .18s ease,visibility .18s ease!important;
+}
+.shopmore-toast-notice.is-visible{opacity:1!important;visibility:visible!important;transform:translate(-50%,0)!important}
+.shopmore-toast-notice .shopmore-toast-icon{display:grid!important;place-items:center!important;flex:0 0 30px!important;width:30px!important;height:30px!important;color:#35d779!important}
+.shopmore-toast-notice .shopmore-toast-icon svg{display:block!important;width:30px!important;height:30px!important}
+.shopmore-toast-notice .shopmore-toast-text{display:block!important;min-width:0!important;color:#fff!important;font-size:15px!important;font-weight:650!important;line-height:1.35!important}
+.shopmore-toast-notice.is-error .shopmore-toast-icon{color:#ff7777!important}
+@media(max-width:767px){
+  .shopmore-toast-notice{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;max-width:calc(100vw - 24px)!important;padding:12px 18px!important;gap:11px!important}
+  .shopmore-toast-notice .shopmore-toast-icon,.shopmore-toast-notice .shopmore-toast-icon svg{width:27px!important;height:27px!important;flex-basis:27px!important}
+  .shopmore-toast-notice .shopmore-toast-text{font-size:14px!important}
+}
+@media(prefers-reduced-motion:reduce){.shopmore-toast-notice{transition:none!important}}
