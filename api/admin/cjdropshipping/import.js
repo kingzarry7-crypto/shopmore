@@ -49,7 +49,7 @@ module.exports = async function(req,res) {
       brand:String(product.supplierName||'').slice(0,80),
       image_url:variant.variantImage||product.bigImage||'',
       source_cost:sourceCost,shipping_cost:shippingUsd,stock,currency:'USD',
-      product_id:pid,variant_id:vid,product_sku:String(product.productSku||''),variant_sku:String(variant.variantSku||''),
+      product_id:String(pid+':'+vid).slice(0,180),cj_product_id:pid,variant_id:vid,product_sku:String(product.productSku||''),variant_sku:String(variant.variantSku||''),
       shipping_quote:{origin_country:origin,destination_country:destination,quantity,method:logisticName,
         freight_usd:shippingUsd,delivery_estimate:String(option.logisticAging||option.arrivalTime||''),request_id:freight.request_id||null}
     };
