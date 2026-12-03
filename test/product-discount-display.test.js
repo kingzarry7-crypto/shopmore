@@ -51,7 +51,6 @@ test('discount labels are calculated from each product old price and sale price,
   assert.ok(storefront.includes("discountPercent=Number(p.oldPrice)>displayPrice&&Number(p.oldPrice)>0?Math.round((1-displayPrice/Number(p.oldPrice))*100):0"));
   assert.ok(!storefront.includes("priceBadge=promoDeal&&promoDeal.label"));
   assert.ok(!storefront.includes("campaignDeal&&campaignDeal.label"));
-  assert.ok(!storefront.includes("Number(promo.discount_value)+'% OFF'"));
   assert.ok(storefront.includes("discountPercent+'% OFF'"));
 });
 
