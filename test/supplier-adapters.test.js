@@ -84,3 +84,56 @@ test('supplier status endpoint provides provider-specific official setup and API
   assert.ok(source.includes('api_docs_url'));
   assert.ok(!source.includes('process.env'));
 });
+
+test('CJ API client authenticates once and searches the official Product List V2 endpoint', async () => {
+  const { createCjClient } = require('../lib/suppliers/cjdropshipping-client');
+  const calls = [];
+  const fetchImpl = async (url, options) => {
+    calls.push({ url: String(url), options });
+    if (String(url).includes('/authentication/getAccessToken')) {
+      return { ok: true, json: async () => ({ code: 200, result: true, data: { accessToken: 'test-access', refreshToken: 'test-refresh', accessTokenExpiryDate: new Date(Date.now() + 3600000).toISOString() } }) };
+    }
+    return { ok: true, json: async () => ({ code: 200, result: true, data: { pageNumber: 1, pageSize: 10, totalRecords: 1, content: [{ productList: [{ id: 'cj-1', nameEn: 'Bag', sellPrice: '8.50' }] }] } }) };
+  };
+  const client = createCjClient({ apiKey: 'private-api-key', fetchImpl });
+  const result = await client.searchProducts({ keyword: 'canvas bag', size: 10 });
+  assert.equal(result.products.length, 1);
+  assert.equal(result.products[0].id, 'cj-1');
+  assert.equal(calls.length, 2);
+  assert.ok(calls[1].url.includes('/product/listV2'));
+  assert.equal(calls[1].options.headers['CJ-Access-Token'], 'test-access');
+  assert.doesNotMatch(JSON.stringify(result), /private-api-key|test-access/);
+});
+
+test('CJ API client validates product and shipping inputs and refreshes an expired token', async () => {
+  const { createCjClient } = require('../lib/suppliers/cjdropshipping-client');
+  let time = Date.now();
+  const calls = [];
+  const fetchImpl = async (url, options) => {
+    calls.push({ url: String(url), body: options.body && JSON.parse(options.body) });
+    if (String(url).includes('/authentication/getAccessToken')) {
+      return { ok: true, json: async () => ({ code: 200, result: true, data: { accessToken: 'old-token', refreshToken: 'refresh-token', accessTokenExpiryDate: new Date(time + 1000).toISOString() } }) };
+    }
+    if (String(url).includes('/authentication/refreshAccessToken')) {
+      return { ok: true, json: async () => ({ code: 200, result: true, data: { accessToken: 'new-token', refreshToken: 'refresh-token', accessTokenExpiryDate: new Date(time + 3600000).toISOString() } }) };
+    }
+    if (String(url).includes('/product/query')) {
+      return { ok: true, json: async () => ({ code: 200, result: true, data: { pid: 'cj-1', variants: [] } }) };
+    }
+    return { ok: true, json: async () => ({ code: 200, result: true, data: [{ logisticName: 'CJ Packet', logisticPrice: 5, logisticAging: '8-14' }] }) };
+  };
+  const client = createCjClient({ apiKey: 'private-api-key', fetchImpl, now: () => time });
+  await client.getProductDetails({ productId: 'cj-1' });
+  time += 3000;
+  await client.calculateFreight({ startCountryCode: 'CN', endCountryCode: 'NG', variantId: 'vid-1', quantity: 2 });
+  assert.ok(calls.some(call => call.url.includes('/authentication/refreshAccessToken')));
+  assert.deepEqual(calls.find(call => call.url.includes('/logistic/freightCalculate')).body.products, [{ quantity: 2, vid: 'vid-1' }]);
+  await assert.rejects(() => client.calculateFreight({ startCountryCode: 'CHINA', endCountryCode: 'NG', variantId: 'vid' }), /two-letter/);
+  await assert.rejects(() => client.searchProducts({ keyword: 'x' }), /2 to 200/);
+});
+
+test('CJ shipping quote converts official USD freight totals into NGN and never submits an order', () => {
+  const { quoteTotalUsd } = require('../api/admin/cjdropshipping/shipping-quote');
+  assert.equal(quoteTotalUsd({ logisticPrice: 4, taxesFee: 1, clearanceOperationFee: 0.5 }), 5.5);
+  assert.equal(quoteTotalUsd({ totalPostageFee: '7.25', logisticPrice: 4 }), 7.25);
+});

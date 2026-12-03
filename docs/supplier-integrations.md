@@ -53,3 +53,16 @@ These are account-connection prerequisites, not active integrations:
   - [Alibaba API catalogue](https://developer.alibaba.com/docs/api_list.htm)
 
 The admin status panel links to each provider's setup and official API documentation. No supplier credentials are collected by the panel.
+
+## CJdropshipping API client and freight quotes
+
+The CJ connector now has an authenticated server-side API client using the official API v2 endpoints. It supports Product List V2 keyword search, product detail/variant lookup and freight calculation. Access tokens are cached in process memory, refreshed using CJ's returned refresh token and expiry timestamp, and never sent to the browser or written to Supabase. Product searches are limited by the API's supported page/size values; the admin search route caps page size at 20.
+
+The following admin-only endpoints are prepared:
+- `POST /api/admin/cjdropshipping/search` — search the live CJ catalogue.
+- `POST /api/admin/cjdropshipping/product` — load product variants and inventory countries for one CJ product.
+- `POST /api/admin/cjdropshipping/shipping-quote` — quote a selected variant and quantity from an available stock country to a destination country. The response converts the returned USD shipping amount to NGN using the supplied exchange rate and is explicitly quote-only. It does not create or pay for any order.
+
+These routes return a clear not-connected response until `CJ_API_KEY` is configured as a private backend runtime secret on the Railway API service. Never paste the key into the storefront, admin page, Git, this chat or the Supabase database. This PR does not set the secret and does not make any live calls without it. AliExpress and Alibaba still require their own approved developer app scopes and OAuth/signing clients.
+
+CJ source prices and freight are quoted in USD. Freight is variant-, origin-, destination- and quantity-specific. Search results alone are not enough to calculate landed cost; ShopMore must use a live freight quote before treating the 50% markup selling price as final. CJ's basic freight calculation is indicative and the supplier may require more detailed address/zip inputs for a more accurate quote.

@@ -13,7 +13,7 @@ const PROVIDERS = [
     id: 'cjdropshipping',
     name: 'CJdropshipping',
     adapter_status: 'Product-field adapter prepared',
-    connection_status: 'Not connected. Requires the CJ API app and API key; the official API exchanges the key for an access token.',
+    connection_status: process.env.CJ_API_KEY ? 'CJ API key configured on the backend; live search and freight quote endpoints are ready to test.' : 'Not connected. Add CJ_API_KEY as a private backend secret after installing the CJ API app and creating an API key.',
     setup_url: 'https://www.cjdropshipping.com/my.html#/authorize/API',
     api_docs_url: 'https://developers.cjdropshipping.com/en/api/api2/api/product.html'
   },
@@ -34,7 +34,7 @@ module.exports = async function(req, res) {
   // Deliberately report only integration readiness. Never return environment variables,
   // access tokens, signing keys, or other supplier credentials to the browser.
   return json(res, 200, {
-    providers: PROVIDERS.map(provider => ({ ...provider, credentials_exposed: false, live_api_enabled: false })),
+    providers: PROVIDERS.map(provider => ({ ...provider, credentials_exposed: false, live_api_enabled: provider.id === 'cjdropshipping' && Boolean(process.env.CJ_API_KEY) })),
     review_required: true,
     automatic_publishing: false
   });
