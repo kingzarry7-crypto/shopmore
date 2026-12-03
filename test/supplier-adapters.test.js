@@ -171,16 +171,29 @@ test('admin inline scripts, including CJ supplier UI, parse as valid JavaScript'
   const path = require('node:path');
   const vm = require('node:vm');
   const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
-  const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
-    .filter(match => !/\\bsrc\\s*=/.test(match[1]) && match[2].trim());
+  const lower = html.toLowerCase();
+  const scripts = [];
+  let cursor = 0;
+  while (true) {
+    const open = lower.indexOf('<script', cursor);
+    if (open < 0) break;
+    const openEnd = html.indexOf('>', open);
+    if (openEnd < 0) break;
+    const close = lower.indexOf('</script>', openEnd + 1);
+    if (close < 0) break;
+    const attributes = html.slice(open + 7, openEnd);
+    const code = html.slice(openEnd + 1, close);
+    if (!attributes.toLowerCase().includes('src=') && code.trim()) scripts.push(code);
+    cursor = close + 9;
+  }
   assert.ok(scripts.length > 0, 'Expected at least one inline admin script');
-  scripts.forEach((match, index) => {
+  scripts.forEach((code, index) => {
     assert.doesNotThrow(
-      () => new vm.Script(match[2], { filename: 'admin.html inline script ' + index }),
+      () => new vm.Script(code, { filename: 'admin.html inline script ' + index }),
       'Admin inline script ' + index + ' must parse'
     );
   });
-  assert.match(html, /id="cj-product-search-form"/);
-  assert.match(html, /data-cj-quote-form/);
-  assert.match(html, /data-cj-import/);
+  assert.ok(html.includes('id="cj-product-search-form"'));
+  assert.ok(html.includes('data-cj-quote-form'));
+  assert.ok(html.includes('data-cj-import'));
 });
