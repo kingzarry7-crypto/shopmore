@@ -17,6 +17,7 @@ test('homepage shell places the hero after the shared header and menu layers, wi
   const promoAt = home.indexOf('<div class="promo"');
   const trustAt = home.indexOf('<section class="lux-trust');
   assert.ok(heroEnd >= 0 && promoAt > heroEnd && promoAt < trustAt, 'promotion follows the hero before the trust strip');
+  assert.ok(home.slice(heroEnd + '</section>'.length).startsWith('<div class="promo"'), 'published promotion ticker must render immediately after the hero, before other homepage sections');
 });
 
 test('final homepage layout rule removes every top offset from the first hero section', () => {
