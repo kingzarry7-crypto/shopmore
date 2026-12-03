@@ -85,6 +85,17 @@ test('hero save does not redirect the dashboard on unrelated or empty Supabase a
   assert.ok(!admin.includes("sb.auth.onAuthStateChange((_e,s)=>{if(s)checkAdmin(s.access_token);else showAuth()})"));
 });
 
+test('hero manager handles direct Save button taps and prevents duplicate submissions', () => {
+  const admin = read('admin.html');
+  const start = admin.indexOf('function bind() {', admin.indexOf('async function save(event)'));
+  const end = admin.indexOf('window.heroBannersView', start);
+  const bind = admin.slice(start, end);
+  assert.ok(bind.includes("target.closest('#hero-banner-form [type=\"submit\"]')"), 'direct button taps must trigger the save path as a fallback');
+  assert.ok(bind.includes("event.preventDefault();") && bind.includes("save({ preventDefault: function () {}, target: form });"));
+  assert.ok(admin.includes("form.dataset.heroSaving === 'true'"), 'ignore duplicate submit/click events while a save is in progress');
+  assert.ok(admin.includes("form.dataset.heroSaving = 'false'"), 'always release the in-flight guard after save completes');
+});
+
 test('hero save starts by preventing native form navigation and keeps errors in the form', () => {
   const admin = read('admin.html');
   const start = admin.indexOf('async function save(event)');
