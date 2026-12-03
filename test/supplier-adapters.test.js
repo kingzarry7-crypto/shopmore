@@ -496,3 +496,11 @@ test('Alibaba buyer endpoints are admin-only and never create import drafts', ()
   assert.match(server, /'\/api\/admin\/alibaba\/suppliers': '\.\/api\/admin\/alibaba\/suppliers\.js'/);
   assert.match(server, /'\/api\/admin\/alibaba\/supplier-products': '\.\/api\/admin\/alibaba\/supplier-products\.js'/);
 });
+
+test('AliExpress admin variant options disclose the supplier minimum quantity', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  assert.match(html, /MOQ '\+Number\(v\.minimum_order_quantity\|\|1\)/);
+  assert.match(html, /Number\(v\.minimum_order_quantity\|\|1\)<=1/);
+});
