@@ -42,6 +42,8 @@ test('public homepage uses published banners and preserves the existing carousel
   const script = read('assets/homepage-hero-banners.js');
   assert.ok(script.includes("fetch('/api/hero-banners'"));
   assert.ok(script.includes('banners.length'));
+  assert.ok(script.includes('if (!banners.length) return;'));
+  assert.ok(!script.includes("section.remove()"), 'an empty manager must not remove the legacy hero section');
   assert.ok(script.includes('Keep the existing built-in carousel as a resilient fallback'));
   assert.ok(script.includes('5500'));
 });
