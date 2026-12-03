@@ -8,7 +8,7 @@ const supportCss = fs.readFileSync(path.join(__dirname, '../support-chat.css'), 
 
 test('homepage shell places the hero immediately after the shared header and menu layers', () => {
   assert.match(storefront, /<header class="lux-header"[\s\S]*?<\/header><div id="shopmore-dynamic-header-clearance" aria-hidden="true"><\/div><div class="lux-menu-backdrop"[^>]*><\/div><aside class="lux-menu-drawer"[\s\S]*?<\/aside><main id="view">/);
-  assert.match(storefront, /function home\(\)\{return '<div class="promo" role="region" aria-label="Current promotion"><\\/div><section class="hero hero-banner">/);
+  assert.ok(storefront.includes('function home(){return \'<div class="promo" role="region" aria-label="Current promotion"></div><section class="hero hero-banner">'), 'homepage must mount the promotion ticker before the hero');
 });
 
 test('final homepage layout rule removes every top offset from the first hero section', () => {
