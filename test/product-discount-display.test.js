@@ -46,16 +46,13 @@ test('category promotions can be selected from the store category options and in
   assert.ok(admin.includes("selectedOptions).map(x=>x.value)"));
 });
 
-test('automatic promotions show percentage text without replacing product prices', () => {
-  assert.match(storefront, /function productPromotion\(p,basePrice\)/);
-  assert.match(storefront, /var canShowPrice=false/);
-  assert.match(storefront, /var label=promo\.discount_type==='percentage'\?Number\(promo\.discount_value\)\+'% OFF'/);
-  assert.match(storefront, /promoDeal=productPromotion\(p,cardPrice\),shownPrice=cardPrice/);
-  assert.match(storefront, /campaignDeal=productPromotion\(p,displayPrice\),discountPercent=Number\(p\.oldPrice\)>displayPrice/);
-  assert.doesNotMatch(storefront, /campaignShownPrice|OFF AT CHECKOUT/);
-  const detailPriceStart=storefront.indexOf("'<div class=\"price-row\" style=\"display:flex;align-items:baseline");
-  const detailPriceMarkup=storefront.slice(detailPriceStart,detailPriceStart+1100);
-  assert.ok(detailPriceMarkup.indexOf('money(p.oldPrice)')<detailPriceMarkup.indexOf('money(displayPrice)'));
+test('discount labels are calculated from each product old price and sale price, not a global campaign percentage', () => {
+  assert.ok(storefront.includes("Math.round((1-cardPrice/Number(p.oldPrice))*100)"));
+  assert.ok(storefront.includes("discountPercent=Number(p.oldPrice)>displayPrice&&Number(p.oldPrice)>0?Math.round((1-displayPrice/Number(p.oldPrice))*100):0"));
+  assert.ok(!storefront.includes("priceBadge=promoDeal&&promoDeal.label"));
+  assert.ok(!storefront.includes("campaignDeal&&campaignDeal.label"));
+  assert.ok(storefront.includes("discountPercent?"));
+  assert.ok(storefront.includes("discountPercent+'% OFF</span>"));
 });
 
 test('discount label is red text only with a breathing animation and no badge panel', () => {
