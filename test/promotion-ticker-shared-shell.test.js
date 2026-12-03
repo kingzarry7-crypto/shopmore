@@ -10,9 +10,9 @@ const css = fs.readFileSync(path.join(root, 'assets', 'december-slap-sale.css'),
 
 test('promotion ticker is mounted directly below the homepage hero, not in the shared shell', () => {
   const shellStart = html.indexOf('function shell(view)');
-  const shell = html.slice(shellStart, html.indexOf('\\nfunction ', shellStart + 10));
+  const shell = html.slice(shellStart, html.indexOf('\nfunction ', shellStart + 10));
   const homeStart = html.indexOf('function home()');
-  const home = html.slice(homeStart, html.indexOf('\\nfunction ', homeStart + 10));
+  const home = html.slice(homeStart, html.indexOf('\nfunction ', homeStart + 10));
   const heroEnd = home.indexOf('</section>');
   const tickerAt = home.indexOf('<div class="promo"');
   const trustAt = home.indexOf('<section class="lux-trust');
