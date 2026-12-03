@@ -149,7 +149,7 @@ test('CJ import rechecks selected variant stock and freight server-side', () => 
   const source = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin', 'cjdropshipping', 'import.js'), 'utf8');
   assert.match(source, /calculateFreight/);
   assert.match(source, /product_import_drafts/);
-  assert.match(source, /published: false/);
+  assert.match(source, /published\s*:\s*false/);
   assert.match(source, /order_created\s*:\s*false/);
   assert.doesNotMatch(source, /rest\/v1\/products(?:['"`])/);
 });
