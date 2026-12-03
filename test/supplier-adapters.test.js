@@ -137,3 +137,18 @@ test('CJ shipping quote converts official USD freight totals into NGN and never 
   assert.equal(quoteTotalUsd({ logisticPrice: 4, taxesFee: 1, clearanceOperationFee: 0.5 }), 5.5);
   assert.equal(quoteTotalUsd({ totalPostageFee: '7.25', logisticPrice: 4 }), 7.25);
 });
+
+test('CJ import rechecks selected variant stock and freight server-side', () => {
+  const { availableInventory } = require('../api/admin/cjdropshipping/import');
+  assert.equal(availableInventory({ inventories: [{ countryCode: 'CN', totalInventory: 9 }] }, 'CN'), 9);
+  assert.equal(availableInventory({ inventories: [{ countryCode: 'CN', totalInventory: 0 }] }, 'CN'), 0);
+  assert.equal(availableInventory({ inventories: [{ countryCode: 'US', totalInventory: 9 }] }, 'CN'), null);
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const source = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin', 'cjdropshipping', 'import.js'), 'utf8');
+  assert.match(source, /calculateFreight/);
+  assert.match(source, /product_import_drafts/);
+  assert.match(source, /published: false/);
+  assert.match(source, /order_created: false/);
+  assert.doesNotMatch(source, /rest\/v1\/products(?:['"`])/);
+});

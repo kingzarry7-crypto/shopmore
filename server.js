@@ -55,6 +55,7 @@ const API_ROUTES = {
   '/api/admin/cjdropshipping/search': './api/admin/cjdropshipping/search.js',
   '/api/admin/cjdropshipping/product': './api/admin/cjdropshipping/product.js',
   '/api/admin/cjdropshipping/shipping-quote': './api/admin/cjdropshipping/shipping-quote.js',
+  '/api/admin/cjdropshipping/import': './api/admin/cjdropshipping/import.js',
   '/api/admin/orders': './api/admin/orders.js',
   '/api/admin/messages': './api/admin/messages.js',
   '/api/admin/broadcast': './api/admin/broadcast.js',
