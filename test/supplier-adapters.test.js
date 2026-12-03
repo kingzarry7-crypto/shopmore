@@ -467,6 +467,14 @@ test('AliExpress dropshipper client signs product-detail and freight calls with 
   assert.doesNotMatch(JSON.stringify(details) + JSON.stringify(quotes), /session-hidden|app-secret-hidden|app-key-hidden/);
 });
 
+test('AliExpress shipping quotes enforce one-unit landed-cost consistency', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const quote = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin', 'aliexpress', 'shipping-quote.js'), 'utf8');
+  assert.match(quote, /if\(quantity!==1\)/);
+  assert.match(quote, /currently supports one unit per draft/);
+});
+
 test('AliExpress unit quote and import routes block supplier SKUs with a minimum order above one', () => {
   const fs = require('node:fs');
   const path = require('node:path');
