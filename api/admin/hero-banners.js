@@ -11,7 +11,7 @@ function clean(body) {
     if (!(key in out)) continue;
     const value = String(out[key] || '').trim();
     if (key === 'image_url' && !value) throw new Error('A desktop banner image is required');
-    if (value && !value.startsWith('/') && !/^https:\/\//i.test(value)) throw new Error(key + ' must be a secure https URL or site-relative path');
+    if (value && !(value.startsWith('/') && !value.startsWith('//')) && !/^https:\/\//i.test(value)) throw new Error(key + ' must be a secure https URL or site-relative path');
     if (value.length > 1000) throw new Error(key + ' is too long');
     out[key] = value;
   }
@@ -68,8 +68,14 @@ module.exports = async function (req, res) {
     if (req.method === 'DELETE') {
       const id = String(body.id || req.query?.id || '');
       if (!/^[0-9a-f-]{36}$/i.test(id)) throw new Error('Select a valid banner');
+      const lookup = await supa('/rest/v1/homepage_hero_banners?id=eq.' + encodeURIComponent(id) + '&select=image_url,mobile_image_url', {}, true);
+      if (!lookup.ok) throw new Error('Could not find hero banner to delete');
+      const existing = (await lookup.json())[0];
+      if (!existing) throw new Error('Hero banner not found');
       const r = await supa('/rest/v1/homepage_hero_banners?id=eq.' + encodeURIComponent(id), { method: 'DELETE' }, true);
       if (!r.ok) throw new Error('Could not delete hero banner');
+      const paths = [existing.image_url, existing.mobile_image_url].map(value => { const marker = '/storage/v1/object/public/hero-banners/'; const at = String(value || '').indexOf(marker); return at >= 0 ? decodeURIComponent(String(value).slice(at + marker.length).split('?')[0]) : ''; }).filter(Boolean);
+      if (paths.length) await supa('/storage/v1/object/hero-banners', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: paths }) }, true).catch(() => null);
       return json(res, 200, { success: true });
     }
     return json(res, 405, { error: 'Method not allowed' });
