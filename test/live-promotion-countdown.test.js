@@ -17,7 +17,7 @@ test('expired campaigns are refreshed and do not retain a stale countdown', () =
   assert.match(script, /Promotions are temporarily unavailable/);
   assert.match(script, /observer\.observe\(document\.documentElement,\{childList:true,subtree:true\}\)/);
   assert.doesNotMatch(script, /setTimeout\(function\(\)\{observer\.disconnect\(\)\},10000\)/);
-  assert.match(script, /if\(!p\)\{current=null;bar\.classList\.remove\(['"]has-promotion['"]\)/);
+  assert.match(script, /current=null;bar\\.classList\\.remove\\('has-promotion'\\)/);
 });
 
 test('campaigns without an end date are identified honestly without a fabricated timer', () => {
@@ -26,5 +26,5 @@ test('campaigns without an end date are identified honestly without a fabricated
 });
 
 test('invalid end timestamps are not rendered as countdowns', () => {
-  assert.match(script, /!p\.ends_at\|\|Number\.isFinite\(Date\.parse\(p\.ends_at\)\)/);
+  assert.match(script, /!x\\.ends_at\\|\\|Number\\.isFinite\\(end\\)\\&\\&end>now/);
 });
