@@ -58,3 +58,21 @@ test('Homepage heroes manager is inline and tab taps invoke it without a separat
   assert.ok(!admin.includes('hero-manager-retry'));
   assert.ok(!admin.includes('admin-hero-banners.js?v='));
 });
+
+test('hero manager preserves the admin session and intercepts form submission before navigation', () => {
+  const admin = read('admin.html');
+  assert.ok(admin.includes("event.stopImmediatePropagation(); save(event);"));
+  assert.ok(admin.includes("addEventListener('submit', function (event)"));
+  assert.ok(admin.includes("await sb.auth.getSession()"));
+  assert.ok(admin.includes('Your admin session has expired.'));
+  assert.ok(admin.includes('id="hero-save-status"'));
+  assert.ok(admin.includes('aria-live="polite"'));
+});
+
+test('legacy homepage heroes are restored to the admin manager without overwriting existing banners', () => {
+  const sql = read('supabase/migrations/20261203130000_restore_legacy_homepage_heroes.sql');
+  assert.equal((sql.match(/https:\/\/images\.unsplash\.com\/photo-/g) || []).length, 6);
+  assert.ok(sql.includes('where not exists'));
+  assert.ok(sql.includes('existing.title = legacy.title and existing.image_url = legacy.image_url'));
+  assert.ok(!/delete from|update public\.homepage_hero_banners/i.test(sql));
+});
