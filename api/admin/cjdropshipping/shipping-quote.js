@@ -33,7 +33,7 @@ module.exports = async function(req, res) {
     const exchangeRate = Number(body.exchange_rate);
     if (!pid || !vid) return json(res, 400, { error: 'Choose a CJ product and variant before requesting shipping.' });
     if (!/^[A-Z]{2}$/.test(origin) || !/^[A-Z]{2}$/.test(destination)) return json(res, 400, { error: 'Choose valid two-letter shipping origin and destination country codes.' });
-    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) return json(res, 400, { error: 'Quantity must be from 1 to 99.' });
+    if (quantity !== 1) return json(res, 400, { error: 'ShopMore currently calculates one-unit landed costs. Request a quote for quantity 1.' });
     if (!Number.isFinite(exchangeRate) || exchangeRate <= 0 || exchangeRate > 100000000) return json(res, 400, { error: 'Enter a valid USD-to-NGN exchange rate.' });
 
     const client = getCjClient();

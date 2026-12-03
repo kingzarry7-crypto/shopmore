@@ -175,6 +175,18 @@ test('CJ API client validates product and shipping inputs and refreshes an expir
   await assert.rejects(() => client.searchProducts({ keyword: 'x' }), /2 to 200/);
 });
 
+test('CJ quote and draft import enforce one-unit pricing consistently', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const quote = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin', 'cjdropshipping', 'shipping-quote.js'), 'utf8');
+  const importer = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin', 'cjdropshipping', 'import.js'), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  assert.match(quote, /quantity !== 1/);
+  assert.match(importer, /quantity!==1/);
+  assert.match(html, /name="quantity" min="1" max="1" step="1" value="1" readonly required/);
+  assert.match(importer, /landed cost and suggested selling price match one unit/);
+});
+
 test('CJ shipping quote converts official USD freight totals into NGN and never submits an order', () => {
   const { quoteTotalUsd } = require('../api/admin/cjdropshipping/shipping-quote');
   assert.equal(quoteTotalUsd({ logisticPrice: 4, taxesFee: 1, clearanceOperationFee: 0.5 }), 5.5);

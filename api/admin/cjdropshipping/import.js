@@ -21,7 +21,7 @@ module.exports = async function(req,res) {
     const quantity=Number(body.quantity==null?1:body.quantity), exchangeRate=Number(body.exchange_rate);
     if(!pid||!vid||!logisticName)return json(res,400,{error:'Choose a CJ product, variant and shipping method.'});
     if(!/^[A-Z]{2}$/.test(origin)||!/^[A-Z]{2}$/.test(destination))return json(res,400,{error:'Shipping origin and destination must be valid two-letter country codes.'});
-    if(!Number.isInteger(quantity)||quantity<1||quantity>99)return json(res,400,{error:'Quantity must be from 1 to 99.'});
+    if(quantity!==1)return json(res,400,{error:'ShopMore currently imports one supplier unit per product draft. Use quantity 1 so the landed cost and suggested selling price match one unit.'});
     if(!Number.isFinite(exchangeRate)||exchangeRate<=0||exchangeRate>100000000)return json(res,400,{error:'Enter a valid USD-to-NGN exchange rate.'});
     const client=getCjClient();
     const details=await client.getProductDetails({productId:pid,countryCode:origin});
