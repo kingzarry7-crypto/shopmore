@@ -65,7 +65,7 @@ test('hero manager preserves the admin session and intercepts form submission be
   assert.ok(admin.includes("var form = event.target, button = form && form.querySelector('[type=submit]');"), 'submit handler must read the form from event.target, not the document listener currentTarget');
   assert.ok(admin.includes("addEventListener('submit', function (event)"));
   assert.ok(admin.includes("await sb.auth.getSession()"));
-  assert.ok(admin.includes('Your admin session has expired.'));
+  assert.ok(admin.includes('Your admin session is no longer available.'));
   assert.ok(admin.includes('id="hero-save-status"'));
   assert.ok(admin.includes('aria-live="polite"'));
 });
@@ -81,7 +81,7 @@ test('legacy homepage heroes are restored to the admin manager without overwriti
 
 test('hero save does not redirect the dashboard on unrelated or empty Supabase auth events', () => {
   const admin = read('admin.html');
-  assert.ok(admin.includes("sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){showAuth();return;}if(event==='SIGNED_IN'&&session)checkAdmin(session.access_token);})"));
+  assert.ok(admin.includes("sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){showAuth();return;}if(event==='SIGNED_IN'&&session){const accessToken=session.access_token;setTimeout(()=>checkAdmin(accessToken),0);}})"), 'SIGNED_IN handling must run after the Supabase auth callback releases its internal lock');
   assert.ok(!admin.includes("sb.auth.onAuthStateChange((_e,s)=>{if(s)checkAdmin(s.access_token);else showAuth()})"));
 });
 
@@ -91,6 +91,9 @@ test('hero save starts by preventing native form navigation and keeps errors in 
   const end = admin.indexOf('function bind()', start);
   const save = admin.slice(start, end);
   assert.ok(save.includes('event.preventDefault()'));
-  assert.ok(save.includes("status.textContent = message"));
-  assert.ok(save.includes('finally { button.disabled = false;'));
+  assert.ok(save.includes("showStatus('Preparing your banner…')"), 'visible feedback must appear before waiting for the Supabase session');
+  assert.ok(save.includes("button.textContent = 'Preparing banner…'"), 'the save button must respond immediately');
+  assert.ok(save.includes("fetch('/api/admin/hero-banners'"), 'save should submit with the captured admin session instead of re-reading it through the generic API helper');
+  assert.ok(save.includes('finally {') && save.includes("button.textContent = originalLabel;"), 'the save button must always be restored');
+  assert.ok(save.includes("Your admin session expired while the image was uploading"), 'an expired session must preserve the form and explain the failure');
 });
