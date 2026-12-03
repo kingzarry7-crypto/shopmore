@@ -3,7 +3,7 @@
   'use strict';
   var loaded = false, activeIndex = 0, timer = null;
   function esc(value) { return String(value == null ? '' : value).replace(/[&<>'"]/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]); }); }
-  function safeUrl(value) { var url = String(value || '/shop').trim(); return url.charAt(0) === '/' || /^https:\/\//i.test(url) ? url : '/shop'; }
+  function safeUrl(value) { var url = String(value || '/shop').trim(); return (url.charAt(0) === '/' && url.slice(0,2) !== '//') || /^https:\/\//i.test(url) ? url : '/shop'; }
   function currentHero() { return document.querySelector('#app .hero-slider'); }
   function show(index, root) {
     var slides = Array.from(root.querySelectorAll('.hero-slide'));
@@ -26,7 +26,7 @@
       var response = await fetch('/api/hero-banners', { cache: 'no-store', headers: { Accept: 'application/json' } });
       if (!response.ok) return;
       var data = await response.json(), banners = Array.isArray(data.banners) ? data.banners : [];
-      if (!banners.length) return;
+      if (!banners.length) { var section = root.closest('.hero-banner'); if (section) section.remove(); return; }
       root.innerHTML = banners.map(function (b, i) {
         var image = b.image_url, mobile = b.mobile_image_url || image;
         return '<article class="hero-slide ' + (i === 0 ? 'active' : '') + '" aria-hidden="' + (i === 0 ? 'false' : 'true') + '"><div class="hero-photo"></div><picture class="hero-managed-picture"><source media="(max-width:700px)" srcset="' + esc(mobile) + '"><img class="hero-managed-image" src="' + esc(image) + '" alt="" loading="' + (i === 0 ? 'eager' : 'lazy') + '" decoding="async"></picture><div class="hero-copy">' + (b.eyebrow ? '<span>' + esc(b.eyebrow) + '</span>' : '') + '<h1>' + esc(b.title) + '</h1>' + (b.description ? '<p>' + esc(b.description) + '</p>' : '') + '<a class="hero-real-cta" href="' + esc(safeUrl(b.button_url)) + '">' + esc(b.button_label || 'Shop now') + ' →</a></div>' + (b.badge_text ? '<div class="hero-badge">' + esc(b.badge_text) + '</div>' : '') + '</article>';
