@@ -52,6 +52,8 @@ async function readDraft(id) {
   if (!response.ok) throw new Error('Could not load the import draft.');
   return (await response.json())[0] || null;
 }
+
+const { revalidateSupplierDraft, snapshotChanged } = require('./_supplier-draft-revalidation');
 module.exports = async function(req, res) {
   const admin = await requireAdmin(req, res);
   if (!admin) return;
@@ -87,6 +89,30 @@ module.exports = async function(req, res) {
         if (!rejected.ok) throw new Error('Could not reject this draft.');
         if (!(await rejected.json()).length) return json(res, 409, { error: 'This draft was already reviewed.' });
         return json(res, 200, { status: 'rejected' });
+      }
+      let refreshedSnapshot;
+      try {
+        refreshedSnapshot = await revalidateSupplierDraft(draft);
+      } catch (error) {
+        return json(res, error.status || 503, { error: error.message || 'Could not verify current supplier data. This draft remains pending.' });
+      }
+      if (refreshedSnapshot) {
+        if (snapshotChanged(draft, refreshedSnapshot) || Number(refreshedSnapshot.source_stock) < 1) {
+          const refreshed = await supa('/rest/v1/product_import_drafts?id=eq.' + encodeURIComponent(id) + '&status=eq.pending', {
+            method: 'PATCH',
+            headers: { Prefer: 'return=representation' },
+            body: JSON.stringify(refreshedSnapshot)
+          }, true);
+          if (!refreshed.ok) return json(res, 503, { error: 'Supplier data changed, but ShopMore could not refresh the pending draft. Do not publish it; refresh the review queue and try again.' });
+          if (!(await refreshed.json()).length) return json(res, 409, { error: 'This draft was reviewed while supplier data was being checked.' });
+          return json(res, 409, {
+            error: Number(refreshedSnapshot.source_stock) < 1
+              ? 'Supplier stock is now zero. The draft was refreshed but cannot be published until stock is available.'
+              : 'Supplier price, stock or freight changed. The draft has been refreshed; review the new values before approving it.',
+            refreshed: true,
+            published: false
+          });
+        }
       }
       const claim = await supa('/rest/v1/product_import_drafts?id=eq.' + encodeURIComponent(id) + '&status=eq.pending', {
         method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ status: 'publishing' })
@@ -128,7 +154,7 @@ module.exports = async function(req, res) {
     }
     return json(res, 405, { error: 'Method not allowed' });
   } catch (error) {
-    return json(res, 400, { error: error.message || 'Product import failed.' });
+    return json(res, error.status || 400, { error: error.message || 'Product import failed.' });
   }
 };
 
