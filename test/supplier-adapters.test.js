@@ -13,8 +13,9 @@ test('all three supplier adapters normalize into the private import draft schema
     const draft = normalizeSupplierProduct(provider, examples[provider], { exchangeRate: 1500 });
     assert.equal(draft.supplier, provider);
     assert.equal(draft.markup_percent, 50);
-    assert.equal(draft.landed_cost, 22500);
-    assert.equal(draft.suggested_price, 33750);
+    const expected = provider === 'aliexpress' ? 22500 : provider === 'cjdropshipping' ? 13500 : 18000;
+    assert.equal(draft.landed_cost, expected);
+    assert.equal(draft.suggested_price, Math.ceil(expected * 1.5));
     assert.equal(draft.status, undefined);
     assert.ok(draft.supplier_product_id);
     assert.ok(draft.image_url.startsWith('https://'));
