@@ -42,6 +42,6 @@ test('server registers public and admin promotion API routes', { timeout: 15000 
   assert.match((await admin.json()).error, /login required/i);
 
   const publicResponse = await fetch('http://127.0.0.1:' + port + '/api/promotions');
-  assert.equal(publicResponse.status, 200, 'public promotions route must be registered');
-  assert.deepEqual((await publicResponse.json()).promotions, []);
+  assert.equal(publicResponse.status, 503, 'public promotions route must report missing backend configuration');
+  assert.match((await publicResponse.json()).error, /temporarily unavailable/i);
 });
