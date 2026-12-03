@@ -54,7 +54,13 @@ test('homepage and product promotions show live countdowns and animate percentag
 });
 
 
-test('homepage template includes the promotion ticker mount required by the countdown script', () => {
+test('shared shell includes the promotion ticker mount required by the countdown script', () => {
+  const shell = html.indexOf('function shell(view)');
+  const ticker = html.indexOf('<div class="promo" role="region"');
+  const main = html.indexOf('<main id="view">', shell);
+  assert.ok(shell >= 0 && ticker > shell && main > ticker);
+  assert.ok(html.includes("function home(){return '<section class=\\\"hero hero-banner\\\">"), 'homepage route no longer owns the shared ticker');
+  assert.ok(fs.readFileSync(path.join(root, 'assets', 'promotion-countdown.js'), 'utf8').includes("document.querySelector('.promo')"));
 });
 
 test('promotion API reports backend failures instead of returning a successful empty campaign list', () => {
@@ -63,6 +69,3 @@ test('promotion API reports backend failures instead of returning a successful e
   assert.match(api, /console\.error\('\[promotions\]/);
 });
 
-  const ticker = fs.readFileSync(path.join(root, 'assets', 'promotion-countdown.js'), 'utf8');
-  assert.ok(html.includes('function home(){return \'<div class="promo" role="region" aria-label="Current promotion"></div>'), 'homepage template includes promotion ticker');
-  assert.ok(ticker.includes("document.querySelector('.promo')"));
