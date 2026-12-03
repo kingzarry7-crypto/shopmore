@@ -1,6 +1,7 @@
 const { json, requireAdmin, supa } = require('../_supabase');
 const SUPPLIERS = new Set(['aliexpress', 'cjdropshipping', 'alibaba', 'other']);
 const MAX_BATCH = 100;
+const MAX_DB_AMOUNT = 999999999999.99;
 function clean(value, max = 1500) { return String(value == null ? '' : value).trim().slice(0, max); }
 function safeHttps(value, label) {
   const text = clean(value, 1000);
@@ -22,19 +23,26 @@ function normalizeDraft(raw) {
   const title = clean(raw.title, 150), description = clean(raw.description, 1500), category = clean(raw.category, 60);
   if (!title || !description || !category) throw new Error('Every imported product needs a title, description and category.');
   const sourceCost = money(raw.source_cost, 'Supplier cost'), shippingCost = money(raw.shipping_cost || 0, 'Shipping cost');
+  if (sourceCost <= 0) throw new Error('Supplier cost must be greater than zero.');
+  const currency = clean(raw.currency || 'NGN', 8).toUpperCase();
+  if (!/^[A-Z]{3}$/.test(currency)) throw new Error('Supplier currency must be a three-letter ISO code.');
   const exchangeRate = Number(raw.exchange_rate == null ? 1 : raw.exchange_rate);
   if (!Number.isFinite(exchangeRate) || exchangeRate <= 0 || exchangeRate > 100000000) throw new Error('Enter a valid currency-to-NGN exchange rate.');
   const sourceStock = Number(raw.stock == null || raw.stock === '' ? 0 : raw.stock);
   if (!Number.isInteger(sourceStock) || sourceStock < 0 || sourceStock > 1000000) throw new Error('Supplier stock must be a whole number from 0 to 1,000,000.');
   const landedCost = Math.round((sourceCost + shippingCost) * exchangeRate * 100) / 100;
   const suggestedPrice = Math.ceil(landedCost * 1.5);
-  if (suggestedPrice <= 0) throw new Error('The calculated ShopMore price must be greater than zero.');
+  if (!Number.isFinite(landedCost) || !Number.isFinite(suggestedPrice) ||
+      landedCost < 0 || suggestedPrice <= 0 ||
+      landedCost > MAX_DB_AMOUNT || suggestedPrice > MAX_DB_AMOUNT) {
+    throw new Error('Calculated landed cost or selling price exceeds the database amount range.');
+  }
   return {
     supplier, supplier_product_id: clean(raw.supplier_product_id, 180) || null,
     source_url: safeHttps(raw.source_url, 'Product source link'), title, description, category,
     brand: clean(raw.brand, 80), image_url: safeHttps(raw.image_url, 'Product image link'),
     source_cost: sourceCost, shipping_cost: shippingCost, source_stock: sourceStock,
-    currency: clean(raw.currency || 'NGN', 8).toUpperCase(), exchange_rate: exchangeRate,
+    currency, exchange_rate: exchangeRate,
     landed_cost: landedCost, markup_percent: 50, suggested_price: suggestedPrice,
     raw_data: raw.raw_data && typeof raw.raw_data === 'object' ? raw.raw_data : {}
   };
@@ -44,6 +52,8 @@ async function readDraft(id) {
   if (!response.ok) throw new Error('Could not load the import draft.');
   return (await response.json())[0] || null;
 }
+
+const { revalidateSupplierDraft, snapshotChanged } = require('./_supplier-draft-revalidation');
 module.exports = async function(req, res) {
   const admin = await requireAdmin(req, res);
   if (!admin) return;
@@ -79,6 +89,30 @@ module.exports = async function(req, res) {
         if (!rejected.ok) throw new Error('Could not reject this draft.');
         if (!(await rejected.json()).length) return json(res, 409, { error: 'This draft was already reviewed.' });
         return json(res, 200, { status: 'rejected' });
+      }
+      let refreshedSnapshot;
+      try {
+        refreshedSnapshot = await revalidateSupplierDraft(draft);
+      } catch (error) {
+        return json(res, error.status || 503, { error: error.message || 'Could not verify current supplier data. This draft remains pending.' });
+      }
+      if (refreshedSnapshot) {
+        if (snapshotChanged(draft, refreshedSnapshot) || Number(refreshedSnapshot.source_stock) < 1) {
+          const refreshed = await supa('/rest/v1/product_import_drafts?id=eq.' + encodeURIComponent(id) + '&status=eq.pending', {
+            method: 'PATCH',
+            headers: { Prefer: 'return=representation' },
+            body: JSON.stringify(refreshedSnapshot)
+          }, true);
+          if (!refreshed.ok) return json(res, 503, { error: 'Supplier data changed, but ShopMore could not refresh the pending draft. Do not publish it; refresh the review queue and try again.' });
+          if (!(await refreshed.json()).length) return json(res, 409, { error: 'This draft was reviewed while supplier data was being checked.' });
+          return json(res, 409, {
+            error: Number(refreshedSnapshot.source_stock) < 1
+              ? 'Supplier stock is now zero. The draft was refreshed but cannot be published until stock is available.'
+              : 'Supplier price, stock or freight changed. The draft has been refreshed; review the new values before approving it.',
+            refreshed: true,
+            published: false
+          });
+        }
       }
       const claim = await supa('/rest/v1/product_import_drafts?id=eq.' + encodeURIComponent(id) + '&status=eq.pending', {
         method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ status: 'publishing' })
@@ -120,6 +154,8 @@ module.exports = async function(req, res) {
     }
     return json(res, 405, { error: 'Method not allowed' });
   } catch (error) {
-    return json(res, 400, { error: error.message || 'Product import failed.' });
+    return json(res, error.status || 400, { error: error.message || 'Product import failed.' });
   }
 };
+
+module.exports.normalizeDraft = normalizeDraft;

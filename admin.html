@@ -687,7 +687,7 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
 
 <script>
 function productImportsView(){
- return '<section class="panel"><h2>AI Product Importer</h2><p class="muted">Import supplier product CSV files into a private review queue. Supplier account connections and automatic AI enrichment will be connected in a later phase. Nothing is published until you approve it.</p><form id="product-import-form" class="product-form"><div class="field"><label>Supplier source</label><select name="supplier"><option value="aliexpress">AliExpress CSV</option><option value="cjdropshipping">CJdropshipping CSV</option><option value="alibaba">Alibaba CSV</option><option value="other">Other supplier CSV</option></select></div><div class="field"><label>Currency conversion rate to NGN</label><input name="exchange_rate" type="number" min="0.000001" step="0.000001" value="1" required><span class="muted small">For NGN files use 1. For foreign currency, enter the current NGN rate for one unit.</span></div><div class="field full"><label>Supplier CSV file</label><input name="file" type="file" accept=".csv,text/csv" required><span class="muted small">Required columns: title, description, category, source_cost. Optional: supplier_product_id, source_url, brand, image_url, shipping_cost, stock, currency. Maximum 100 rows per upload.</span></div><div class="field full"><p class="small">ShopMore calculates the suggested price as (supplier cost + shipping) × exchange rate × 1.5. This is a 50% markup. Review every draft before publishing.</p></div><div class="field full"><button class="btn primary" type="submit">Import CSV to review queue</button></div></form><div id="product-import-status" class="muted small" aria-live="polite"></div></section><section class="panel"><div class="row" style="justify-content:space-between"><h2>Imported products</h2><button class="btn light" type="button" id="product-import-refresh">Refresh</button></div><div id="product-import-queue" class="product-list">Loading import drafts…</div></section>';
+ return '<section class="panel"><h2>Supplier connections</h2><p class="muted">Provider adapters are prepared. Supplier accounts are not connected yet; no credentials are stored in the browser or database.</p><div id="supplier-connection-status" class="grid2"><p class="muted small">Checking supplier adapter status…</p></div></section><section class="panel"><h2>Search AliExpress affiliate catalogue</h2><p class="muted small">Searches the official AliExpress affiliate catalogue, then checks dropshipper SKU stock and calculates current freight to Nigeria when your authorized dropshipper session is connected. Products enter the private review queue only after stock and freight are rechecked.</p><form id="aliexpress-search-form" class="product-form"><div class="field"><label>Product keyword</label><input name="keyword" minlength="2" maxlength="200" placeholder="e.g. wireless earbuds" required></div><div class="field"><label>Sort results</label><select name="sort"><option value="LAST_VOLUME_DESC">Popular products</option><option value="SALE_PRICE_ASC">Lowest price</option><option value="SALE_PRICE_DESC">Highest price</option></select></div><div class="field"><label>Minimum price (USD, optional)</label><input name="min_price" type="number" min="0" step="0.01" placeholder="0"></div><div class="field"><label>Maximum price (USD, optional)</label><input name="max_price" type="number" min="0" step="0.01" placeholder="No maximum"></div><div class="field"><label>USD to NGN exchange rate</label><input name="exchange_rate" type="number" min="0.000001" step="0.000001" placeholder="Enter current rate" required></div><div class="field full"><button class="btn primary" type="submit">Search AliExpress</button></div></form><div id="aliexpress-search-status" class="muted small" aria-live="polite"></div><div id="aliexpress-search-results" class="product-list"></div></section><section class="panel"><h2>Alibaba buyer supplier history</h2><p class="muted small">Connects to your Alibaba buyer account and lists suppliers from your previous Trade Assurance orders, then shows products previously ordered from each supplier. This is not a public Alibaba catalogue search. Returned price ranges do not confirm today’s price, stock or freight, so these products cannot be imported automatically.</p><div class="row"><button type="button" class="btn primary" id="alibaba-load-suppliers">Load my previous suppliers</button></div><div id="alibaba-supplier-status" class="muted small" aria-live="polite"></div><div id="alibaba-supplier-list" class="product-list"></div><div id="alibaba-product-status" class="muted small" aria-live="polite"></div><div id="alibaba-product-list" class="product-list"></div></section><section class="panel"><h2>Find products from CJdropshipping</h2><p class="muted small">Search the live CJ catalogue after the backend API key is connected. Select a variant, quote shipping to the destination, and then add it to the private review queue. Searching and quoting never place an order.</p><form id="cj-product-search-form" class="product-form"><div class="field"><label>Product keyword</label><input name="keyword" minlength="2" maxlength="200" placeholder="e.g. wireless headphones" required></div><div class="field"><label>USD to NGN exchange rate</label><input name="exchange_rate" type="number" min="0.000001" step="0.000001" placeholder="Enter current rate" required></div><div class="field"><label>Destination country code</label><input name="destination_country" value="NG" maxlength="2" required></div><div class="field"><label>Stock country filter (optional)</label><input name="stock_country" maxlength="2" placeholder="Any country"></div><div class="field full"><button class="btn primary" type="submit">Search CJ catalogue</button></div></form><div id="cj-product-search-status" class="muted small" aria-live="polite"></div><div id="cj-product-search-results" class="product-list"></div></section><section class="panel"><h2>AI Product Importer</h2><p class="muted">Import products by CSV or use the supplier tools above when their backend accounts are connected. You can optionally improve a pending draft’s title and description with AI. Nothing is published until you approve it.</p><form id="product-import-form" class="product-form"><div class="field"><label>Supplier source</label><select name="supplier"><option value="aliexpress">AliExpress CSV</option><option value="cjdropshipping">CJdropshipping CSV</option><option value="alibaba">Alibaba CSV</option><option value="other">Other supplier CSV</option></select></div><div class="field"><label>Currency conversion rate to NGN</label><input name="exchange_rate" type="number" min="0.000001" step="0.000001" value="1" required><span class="muted small">For NGN files use 1. For foreign currency, enter the current NGN rate for one unit.</span></div><div class="field full"><label>Supplier CSV file</label><input name="file" type="file" accept=".csv,text/csv" required><span class="muted small">Required columns: title, description, category, source_cost. Optional: supplier_product_id, source_url, brand, image_url, shipping_cost, stock, currency. Maximum 100 rows per upload.</span></div><div class="field full"><p class="small">ShopMore calculates the suggested price as (supplier cost + shipping) × exchange rate × 1.5. This is a 50% markup. Review every draft before publishing.</p></div><div class="field full"><button class="btn primary" type="submit">Import CSV to review queue</button></div></form><div id="product-import-status" class="muted small" aria-live="polite"></div></section><section class="panel"><div class="row" style="justify-content:space-between"><h2>Imported products</h2><button class="btn light" type="button" id="product-import-refresh">Refresh</button></div><div id="product-import-queue" class="product-list">Loading import drafts…</div></section>';
 }
 function parseProductImportCsv(text){
  const rows=[];let row=[],cell='',quoted=false;
@@ -698,8 +698,336 @@ function parseProductImportCsv(text){
  return rows.filter(values=>values.some(value=>value.trim())).map(values=>{const item={};headers.forEach((header,index)=>item[header]=String(values[index]||'').trim());return item});
 }
 function formatImportMoney(value){return new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(Number(value)||0)}
+
+function renderImportDraftDetails(item){
+ const raw=item.raw_data&&typeof item.raw_data==='object'?item.raw_data:{};
+ const quote=raw.shipping_quote&&typeof raw.shipping_quote==='object'?raw.shipping_quote:
+  raw.freight_quote&&typeof raw.freight_quote==='object'?raw.freight_quote:null;
+ const supplierRef=raw.variant_sku||raw.sku_code||raw.variant_id||raw.sku_id||raw.cj_product_id||raw.aliexpress_product_id||item.supplier_product_id||'';
+ const stock=Number.isInteger(Number(item.source_stock))&&Number(item.source_stock)>=0?Number(item.source_stock):0;
+ const rate=Number(item.exchange_rate);
+ const stockLine='<p class="small">Recorded supplier stock: <strong>'+stock.toLocaleString('en-NG')+' units</strong></p>';
+ const refLine=supplierRef?'<p class="small muted">Supplier SKU / reference: '+escapeHtml(supplierRef)+'</p>':'';
+ const rateLine=Number.isFinite(rate)&&rate>0?'<p class="small muted">Conversion: 1 '+escapeHtml(item.currency||'NGN')+' = '+rate.toLocaleString('en-NG',{maximumFractionDigits:6})+' NGN</p>':'';
+ let quoteLine='';
+ if(quote){
+  const method=quote.method||quote.service_name||'Supplier shipping';
+  const origin=quote.origin_country||'';
+  const destination=quote.destination_country||'';
+  const route=origin&&destination?' · '+escapeHtml(origin)+' → '+escapeHtml(destination):'';
+  const estimate=quote.delivery_estimate? ' · '+escapeHtml(quote.delivery_estimate):'';
+  const quantity=Number(quote.quantity)||1;
+  quoteLine='<p class="small muted">Freight service: '+escapeHtml(method)+route+' · '+quantity+' unit'+(quantity===1?'':'s')+estimate+'</p>';
+ }
+ return stockLine+refLine+rateLine+quoteLine;
+}
+
+
+
+async function loadAlibabaSuppliers(button){
+ const status=document.querySelector('#alibaba-supplier-status'),root=document.querySelector('#alibaba-supplier-list'),products=document.querySelector('#alibaba-product-list');
+ if(button){button.disabled=true;button.textContent='Loading supplier history…'}
+ status.textContent='Loading suppliers from your previous Alibaba Trade Assurance orders…';root.innerHTML='';products.innerHTML='';
+ try{
+  const result=await api('/api/admin/alibaba/suppliers',{page:0,page_size:20});
+  const suppliers=Array.isArray(result.suppliers)?result.suppliers:[];
+  root.innerHTML=suppliers.length?suppliers.map(item=>'<article class="product-row" style="grid-template-columns:minmax(0,1fr) auto"><div><strong>'+escapeHtml(item.label)+'</strong><p class="small muted">Encrypted supplier reference · '+escapeHtml(item.id.slice(0,8))+'…</p></div><button type="button" class="btn light" data-alibaba-load-products="'+escapeHtml(item.id)+'">View previous products</button></article>').join(''):'<p class="small muted">No previous Trade Assurance suppliers were returned by Alibaba.</p>';
+  status.textContent=suppliers.length+' previous suppliers returned · '+Number(result.total_items||suppliers.length).toLocaleString('en-NG')+' total supplier history records.';
+ }catch(error){status.textContent=error.message||'Could not load Alibaba supplier history.'}
+ finally{if(button){button.disabled=false;button.textContent='Load my previous suppliers'}}
+}
+async function loadAlibabaProducts(button){
+ const status=document.querySelector('#alibaba-product-status'),root=document.querySelector('#alibaba-product-list');
+ button.disabled=true;status.textContent='Loading products previously ordered from this supplier…';root.innerHTML='';
+ try{
+  const result=await api('/api/admin/alibaba/supplier-products',{seller_account_id:button.dataset.alibabaLoadProducts,page:0,page_size:20});
+  const items=Array.isArray(result.results)?result.results:[];
+  root.innerHTML=items.length?items.map(item=>'<article class="product-row" style="grid-template-columns:minmax(0,1fr);align-items:start"><div><strong>'+escapeHtml(item.title)+'</strong><p class="small muted">Supplier product ID: '+escapeHtml(item.id)+'</p><p class="small">'+escapeHtml(item.description||'No description returned')+'</p><p class="small"><strong>Historical price range: '+escapeHtml(item.price_range||'Not supplied')+'</strong> '+escapeHtml(item.price_unit||'')+'</p>'+(item.publish_time?'<p class="small muted">Published in supplier catalogue: '+escapeHtml(item.publish_time)+'</p>':'')+(item.product_url?'<p class="small"><a href="'+escapeHtml(item.product_url)+'" target="_blank" rel="noopener noreferrer">View Alibaba listing</a></p>':'')+'<p class="small muted">Historical product only · current price, stock and freight require a fresh supplier quote · not import-ready</p></div></article>').join(''):'<p class="small muted">No previously ordered products were returned for this supplier.</p>';
+  status.textContent=items.length+' previous product records returned. These entries are research history only and are not added to ShopMore drafts.';
+ }catch(error){status.textContent=error.message||'Could not load Alibaba supplier product history.'}
+ finally{button.disabled=false}
+}
+document.addEventListener('click',function(event){
+ const supplierButton=event.target.closest('#alibaba-load-suppliers');
+ if(supplierButton){loadAlibabaSuppliers(supplierButton);return}
+ const productsButton=event.target.closest('[data-alibaba-load-products]');
+ if(productsButton){loadAlibabaProducts(productsButton)}
+});
+
+let aliSearchExchangeRate=0;
+async function submitAliExpressSearch(form){
+ const status=document.querySelector('#aliexpress-search-status'),root=document.querySelector('#aliexpress-search-results'),button=form.querySelector('[type=submit]');
+ button.disabled=true;root.innerHTML='';status.textContent='Searching the official AliExpress affiliate catalogue…';
+ try{
+  const data=new FormData(form),rate=Number(data.get('exchange_rate'));
+  if(!Number.isFinite(rate)||rate<=0)throw new Error('Enter a valid current USD-to-NGN exchange rate.');
+  aliSearchExchangeRate=rate;
+  const payload={keyword:String(data.get('keyword')||'').trim(),sort:data.get('sort')};
+  if(data.get('min_price')!=='')payload.min_price=Number(data.get('min_price'));
+  if(data.get('max_price')!=='')payload.max_price=Number(data.get('max_price'));
+  const result=await api('/api/admin/aliexpress/search',payload);
+  const products=Array.isArray(result.results)?result.results:[];
+  root.innerHTML=products.length?products.map(item=>'<article class="product-row" data-ali-product-card style="grid-template-columns:64px minmax(0,1fr);align-items:start"><div class="thumb">'+(item.image_url?'<img src="'+escapeHtml(item.image_url)+'" alt="" loading="lazy">':'<span>📦</span>')+'</div><div style="min-width:0"><strong>'+escapeHtml(item.title)+'</strong><p class="small muted">'+escapeHtml(item.category||'AliExpress catalogue')+' · '+Number(item.popularity||0).toLocaleString('en-NG')+' recent sales</p><p class="small"><strong>'+escapeHtml(item.currency)+' '+Number(item.price).toFixed(2)+'</strong> · '+escapeHtml(item.rating||'Rating unavailable')+'</p><p class="small muted">'+escapeHtml(item.delivery_hint||'No delivery estimate returned')+'</p><p class="small"><a href="'+escapeHtml(item.product_url)+'" target="_blank" rel="noopener noreferrer">View supplier listing</a></p><button type="button" class="btn light" data-ali-load-product="'+escapeHtml(item.id)+'">Check dropshipper stock &amp; shipping</button><div class="field full" data-ali-product-detail aria-live="polite"></div></div></article>').join(''):'<p class="muted small">No matching AliExpress products were returned. Try another keyword.</p>';
+  status.textContent=products.length+' catalogue results · '+Number(result.total_records||products.length).toLocaleString('en-NG')+' total records. Check a product for dropshipper stock and freight before importing.';
+ }catch(error){status.textContent=error.message||'AliExpress catalogue search failed.'}
+ finally{button.disabled=false}
+}
+function renderAliExpressVariantForm(product,variants){
+ const eligible=variants.filter(v=>v.stock_verified&&v.stock>0&&Number(v.price)>0&&v.currency==='USD'&&v.minimum_order_quantity===1);
+ if(!eligible.length){const minimums=variants.filter(v=>Number.isInteger(v.minimum_order_quantity)&&v.minimum_order_quantity>1).map(v=>Number(v.minimum_order_quantity)).filter((v,i,all)=>all.indexOf(v)===i);const unknown=variants.some(v=>!Number.isInteger(v.minimum_order_quantity)||v.minimum_order_quantity<1);return '<p class="small muted">No one-unit SKU is eligible for import. '+(minimums.length?'AliExpress reported minimum orders of '+minimums.join(', ')+' units. ':'')+(unknown?'Some SKUs did not report a valid minimum order quantity and were blocked. ':'')+'The ShopMore importer requires a verified MOQ of exactly one.</p>'}
+ const first=eligible[0];
+ const options=eligible.map(v=>'<option value="'+escapeHtml(v.id)+'" data-price="'+Number(v.price)+'" data-currency="'+escapeHtml(v.currency)+'" data-stock="'+Number(v.stock)+'">'+escapeHtml(v.title||v.sku||v.id)+' · '+escapeHtml(v.sku)+' · USD '+Number(v.price).toFixed(2)+' · '+Number(v.stock).toLocaleString('en-NG')+' in stock · MOQ '+(Number.isInteger(v.minimum_order_quantity)?Number(v.minimum_order_quantity):'unknown')+'</option>').join('');
+ return '<form class="product-form" data-ali-quote-form><input type="hidden" name="product_id" value="'+escapeHtml(product.id)+'"><input type="hidden" name="exchange_rate" value="'+aliSearchExchangeRate+'"><input type="hidden" name="destination_country" value="NG"><div class="field full"><label>SKU / variant</label><select name="variant_id" data-ali-variant required>'+options+'</select></div><div class="field"><label>Shipping origin country code</label><input name="origin_country" value="CN" minlength="2" maxlength="2" required></div><div class="field"><label>Quantity for unit quote</label><input name="quantity" type="number" value="1" min="1" max="1" readonly></div><div class="field full"><p class="small muted">Available stock: '+Number(first.stock).toLocaleString('en-NG')+' · Selected product will be priced as one unit including one-unit freight.</p><button class="btn primary" type="submit">Calculate shipping to Nigeria</button></div><div class="field full" data-ali-quote-results aria-live="polite"></div></form>';
+}
+async function loadAliExpressProduct(button){
+ const card=button.closest('[data-ali-product-card]'),root=card&&card.querySelector('[data-ali-product-detail]');if(!root)return;
+ button.disabled=true;root.textContent='Checking authorized dropshipper product details, SKU prices and stock…';
+ try{
+  const result=await api('/api/admin/aliexpress/product',{product_id:button.dataset.aliLoadProduct,destination_country:'NG'});
+  root.innerHTML=renderAliExpressVariantForm(result.product,result.variants);
+ }catch(error){root.textContent=error.message||'Could not load AliExpress dropshipper product details.'}
+ finally{button.disabled=false}
+}
+async function requestAliExpressShippingQuote(form){
+ const root=form.querySelector('[data-ali-quote-results]'),button=form.querySelector('[type=submit]');button.disabled=true;root.textContent='Rechecking SKU stock and calculating freight…';
+ try{
+  const data=new FormData(form),selected=form.querySelector('[data-ali-variant]'),option=selected.selectedOptions[0];
+  const result=await api('/api/admin/aliexpress/shipping-quote',{
+   product_id:data.get('product_id'),variant_id:data.get('variant_id'),quantity:1,origin_country:data.get('origin_country'),
+   destination_country:data.get('destination_country'),exchange_rate:Number(data.get('exchange_rate')),
+   price:Number(option.dataset.price),currency:option.dataset.currency
+  });
+  const quotes=Array.isArray(result.quotes)?result.quotes:[];
+  root.innerHTML=quotes.length?'<p class="small muted">ShopMore will request a fresh stock check and shipping quote again before saving.</p>'+quotes.map(q=>'<div class="notice"><strong>'+escapeHtml(q.service_name)+'</strong><p class="small">USD '+Number(q.cost).toFixed(2)+' freight · '+(q.cost_ngn===null?'Currency conversion unavailable':formatImportMoney(q.cost_ngn))+' · '+escapeHtml(q.delivery_estimate||'Delivery estimate unavailable')+'</p><button type="button" class="btn primary" data-ali-import data-product-id="'+escapeHtml(result.product_id)+'" data-variant-id="'+escapeHtml(result.variant_id)+'" data-origin-country="'+escapeHtml(result.origin_country)+'" data-destination-country="'+escapeHtml(result.destination_country)+'" data-exchange-rate="'+result.exchange_rate+'" data-service-name="'+escapeHtml(q.service_name)+'">Add to product review queue</button></div>').join(''):'<p class="small muted">AliExpress returned no usable shipping services for this route.</p>';
+ }catch(error){root.textContent=error.message||'AliExpress shipping calculation failed.'}
+ finally{button.disabled=false}
+}
+async function importAliExpressProduct(button){
+ button.disabled=true;const label=button.textContent;button.textContent='Rechecking SKU and freight…';
+ try{
+  const result=await api('/api/admin/aliexpress/import',{
+   product_id:button.dataset.productId,variant_id:button.dataset.variantId,origin_country:button.dataset.originCountry,
+   destination_country:button.dataset.destinationCountry,exchange_rate:Number(button.dataset.exchangeRate),service_name:button.dataset.serviceName
+  });
+  msg(result.imported?'AliExpress product added to review queue':'This AliExpress SKU is already in the review queue');
+  button.textContent=result.imported?'Added to review queue':'Already imported';
+  await loadProductImports();
+ }catch(error){msg(error.message||'AliExpress import failed');button.disabled=false;button.textContent=label}
+}
+document.addEventListener('submit',function(event){
+ if(event.target&&event.target.id==='aliexpress-search-form'){event.preventDefault();submitAliExpressSearch(event.target);return}
+ if(event.target&&event.target.matches('[data-ali-quote-form]')){event.preventDefault();requestAliExpressShippingQuote(event.target)}
+});
+let cjSearchDefaults={exchangeRate:0,destinationCountry:'NG',stockCountry:''};
+function renderCJQuoteForm(product,variants){
+ const available=variants.filter(v=>Array.isArray(v.inventories)&&v.inventories.some(x=>x.available>0));
+ if(!available.length)return '<p class="small muted">No variants with reported stock. Nothing was imported.</p>';
+ const options=available.map(v=>'<option value="'+escapeHtml(v.id)+'" data-inventories="'+escapeHtml(JSON.stringify(v.inventories.filter(x=>x.available>0)))+'">'+escapeHtml(v.name||v.sku)+' · '+escapeHtml(v.sku)+' · USD '+Number(v.price_usd).toFixed(2)+'</option>').join('');
+ const first=available[0];
+ const origins=first.inventories.filter(x=>x.available>0).map(x=>'<option value="'+escapeHtml(x.country_code)+'">'+escapeHtml(x.country_code)+' · '+Number(x.available).toLocaleString('en-NG')+' available</option>').join('');
+ return '<form class="product-form" data-cj-quote-form><input type="hidden" name="product_id" value="'+escapeHtml(product.id)+'"><input type="hidden" name="exchange_rate" value="'+cjSearchDefaults.exchangeRate+'"><input type="hidden" name="destination_country" value="'+escapeHtml(cjSearchDefaults.destinationCountry)+'"><div class="field full"><label>Variant</label><select name="variant_id" data-cj-variant-select required>'+options+'</select></div><div class="field"><label>Shipping origin</label><select name="origin_country" data-cj-origin-select required>'+origins+'</select></div><div class="field"><label>Quantity</label><input type="number" name="quantity" min="1" max="1" step="1" value="1" readonly required></div><div class="field"><label>Destination postcode (optional)</label><input name="destination_postcode" maxlength="32"></div><div class="field full"><button class="btn primary" type="submit">Calculate shipping to '+escapeHtml(cjSearchDefaults.destinationCountry)+'</button></div><div class="field full" data-cj-quote-results aria-live="polite"></div></form>';
+}
+async function submitCJSearch(form){
+ const status=document.querySelector('#cj-product-search-status'),root=document.querySelector('#cj-product-search-results'),button=form.querySelector('[type=submit]');
+ button.disabled=true;root.innerHTML='';status.textContent='Searching CJ catalogue…';
+ try{
+  const data=new FormData(form),rate=Number(data.get('exchange_rate')),dest=String(data.get('destination_country')||'').trim().toUpperCase();
+  if(!Number.isFinite(rate)||rate<=0)throw new Error('Enter the current USD-to-NGN exchange rate.');
+  if(!/^[A-Z]{2}$/.test(dest))throw new Error('Destination must be a two-letter country code.');
+  cjSearchDefaults={exchangeRate:rate,destinationCountry:dest,stockCountry:String(data.get('stock_country')||'').trim().toUpperCase()};
+  const result=await api('/api/admin/cjdropshipping/search',{keyword:String(data.get('keyword')||'').trim(),size:10,stock_country:cjSearchDefaults.stockCountry});
+  const products=Array.isArray(result.results)?result.results:[];
+  root.innerHTML=products.length?products.map(p=>'<article class="product-row" data-cj-product-card><div class="thumb">'+(p.image_url?'<img src="'+escapeHtml(p.image_url)+'" alt="" loading="lazy">':'<span>📦</span>')+'</div><div style="min-width:0"><strong>'+escapeHtml(p.title)+'</strong><p class="small muted">'+escapeHtml(p.category||p.sku)+' · '+escapeHtml(p.sku)+'</p><p class="small">CJ price: USD '+Number(p.source_cost_usd).toFixed(2)+'</p><p class="small muted">Stock and warehouse availability are checked against verified real-time inventory after selecting a variant.</p><button class="btn light" type="button" data-cj-load-product="'+escapeHtml(p.id)+'">Choose variant &amp; quote shipping</button></div><div data-cj-product-detail class="field full"></div></article>').join(''):'<p class="muted small">No matching products were returned.</p>';
+  status.textContent=products.length+' products found. Select a variant and quote shipping before importing.';
+ }catch(error){status.textContent=error.message||'CJ search failed.'}
+ finally{button.disabled=false}
+}
+async function loadCJProductDetails(button){
+ const card=button.closest('[data-cj-product-card]'),root=card&&card.querySelector('[data-cj-product-detail]');if(!root)return;
+ button.disabled=true;root.textContent='Loading variants and stock locations…';
+ try{
+  const result=await api('/api/admin/cjdropshipping/product',{product_id:button.dataset.cjLoadProduct,stock_country:cjSearchDefaults.stockCountry});
+  root.innerHTML=renderCJQuoteForm(result.product,result.variants);
+ }catch(error){root.textContent=error.message||'Could not load CJ variants.'}
+ finally{button.disabled=false}
+}
+async function requestCJShippingQuote(form){
+ const root=form.querySelector('[data-cj-quote-results]'),button=form.querySelector('[type=submit]');button.disabled=true;root.textContent='Calculating shipping…';
+ try{
+  const data=new FormData(form);
+  const result=await api('/api/admin/cjdropshipping/shipping-quote',{
+   product_id:data.get('product_id'),variant_id:data.get('variant_id'),origin_country:data.get('origin_country'),
+   destination_country:data.get('destination_country'),quantity:Number(data.get('quantity')),
+   exchange_rate:Number(data.get('exchange_rate')),destination_postcode:data.get('destination_postcode')
+  });
+  const quotes=Array.isArray(result.quotes)?result.quotes:[];
+  root.innerHTML=quotes.length?'<p class="small muted">The selected option will be re-quoted before import.</p>'+quotes.map(q=>'<div class="notice"><strong>'+escapeHtml(q.name)+'</strong><p class="small">USD '+Number(q.cost_usd).toFixed(2)+' · '+formatImportMoney(q.cost_ngn)+' · '+escapeHtml(q.delivery_estimate||'Delivery estimate unavailable')+'</p><button class="btn primary" type="button" data-cj-import data-product-id="'+escapeHtml(result.product_id)+'" data-variant-id="'+escapeHtml(result.variant_id)+'" data-origin-country="'+escapeHtml(result.origin_country)+'" data-destination-country="'+escapeHtml(result.destination_country)+'" data-quantity="'+result.quantity+'" data-exchange-rate="'+result.exchange_rate+'" data-logistic-name="'+escapeHtml(q.name)+'" data-destination-postcode="'+escapeHtml(String(data.get('destination_postcode')||''))+'">Add to product review queue</button></div>').join(''):'<p class="muted small">No shipping options were returned.</p>';
+ }catch(error){root.textContent=error.message||'Could not calculate CJ shipping.'}
+ finally{button.disabled=false}
+}
+async function importCJProduct(button){
+ button.disabled=true;const label=button.textContent;button.textContent='Rechecking stock and shipping…';
+ try{
+  const result=await api('/api/admin/cjdropshipping/import',{
+   product_id:button.dataset.productId,variant_id:button.dataset.variantId,origin_country:button.dataset.originCountry,
+   destination_country:button.dataset.destinationCountry,quantity:Number(button.dataset.quantity),
+   exchange_rate:Number(button.dataset.exchangeRate),logistic_name:button.dataset.logisticName,
+   destination_postcode:button.dataset.destinationPostcode
+  });
+  msg(result.imported?'CJ product added to review queue':'This CJ variant is already in the review queue');
+  button.textContent=result.imported?'Added to review queue':'Already imported';
+  await loadProductImports();
+ }catch(error){msg(error.message||'CJ import failed');button.disabled=false;button.textContent=label}
+}
+document.addEventListener('submit',function(event){
+ if(event.target&&event.target.id==='cj-product-search-form'){event.preventDefault();submitCJSearch(event.target);return}
+ if(event.target&&event.target.matches('[data-cj-quote-form]')){event.preventDefault();requestCJShippingQuote(event.target)}
+});
+document.addEventListener('change',function(event){
+ if(event.target&&event.target.matches('[data-cj-variant-select]')){
+  const form=event.target.closest('[data-cj-quote-form]'),origin=form&&form.querySelector('[data-cj-origin-select]'),selected=event.target.selectedOptions[0];
+  if(origin&&selected){
+   let inventory=[];try{inventory=JSON.parse(selected.dataset.inventories||'[]')}catch{}
+   origin.innerHTML=inventory.filter(x=>x.available>0).map(x=>'<option value="'+escapeHtml(x.country_code)+'">'+escapeHtml(x.country_code)+' · '+Number(x.available).toLocaleString('en-NG')+' available</option>').join('');
+  }
+ }
+});
+async function loadSupplierConnectionStatus(){
+const root=document.querySelector('#supplier-connection-status');if(!root)return;
+ try{
+  const result=await api('/api/admin/supplier-connections',undefined,'GET');
+  const providers=Array.isArray(result.providers)?result.providers:[];
+  root.innerHTML=providers.map(provider=>'<article class="notice"><strong>'+escapeHtml(provider.name)+'</strong><p class="small">'+escapeHtml(provider.adapter_status)+'</p><p class="small muted">'+escapeHtml(provider.connection_status)+'</p><p class="small">'+(provider.setup_url?'<a href="'+escapeHtml(provider.setup_url)+'" target="_blank" rel="noopener noreferrer">Account setup</a>':'')+(provider.setup_url&&provider.api_docs_url?' · ':'')+(provider.api_docs_url?'<a href="'+escapeHtml(provider.api_docs_url)+'" target="_blank" rel="noopener noreferrer">Official API documentation</a>':'')+'</p></article>').join('');
+ }catch(error){root.textContent=error.message||'Could not load supplier connection status.'}
+}
 async function loadProductImports(){
- const root=document.querySelector('#product-import-queue');if(!root)return;root.textContent='Loading import drafts…';
+ loadSupplierConnectionStatus();const root=document.querySelector('#product-import-queue');if(!root)return;root.textContent='Loading import drafts…';
+ try{const result=await api('/api/admin/product-imports',undefined,'GET');const drafts=Array.isArray(result.drafts)?result.drafts:[];
+ root.innerHTML=drafts.length?drafts.map(item=>'<article class="product-row" style="grid-template-columns:64px minmax(0,1fr);align-items:start"><div class="thumb">'+(item.image_url?'<img src="'+escapeHtml(item.image_url)+'" alt="" loading="lazy">':'<span>📦</span>')+'</div><div style="min-width:0"><div class="row" style="justify-content:space-between"><strong>'+escapeHtml(item.title)+'</strong><span class="status '+(item.status==='approved'?'status-success':item.status==='rejected'?'status-danger':'status-pending')+'">'+escapeHtml(item.status)+'</span></div><p class="small muted">'+escapeHtml(item.supplier)+' · '+escapeHtml(item.category)+' · '+escapeHtml(item.currency)+'</p>'+renderImportDraftDetails(item)+'<p class="small">Supplier: '+escapeHtml(item.currency)+' '+Number(item.source_cost||0).toLocaleString('en-NG')+' · Shipping: '+escapeHtml(item.currency)+' '+Number(item.shipping_cost||0).toLocaleString('en-NG')+' · Landed: '+formatImportMoney(item.landed_cost)+'</p><p><strong>Suggested ShopMore price: '+formatImportMoney(item.suggested_price)+'</strong> <span class="small muted">(50% markup)</span></p>'+(item.source_url?'<p class="small"><a href="'+escapeHtml(item.source_url)+'" target="_blank" rel="noopener noreferrer">View supplier listing</a></p>':'')+(item.status==='pending'?'<div class="row"><button class="btn light" type="button" data-import-enrich="'+escapeHtml(item.id)+'">Improve text with AI</button><button class="btn primary" type="button" data-import-approve="'+escapeHtml(item.id)+'">Approve & publish</button><button class="btn light" type="button" data-import-reject="'+escapeHtml(item.id)+'">Reject</button></div>':'')+'</div></article>').join(''):'<p class="muted small">No imported products yet. Upload a supplier CSV to begin.</p>';
+ }catch(error){root.textContent=error.message||'Could not load imported products.'}
+}
+async function submitProductImport(form){
+ const status=document.querySelector('#product-import-status'),button=form.querySelector('[type=submit]');button.disabled=true;status.textContent='Reading CSV…';
+ try{const data=new FormData(form),file=data.get('file');if(!file||!file.size)throw new Error('Choose a supplier CSV file.');
+ const rows=parseProductImportCsv(await file.text());if(rows.length>100)throw new Error('Upload a maximum of 100 products at a time.');
+ const exchangeRate=Number(data.get('exchange_rate'));if(!Number.isFinite(exchangeRate)||exchangeRate<=0)throw new Error('Enter a valid exchange rate.');
+ const products=rows.map((item,index)=>{if(!item.title||!item.description||!item.category||item.source_cost==='')throw new Error('CSV row '+(index+2)+' is missing title, description, category or source_cost.');return {...item,exchange_rate:exchangeRate}});
+ status.textContent='Saving '+products.length+' products as drafts…';
+ const result=await api('/api/admin/product-imports',{supplier:data.get('supplier'),products});
+ status.textContent=result.imported+' products added to review. '+result.skipped_duplicates+' duplicate rows skipped. No products were published.';
+ form.reset();form.querySelector('[name=exchange_rate]').value='1';await loadProductImports();msg('Supplier products added to review queue');
+ }catch(error){status.textContent=error.message||'Import failed.';msg(status.textContent)}finally{button.disabled=false}
+}
+document.addEventListener('submit',function(event){if(event.target&&event.target.id==='product-import-form'){event.preventDefault();submitProductImport(event.target)}});
+document.addEventListener('click',async function(event){
+ const aliLoad=event.target.closest('[data-ali-load-product]');
+ if(aliLoad){loadAliExpressProduct(aliLoad);return}
+ const aliImport=event.target.closest('[data-ali-import]');
+ if(aliImport){importAliExpressProduct(aliImport);return}
+ const enrich=event.target.closest('[data-import-enrich]');
+ if(enrich){
+  const original=enrich.textContent;enrich.disabled=true;enrich.textContent='Improving text…';
+  try{
+   await api('/api/admin/product-imports/enrich',{id:enrich.dataset.importEnrich});
+   msg('AI copy updated in the pending draft. Review it before publishing.');
+   await loadProductImports();
+  }catch(error){msg(error.message||'AI writing assist failed');enrich.disabled=false;enrich.textContent=original}
+  return;
+ }
+ const cjLoad=event.target.closest('[data-cj-load-product]');
+ if(cjLoad){loadCJProductDetails(cjLoad);return}
+ const cjImport=event.target.closest('[data-cj-import]');
+ if(cjImport){importCJProduct(cjImport);return}
+ if(event.target.closest('#product-import-refresh')){loadProductImports();return}
+ const approve=event.target.closest('[data-import-approve]'),reject=event.target.closest('[data-import-reject]');const button=approve||reject;if(!button)return;
+ if(reject&&!confirm('Reject this imported product?'))return;
+ button.disabled=true;
+ try{await api('/api/admin/product-imports',{id:button.dataset.importApprove||button.dataset.importReject,action:approve?'approve':'reject'},'PATCH');msg(approve?'Product approved and published':'Import draft rejected');await loadProductImports();if(approve)await loadDashboard()}catch(error){msg(error.message||'Could not update imported product');button.disabled=false;await loadProductImports()}
+});
+</script>
+
+</body>
+</html>+Number(variant.price_usd).toFixed(2)+'</option>').join('');
+ const origins=first.inventories.filter(item=>item.available>0).map(item=>'<option value="'+escapeHtml(item.country_code)+'">'+escapeHtml(item.country_code)+' · '+Number(item.available).toLocaleString('en-NG')+' available</option>').join('');
+ return '<form class="product-form" data-cj-quote-form><input type="hidden" name="product_id" value="'+escapeHtml(product.id)+'"><input type="hidden" name="exchange_rate" value="'+cjSearchDefaults.exchangeRate+'"><input type="hidden" name="destination_country" value="'+escapeHtml(cjSearchDefaults.destinationCountry)+'"><div class="field full"><label>Variant</label><select name="variant_id" data-cj-variant-select required>'+variantsHtml+'</select></div><div class="field"><label>Shipping origin</label><select name="origin_country" data-cj-origin-select required>'+origins+'</select></div><div class="field"><label>Quantity</label><input type="number" name="quantity" min="1" max="99" step="1" value="1" required></div><div class="field"><label>Destination postcode (optional)</label><input name="destination_postcode" maxlength="32" placeholder="Enter postcode when required"></div><div class="field full"><button class="btn primary" type="submit">Calculate shipping to '+escapeHtml(cjSearchDefaults.destinationCountry)+'</button></div><div class="field full" data-cj-quote-results aria-live="polite"></div></form>';
+}
+async function submitCJSearch(form){
+ const status=document.querySelector('#cj-product-search-status'),root=document.querySelector('#cj-product-search-results'),button=form.querySelector('[type=submit]');
+ button.disabled=true;root.innerHTML='';status.textContent='Searching the CJ catalogue…';
+ try{
+  const data=new FormData(form),exchangeRate=Number(data.get('exchange_rate')),destination=String(data.get('destination_country')||'').trim().toUpperCase();
+  if(!Number.isFinite(exchangeRate)||exchangeRate<=0)throw new Error('Enter a valid current USD-to-NGN exchange rate.');
+  if(!/^[A-Z]{2}$/.test(destination))throw new Error('Enter a valid two-letter destination country code.');
+  cjSearchDefaults={exchangeRate,destinationCountry:destination,stockCountry:String(data.get('stock_country')||'').trim().toUpperCase()};
+  const result=await api('/api/admin/cjdropshipping/search',{keyword:String(data.get('keyword')||'').trim(),size:10,stock_country:cjSearchDefaults.stockCountry});
+  const products=Array.isArray(result.results)?result.results:[];
+  root.innerHTML=products.length?products.map(item=>'<article class="product-row" data-cj-product-card><div class="thumb">'+(item.image_url?'<img src="'+escapeHtml(item.image_url)+'" alt="" loading="lazy">':'<span>📦</span>')+'</div><div style="min-width:0"><strong>'+escapeHtml(item.title)+'</strong><p class="small muted">'+escapeHtml(item.category||item.sku)+' · '+escapeHtml(item.sku)+'</p><p class="small">CJ price: USD '+Number(item.source_cost_usd).toFixed(2)+'</p><p class="small muted">Stock and warehouse availability are checked against verified real-time inventory after selecting a variant.</p><button class="btn light" type="button" data-cj-load-product="'+escapeHtml(item.id)+'">Choose variant &amp; quote shipping</button></div><div data-cj-product-detail class="field full"></div></article>').join(''):'<p class="muted small">No matching products were returned. Try another keyword.</p>';
+  status.textContent=products.length+' CJ catalogue results. Choose a variant and get a current shipping quote before importing.';
+ }catch(error){status.textContent=error.message||'CJ product search failed.'}
+ finally{button.disabled=false}
+}
+async function loadCJProductDetails(button){
+ const card=button.closest('[data-cj-product-card]'),root=card&&card.querySelector('[data-cj-product-detail]');if(!root)return;
+ button.disabled=true;root.textContent='Loading product variants and stock locations…';
+ try{
+  const result=await api('/api/admin/cjdropshipping/product',{product_id:button.dataset.cjLoadProduct,stock_country:cjSearchDefaults.stockCountry});
+  root.innerHTML=renderCJQuoteForm(result.product,result.variants);
+  if(!result.variants.length)root.textContent='CJ returned no selectable variants for this product.';
+ }catch(error){root.textContent=error.message||'Could not load CJ product variants.'}
+ finally{button.disabled=false}
+}
+async function requestCJShippingQuote(form){
+ const root=form.querySelector('[data-cj-quote-results]'),button=form.querySelector('[type=submit]');
+ button.disabled=true;root.textContent='Calculating current freight options…';
+ try{
+  const data=new FormData(form);
+  const result=await api('/api/admin/cjdropshipping/shipping-quote',{
+   product_id:data.get('product_id'),variant_id:data.get('variant_id'),origin_country:data.get('origin_country'),
+   destination_country:data.get('destination_country'),quantity:Number(data.get('quantity')),
+   exchange_rate:Number(data.get('exchange_rate')),destination_postcode:data.get('destination_postcode')
+  });
+  const quotes=Array.isArray(result.quotes)?result.quotes:[];
+  root.innerHTML=quotes.length?'<p class="small muted">Choose a shipping option. ShopMore will request a fresh quote again before saving.</p>'+quotes.map(quote=>'<div class="notice"><strong>'+escapeHtml(quote.name)+'</strong><p class="small">USD '+Number(quote.cost_usd).toFixed(2)+' · '+formatImportMoney(quote.cost_ngn)+' · '+escapeHtml(quote.delivery_estimate||'Delivery time not supplied')+'</p><button class="btn primary" type="button" data-cj-import data-product-id="'+escapeHtml(result.product_id)+'" data-variant-id="'+escapeHtml(result.variant_id)+'" data-origin-country="'+escapeHtml(result.origin_country)+'" data-destination-country="'+escapeHtml(result.destination_country)+'" data-quantity="'+result.quantity+'" data-exchange-rate="'+result.exchange_rate+'" data-logistic-name="'+escapeHtml(quote.name)+'" data-destination-postcode="'+escapeHtml(String(data.get('destination_postcode')||''))+'">Add to product review queue</button></div>').join(''):'<p class="muted small">CJ returned no shipping options for this variant and destination.</p>';
+ }catch(error){root.textContent=error.message||'Could not calculate CJ shipping.'}
+ finally{button.disabled=false}
+}
+async function importCJProduct(button){
+ button.disabled=true;const original=button.textContent;button.textContent='Verifying current stock and freight…';
+ try{
+  const result=await api('/api/admin/cjdropshipping/import',{
+   product_id:button.dataset.productId,variant_id:button.dataset.variantId,origin_country:button.dataset.originCountry,
+   destination_country:button.dataset.destinationCountry,quantity:Number(button.dataset.quantity),
+   exchange_rate:Number(button.dataset.exchangeRate),logistic_name:button.dataset.logisticName,
+   destination_postcode:button.dataset.destinationPostcode
+  });
+  msg(result.imported?'CJ product added to review queue':'This CJ product is already in the review queue');
+  button.textContent=result.imported?'Added to review queue':'Already imported';
+  await loadProductImports();
+ }catch(error){msg(error.message||'CJ import failed');button.disabled=false;button.textContent=original}
+}
+document.addEventListener('submit',function(event){
+ if(event.target&&event.target.id==='cj-product-search-form'){event.preventDefault();submitCJSearch(event.target);return}
+ if(event.target&&event.target.matches('[data-cj-quote-form]')){event.preventDefault();requestCJShippingQuote(event.target)}
+});
+document.addEventListener('change',function(event){
+ if(event.target&&event.target.matches('[data-cj-variant-select]')){
+  const form=event.target.closest('[data-cj-quote-form]'),origin=form&&form.querySelector('[data-cj-origin-select]'),selected=event.target.selectedOptions[0];
+  if(origin&&selected){
+   let inventory=[];try{inventory=JSON.parse(selected.dataset.inventories||'[]')}catch{}
+   origin.innerHTML=inventory.filter(item=>item.available>0).map(item=>'<option value="'+escapeHtml(item.country_code)+'">'+escapeHtml(item.country_code)+' · '+Number(item.available).toLocaleString('en-NG')+' available</option>').join('');
+  }
+ }
+});
+async function loadSupplierConnectionStatus(){
+ const root=document.querySelector('#supplier-connection-status');if(!root)return;
+ try{
+  const result=await api('/api/admin/supplier-connections',undefined,'GET');
+  const providers=Array.isArray(result.providers)?result.providers:[];
+  root.innerHTML=providers.map(provider=>'<article class="notice"><strong>'+escapeHtml(provider.name)+'</strong><p class="small">'+escapeHtml(provider.adapter_status)+'</p><p class="small muted">'+escapeHtml(provider.connection_status)+'</p><p class="small">'+(provider.setup_url?'<a href="'+escapeHtml(provider.setup_url)+'" target="_blank" rel="noopener noreferrer">Account setup</a>':'')+(provider.setup_url&&provider.api_docs_url?' · ':'')+(provider.api_docs_url?'<a href="'+escapeHtml(provider.api_docs_url)+'" target="_blank" rel="noopener noreferrer">Official API documentation</a>':'')+'</p></article>').join('');
+ }catch(error){root.textContent=error.message||'Could not load supplier connection status.'}
+}
+async function loadProductImports(){
+ loadSupplierConnectionStatus();const root=document.querySelector('#product-import-queue');if(!root)return;root.textContent='Loading import drafts…';
  try{const result=await api('/api/admin/product-imports',undefined,'GET');const drafts=Array.isArray(result.drafts)?result.drafts:[];
  root.innerHTML=drafts.length?drafts.map(item=>'<article class="product-row" style="grid-template-columns:64px minmax(0,1fr);align-items:start"><div class="thumb">'+(item.image_url?'<img src="'+escapeHtml(item.image_url)+'" alt="" loading="lazy">':'<span>📦</span>')+'</div><div style="min-width:0"><div class="row" style="justify-content:space-between"><strong>'+escapeHtml(item.title)+'</strong><span class="status '+(item.status==='approved'?'status-success':item.status==='rejected'?'status-danger':'status-pending')+'">'+escapeHtml(item.status)+'</span></div><p class="small muted">'+escapeHtml(item.supplier)+' · '+escapeHtml(item.category)+' · '+escapeHtml(item.currency)+'</p><p class="small">Supplier: '+escapeHtml(item.currency)+' '+Number(item.source_cost||0).toLocaleString('en-NG')+' · Shipping: '+escapeHtml(item.currency)+' '+Number(item.shipping_cost||0).toLocaleString('en-NG')+' · Landed: '+formatImportMoney(item.landed_cost)+'</p><p><strong>Suggested ShopMore price: '+formatImportMoney(item.suggested_price)+'</strong> <span class="small muted">(50% markup)</span></p>'+(item.source_url?'<p class="small"><a href="'+escapeHtml(item.source_url)+'" target="_blank" rel="noopener noreferrer">View supplier listing</a></p>':'')+(item.status==='pending'?'<div class="row"><button class="btn primary" type="button" data-import-approve="'+escapeHtml(item.id)+'">Approve & publish</button><button class="btn light" type="button" data-import-reject="'+escapeHtml(item.id)+'">Reject</button></div>':'')+'</div></article>').join(''):'<p class="muted small">No imported products yet. Upload a supplier CSV to begin.</p>';
  }catch(error){root.textContent=error.message||'Could not load imported products.'}

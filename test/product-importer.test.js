@@ -12,6 +12,133 @@ test('product importer endpoint requires administrator authentication before any
   assert.match(source, /safeHttps/);
 });
 
+test('CSV draft normalization rejects zero supplier cost and invalid currency codes', () => {
+  const { normalizeDraft } = require('../api/admin/product-imports');
+  const base = {
+    supplier: 'other',
+    title: 'Sample item',
+    description: 'Sample description',
+    category: 'Home',
+    source_cost: 10,
+    shipping_cost: 2,
+    currency: 'USD',
+    exchange_rate: 1500
+  };
+  assert.throws(() => normalizeDraft({ ...base, source_cost: 0 }), /greater than zero/);
+  assert.throws(() => normalizeDraft({ ...base, currency: 'US Dollars' }), /three-letter ISO code/);
+  assert.equal(normalizeDraft(base).currency, 'USD');
+});
+
+test('CSV draft normalization rejects landed costs and suggested prices above numeric(14,2)', () => {
+  const { normalizeDraft } = require('../api/admin/product-imports');
+  const base = {
+    supplier: 'other',
+    title: 'Sample item',
+    description: 'Sample description',
+    category: 'Home',
+    source_cost: 1000000000,
+    shipping_cost: 0,
+    currency: 'USD',
+    exchange_rate: 100000000
+  };
+  assert.throws(() => normalizeDraft(base), /database amount range/);
+});
+
+test('supplier import review cards display recorded stock, SKU, conversion and freight details', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  assert.match(html, /function renderImportDraftDetails\(item\)/);
+  assert.match(html, /Recorded supplier stock:/);
+  assert.match(html, /Supplier SKU \/ reference:/);
+  assert.match(html, /Conversion: 1 /);
+  assert.match(html, /Freight service:/);
+  assert.match(html, /raw\.shipping_quote/);
+  assert.match(html, /raw\.freight_quote/);
+});
+
+test('live supplier revalidation refreshes cost, stock and freight snapshots before approval', async () => {
+  const { makeSnapshot, snapshotChanged, revalidateSupplierDraft } = require('../api/admin/_supplier-draft-revalidation');
+  const cjDraft = {
+    supplier: 'cjdropshipping',
+    exchange_rate: 1500,
+    source_cost: 10,
+    shipping_cost: 2,
+    source_stock: 5,
+    landed_cost: 18000,
+    suggested_price: 27000,
+    raw_data: {
+      cj_product_id: 'cj-1',
+      variant_id: 'vid-1',
+      shipping_quote: { method: 'CJ Packet', origin_country: 'CN', destination_country: 'NG', quantity: 1, delivery_estimate: '8-14 days' }
+    }
+  };
+  const cjClient = {
+    getProductDetails: async () => ({ product: { sellPrice: 9, variants: [{ vid: 'vid-1', variantSellPrice: 9 }] } }),
+    getInventoryByProductId: async () => ({ request_id: 'inventory-new', inventory: {
+      variantInventories: [{ vid: 'vid-1', inventory: [{ countryCode: 'CN', totalInventory: 7, verifiedWarehouse: 1 }] }]
+    } }),
+    calculateFreight: async () => ({ request_id: 'freight-new', options: [{ logisticName: 'CJ Packet', logisticPrice: 1.5 }] })
+  };
+  const snapshot = await revalidateSupplierDraft(cjDraft, { cjClient });
+  assert.equal(snapshot.source_cost, 9);
+  assert.equal(snapshot.shipping_cost, 1.5);
+  assert.equal(snapshot.source_stock, 7);
+  assert.equal(snapshot.suggested_price, Math.ceil((9 + 1.5) * 1500 * 1.5));
+  assert.equal(snapshot.raw_data.inventory_request_id, 'inventory-new');
+  assert.equal(snapshotChanged(cjDraft, snapshot), true);
+
+  const aliDraft = {
+    supplier: 'aliexpress',
+    exchange_rate: 1500,
+    source_cost: 6,
+    shipping_cost: 2,
+    source_stock: 4,
+    raw_data: {
+      aliexpress_product_id: '32982857990',
+      sku_id: 'sku-1',
+      freight_quote: { service_name: 'CAINIAO', origin_country: 'CN', destination_country: 'NG', quantity: 1 }
+    }
+  };
+  const aliExpressClient = {
+    getProductDetails: async () => ({ product: { status: 'onSelling' }, variants: [{
+      id: 'sku-1', minimum_order_quantity: 1, stock_verified: true, available_stock: 8, source_cost: 7, currency: 'USD'
+    }] }),
+    calculateFreight: async () => [{ service_name: 'CAINIAO', cost: 2.25, currency: 'USD', delivery_estimate: '6-10 days' }]
+  };
+  const aliSnapshot = await revalidateSupplierDraft(aliDraft, { aliExpressClient });
+  assert.equal(aliSnapshot.source_cost, 7);
+  assert.equal(aliSnapshot.shipping_cost, 2.25);
+  assert.equal(aliSnapshot.source_stock, 8);
+  assert.equal(snapshotChanged(aliDraft, aliSnapshot), true);
+});
+
+test('AliExpress approval revalidation fails closed if the product is not explicitly on sale', async () => {
+  const { revalidateSupplierDraft } = require('../api/admin/_supplier-draft-revalidation');
+  const draft = {
+    supplier: 'aliexpress',
+    exchange_rate: 1500,
+    raw_data: {
+      aliexpress_product_id: '32982857990',
+      sku_id: 'sku-1',
+      freight_quote: { service_name: 'CAINIAO', origin_country: 'CN', destination_country: 'NG', quantity: 1 }
+    }
+  };
+  const aliExpressClient = {
+    getProductDetails: async () => ({ product: { status: '' }, variants: [{ id: 'sku-1', minimum_order_quantity: 1, stock_verified: true, available_stock: 5, source_cost: 5, currency: 'USD' }] })
+  };
+  await assert.rejects(
+    () => revalidateSupplierDraft(draft, { aliExpressClient }),
+    error => error.status === 409 && /not confirmed.*currently on sale/.test(error.message)
+  );
+});
+
+test('supplier drafts without a provider API snapshot do not require live revalidation', async () => {
+  const { revalidateSupplierDraft } = require('../api/admin/_supplier-draft-revalidation');
+  assert.equal(await revalidateSupplierDraft({
+    supplier: 'other',
+    raw_data: { title: 'CSV supplied product' }
+  }), null);
+});
+
 test('supplier import migration keeps drafts private and restricts markup to 50 percent', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '202612030001_product_import_drafts.sql'), 'utf8');
   assert.match(source, /markup_percent numeric\(5,2\) not null default 50 check \(markup_percent = 50\)/);

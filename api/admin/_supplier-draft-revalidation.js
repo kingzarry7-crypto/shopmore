@@ -1,0 +1,161 @@
+'use strict';
+
+const MAX_DB_AMOUNT = 999999999999.99;
+
+function fail(status, message) {
+  const error = new Error(message);
+  error.status = status;
+  throw error;
+}
+
+function money(value) {
+  return Math.round(Number(value) * 100) / 100;
+}
+
+function snapshotChanged(draft, snapshot) {
+  for (const key of ['source_cost', 'shipping_cost', 'source_stock', 'landed_cost', 'suggested_price']) {
+    if (Number(draft[key] || 0) !== Number(snapshot[key] || 0)) return true;
+  }
+  const before = draft.raw_data || {}, after = snapshot.raw_data || {};
+  const oldQuote = before.shipping_quote || before.freight_quote || {};
+  const newQuote = after.shipping_quote || after.freight_quote || {};
+  for (const key of ['method', 'service_name', 'origin_country', 'destination_country', 'delivery_estimate', 'quantity']) {
+    if (String(oldQuote[key] == null ? '' : oldQuote[key]) !== String(newQuote[key] == null ? '' : newQuote[key])) return true;
+  }
+  return false;
+}
+
+function makeSnapshot(draft, raw, sourceCost, shippingCost, stock) {
+  const exchangeRate = Number(draft.exchange_rate);
+  if (!Number.isFinite(exchangeRate) || exchangeRate <= 0) fail(409, 'This supplier draft has an invalid saved exchange rate. Reject and re-import it with a valid rate.');
+  const landedCost = money((sourceCost + shippingCost) * exchangeRate);
+  const suggestedPrice = Math.ceil(landedCost * 1.5);
+  if (!Number.isFinite(landedCost) || !Number.isFinite(suggestedPrice) ||
+      landedCost < 0 || suggestedPrice <= 0 ||
+      landedCost > MAX_DB_AMOUNT || suggestedPrice > MAX_DB_AMOUNT) {
+    fail(409, 'The refreshed supplier price exceeds ShopMore’s supported amount range. Do not publish this draft.');
+  }
+  return {
+    source_cost: money(sourceCost),
+    shipping_cost: money(shippingCost),
+    source_stock: stock,
+    landed_cost: landedCost,
+    markup_percent: 50,
+    suggested_price: suggestedPrice,
+    raw_data: raw
+  };
+}
+
+async function revalidateSupplierDraft(draft, deps = {}) {
+  const raw = draft && draft.raw_data && typeof draft.raw_data === 'object' ? draft.raw_data : {};
+
+  if (draft.supplier === 'cjdropshipping' && raw.cj_product_id && raw.variant_id && raw.shipping_quote) {
+    try {
+      const client = deps.cjClient || require('./cjdropshipping/_client').getCjClient();
+      const { verifiedInventoryForVariant } = require('../../lib/suppliers/cjdropshipping-client');
+      const { quoteTotalUsd } = require('./cjdropshipping/shipping-quote');
+      const quote = raw.shipping_quote;
+      const origin = String(quote.origin_country || '').toUpperCase();
+      const destination = String(quote.destination_country || 'NG').toUpperCase();
+      const details = await client.getProductDetails({ productId: String(raw.cj_product_id), countryCode: origin });
+      const variant = (Array.isArray(details.product.variants) ? details.product.variants : [])
+        .find(item => String(item.vid) === String(raw.variant_id));
+      if (!variant) fail(409, 'CJ no longer lists the selected variant. Reject this draft and search for the product again.');
+      const live = await client.getInventoryByProductId({ productId: String(raw.cj_product_id) });
+      const stock = verifiedInventoryForVariant(live.inventory, raw.variant_id, origin);
+      if (stock === null) fail(409, 'CJ could not verify stock in the selected origin warehouse. This draft cannot be published.');
+      const freight = await client.calculateFreight({
+        startCountryCode: origin,
+        endCountryCode: destination,
+        variantId: String(raw.variant_id),
+        quantity: 1,
+        zip: quote.destination_postcode || undefined
+      });
+      const method = String(quote.method || '').trim();
+      const option = freight.options.find(item => String(item.logisticName || '').trim() === method);
+      if (!option) fail(409, 'The saved CJ shipping service is no longer available. Reject this draft and request a new shipping quote.');
+      const shippingCost = quoteTotalUsd(option);
+      const sourceCost = Number(variant.variantSellPrice || details.product.sellPrice);
+      if (!Number.isFinite(sourceCost) || sourceCost <= 0 || shippingCost === null) {
+        fail(409, 'CJ did not return a valid current item or freight price. This draft cannot be published.');
+      }
+      const nextRaw = {
+        ...raw,
+        source_cost: sourceCost,
+        shipping_cost: shippingCost,
+        stock,
+        inventory_request_id: live.request_id || null,
+        shipping_quote: {
+          ...quote,
+          freight_usd: shippingCost,
+          delivery_estimate: String(option.logisticAging || option.arrivalTime || ''),
+          request_id: freight.request_id || null
+        }
+      };
+      const snapshot = makeSnapshot(draft, nextRaw, sourceCost, shippingCost, stock);
+      snapshot.currency = 'USD';
+      return snapshot;
+    } catch (error) {
+      if (error && Number.isInteger(error.status)) throw error;
+      fail(503, 'Could not recheck CJ supplier data before publishing. The draft remains pending; try again when CJ is available.');
+    }
+  }
+
+  if (draft.supplier === 'aliexpress' && raw.aliexpress_product_id && raw.sku_id && raw.freight_quote) {
+    try {
+      const client = deps.aliExpressClient || require('./aliexpress/_client').getAliExpressDropshipClient();
+      const productId = String(raw.aliexpress_product_id);
+      const quote = raw.freight_quote;
+      const origin = String(quote.origin_country || 'CN').toUpperCase();
+      const destination = String(quote.destination_country || 'NG').toUpperCase();
+      const details = await client.getProductDetails({ productId, shipToCountry: destination, targetCurrency: 'USD' });
+      const variant = details.variants.find(item => String(item.id) === String(raw.sku_id));
+      if (!variant) fail(409, 'AliExpress no longer lists the selected SKU. Reject this draft and search for the product again.');
+      if (variant.minimum_order_quantity !== 1) fail(409, 'AliExpress no longer confirms a one-unit minimum for this SKU. This draft cannot be published.');
+      const stock = Number(variant.available_stock);
+      if (!variant.stock_verified || !Number.isInteger(stock) || stock < 1) {
+        fail(409, 'AliExpress does not report verified available stock for this SKU. This draft cannot be published.');
+      }
+      if (String(details.product.status || '').toLowerCase() !== 'onselling') {
+        fail(409, 'AliExpress has not confirmed that this product is currently on sale. This draft cannot be published.');
+      }
+      const sourceCost = Number(variant.source_cost);
+      if (!Number.isFinite(sourceCost) || sourceCost <= 0 || variant.currency !== 'USD') {
+        fail(409, 'AliExpress did not return a valid current USD price. This draft cannot be published.');
+      }
+      const freightOptions = await client.calculateFreight({
+        productId,
+        quantity: 1,
+        originCountry: origin,
+        destinationCountry: destination,
+        price: sourceCost,
+        priceCurrency: variant.currency
+      });
+      const method = String(quote.service_name || '').trim();
+      const freight = freightOptions.find(item => item.service_name === method && item.currency === 'USD');
+      if (!freight) fail(409, 'The saved AliExpress shipping service is no longer available. Reject this draft and request a new quote.');
+      const nextRaw = {
+        ...raw,
+        source_cost: sourceCost,
+        shipping_cost: freight.cost,
+        stock,
+        freight_quote: {
+          ...quote,
+          cost: freight.cost,
+          currency: freight.currency,
+          delivery_estimate: freight.delivery_estimate
+        }
+      };
+      const snapshot = makeSnapshot(draft, nextRaw, sourceCost, freight.cost, stock);
+      snapshot.currency = 'USD';
+      return snapshot;
+    } catch (error) {
+      if (error && Number.isInteger(error.status)) throw error;
+      fail(503, 'Could not recheck AliExpress supplier data before publishing. The draft remains pending; try again when AliExpress is available.');
+    }
+  }
+
+  return null;
+}
+
+module.exports = { revalidateSupplierDraft, snapshotChanged, makeSnapshot };
