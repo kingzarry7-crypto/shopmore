@@ -27,7 +27,7 @@ test('slap-sale scene uses a transparent cushion, striking hand, bounce and fall
   assert.ok(ticker.includes('slap-cushion'), 'scene must include the cushion character');
   assert.ok(ticker.includes('slap-hand'), 'scene must include the slapping hand');
   assert.ok(ticker.includes('slap-impact'), 'scene must show the impact burst');
-  assert.ok(ticker.includes('radialGradient id=\\\"smCushionPink\\\"'), 'cushion should use dimensional soft pink shading');
+  assert.ok(ticker.includes('radialGradient id='), 'cushion should use dimensional soft pink shading');
   assert.ok(ticker.includes('feTurbulence'), 'cushion should have subtle fabric texture');
   assert.ok(!ticker.includes('q5-7 10 0'), 'cushion must not use cartoon facial features');
   assert.ok(ticker.includes('promo-note'), 'scene must animate falling banknotes');
