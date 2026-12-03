@@ -28,14 +28,12 @@ create policy homepage_hero_public_read on public.homepage_hero_banners
 drop policy if exists homepage_hero_admin_all on public.homepage_hero_banners;
 create policy homepage_hero_admin_all on public.homepage_hero_banners
   for all to authenticated using (public.is_admin()) with check (public.is_admin());
-grant select on public.homepage_hero_banners to anon, authenticated;
+grant select on public.homepage_hero_banners to anon, authenticated, service_role;
 grant insert, update, delete on public.homepage_hero_banners to authenticated;
+grant insert, update, delete on public.homepage_hero_banners to service_role;
 insert into storage.buckets(id, name, public, file_size_limit, allowed_mime_types)
 values ('hero-banners', 'hero-banners', true, 8388608, array['image/jpeg','image/png','image/webp'])
 on conflict (id) do update set public = true, file_size_limit = 8388608, allowed_mime_types = excluded.allowed_mime_types;
-drop policy if exists hero_banners_public_read on storage.objects;
-create policy hero_banners_public_read on storage.objects for select to anon, authenticated
-  using (bucket_id = 'hero-banners');
 drop policy if exists hero_banners_admin_insert on storage.objects;
 create policy hero_banners_admin_insert on storage.objects for insert to authenticated
   with check (bucket_id = 'hero-banners' and public.is_admin());
