@@ -59,7 +59,7 @@ test('shared shell includes the promotion ticker mount required by the countdown
   const ticker = html.indexOf('<div class="promo" role="region"');
   const main = html.indexOf('<main id="view">', shell);
   assert.ok(shell >= 0 && ticker > shell && main > ticker);
-  assert.ok(html.includes("function home(){return '<section class=\\\"hero hero-banner\\\">"), 'homepage route no longer owns the shared ticker');
+  assert.match(html, /function home\(\)\{return '<section class="hero hero-banner">/, 'homepage route no longer owns the shared ticker');
   assert.ok(fs.readFileSync(path.join(root, 'assets', 'promotion-countdown.js'), 'utf8').includes("document.querySelector('.promo')"));
 });
 
