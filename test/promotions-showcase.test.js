@@ -56,14 +56,14 @@ test('homepage and product promotions show live countdowns and animate percentag
 
 test('homepage mounts the promotion ticker directly after the hero and before the trust strip', () => {
   const homeStart = html.indexOf('function home()');
-  const homeEnd = html.indexOf('\\nfunction ', homeStart + 10);
+  const homeEnd = html.indexOf('\nfunction ', homeStart + 10);
   const home = html.slice(homeStart, homeEnd);
   const heroEnd = home.indexOf('</section>');
   const ticker = home.indexOf('<div class="promo" role="region"');
   const trust = home.indexOf('<section class="lux-trust');
   assert.ok(heroEnd >= 0 && ticker > heroEnd && ticker < trust);
   const shellStart = html.indexOf('function shell(view)');
-  const shell = html.slice(shellStart, html.indexOf('\\nfunction ', shellStart + 10));
+  const shell = html.slice(shellStart, html.indexOf('\nfunction ', shellStart + 10));
   assert.ok(!shell.includes('class="promo"'));
   assert.ok(fs.readFileSync(path.join(root, 'assets', 'promotion-countdown.js'), 'utf8').includes("document.querySelector('.promo')"));
 });
