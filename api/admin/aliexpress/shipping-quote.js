@@ -13,6 +13,8 @@ module.exports=async function(req,res){
   const client=getAliExpressDropshipClient(),product=await client.getProductDetails({productId,shipToCountry:body.destination_country||'NG',targetCurrency:'USD'});
   const variant=product.variants.find(item=>item.id===variantId);
   if(!variant)return json(res,404,{error:'The selected AliExpress SKU variant is no longer available.'});
+  const minimumOrder=Number(variant.minimum_order_quantity)||1;
+  if(quantity<minimumOrder)return json(res,409,{error:'This AliExpress SKU requires a minimum order of '+minimumOrder+' units. The current ShopMore unit importer only supports one-unit SKUs.'});
   if(!variant.stock_verified||variant.available_stock<quantity)return json(res,409,{error:'AliExpress does not report enough available stock for this SKU.'});
   if(!Number.isFinite(price)||price<=0||price!==variant.source_cost||currency!==variant.currency)return json(res,409,{error:'The selected SKU price changed. Reload the product and request a fresh quote.'});
   const options=await client.calculateFreight({productId,quantity,originCountry:body.origin_country||'CN',destinationCountry:body.destination_country||'NG',

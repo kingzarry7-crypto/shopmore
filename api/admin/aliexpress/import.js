@@ -17,6 +17,8 @@ module.exports=async function(req,res){
   const client=getAliExpressDropshipClient(),details=await client.getProductDetails({productId,shipToCountry:destination,targetCurrency:'USD'});
   const product=details.product,variant=details.variants.find(item=>item.id===variantId);
   if(!variant)return json(res,404,{error:'The selected AliExpress SKU variant is no longer available.'});
+  const minimumOrder=Number(variant.minimum_order_quantity)||1;
+  if(minimumOrder>1)return json(res,409,{error:'This AliExpress SKU requires a minimum order of '+minimumOrder+' units. The current ShopMore unit importer only supports one-unit SKUs.'});
   const stock=safeIntegerStock(variant.available_stock);
   if(!variant.stock_verified||stock===null||stock<1)return json(res,409,{error:'AliExpress does not report verified available stock for this SKU.'});
   if(product.status&&product.status.toLowerCase()!=='onselling')return json(res,409,{error:'This AliExpress product is no longer on sale.'});

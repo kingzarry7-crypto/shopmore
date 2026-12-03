@@ -40,9 +40,9 @@ The admin-only `POST /api/admin/supplier-imports` endpoint now accepts up to 100
 
 This endpoint remains a generic ingestion boundary for future provider clients and batch integrations. It does not itself authenticate to supplier accounts. The CJdropshipping and AliExpress endpoints now perform their own provider-specific checks before writing a single item into the same private review queue. CSV remains available as a fallback for suppliers without an enabled connector.
 
-## Official supplier API requirements checked for this phase
+## Official supplier API scopes used by this phase
 
-These are account-connection prerequisites, not active integrations:
+The connectors below are implemented behind account-specific backend secret checks. Provider account authorization and permission approval are still required before live calls can succeed:
 
 - **CJdropshipping:** install/authorize the API app and create an API key in the CJ account. The current API v2 product catalogue supports keyword search through `/product/listV2`, with up to 100 products per page and optional description/category fields. API calls use the `CJ-Access-Token` header. The authentication documentation has differing lifetime statements in its overview and refresh section, so the implementation must trust the expiry timestamps returned by CJ rather than hard-code a token lifetime.
   - [CJ API key setup](https://www.cjdropshipping.com/my.html#/authorize/API)
@@ -116,3 +116,7 @@ The admin-only endpoints are:
 - `POST /api/admin/alibaba/supplier-products` — retrieve the product history for a selected encrypted supplier reference.
 
 The integration uses `ALIBABA_APP_KEY`, `ALIBABA_APP_SECRET` and `ALIBABA_SESSION_KEY`, configured only as private backend secrets. This is intentionally **supplier history**, not general Alibaba product search. The API's product response contains a historical `price_range`; it does not verify today's exact unit price, stock availability or freight. The admin panel therefore displays these records as research-only and does not add them to the review queue. A fresh exact supplier quote and shipping/stock validation would be needed before calculating ShopMore's landed cost and 50% markup.
+
+### AliExpress SKU minimum-order handling
+
+The dropshipper product API exposes `sku_bulk_order`, the supplier's minimum batch quantity. ShopMore's current landed-cost import is priced as one retail unit plus one-unit freight. Therefore, SKUs with a supplier minimum above one are shown as not eligible and blocked again by the server at both quote and import time. The importer does not divide a bulk order price or freight charge into an assumed per-unit cost.

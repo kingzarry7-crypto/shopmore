@@ -315,6 +315,22 @@ test('AliExpress image handling upgrades only official CDN HTTP URLs to HTTPS', 
   assert.equal(safeAliExpressImageUrl('http://user:pass@g01.a.alicdn.com/image.jpg'), '');
 });
 
+test('AliExpress parser preserves SKU minimum order quantities and defaults missing values to one', () => {
+  const { minimumOrderQuantity, unwrapDropshipProduct } = require('../lib/suppliers/aliexpress-dropship-client');
+  assert.equal(minimumOrderQuantity({ sku_bulk_order: '10' }), 10);
+  assert.equal(minimumOrderQuantity({ sku_bulk_order: 0 }), 1);
+  assert.equal(minimumOrderQuantity({ sku_bulk_order: 'unknown' }), 1);
+  const result = unwrapDropshipProduct({
+    aliexpress_ds_product_get_response: { rsp_code: '200', result: {
+      ae_item_base_info_dto: { product_id: 32982857990, subject: 'Batch product' },
+      ae_item_sku_info_dtos: { ae_item_sku_info_d_t_o: [{
+        id: 'sku-bulk', sku_stock: true, sku_available_stock: 50, sku_price: '3.00', sku_bulk_order: 10
+      }] }
+    } }
+  });
+  assert.equal(result.variants[0].minimum_order_quantity, 10);
+});
+
 test('AliExpress dropshipper product parser extracts variant price and stock without exposing credentials', () => {
   const { unwrapDropshipProduct } = require('../lib/suppliers/aliexpress-dropship-client');
   const result = unwrapDropshipProduct({
@@ -391,6 +407,16 @@ test('AliExpress dropshipper client signs product-detail and freight calls with 
   assert.equal(calls[1].method, 'aliexpress.logistics.buyer.freight.calculate');
   assert.equal(JSON.parse(calls[1].body.get('param_aeop_freight_calculate_for_buyer_d_t_o')).country_code, 'NG');
   assert.doesNotMatch(JSON.stringify(details) + JSON.stringify(quotes), /session-hidden|app-secret-hidden|app-key-hidden/);
+});
+
+test('AliExpress unit quote and import routes block supplier SKUs with a minimum order above one', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const quote = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin', 'aliexpress', 'shipping-quote.js'), 'utf8');
+  const importer = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin', 'aliexpress', 'import.js'), 'utf8');
+  assert.match(quote, /quantity<minimumOrder/);
+  assert.match(importer, /minimumOrder>1/);
+  assert.match(importer, /current ShopMore unit importer only supports one-unit SKUs/);
 });
 
 test('AliExpress dropshipper import is admin-only, rechecks stock/freight and persists drafts only', () => {
