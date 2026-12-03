@@ -13,7 +13,7 @@ test('homepage hero management is wired through the public and admin API routes'
   assert.match(read('admin.html'), /data-tab="hero-banners"/);
   assert.match(read('admin.html'), /admin-hero-banners\.js/);
   const adminHtml = read('admin.html');
-  assert.ok(adminHtml.indexOf('admin-hero-banners.js') < adminHtml.indexOf('<script>'), 'hero manager must load before the dashboard bootstrap script');
+  assert.ok(adminHtml.indexOf('function heroBannersView') < adminHtml.indexOf('function renderTab'), 'inline hero manager must initialise before dashboard bootstrap');
   assert.match(read('index.html'), /homepage-hero-banners\.js/);
 });
 
