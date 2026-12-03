@@ -69,6 +69,8 @@ const API_ROUTES = {
   '/api/abandoned-cart': './api/abandoned-cart.js',
   '/api/promotions': './api/promotions.js',
   '/api/store-settings': './api/store-settings.js',
+  '/api/hero-banners': './api/hero-banners.js',
+  '/api/admin/hero-banners': './api/admin/hero-banners.js',
   '/api/cron/release-expired': './api/cron/release-expired.js'
 };
 
