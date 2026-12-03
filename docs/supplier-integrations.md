@@ -10,17 +10,21 @@
 - Suggested ShopMore price = landed cost × 1.5 (50% markup, rounded up).
 - Products remain drafts. The adapters never publish products.
 
-## Important: account APIs are not connected yet
+## Current supplier connection state
 
-This phase does **not** claim that AliExpress, CJdropshipping or Alibaba live API access is working. The supplier accounts have not been authorized, and their official API credentials, signing/OAuth flows, endpoint access and rate limits have not been configured or verified. The status panel intentionally reports each provider as prepared but not connected. No credentials are stored in the browser or in Supabase.
+The API clients and admin routes are present in this PR, but each one remains dormant until the corresponding account credentials are configured as private backend runtime secrets. This PR does not create or configure supplier accounts, and no credentials are included in browser code, CSV files, Git or the product database.
 
-The adapter functions normalize provider-shaped product records once a verified API client supplies them. They do not scrape supplier websites or pretend to fetch live catalogue data. Live fetch/sync must be added against each account's currently approved official API and tested with that account before enabling the connection.
+- **CJdropshipping:** catalogue search, product/SKU detail, inventory validation and freight calculation. Requires `CJ_API_KEY`. The final import rechecks stock and freight, then saves only a private review draft.
+- **AliExpress:** affiliate catalogue search requires `ALIEXPRESS_APP_KEY` and `ALIEXPRESS_APP_SECRET`. The separate SKU, stock and freight APIs also require the authorized buyer/dropshipper session `ALIEXPRESS_SESSION_KEY`. The final import rechecks those values and saves only a private review draft.
+- **Alibaba.com:** buyer supplier-history lookup requires `ALIBABA_APP_KEY`, `ALIBABA_APP_SECRET` and `ALIBABA_SESSION_KEY`. It lists previous Trade Assurance suppliers and products previously ordered from them. It is not general Alibaba catalogue search and does not import products because it lacks current exact price, stock and freight confirmation.
 
-## Credentials and AI enrichment
+The connection-status endpoint reports which set of backend settings is present but never returns their values. A configured-secret flag is not proof that the provider has granted the required API permissions; account authorization and live API behavior still need to be verified against the actual account.
 
-When account connections are added, supplier secrets must be configured only as backend runtime secrets (for example, the Cloudflare Worker secret store), never in admin HTML, browser storage, CSV files, Git, or the product database. The exact required secret names and OAuth/signature process must be determined from each provider's approved API integration documentation at connection time.
+## Backend credentials and AI copy editing
 
-AI title/description enrichment is not enabled in this phase. It should be a server-side optional step, preserve factual product specifications, and never change source price, stock or supplier identity. Enriched content must still enter the same review queue.
+Supplier credentials must be configured only as private backend runtime secrets. Never put keys, app secrets, access sessions or refresh tokens in admin HTML, browser storage, CSV files, Git, or the product database.
+
+The importer also offers an explicit **Improve text with AI** action on pending drafts. It uses the existing backend OpenAI-compatible settings: `OPENAI_API_KEY` (or `AI_API_KEY`), optional `OPENAI_BASE_URL`, and `OPENAI_MODEL`. It updates only the pending draft's title and description. The administrator must still review the result and approve the draft separately.
 
 ## Review and inventory safeguards
 
@@ -34,7 +38,7 @@ AI title/description enrichment is not enabled in this phase. It should be a ser
 
 The admin-only `POST /api/admin/supplier-imports` endpoint now accepts up to 100 product records already returned by an approved supplier API client. It normalizes the selected provider's fields, validates the NGN exchange rate and product data, calculates the existing 50% markup, and inserts the records into `product_import_drafts` as pending review items. Supplier product IDs are used for duplicate suppression when supplied. The endpoint never writes to the public `products` table and returns `published: false`.
 
-This endpoint is an ingestion boundary, not a supplier connector: it does not authenticate to supplier accounts, fetch catalogues, or schedule synchronization. Until official API clients are implemented and authorized, the current CSV import remains the available way to bring products into the queue.
+This endpoint remains a generic ingestion boundary for future provider clients and batch integrations. It does not itself authenticate to supplier accounts. The CJdropshipping and AliExpress endpoints now perform their own provider-specific checks before writing a single item into the same private review queue. CSV remains available as a fallback for suppliers without an enabled connector.
 
 ## Official supplier API requirements checked for this phase
 

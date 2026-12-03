@@ -306,6 +306,15 @@ test('admin supplier review queue exposes optional AI copy edit only for pending
   assert.match(html, /Improve text with AI/);
 });
 
+test('AliExpress image handling upgrades only official CDN HTTP URLs to HTTPS', () => {
+  const { safeAliExpressImageUrl } = require('../lib/suppliers/aliexpress-dropship-client');
+  assert.equal(safeAliExpressImageUrl('http://g01.a.alicdn.com/kf/example.jpg'), 'https://g01.a.alicdn.com/kf/example.jpg');
+  assert.equal(safeAliExpressImageUrl('http://ae01.aliexpress-media.com/kf/example.jpg'), 'https://ae01.aliexpress-media.com/kf/example.jpg');
+  assert.equal(safeAliExpressImageUrl('http://untrusted.example/image.jpg'), '');
+  assert.equal(safeAliExpressImageUrl('https://untrusted.example/image.jpg'), 'https://untrusted.example/image.jpg');
+  assert.equal(safeAliExpressImageUrl('http://user:pass@g01.a.alicdn.com/image.jpg'), '');
+});
+
 test('AliExpress dropshipper product parser extracts variant price and stock without exposing credentials', () => {
   const { unwrapDropshipProduct } = require('../lib/suppliers/aliexpress-dropship-client');
   const result = unwrapDropshipProduct({
@@ -324,13 +333,14 @@ test('AliExpress dropshipper product parser extracts variant price and stock wit
             ae_sku_property_dtos: { ae_sku_property_d_t_o: [{ sku_property_name: 'Colour', sku_property_value: 'Black' }] }
           }]
         },
-        ae_multimedia_info_dto: { image_urls: 'https://images.example.com/earbuds.jpg;http://unsafe.example/skip.jpg' }
+        ae_multimedia_info_dto: { image_urls: 'https://images.example.com/earbuds.jpg;http://g01.a.alicdn.com/kf/official.jpg;http://unsafe.example/skip.jpg' }
       }
     }
   });
   assert.equal(result.product.id, '32982857990');
   assert.equal(result.product.description, 'Bluetooth earbuds');
   assert.equal(result.product.image_url, 'https://images.example.com/earbuds.jpg');
+  assert.equal(result.product.images[1], 'https://g01.a.alicdn.com/kf/official.jpg');
   assert.equal(result.variants[0].source_cost, 6.5);
   assert.equal(result.variants[0].available_stock, 12);
   assert.equal(result.variants[0].title, 'Colour: Black');
