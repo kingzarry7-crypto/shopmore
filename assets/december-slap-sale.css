@@ -1,63 +1,32 @@
-/* High-contrast December sale banner: deliberately scoped to the storefront app
-   so theme overrides cannot wash out the artwork or promotion copy. */
-#app .promo,#app .promo.has-promotion{
-  position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;
-  gap:clamp(10px,2vw,22px)!important;min-height:132px!important;padding:12px clamp(10px,2vw,22px)!important;
-  overflow:hidden!important;background:radial-gradient(ellipse at 18% 0%,#315f3d 0%,#12331f 55%,#07170e 100%)!important;
-  color:#fff!important;border:1px solid rgba(255,211,111,.55)!important;border-radius:0!important;
-  box-shadow:0 9px 24px rgba(5,22,12,.2)!important;font-size:14px!important;line-height:1.35!important;
-}
-#app .promo-slap-scene{position:relative!important;display:block!important;flex:0 0 190px!important;width:190px!important;height:108px!important;overflow:hidden!important;border-radius:14px!important;background:linear-gradient(145deg,#244d32,#0b2114)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)!important}
-#app .promo-slap-art{display:block!important;width:100%!important;height:100%!important;overflow:visible!important}
-#app .promo-slap-target{transform-origin:50% 85%;animation:shopmoreTargetBounce 3.8s ease-in-out infinite}
-#app .promo-slap-hand{opacity:0;transform-box:fill-box;transform-origin:100% 10%;animation:shopmoreSlapHand 3.8s ease-in-out infinite}
-#app .promo-slap-impact{opacity:0;transform-box:fill-box;transform-origin:center;animation:shopmoreSlapImpact 3.8s ease-out infinite}
-#app .promo-cash{opacity:0;transform-box:fill-box;transform-origin:center;animation:shopmoreCashDrop 3.8s ease-in-out infinite}
-#app .promo-cash g{transform-box:fill-box;transform-origin:center;animation:shopmoreCashFlutter .65s ease-in-out infinite alternate}
-#app .promo-cash g:nth-child(2){animation-delay:.13s}
-#app .promo-cash g:nth-child(3){animation-delay:.27s}
-#app .promo-cash g:nth-child(4){animation-delay:.4s}
-#app .promo-slap-caption{position:absolute!important;left:0!important;right:0!important;bottom:3px!important;text-align:center!important;font-size:9px!important;font-weight:950!important;letter-spacing:.1em!important;color:#ffe3a0!important;text-shadow:0 2px 4px #000!important}
+/* Premium photographic slap-sale animation. No comic artwork or cartoon effects. */
+#app .promo,#app .promo.has-promotion{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:clamp(10px,2vw,22px)!important;min-height:132px!important;padding:12px clamp(10px,2vw,22px)!important;overflow:hidden!important;background:linear-gradient(110deg,#111b16,#1c3023 58%,#101813)!important;color:#fff!important;border:1px solid rgba(212,175,106,.5)!important;box-shadow:0 9px 24px rgba(5,22,12,.2)!important;font-size:14px!important;line-height:1.35!important}
+#app .promo-slap-scene{position:relative!important;display:block!important;flex:0 0 190px!important;width:190px!important;height:108px!important;overflow:hidden!important;border-radius:12px!important;background:#18251d!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)!important}
+#app .promo-photo{position:absolute;inset:0;background-image:linear-gradient(90deg,rgba(8,17,12,.15),rgba(8,17,12,.05)),url("https://images.pexels.com/photos/5632402/pexels-photo-5632402.jpeg?auto=compress&cs=tinysrgb&w=800&q=85");background-size:cover;background-position:center 42%;transform:scale(1.04);animation:shopmorePhotoSlap 3.8s cubic-bezier(.2,.7,.25,1) infinite}
+#app .promo-impact{position:absolute;inset:0;background:radial-gradient(ellipse at 54% 52%,rgba(255,255,255,.72) 0,rgba(255,231,181,.35) 12%,rgba(255,255,255,0) 48%);opacity:0;animation:shopmoreImpactFlash 3.8s ease-out infinite}
+#app .promo-cash{position:absolute;inset:0;pointer-events:none}
+#app .promo-note{position:absolute;top:-30px;display:grid;place-items:center;width:35px;height:19px;border:1px solid rgba(29,91,56,.9);border-radius:2px;background:repeating-linear-gradient(90deg,#b7d9ae 0 4px,#e3edcf 4px 7px);box-shadow:0 2px 5px rgba(0,0,0,.35);color:#27613b;font-family:Georgia,serif;font-size:14px;font-weight:900;text-shadow:0 1px rgba(255,255,255,.8);opacity:0}
+#app .promo-note:after{content:"";position:absolute;inset:3px;border:1px solid rgba(39,97,59,.55);border-radius:50%}
+#app .note-one{left:15%;animation:shopmoreMoneyFall 3.8s ease-in infinite}
+#app .note-two{left:52%;animation:shopmoreMoneyFall 3.8s .12s ease-in infinite}
+#app .note-three{left:78%;animation:shopmoreMoneyFall 3.8s .23s ease-in infinite}
+#app .promo-coin{position:absolute;top:-18px;display:grid;place-items:center;width:15px;height:15px;border:2px solid #9d7737;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0bd,#c99c4e 62%,#805b25);box-shadow:0 2px 4px rgba(0,0,0,.35);color:#76501b;font-size:8px;font-weight:900;opacity:0}
+#app .coin-one{left:35%;animation:shopmoreCoinFall 3.8s .08s ease-in infinite}
+#app .coin-two{left:68%;animation:shopmoreCoinFall 3.8s .2s ease-in infinite}
+#app .promo-slap-caption{position:absolute!important;left:0!important;right:0!important;bottom:5px!important;text-align:center!important;font-size:8px!important;font-weight:900!important;letter-spacing:.18em!important;color:#f2dfb8!important;text-shadow:0 2px 5px #000!important}
 #app .promo-inner{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;min-width:0!important;flex:1 1 auto!important}
 #app .promo-message{display:flex!important;flex:1 1 auto!important;min-width:0!important;flex-direction:column!important;align-items:flex-start!important;gap:2px!important;color:#fff!important}
-#app .promo-kicker{display:block!important;color:#ffe09a!important;font-size:10px!important;font-weight:950!important;letter-spacing:.16em!important;text-transform:uppercase!important}
-#app .promo-headline{display:block!important;color:#fff!important;font-size:clamp(15px,2vw,21px)!important;line-height:1.2!important;font-weight:950!important;text-shadow:0 2px 5px rgba(0,0,0,.6)!important}
-#app .promo-discount{display:inline-block!important;color:#ffe16b!important;font-size:clamp(22px,3vw,32px)!important;line-height:1.05!important;font-weight:1000!important;letter-spacing:-.03em!important;text-shadow:0 2px 8px rgba(0,0,0,.65)!important;transform-origin:left center;animation:shopmoreDiscountBreath 1.8s ease-in-out infinite}
-#app .promo-detail{display:block!important;color:#f5fff7!important;font-size:11px!important;font-weight:750!important;line-height:1.35!important;text-shadow:0 1px 3px #000!important}
-#app .promo-countdown{display:flex!important;flex:0 0 auto!important;flex-direction:column!important;align-items:flex-end!important;justify-content:center!important;gap:4px!important;min-width:112px!important;padding-left:14px!important;border-left:1px solid rgba(255,255,255,.3)!important;color:#fff!important;text-align:right!important;font-variant-numeric:tabular-nums!important}
-#app .promo-countdown-label{display:block!important;color:#ffe09a!important;font-size:10px!important;font-weight:950!important;letter-spacing:.15em!important}
-#app .promo-countdown strong,#app .promo [data-promo-countdown]{display:block!important;color:#fff!important;font-size:clamp(13px,1.5vw,17px)!important;font-weight:950!important;line-height:1.25!important;text-shadow:0 2px 4px #000!important;white-space:nowrap!important;animation:shopmoreDiscountBreath 2.1s ease-in-out infinite;transform-origin:center}
+#app .promo-kicker{display:block!important;color:#e4c78f!important;font-size:10px!important;font-weight:950!important;letter-spacing:.16em!important;text-transform:uppercase!important}
+#app .promo-headline{display:block!important;color:#fff!important;font-size:clamp(15px,2vw,21px)!important;line-height:1.2!important;font-weight:950!important}
+#app .promo-discount{display:inline-block!important;color:#f1d49b!important;font-size:clamp(22px,3vw,32px)!important;line-height:1.05!important;font-weight:1000!important;letter-spacing:-.03em!important}
+#app .promo-detail{display:block!important;color:#e8ece8!important;font-size:11px!important;font-weight:650!important;line-height:1.35!important}
+#app .promo-countdown{display:flex!important;flex:0 0 auto!important;flex-direction:column!important;align-items:flex-end!important;justify-content:center!important;gap:4px!important;min-width:112px!important;padding-left:14px!important;border-left:1px solid rgba(255,255,255,.25)!important;color:#fff!important;text-align:right!important;font-variant-numeric:tabular-nums!important}
+#app .promo-countdown-label{display:block!important;color:#e4c78f!important;font-size:10px!important;font-weight:950!important;letter-spacing:.15em!important}
+#app .promo-countdown strong,#app .promo [data-promo-countdown]{display:block!important;color:#fff!important;font-size:clamp(13px,1.5vw,17px)!important;font-weight:950!important;line-height:1.25!important;white-space:nowrap!important}
 #app .promo[aria-label]{isolation:isolate}
-@keyframes shopmoreSlapHand{0%,17%{opacity:0;transform:translate(30px,-28px) rotate(-28deg)}23%{opacity:1;transform:translate(8px,3px) rotate(10deg)}29%{opacity:1;transform:translate(-19px,23px) rotate(2deg)}34%{opacity:1;transform:translate(-10px,14px) rotate(-8deg)}43%,100%{opacity:0;transform:translate(32px,-32px) rotate(-28deg)}}
-@keyframes shopmoreTargetBounce{0%,26%,38%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(2px) rotate(-2deg)}34%{transform:translateY(0) rotate(1deg)}}
-@keyframes shopmoreSlapImpact{0%,27%,42%,100%{opacity:0;transform:scale(.2)}30%{opacity:1;transform:scale(1.18)}36%{opacity:.9;transform:scale(.95)}}
-@keyframes shopmoreCashDrop{0%,29%{opacity:0;transform:translateY(-18px)}34%{opacity:1;transform:translateY(0)}57%{opacity:1;transform:translateY(26px)}72%,100%{opacity:0;transform:translateY(38px)}}
-@keyframes shopmoreCashFlutter{from{rotate:-17deg}to{rotate:17deg}}
-@keyframes shopmoreDiscountBreath{0%,100%{opacity:.88;transform:scale(.97)}50%{opacity:1;transform:scale(1.08);color:#fff4b8}}
-@media(max-width:620px){
- #app .promo,#app .promo.has-promotion{min-height:150px!important;gap:8px!important;padding:10px 9px!important;align-items:center!important}
- #app .promo-slap-scene{flex-basis:112px!important;width:112px!important;height:112px!important}
- #app .promo-inner{gap:7px!important;align-items:center!important}
- #app .promo-message{gap:3px!important}
- #app .promo-kicker{font-size:8px!important;letter-spacing:.1em!important}
- #app .promo-headline{font-size:14px!important}
- #app .promo-discount{font-size:23px!important}
- #app .promo-detail{font-size:10px!important}
- #app .promo-countdown{min-width:0!important;padding-left:8px!important;gap:4px!important}
- #app .promo-countdown-label{font-size:8px!important}
- #app .promo-countdown strong,#app .promo [data-promo-countdown]{font-size:11px!important}
- #app .promo-slap-caption{font-size:7px!important}
-}
-@media(max-width:380px){
- #app .promo,#app .promo.has-promotion{gap:6px!important;padding:8px 6px!important}
- #app .promo-slap-scene{flex-basis:94px!important;width:94px!important;height:100px!important}
- #app .promo-countdown{border-left:0!important;padding-left:0!important;align-items:flex-start!important}
- #app .promo-inner{flex-wrap:wrap!important}
-}
-@media(prefers-reduced-motion:reduce){
- #app .promo-marquee-track,#app .promo-slap-hand,#app .promo-slap-impact,#app .promo-cash,#app .promo-cash g,#app .promo [data-promo-countdown],#app .promo-discount{animation:none!important}
- #app .promo-slap-hand{opacity:1!important;transform:translate(-19px,23px) rotate(2deg)!important}
- #app .promo-slap-impact{opacity:1!important;transform:scale(.9)!important}
- #app .promo-cash{opacity:1!important;transform:translateY(16px)!important}
- #app .promo-discount,#app .promo [data-promo-countdown]{opacity:1!important;transform:none!important}
-}
+@keyframes shopmorePhotoSlap{0%,20%,100%{transform:scale(1.04) translateX(0)}24%{transform:scale(1.12) translateX(-5px)}28%{transform:scale(.96) translateX(3px)}32%{transform:scale(1.07) translateX(-2px)}38%,100%{transform:scale(1.04) translateX(0)}}
+@keyframes shopmoreImpactFlash{0%,22%,100%{opacity:0}25%{opacity:.95}31%{opacity:.2}36%{opacity:0}}
+@keyframes shopmoreMoneyFall{0%,28%{opacity:0;transform:translate3d(0,-12px,0) rotate(-15deg)}34%{opacity:1}75%{opacity:1;transform:translate3d(15px,118px,0) rotate(175deg)}88%,100%{opacity:0;transform:translate3d(22px,138px,0) rotate(220deg)}}
+@keyframes shopmoreCoinFall{0%,29%{opacity:0;transform:translate3d(0,-10px,0) rotateY(0)}35%{opacity:1}76%{opacity:1;transform:translate3d(-8px,115px,0) rotateY(620deg)}90%,100%{opacity:0;transform:translate3d(-12px,135px,0) rotateY(760deg)}}
+@media(max-width:620px){#app .promo,#app .promo.has-promotion{min-height:150px!important;gap:8px!important;padding:10px 9px!important}#app .promo-slap-scene{flex-basis:112px!important;width:112px!important;height:112px!important}#app .promo-inner{gap:7px!important;align-items:center!important}#app .promo-kicker{font-size:8px!important;letter-spacing:.1em!important}#app .promo-headline{font-size:14px!important}#app .promo-discount{font-size:23px!important}#app .promo-detail{font-size:10px!important}#app .promo-countdown{min-width:0!important;padding-left:8px!important;gap:4px!important}#app .promo-countdown-label{font-size:8px!important}#app .promo-countdown strong,#app .promo [data-promo-countdown]{font-size:11px!important}#app .promo-slap-caption{font-size:6px!important}}
+@media(max-width:380px){#app .promo,#app .promo.has-promotion{gap:6px!important;padding:8px 6px!important}#app .promo-slap-scene{flex-basis:94px!important;width:94px!important;height:100px!important}#app .promo-countdown{border-left:0!important;padding-left:0!important;align-items:flex-start!important}#app .promo-inner{flex-wrap:wrap!important}}
+@media(prefers-reduced-motion:reduce){#app .promo-photo,#app .promo-impact,#app .promo-note,#app .promo-coin{animation:none!important}#app .promo-photo{transform:none!important}#app .promo-note,#app .promo-coin{display:none!important}}
