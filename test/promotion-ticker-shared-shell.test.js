@@ -41,6 +41,7 @@ test('ticker shows the configured campaign value and actual end-time countdown',
 test('December animation respects reduced-motion preferences and mobile layouts', () => {
   assert.ok(css.includes('@media(max-width:620px)'));
   assert.ok(css.includes('@media(prefers-reduced-motion:reduce)'));
-  assert.ok(css.includes('shopmoreSlapHand'));\n  assert.ok(css.includes('#app .promo.has-promotion'));
+  assert.ok(css.includes('shopmoreSlapHand'));
+  assert.ok(css.includes('#app .promo.has-promotion'));
   assert.ok(css.includes('shopmoreCashDrop'));
 });
