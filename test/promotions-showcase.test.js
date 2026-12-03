@@ -58,7 +58,7 @@ test('promotion ticker is mounted in the shared shell before the homepage hero',
   const headerEnd = html.indexOf('</header><div class="promo"');
   assert.ok(headerEnd >= 0, 'shared header is followed by promotion ticker');
   assert.ok(headerEnd < html.indexOf('<section class="hero hero-banner">'), 'ticker appears before homepage hero');
-  assert.match(html, /december-slap-sale\\.css/);
+  assert.ok(html.includes('december-slap-sale.css'));
 });
 
 test('December slap animation uses the live campaign discount and countdown', () => {
@@ -67,7 +67,7 @@ test('December slap animation uses the live campaign discount and countdown', ()
   assert.match(ticker, /promo-slap-scene/);
   assert.match(ticker, /promo-slap-hand/);
   assert.match(ticker, /promo-cash/);
-  assert.match(ticker, /Number\\(p\\.discount_value\\)/);
+  assert.ok(ticker.includes('Number(p.discount_value)'));
   assert.match(ticker, /data-promo-countdown/);
   assert.match(animation, /shopmoreSlapHand/);
   assert.match(animation, /shopmoreCashDrop/);
