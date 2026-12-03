@@ -73,3 +73,5 @@ test('December slap animation uses the live campaign discount and countdown', ()
   assert.match(animation, /shopmoreCashDrop/);
   assert.match(animation, /prefers-reduced-motion/);
 });
+
+// Regression coverage for the shared top-of-page December promotion.
