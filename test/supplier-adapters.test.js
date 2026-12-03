@@ -56,3 +56,21 @@ test('supplier ingestion is admin-only, batch-limited and writes only to pending
   assert.doesNotMatch(source, /rest\/v1\/products(?:['"`])/);
   assert.match(server, /'\/api\/admin\/supplier-imports': '\.\/api\/admin\/supplier-imports\.js'/);
 });
+
+test('supplier prices reject ranges and preserve valid currency-formatted amounts', () => {
+  const product = { productName: 'Test item', sellPrice: '1,250.75 USD', currencyCode: 'USD' };
+  const normalized = normalizeSupplierProduct('cjdropshipping', product, { exchangeRate: 1500 });
+  assert.equal(normalized.source_cost, 1250.75);
+  assert.throws(() => normalizeSupplierProduct('cjdropshipping', {
+    productName: 'Ranged item', sellPrice: '12.50–15.00'
+  }), /single numeric amount/);
+  assert.throws(() => normalizeSupplierProduct('cjdropshipping', {
+    productName: 'Ranged item', sellPrice: '$12.50 - $15.00'
+  }), /single numeric amount/);
+});
+
+test('supplier adapter rejects landed costs that exceed the database numeric range', () => {
+  assert.throws(() => normalizeSupplierProduct('alibaba', {
+    subject: 'Expensive item', minPrice: 1000000000
+  }, { exchangeRate: 100000000 }), /database amount range/);
+});
