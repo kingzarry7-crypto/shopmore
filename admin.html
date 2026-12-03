@@ -459,30 +459,47 @@ init();
     if (!form || form.id !== 'hero-banner-form') return;
     var f = new FormData(form);
     var status = document.getElementById('hero-save-status');
+    var originalLabel = button ? button.textContent : 'Save hero banner';
+    function showStatus(message, color) {
+      if (status) { status.textContent = message; status.style.color = color || '#667085'; }
+    }
+    if (button) { button.disabled = true; button.textContent = 'Preparing banner…'; }
+    showStatus('Preparing your banner…');
     try {
       if (!sb) throw new Error('Admin storage is not ready. Refresh the admin page and sign in again.');
       var sessionResult = await sb.auth.getSession();
       if (sessionResult.error) throw sessionResult.error;
-      if (!sessionResult.data.session) throw new Error('Your admin session has expired. Sign in again; your banner details are still in this form.');
-      button.disabled = true; button.textContent = 'Saving banner…';
-      if (status) { status.textContent = 'Uploading images and saving your banner…'; status.style.color = '#667085'; }
+      var session = sessionResult.data && sessionResult.data.session;
+      if (!session) throw new Error('Your admin session is no longer available. Sign in again; your banner details are still in this form.');
+      showStatus('Uploading images and saving your banner…');
+      if (button) button.textContent = 'Uploading and saving…';
       var desktop = await upload(f.get('image_file'), 'Desktop image');
       var mobile = await upload(f.get('mobile_file'), 'Mobile image');
       var body = { eyebrow:f.get('eyebrow'), badge_text:f.get('badge_text'), title:f.get('title'), description:f.get('description'), button_label:f.get('button_label'), button_url:f.get('button_url'), image_url:desktop || (editing && editing.image_url) || '', mobile_image_url:mobile || (editing && editing.mobile_image_url) || '', sort_order:Number(f.get('sort_order') || 0), active:f.get('active') === 'true', starts_at:f.get('starts_at') ? new Date(f.get('starts_at')).toISOString() : null, ends_at:f.get('ends_at') ? new Date(f.get('ends_at')).toISOString() : null };
       if (!body.title.trim()) throw new Error('Enter a banner heading.');
-      if (editing) { body.id = editing.id; await api('/api/admin/hero-banners', body, 'PATCH'); }
-      else await api('/api/admin/hero-banners', body, 'POST');
-      if (desktop && editing && editing.image_url) { /* Old images are intentionally retained until an explicit cleanup policy is added. */ }
-      if (mobile && editing && editing.mobile_image_url) { /* Old images are intentionally retained until an explicit cleanup policy is added. */ }
+      if (!body.image_url) throw new Error('Choose a desktop image before publishing this hero.');
+      body.id = editing ? editing.id : undefined;
+      var latestSession = await sb.auth.getSession();
+      if (latestSession.error) throw latestSession.error;
+      if (!latestSession.data.session) throw new Error('Your admin session expired while the image was uploading. Your banner details are still in this form; sign in again and retry.');
+      var response = await fetch('/api/admin/hero-banners', {
+        method: editing ? 'PATCH' : 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + latestSession.data.session.access_token, 'Accept': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      var result = await response.json().catch(function () { return {}; });
+      if (!response.ok) throw new Error(result.error || ('Could not save hero banner (' + response.status + ').'));
       msg(editing ? 'Hero banner updated' : 'Hero banner created');
-      if (status) { status.textContent = 'Saved successfully. This banner is now ' + (body.active ? 'published.' : 'unpublished.'); status.style.color = '#147a5a'; }
-      setForm(null); await loadHeroBanners();
+      showStatus('Saved successfully. This banner is now ' + (body.active ? 'published.' : 'unpublished.'), '#147a5a');
+      setForm(null);
+      await loadHeroBanners();
     } catch (error) {
       var message = error && error.message ? error.message : 'Could not save hero banner';
-      if (status) { status.textContent = message; status.style.color = '#b42318'; }
+      showStatus(message, '#b42318');
       msg(message);
+    } finally {
+      if (button) { button.disabled = false; button.textContent = originalLabel; }
     }
-    finally { button.disabled = false; button.textContent = 'Save hero banner'; }
   }
   function bind() {
     document.addEventListener('submit', function (event) { if (event.target && event.target.id === 'hero-banner-form') { event.preventDefault(); event.stopImmediatePropagation(); save(event); } }, true);
