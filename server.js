@@ -49,6 +49,7 @@ const API_ROUTES = {
   '/api/opay/callback': './api/opay/callback.js',
   '/api/admin/dashboard': './api/admin/dashboard.js',
   '/api/admin/products': './api/admin/products.js',
+  '/api/admin/product-imports': './api/admin/product-imports.js',
   '/api/admin/orders': './api/admin/orders.js',
   '/api/admin/messages': './api/admin/messages.js',
   '/api/admin/broadcast': './api/admin/broadcast.js',

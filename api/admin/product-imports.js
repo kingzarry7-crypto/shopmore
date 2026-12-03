@@ -1,0 +1,125 @@
+const { json, requireAdmin, supa } = require('../_supabase');
+const SUPPLIERS = new Set(['aliexpress', 'cjdropshipping', 'alibaba', 'other']);
+const MAX_BATCH = 100;
+function clean(value, max = 1500) { return String(value == null ? '' : value).trim().slice(0, max); }
+function safeHttps(value, label) {
+  const text = clean(value, 1000);
+  if (!text) return '';
+  let url;
+  try { url = new URL(text); } catch { throw new Error(label + ' must be a valid HTTPS URL.'); }
+  if (url.protocol !== 'https:' || url.username || url.password) throw new Error(label + ' must use HTTPS and cannot contain credentials.');
+  return url.toString();
+}
+function slugify(value) { return clean(value, 150).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 100); }
+function money(value, label) {
+  const amount = Number(value);
+  if (!Number.isFinite(amount) || amount < 0 || amount > 1000000000) throw new Error(label + ' must be a valid non-negative amount.');
+  return Math.round(amount * 100) / 100;
+}
+function normalizeDraft(raw) {
+  const supplier = clean(raw.supplier, 40).toLowerCase();
+  if (!SUPPLIERS.has(supplier)) throw new Error('Choose a supported supplier.');
+  const title = clean(raw.title, 150), description = clean(raw.description, 1500), category = clean(raw.category, 60);
+  if (!title || !description || !category) throw new Error('Every imported product needs a title, description and category.');
+  const sourceCost = money(raw.source_cost, 'Supplier cost'), shippingCost = money(raw.shipping_cost || 0, 'Shipping cost');
+  const exchangeRate = Number(raw.exchange_rate == null ? 1 : raw.exchange_rate);
+  if (!Number.isFinite(exchangeRate) || exchangeRate <= 0 || exchangeRate > 100000000) throw new Error('Enter a valid currency-to-NGN exchange rate.');
+  const sourceStock = Number(raw.stock == null || raw.stock === '' ? 0 : raw.stock);
+  if (!Number.isInteger(sourceStock) || sourceStock < 0 || sourceStock > 1000000) throw new Error('Supplier stock must be a whole number from 0 to 1,000,000.');
+  const landedCost = Math.round((sourceCost + shippingCost) * exchangeRate * 100) / 100;
+  const suggestedPrice = Math.ceil(landedCost * 1.5);
+  if (suggestedPrice <= 0) throw new Error('The calculated ShopMore price must be greater than zero.');
+  return {
+    supplier, supplier_product_id: clean(raw.supplier_product_id, 180) || null,
+    source_url: safeHttps(raw.source_url, 'Product source link'), title, description, category,
+    brand: clean(raw.brand, 80), image_url: safeHttps(raw.image_url, 'Product image link'),
+    source_cost: sourceCost, shipping_cost: shippingCost, source_stock: sourceStock,
+    currency: clean(raw.currency || 'NGN', 8).toUpperCase(), exchange_rate: exchangeRate,
+    landed_cost: landedCost, markup_percent: 50, suggested_price: suggestedPrice,
+    raw_data: raw.raw_data && typeof raw.raw_data === 'object' ? raw.raw_data : {}
+  };
+}
+async function readDraft(id) {
+  const response = await supa('/rest/v1/product_import_drafts?id=eq.' + encodeURIComponent(id) + '&select=*', {}, true);
+  if (!response.ok) throw new Error('Could not load the import draft.');
+  return (await response.json())[0] || null;
+}
+module.exports = async function(req, res) {
+  const admin = await requireAdmin(req, res);
+  if (!admin) return;
+  try {
+    if (req.method === 'GET') {
+      const response = await supa('/rest/v1/product_import_drafts?select=*&order=created_at.desc&limit=250', {}, true);
+      if (!response.ok) throw new Error('Could not load imported products.');
+      return json(res, 200, { drafts: await response.json() });
+    }
+    if (req.method === 'POST') {
+      const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+      if (!Array.isArray(body.products) || !body.products.length || body.products.length > MAX_BATCH) return json(res, 400, { error: 'Upload between 1 and 100 products per CSV batch.' });
+      const rows = body.products.map(item => normalizeDraft({ ...item, supplier: body.supplier }));
+      const response = await supa('/rest/v1/product_import_drafts?on_conflict=supplier,supplier_product_id', {
+        method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=representation' }, body: JSON.stringify(rows)
+      }, true);
+      if (!response.ok) throw new Error('Could not save import drafts: ' + (await response.text()).slice(0, 240));
+      const inserted = await response.json();
+      return json(res, 201, { imported: inserted.length, skipped_duplicates: rows.length - inserted.length });
+    }
+    if (req.method === 'PATCH') {
+      const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+      const id = clean(body.id, 80), action = clean(body.action, 20);
+      if (!id || !['approve', 'reject'].includes(action)) return json(res, 400, { error: 'A draft ID and approve/reject action are required.' });
+      const draft = await readDraft(id);
+      if (!draft) return json(res, 404, { error: 'Import draft not found.' });
+      if (draft.status !== 'pending') return json(res, 409, { error: 'This draft has already been reviewed.' });
+      if (action === 'reject') {
+        const rejected = await supa('/rest/v1/product_import_drafts?id=eq.' + encodeURIComponent(id) + '&status=eq.pending', {
+          method: 'PATCH', headers: { Prefer: 'return=representation' },
+          body: JSON.stringify({ status: 'rejected', reviewed_at: new Date().toISOString(), reviewed_by: admin.user.id })
+        }, true);
+        if (!rejected.ok) throw new Error('Could not reject this draft.');
+        if (!(await rejected.json()).length) return json(res, 409, { error: 'This draft was already reviewed.' });
+        return json(res, 200, { status: 'rejected' });
+      }
+      const claim = await supa('/rest/v1/product_import_drafts?id=eq.' + encodeURIComponent(id) + '&status=eq.pending', {
+        method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ status: 'publishing' })
+      }, true);
+      if (!claim.ok) throw new Error('Could not reserve this draft for publishing.');
+      if (!(await claim.json()).length) return json(res, 409, { error: 'This draft is already being reviewed.' });
+      try {
+        const productId = 'imp_' + String(draft.id).replace(/[^a-zA-Z0-9]/g, '').slice(0, 48);
+        const product = {
+          id: productId, slug: slugify(draft.title) + '-' + productId.slice(-6).toLowerCase(),
+          title: draft.title, category: draft.category, brand: draft.brand || '', description: draft.description,
+          price: Number(draft.suggested_price), old_price: 0, manual_sales_count: 0,
+          rating: 0, reviews: 0, badge: 'New', options: [], colors: [],
+          image_url: draft.image_url || '', images: draft.image_url ? [draft.image_url] : [],
+          stock: Number(draft.source_stock || 0), active: true
+        };
+        const existingProduct = await supa('/rest/v1/products?id=eq.' + encodeURIComponent(productId) + '&select=*', {}, true);
+        if (!existingProduct.ok) throw new Error('Could not check whether this draft was already published.');
+        let saved = (await existingProduct.json())[0] || null;
+        if (!saved) {
+          const created = await supa('/rest/v1/products', {
+            method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(product)
+          }, true);
+          if (!created.ok) throw new Error('Product publishing failed: ' + (await created.text()).slice(0, 220));
+          saved = (await created.json())[0];
+        }
+        const done = await supa('/rest/v1/product_import_drafts?id=eq.' + encodeURIComponent(id), {
+          method: 'PATCH', headers: { Prefer: 'return=minimal' },
+          body: JSON.stringify({ status: 'approved', product_id: saved.id, reviewed_at: new Date().toISOString(), reviewed_by: admin.user.id })
+        }, true);
+        if (!done.ok) throw new Error('Product was created but the import record could not be updated. Check the product before retrying.');
+        return json(res, 200, { status: 'approved', product: saved });
+      } catch (error) {
+        await supa('/rest/v1/product_import_drafts?id=eq.' + encodeURIComponent(id) + '&status=eq.publishing', {
+          method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'pending' })
+        }, true).catch(() => null);
+        throw error;
+      }
+    }
+    return json(res, 405, { error: 'Method not allowed' });
+  } catch (error) {
+    return json(res, 400, { error: error.message || 'Product import failed.' });
+  }
+};
