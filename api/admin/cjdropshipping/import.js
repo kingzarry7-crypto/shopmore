@@ -1,14 +1,12 @@
 'use strict';
 const { json, requireAdmin, supa } = require('../../_supabase');
 const { getCjClient } = require('./_client');
+const { verifiedInventoryForVariant } = require('../../../lib/suppliers/cjdropshipping-client');
 const { normalizeSupplierProduct } = require('../../../lib/suppliers/registry');
 const { quoteTotalUsd } = require('./shipping-quote');
 const MAX_RAW_DATA = 30000;
-function availableInventory(variant, countryCode) {
-  const item=(Array.isArray(variant.inventories)?variant.inventories:[]).find(x=>String(x.countryCode||'').toUpperCase()===countryCode);
-  if(!item)return null;
-  const amount=Number(item.totalInventory);
-  return Number.isInteger(amount)&&amount>=0?amount:null;
+function availableInventory(inventoryData, variantId, countryCode) {
+  return verifiedInventoryForVariant(inventoryData, variantId, countryCode);
 }
 module.exports = async function(req,res) {
   const admin=await requireAdmin(req,res); if(!admin)return;
@@ -30,8 +28,9 @@ module.exports = async function(req,res) {
     const product=details.product;
     const variant=(Array.isArray(product.variants)?product.variants:[]).find(item=>String(item.vid)===vid);
     if(!variant)return json(res,404,{error:'The selected CJ variant is no longer available.'});
-    const stock=availableInventory(variant,origin);
-    if(stock===null||stock<quantity)return json(res,409,{error:'The selected variant no longer has enough stock in that origin country.'});
+    const liveInventory=await client.getInventoryByProductId({productId:pid});
+    const stock=availableInventory(liveInventory.inventory,vid,origin);
+    if(stock===null||stock<quantity)return json(res,409,{error:'The selected variant no longer has enough verified real-time stock in that origin country.'});
     const freight=await client.calculateFreight({startCountryCode:origin,endCountryCode:destination,variantId:vid,quantity,zip:body.destination_postcode});
     const option=freight.options.find(item=>String(item.logisticName||'').trim()===logisticName);
     if(!option)return json(res,409,{error:'The selected shipping method is no longer available. Request a fresh shipping quote.'});
@@ -50,6 +49,7 @@ module.exports = async function(req,res) {
       image_url:variant.variantImage||product.bigImage||'',
       source_cost:sourceCost,shipping_cost:shippingUsd,stock,currency:'USD',
       product_id:String(pid+':'+vid).slice(0,180),cj_product_id:pid,variant_id:vid,product_sku:String(product.productSku||''),variant_sku:String(variant.variantSku||''),
+      inventory_request_id:liveInventory.request_id,
       shipping_quote:{origin_country:origin,destination_country:destination,quantity,method:logisticName,
         freight_usd:shippingUsd,delivery_estimate:String(option.logisticAging||option.arrivalTime||''),request_id:freight.request_id||null}
     };

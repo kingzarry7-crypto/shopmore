@@ -2,6 +2,7 @@
 
 const { json, requireAdmin } = require('../../_supabase');
 const { getCjClient } = require('./_client');
+const { verifiedInventoryForVariant } = require('../../../lib/suppliers/cjdropshipping-client');
 
 function quoteTotalUsd(option) {
   const explicit = Number(option && option.totalPostageFee);
@@ -39,9 +40,11 @@ module.exports = async function(req, res) {
     const details = await client.getProductDetails({ productId: pid, countryCode: origin });
     const variant = (Array.isArray(details.product.variants) ? details.product.variants : []).find(item => String(item.vid) === vid);
     if (!variant) return json(res, 404, { error: 'That CJ variant is not available for the selected product.' });
-    const inventory = (Array.isArray(variant.inventories) ? variant.inventories : []).find(item =>
-      String(item.countryCode || '').toUpperCase() === origin && Number(item.totalInventory || 0) >= quantity);
-    if (!inventory) return json(res, 409, { error: 'CJ does not report enough available stock in that shipping origin.' });
+    const liveInventory = await client.getInventoryByProductId({ productId: pid });
+    const available = verifiedInventoryForVariant(liveInventory.inventory, vid, origin);
+    if (available === null || available < quantity) {
+      return json(res, 409, { error: 'CJ does not report enough verified real-time stock in that shipping origin.' });
+    }
 
     const result = await client.calculateFreight({
       startCountryCode: origin,
@@ -72,7 +75,8 @@ module.exports = async function(req, res) {
       quotes,
       quote_only: true,
       no_order_created: true,
-      request_id: result.request_id
+      request_id: result.request_id,
+      inventory_request_id: liveInventory.request_id
     });
   } catch (error) {
     return json(res, 502, { error: error.message || 'CJdropshipping shipping quote failed.' });

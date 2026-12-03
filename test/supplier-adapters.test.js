@@ -109,6 +109,35 @@ test('CJ API client authenticates once and searches the official Product List V2
   assert.doesNotMatch(JSON.stringify(result), /private-api-key|test-access/);
 });
 
+test('CJ API client reads dedicated real-time product inventory and counts only verified stock', async () => {
+  const { createCjClient, verifiedInventoryForVariant } = require('../lib/suppliers/cjdropshipping-client');
+  const calls = [];
+  const fetchImpl = async (url, options) => {
+    calls.push({ url: String(url), options });
+    if (String(url).includes('/authentication/getAccessToken')) {
+      return { ok: true, json: async () => ({ code: 200, result: true, data: { accessToken: 'inventory-token', accessTokenExpiryDate: new Date(Date.now() + 3600000).toISOString() } }) };
+    }
+    return { ok: true, json: async () => ({ success: true, code: 200, data: {
+      variantInventories: [
+        { vid: 'vid-1', inventory: [
+          { countryCode: 'CN', totalInventory: 12, cjInventory: 12, factoryInventory: 0, verifiedWarehouse: 1 },
+          { countryCode: 'US', totalInventory: 100, cjInventory: 0, factoryInventory: 100, verifiedWarehouse: 2 }
+        ] }
+      ]
+    } }) };
+  };
+  const client = createCjClient({ apiKey: 'private-api-key', fetchImpl });
+  const result = await client.getInventoryByProductId({ productId: 'cj-product-1' });
+  assert.ok(calls.some(call => call.url.includes('/product/stock/getInventoryByPid?pid=cj-product-1')));
+  assert.equal(verifiedInventoryForVariant(result.inventory, 'vid-1', 'CN'), 12);
+  assert.equal(verifiedInventoryForVariant(result.inventory, 'vid-1', 'US'), null);
+  assert.equal(verifiedInventoryForVariant(result.inventory, 'missing', 'CN'), null);
+  assert.equal(verifiedInventoryForVariant({ variantInventories: [
+    { vid: 'vid-2', inventory: [{ countryCode: 'CN', totalInventory: 0, verifiedWarehouse: 1 }] }
+  ] }, 'vid-2', 'CN'), 0);
+  assert.doesNotMatch(JSON.stringify(result), /inventory-token|private-api-key/);
+});
+
 test('CJ API client validates product and shipping inputs and refreshes an expired token', async () => {
   const { createCjClient } = require('../lib/suppliers/cjdropshipping-client');
   let time = Date.now();
@@ -142,14 +171,19 @@ test('CJ shipping quote converts official USD freight totals into NGN and never 
   assert.equal(quoteTotalUsd({ totalPostageFee: '7.25', logisticPrice: 4 }), 7.25);
 });
 
-test('CJ import rechecks selected variant stock and freight server-side', () => {
+test('CJ import rechecks verified real-time variant inventory and freight server-side', () => {
   const { availableInventory } = require('../api/admin/cjdropshipping/import');
-  assert.equal(availableInventory({ inventories: [{ countryCode: 'CN', totalInventory: 9 }] }, 'CN'), 9);
-  assert.equal(availableInventory({ inventories: [{ countryCode: 'CN', totalInventory: 0 }] }, 'CN'), 0);
-  assert.equal(availableInventory({ inventories: [{ countryCode: 'US', totalInventory: 9 }] }, 'CN'), null);
+  const inventory = { variantInventories: [{ vid: 'vid-1', inventory: [
+    { countryCode: 'CN', totalInventory: 9, verifiedWarehouse: 1 },
+    { countryCode: 'US', totalInventory: 900, verifiedWarehouse: 2 }
+  ] }] };
+  assert.equal(availableInventory(inventory, 'vid-1', 'CN'), 9);
+  assert.equal(availableInventory(inventory, 'vid-1', 'US'), null);
+  assert.equal(availableInventory(inventory, 'missing', 'CN'), null);
   const fs = require('node:fs');
   const path = require('node:path');
   const source = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin', 'cjdropshipping', 'import.js'), 'utf8');
+  assert.match(source, /getInventoryByProductId/);
   assert.match(source, /calculateFreight/);
   assert.match(source, /product_import_drafts/);
   assert.match(source, /published\s*:\s*false/);

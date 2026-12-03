@@ -61,18 +61,18 @@ The admin status panel links to each provider's setup and official API documenta
 
 ## CJdropshipping API client and freight quotes
 
-The CJ connector now has an authenticated server-side API client using the official API v2 endpoints. It supports Product List V2 keyword search, product detail/variant lookup and freight calculation. Access tokens are cached in process memory, refreshed using CJ's returned refresh token and expiry timestamp, and never sent to the browser or written to Supabase. Product searches are limited by the API's supported page/size values; the admin search route caps page size at 20.
+The CJ connector now has an authenticated server-side API client using the official API v2 endpoints. It supports Product List V2 keyword search, product detail/variant lookup, the dedicated real-time inventory-by-product endpoint and freight calculation. It treats only inventory rows with `verifiedWarehouse: 1` as eligible stock; unverified factory stock is not offered for one-unit dropshipping. Access tokens are cached in process memory, refreshed using CJ's returned refresh token and expiry timestamp, and never sent to the browser or written to Supabase. Product searches are limited by the API's supported page/size values; the admin search route caps page size at 20.
 
-The following admin-only endpoints are prepared:
+The following admin-only endpoints are implemented:
 - `POST /api/admin/cjdropshipping/search` — search the live CJ catalogue.
-- `POST /api/admin/cjdropshipping/product` — load product variants and inventory countries for one CJ product.
+- `POST /api/admin/cjdropshipping/product` — load product variants and countries with verified real-time stock for one CJ product.
 - `POST /api/admin/cjdropshipping/shipping-quote` — quote a selected variant and quantity from an available stock country to a destination country. The response converts the returned USD shipping amount to NGN using the supplied exchange rate and is explicitly quote-only. It does not create or pay for any order.
 
-These routes return a clear not-connected response until `CJ_API_KEY` is configured as a private backend runtime secret on the Railway API service. Never paste the key into the storefront, admin page, Git, this chat or the Supabase database. This PR does not set the secret and does not make any live calls without it. AliExpress and Alibaba still require their own approved developer app scopes and OAuth/signing clients.
+These routes return a clear not-connected response until `CJ_API_KEY` is configured as a private backend runtime secret on the ShopMore API runtime. Never paste the key into the storefront, admin page, Git, this chat or the Supabase database. This PR does not set the secret and does not make any live calls without it. AliExpress and Alibaba still require their own approved developer app scopes and OAuth/signing clients.
 
 CJ source prices and freight are quoted in USD. Freight is variant-, origin-, destination- and quantity-specific. Search results alone are not enough to calculate landed cost; ShopMore must use a live freight quote before treating the 50% markup selling price as final. CJ's basic freight calculation is indicative and the supplier may require more detailed address/zip inputs for a more accurate quote.
 
-A fourth CJ route, `POST /api/admin/cjdropshipping/import`, finalizes a catalogue selection into the private ShopMore queue. It fetches the product again, verifies that the chosen variant still has enough inventory in the selected origin country, requests a fresh freight calculation, and uses the selected currently available shipping method's USD charge in the landed-cost formula. A stale or unavailable quote is rejected. This route writes only to `product_import_drafts`; it never creates a ShopMore product or a CJ order.
+A fourth CJ route, `POST /api/admin/cjdropshipping/import`, finalizes a catalogue selection into the private ShopMore queue. It fetches the product again, calls `GET /product/stock/getInventoryByPid` to verify that the chosen variant still has enough verified stock in the selected origin country, requests a fresh freight calculation, and uses the selected currently available shipping method's USD charge in the landed-cost formula. A stale or unavailable quote is rejected. This route writes only to `product_import_drafts`; it never creates a ShopMore product or a CJ order.
 
 ## AliExpress official affiliate catalogue search
 
