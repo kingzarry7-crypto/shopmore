@@ -27,6 +27,9 @@ test('slap-sale scene uses a transparent cushion, striking hand, bounce and fall
   assert.ok(ticker.includes('slap-cushion'), 'scene must include the cushion character');
   assert.ok(ticker.includes('slap-hand'), 'scene must include the slapping hand');
   assert.ok(ticker.includes('slap-impact'), 'scene must show the impact burst');
+  assert.ok(ticker.includes('radialGradient id='), 'cushion should use dimensional soft pink shading');
+  assert.ok(ticker.includes('feTurbulence'), 'cushion should have subtle fabric texture');
+  assert.ok(!ticker.includes('q5-7 10 0'), 'cushion must not use cartoon facial features');
   assert.ok(ticker.includes('promo-note'), 'scene must animate falling banknotes');
   assert.ok(ticker.includes('promo-coin'), 'scene must animate falling coins');
   assert.ok(css.includes('@keyframes shopmoreCushionBounce'));
@@ -42,12 +45,16 @@ test('promotion message, configured discount and countdown remain readable on mo
   assert.ok(css.includes('.promo-message'));
   assert.ok(css.includes('.promo-countdown strong'));
   assert.ok(css.includes('@media(max-width:620px)'));
-  assert.ok(css.includes('color:#fff'));
+  assert.ok(css.includes('color:#202124!important'));
+  assert.ok(css.includes('color:#4b5563!important'));
 });
 
 test('sale copy stays readable and motion respects reduced-motion preferences', () => {
   assert.ok(css.includes('#app .promo-discount'));
   assert.ok(css.includes('#app .promo [data-promo-countdown]'));
+  assert.ok(css.includes('@keyframes shopmoreDiscountBreath'));
+  assert.ok(css.includes('animation:shopmoreDiscountBreath 1.8s ease-in-out infinite!important'));
+  assert.ok(css.includes('background:transparent!important;background-color:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:0!important'));
   assert.ok(css.includes('@media(prefers-reduced-motion:reduce)'));
   assert.ok(css.includes('#app .slap-cushion,#app .slap-hand,#app .slap-impact{animation:none!important}'));
 });
