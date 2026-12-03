@@ -88,20 +88,20 @@ jobs:
             installed=0
             for attempt in 1 2 3; do
               echo "Android SDK install attempt $attempt/3"
-              if sdkmanager "platforms;android-36" "build-tools;36.0.0"; then
+              if sdkmanager "platforms;android-35" "platforms;android-36" "build-tools;35.0.0" "build-tools;36.0.0"; then
                 installed=1
                 break
               fi
 
-              echo "SDK installation failed; clearing incomplete Build-Tools 36 files and SDK download cache."
-              rm -rf "$SDK_ROOT/build-tools/36.0.0"
+              echo "SDK installation failed; removing incomplete Build-Tools 35/36 packages and cached downloads."
+              rm -rf "$SDK_ROOT/build-tools/35.0.0" "$SDK_ROOT/build-tools/36.0.0"
               rm -rf "$SDK_ROOT/temp/"*
               rm -rf "$HOME/.android/cache/"*
               sleep "$((attempt * 5))"
             done
 
-            if [ "$installed" -ne 1 ] || [ ! -d "$SDK_ROOT/build-tools/36.0.0" ]; then
-              echo "Android SDK platform/build-tools installation failed after 3 attempts."
+            if [ "$installed" -ne 1 ] || [ ! -d "$SDK_ROOT/build-tools/35.0.0" ] || [ ! -d "$SDK_ROOT/build-tools/36.0.0" ]; then
+              echo "Android SDK platform/build-tools installation failed after 3 clean download attempts."
               exit 1
             fi
       - run:
