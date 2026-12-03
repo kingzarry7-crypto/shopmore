@@ -43,10 +43,6 @@ test('supplier connection endpoint exposes readiness only, never credentials', (
   assert.ok(source.includes("provider.id === 'aliexpress'"));
   assert.ok(source.includes('catalogue_search_enabled: cjEnabled || aliExpressSearchEnabled'));
   assert.ok(source.includes('import_enabled: cjEnabled'));
-
-
-
-  assert.match(source, /import_enabled: cjEnabled/);
   assert.doesNotMatch(source, /SUPABASE_SERVICE_ROLE_KEY/);
 });
 
