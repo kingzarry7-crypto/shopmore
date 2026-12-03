@@ -68,3 +68,14 @@ These routes return a clear not-connected response until `CJ_API_KEY` is configu
 CJ source prices and freight are quoted in USD. Freight is variant-, origin-, destination- and quantity-specific. Search results alone are not enough to calculate landed cost; ShopMore must use a live freight quote before treating the 50% markup selling price as final. CJ's basic freight calculation is indicative and the supplier may require more detailed address/zip inputs for a more accurate quote.
 
 A fourth CJ route, `POST /api/admin/cjdropshipping/import`, finalizes a catalogue selection into the private ShopMore queue. It fetches the product again, verifies that the chosen variant still has enough inventory in the selected origin country, requests a fresh freight calculation, and uses the selected currently available shipping method's USD charge in the landed-cost formula. A stale or unavailable quote is rejected. This route writes only to `product_import_drafts`; it never creates a ShopMore product or a CJ order.
+
+## AliExpress official affiliate catalogue search
+
+The official `aliexpress.affiliate.product.query` API is a free marketplace affiliate-catalogue search method, labelled by the official documentation as not requiring a seller authorization session. It still requires an approved developer application and app key/secret. The client signs each request using the documented TOP `hmac` (HMAC-MD5) algorithm and sends the request to `https://eco.taobao.com/router/rest`. Searches are targeted to Nigeria (NG) and return official catalogue price, product title, images, category, sales/rating hints and delivery-day text when supplied.
+
+Backend-only settings:
+- `ALIEXPRESS_APP_KEY`
+- `ALIEXPRESS_APP_SECRET`
+- optional `ALIEXPRESS_TRACKING_ID`
+
+The admin-only `POST /api/admin/aliexpress/search` endpoint is deliberately **search-only**. The official affiliate query response exposes a sale price and delivery-day hint, but does not establish current stock or provide a freight price. ShopMore therefore labels these results as not import-ready and does not insert them into `product_import_drafts`. Adding them to the review queue requires a separately authorized AliExpress dropshipping product/variant and freight flow, with inventory and shipping independently verified. The app key, secret and tracking ID are never returned to the browser.

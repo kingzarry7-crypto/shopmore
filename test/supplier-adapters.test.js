@@ -197,3 +197,77 @@ test('admin inline scripts, including CJ supplier UI, parse as valid JavaScript'
   assert.ok(html.includes('data-cj-quote-form'));
   assert.ok(html.includes('data-cj-import'));
 });
+
+test('AliExpress affiliate API signs requests with the documented HMAC-MD5 scheme', async () => {
+  const crypto = require('node:crypto');
+  const { createAliExpressClient, signAliExpressParams, timestampGMT8 } = require('../lib/suppliers/aliexpress-client');
+  const params = { app_key: '123', format: 'json', keywords: 'wireless earbuds' };
+  const canonical = Object.keys(params).sort().map(key => key + params[key]).join('');
+  const expected = crypto.createHmac('md5', 'secret').update(canonical, 'utf8').digest('hex').toUpperCase();
+  assert.equal(signAliExpressParams(params, 'secret'), expected);
+  assert.match(timestampGMT8(new Date('2026-12-03T00:00:00.000Z')), /^2026-12-03 0[8-9]:00:00$/);
+
+  const calls = [];
+  const client = createAliExpressClient({
+    appKey: 'app-key-hidden',
+    appSecret: 'app-secret-hidden',
+    trackingId: 'shopmore',
+    now: () => new Date('2026-12-03T00:00:00.000Z'),
+    fetchImpl: async (url, options) => {
+      calls.push({ url, options });
+      return {
+        ok: true,
+        json: async () => ({
+          aliexpress_affiliate_product_query_response: {
+            resp_result: {
+              resp_code: 200,
+              resp_msg: 'success',
+              result: {
+                current_page_no: 1,
+                current_record_count: 1,
+                total_page_no: 1,
+                total_record_count: 1,
+                products: { product: [{
+                  product_id: 12345,
+                  product_title: 'Wireless earbuds',
+                  product_detail_url: 'https://www.aliexpress.com/item/12345.html',
+                  product_main_image_url: 'https://images.example.com/earbuds.jpg',
+                  target_sale_price: '12.50',
+                  target_sale_price_currency: 'USD',
+                  lastest_volume: 25,
+                  ship_to_days: 'ship to NG in 10 days'
+                }] }
+              }
+            }
+          }
+        })
+      };
+    }
+  });
+  const result = await client.searchProducts({ keyword: 'wireless earbuds', shipToCountry: 'NG' });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, 'https://eco.taobao.com/router/rest');
+  assert.equal(calls[0].options.method, 'POST');
+  const body = new URLSearchParams(calls[0].options.body);
+  assert.equal(body.get('method'), 'aliexpress.affiliate.product.query');
+  assert.equal(body.get('ship_to_country'), 'NG');
+  assert.equal(body.get('sign_method'), 'hmac');
+  assert.ok(body.get('sign'));
+  assert.equal(result.products[0].price, 12.5);
+  assert.equal(result.products[0].stock_verified, false);
+  assert.equal(result.products[0].shipping_cost_verified, false);
+  assert.equal(result.products[0].import_ready, false);
+  assert.doesNotMatch(JSON.stringify(result), /app-key-hidden|app-secret-hidden/);
+});
+
+test('AliExpress API rejects malformed queries and does not treat missing product data as importable', async () => {
+  const { createAliExpressClient } = require('../lib/suppliers/aliexpress-client');
+  const client = createAliExpressClient({
+    appKey: 'key',
+    appSecret: 'secret',
+    fetchImpl: async () => ({ ok: true, json: async () => ({ aliexpress_affiliate_product_query_response: { resp_result: { resp_code: 200, result: { products: { product: [{ product_id: 1, product_title: 'No safe URL', target_sale_price: '5' }] } } } } }) })
+  });
+  await assert.rejects(() => client.searchProducts({ keyword: 'x' }), /2 to 200/);
+  const result = await client.searchProducts({ keyword: 'earbuds' });
+  assert.equal(result.products.length, 0);
+});

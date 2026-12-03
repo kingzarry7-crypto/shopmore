@@ -5,9 +5,9 @@ const PROVIDERS = [
     id: 'aliexpress',
     name: 'AliExpress',
     adapter_status: 'Product-field adapter prepared',
-    connection_status: 'Not connected. Product lookup requires a developer app, the relevant approved API permission group and an authorized session.',
+    connection_status: process.env.ALIEXPRESS_APP_KEY && process.env.ALIEXPRESS_APP_SECRET ? 'Affiliate catalogue search API configured. Product inventory and freight are not verified, so results cannot enter the import queue yet.' : 'Not connected. Create an AliExpress affiliate application, then set ALIEXPRESS_APP_KEY and ALIEXPRESS_APP_SECRET as private backend secrets.',
     setup_url: 'https://open.aliexpress.com/',
-    api_docs_url: 'https://developer.alibaba.com/docs/api.htm?apiId=60452'
+    api_docs_url: 'https://developer.alibaba.com/docs/api.htm?apiId=45803'
   },
   {
     id: 'cjdropshipping',
@@ -34,7 +34,7 @@ module.exports = async function(req, res) {
   // Deliberately report only integration readiness. Never return environment variables,
   // access tokens, signing keys, or other supplier credentials to the browser.
   return json(res, 200, {
-    providers: PROVIDERS.map(provider => ({ ...provider, credentials_exposed: false, live_api_enabled: provider.id === 'cjdropshipping' && Boolean(process.env.CJ_API_KEY) })),
+    providers: PROVIDERS.map(provider => ({ ...provider, credentials_exposed: false, live_api_enabled: (provider.id === 'cjdropshipping' && Boolean(process.env.CJ_API_KEY)) || (provider.id === 'aliexpress' && Boolean(process.env.ALIEXPRESS_APP_KEY && process.env.ALIEXPRESS_APP_SECRET)), })),
     review_required: true,
     automatic_publishing: false
   });
