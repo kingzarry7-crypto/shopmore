@@ -6,16 +6,16 @@ const vm = require('node:vm');
 
 test('admin dashboard renderTab iterates all tab buttons with the query-all helper', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
-  const start = html.indexOf('<script>');
-  const end = html.indexOf('</script>', start + 8);
-  const script = html.slice(start + 8, end);
-  assert.match(script, /function renderTab\(\)\{[^}]*\$\$\('\.tab'\)\.forEach/);
+  const scripts = html.split('<script>').slice(1).map(part => part.split('</script>')[0]);
+  const script = scripts.join('\n');
+  assert.ok(script.includes("function renderTab(){renderStats();$$('.tab').forEach"), 'renderTab should bind all dashboard tabs');
 });
 
-test('admin dashboard inline JavaScript parses successfully', () => {
+test('all admin dashboard inline JavaScript parses successfully', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
-  const start = html.indexOf('<script>');
-  const end = html.indexOf('</script>', start + 8);
-  assert.ok(start >= 0 && end > start, 'admin inline script should exist');
-  assert.doesNotThrow(() => new vm.Script(html.slice(start + 8, end), { filename: 'admin.html:inline-script' }));
+  const scripts = html.split('<script>').slice(1).map(part => part.split('</script>')[0]);
+  assert.ok(scripts.length > 0, 'admin inline scripts should exist');
+  for (const [index, script] of scripts.entries()) {
+    assert.doesNotThrow(() => new vm.Script(script, { filename: 'admin.html:inline-script-' + index }));
+  }
 });

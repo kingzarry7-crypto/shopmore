@@ -8,49 +8,51 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
 test('homepage hero management is wired through the public and admin API routes', () => {
   const server = read('server.js');
-  assert.match(server, /'\/api\/hero-banners': '\.\/api\/hero-banners\.js'/);
-  assert.match(server, /'\/api\/admin\/hero-banners': '\.\/api\/admin\/hero-banners\.js'/);
-  assert.match(read('admin.html'), /data-tab="hero-banners"/);
-  assert.match(read('admin.html'), /admin-hero-banners\.js/);
-  const adminHtml = read('admin.html');
-  assert.ok(adminHtml.indexOf('admin-hero-banners.js') < adminHtml.indexOf('<script>'), 'hero manager must load before the dashboard bootstrap script');
-  assert.match(read('index.html'), /homepage-hero-banners\.js/);
+  assert.ok(server.includes("'/api/hero-banners': './api/hero-banners.js'"));
+  assert.ok(server.includes("'/api/admin/hero-banners': './api/admin/hero-banners.js'"));
+  const admin = read('admin.html');
+  assert.ok(admin.includes('data-tab="hero-banners"'));
+  assert.ok(admin.includes('function heroBannersView'));
+  assert.ok(admin.indexOf('function renderTab') < admin.indexOf('function heroBannersView'), 'manager initialises after dashboard helpers but before user interaction');
+  assert.ok(!admin.includes('admin-hero-banners.js?v='));
+  assert.ok(read('index.html').includes('homepage-hero-banners.js'));
 });
 
 test('hero banner management requires an administrator and validates editable content', () => {
   const api = read('api/admin/hero-banners.js');
-  assert.match(api, /requireAdmin\(req, res\)/);
-  assert.match(api, /A desktop banner image is required/);
-  assert.match(api, /must be a secure https URL or site-relative path/);
-  assert.match(api, /req\.method === 'DELETE'/);
-  assert.match(api, /req\.method === 'PATCH'/);
+  assert.ok(api.includes('requireAdmin(req, res)'));
+  assert.ok(api.includes('A desktop banner image is required'));
+  assert.ok(api.includes('must be a secure https URL or site-relative path'));
+  assert.ok(api.includes("req.method === 'DELETE'"));
+  assert.ok(api.includes("req.method === 'PATCH'"));
 });
 
 test('hero banner migration protects admin writes and only publishes active scheduled banners', () => {
   const sql = read('supabase/migrations/20261203120000_homepage_hero_banners.sql');
-  assert.match(sql, /enable row level security/i);
-  assert.match(sql, /public\.is_admin\(\)/);
-  assert.match(sql, /active = true/);
-  assert.match(sql, /starts_at is null or starts_at <= now\(\)/);
-  assert.match(sql, /ends_at is null or ends_at > now\(\)/);
-  assert.match(sql, /bucket_id = 'hero-banners' and public\.is_admin\(\)/);
-  assert.match(sql, /grant select on public\.homepage_hero_banners to anon, authenticated, service_role/i);
+  assert.ok(/enable row level security/i.test(sql));
+  assert.ok(sql.includes('public.is_admin()'));
+  assert.ok(sql.includes('active = true'));
+  assert.ok(sql.includes('starts_at is null or starts_at <= now()'));
+  assert.ok(sql.includes('ends_at is null or ends_at > now()'));
+  assert.ok(sql.includes("bucket_id = 'hero-banners' and public.is_admin()"));
+  assert.ok(/grant select on public\.homepage_hero_banners to anon, authenticated, service_role/i.test(sql));
 });
 
 test('public homepage uses published banners and preserves the existing carousel if the API is unavailable', () => {
   const script = read('assets/homepage-hero-banners.js');
-  assert.match(script, /fetch\('\/api\/hero-banners'/);
-  assert.match(script, /banners\.length/);
-  assert.match(script, /Keep the existing built-in carousel as a resilient fallback/);
-  assert.match(script, /5500/);
+  assert.ok(script.includes("fetch('/api/hero-banners'"));
+  assert.ok(script.includes('banners.length'));
+  assert.ok(script.includes('Keep the existing built-in carousel as a resilient fallback'));
+  assert.ok(script.includes('5500'));
 });
 
-test('Homepage heroes tab uses delegated tap handling and recovers if its manager script is unavailable', () => {
+test('Homepage heroes manager is inline and tab taps invoke it without a separate script request', () => {
   const admin = read('admin.html');
-  assert.match(admin, /document\.addEventListener\('click',function\(event\)/);
-  assert.match(admin, /closest\('\.tab\[data-tab\]'\)/);
-  assert.match(admin, /window\.heroBannersView==='function'/);
-  assert.match(admin, /window\.loadHeroBanners==='function'/);
-  assert.match(admin, /hero-manager-retry/);
-  assert.match(admin, /admin-hero-banners\.js\?v=20261203-hero-admin3/);
+  assert.ok(admin.includes("document.addEventListener('click',function(event)"));
+  assert.ok(admin.includes("closest('.tab[data-tab]')"));
+  assert.ok(admin.includes("window.heroBannersView==='function'"));
+  assert.ok(admin.includes("window.loadHeroBanners==='function'"));
+  assert.ok(admin.includes('function heroBannersView'));
+  assert.ok(!admin.includes('hero-manager-retry'));
+  assert.ok(!admin.includes('admin-hero-banners.js?v='));
 });
