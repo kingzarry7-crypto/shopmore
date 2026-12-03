@@ -27,7 +27,7 @@ create table if not exists public.product_import_drafts (
 );
 create unique index if not exists product_import_drafts_supplier_external_uidx
   on public.product_import_drafts(supplier, supplier_product_id)
-  where supplier_product_id is not null and supplier_product_id <> '';
+;
 create index if not exists product_import_drafts_status_created_idx
   on public.product_import_drafts(status, created_at desc);
 alter table public.product_import_drafts enable row level security;
