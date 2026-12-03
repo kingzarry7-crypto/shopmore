@@ -44,6 +44,17 @@ test('CSV draft normalization rejects landed costs and suggested prices above nu
   assert.throws(() => normalizeDraft(base), /database amount range/);
 });
 
+test('supplier import review cards display recorded stock, SKU, conversion and freight details', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  assert.match(html, /function renderImportDraftDetails\(item\)/);
+  assert.match(html, /Recorded supplier stock:/);
+  assert.match(html, /Supplier SKU \/ reference:/);
+  assert.match(html, /Conversion: 1 /);
+  assert.match(html, /Freight service:/);
+  assert.match(html, /raw\.shipping_quote/);
+  assert.match(html, /raw\.freight_quote/);
+});
+
 test('supplier import migration keeps drafts private and restricts markup to 50 percent', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '202612030001_product_import_drafts.sql'), 'utf8');
   assert.match(source, /markup_percent numeric\(5,2\) not null default 50 check \(markup_percent = 50\)/);
