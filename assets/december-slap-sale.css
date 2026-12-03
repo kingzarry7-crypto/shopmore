@@ -35,14 +35,14 @@
 
 /* Transparent cushion slap animation: no photo panel or scene background. */
 #app .promo-slap-scene{flex-basis:190px!important;width:190px!important;height:122px!important;overflow:visible!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
-#app .promo-photo,#app .promo-slap-caption{display:none!important}
+#app .promo-photo,#app .promo-impact,#app .promo-slap-caption{display:none!important}
 #app .promo-slap-art{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;overflow:visible!important}
 #app .slap-cushion{transform-box:fill-box;transform-origin:50% 100%;animation:shopmoreCushionBounce 3.8s cubic-bezier(.2,.7,.25,1) infinite}
 #app .slap-hand{transform-box:fill-box;transform-origin:80% 90%;animation:shopmoreHandStrike 3.8s cubic-bezier(.4,0,.2,1) infinite}
 #app .slap-impact{opacity:0;transform-box:fill-box;transform-origin:center;animation:shopmoreSlapBurst 3.8s ease-out infinite}
 #app .promo-cash{position:absolute!important;inset:0!important;overflow:visible!important}
 #app .promo-note{top:38%!important;width:34px!important;height:19px!important;border:1px solid #34764b!important;border-radius:3px!important;background:linear-gradient(135deg,#e8f5d8,#a8d59b 55%,#e6f1d2)!important;color:#24623a!important;font-size:12px!important;box-shadow:0 2px 5px rgba(0,0,0,.25)!important}
-#app .promo-note:after{content:"₦"!important;position:absolute!important;inset:0!important;display:grid!important;place-items:center!important;border:0!important;border-radius:0!important;font:900 12px Georgia,serif!important;color:#24623a!important}
+#app .promo-note:after{content:none!important}
 #app .note-one{left:18%!important;animation:shopmoreCashBurst 3.8s .02s ease-out infinite!important}
 #app .note-two{left:48%!important;animation:shopmoreCashBurst 3.8s .1s ease-out infinite!important}
 #app .note-three{left:72%!important;animation:shopmoreCashBurst 3.8s .18s ease-out infinite!important}
