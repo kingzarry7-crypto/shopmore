@@ -455,7 +455,9 @@ init();
   }
   async function save(event) {
     event.preventDefault();
-    var form = event.currentTarget, f = new FormData(form), button = form.querySelector('[type=submit]');
+    var form = event.target, button = form && form.querySelector('[type=submit]');
+    if (!form || form.id !== 'hero-banner-form') return;
+    var f = new FormData(form);
     var status = document.getElementById('hero-save-status');
     try {
       if (!sb) throw new Error('Admin storage is not ready. Refresh the admin page and sign in again.');
