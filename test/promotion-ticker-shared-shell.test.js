@@ -20,7 +20,7 @@ test('promotion ticker is mounted in the shared shell, not only inside the homep
 test('ticker waits for the SPA shared shell and does not abandon observation after a timeout', () => {
   assert.ok(ticker.includes("document.querySelector('.promo')"));
   assert.ok(ticker.includes('observer.observe(document.documentElement,{childList:true,subtree:true})'));
-  assert.ok(!ticker.includes('observer.disconnect()'), 'observer remains active until the shared shell mounts');
+  assert.ok(!ticker.includes('setTimeout(function(){observer.disconnect()'), 'observer has no arbitrary timeout that can expire before SPA mount');
   assert.ok(ticker.includes("fetch('/api/promotions'"));
   assert.ok(ticker.includes('Promotions are temporarily unavailable'));
 });
