@@ -91,6 +91,9 @@ test('hero save starts by preventing native form navigation and keeps errors in 
   const end = admin.indexOf('function bind()', start);
   const save = admin.slice(start, end);
   assert.ok(save.includes('event.preventDefault()'));
-  assert.ok(save.includes("status.textContent = message"));
-  assert.ok(save.includes('finally { button.disabled = false;'));
+  assert.ok(save.includes("showStatus('Preparing your banner…')"), 'visible feedback must appear before waiting for the Supabase session');
+  assert.ok(save.includes("button.textContent = 'Preparing banner…'"), 'the save button must respond immediately');
+  assert.ok(save.includes("fetch('/api/admin/hero-banners'"), 'save should submit with the captured admin session instead of re-reading it through the generic API helper');
+  assert.ok(save.includes('finally {') && save.includes("button.textContent = originalLabel;"), 'the save button must always be restored');
+  assert.ok(save.includes("Your admin session expired while the image was uploading"), 'an expired session must preserve the form and explain the failure');
 });
