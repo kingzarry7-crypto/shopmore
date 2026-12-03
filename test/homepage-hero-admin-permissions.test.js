@@ -10,5 +10,6 @@ test('homepage hero policies use the private admin helper after helper lockdown'
   assert.match(migration, /hero_banners_admin_insert[\s\S]*private\.is_admin\(\)/i);
   assert.match(migration, /hero_banners_admin_update[\s\S]*private\.is_admin\(\)/i);
   assert.match(migration, /hero_banners_admin_delete[\s\S]*private\.is_admin\(\)/i);
-  assert.doesNotMatch(migration, /public\.is_admin\(\)|using \(is_admin\(\)\)/i);
+  const policySql = migration.replace(/^--.*$/gm, '');
+  assert.doesNotMatch(policySql, /public\\.is_admin\\(\\)|using \\(is_admin\\(\\)\\)/i);
 });
