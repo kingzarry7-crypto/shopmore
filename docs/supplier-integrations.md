@@ -44,9 +44,10 @@ These are account-connection prerequisites, not active integrations:
   - [CJ API key setup](https://www.cjdropshipping.com/my.html#/authorize/API)
   - [CJ authentication](https://developers.cjdropshipping.com/en/api/api2/api/auth.html)
   - [CJ product API](https://developers.cjdropshipping.com/en/api/api2/api/product.html)
-- **AliExpress:** product lookup APIs require an app with the relevant API permission group and an authorized session. Access is not equivalent to unrestricted catalogue search; the exact API group must be enabled for the developer app.
+- **AliExpress:** the official affiliate `aliexpress.affiliate.product.query` method is labelled free and does not require a seller authorization session, but it still needs a registered developer app, app key/secret and a signed request. This affiliate route provides catalogue discovery only. Dropshipping product/variant, inventory and freight APIs are separate capabilities and require the appropriate app permissions and/or authorized session.
   - [AliExpress developer portal](https://open.aliexpress.com/)
-  - [Product lookup API](https://developer.alibaba.com/docs/api.htm?apiId=60452)
+  - [Official affiliate product query](https://developer.alibaba.com/docs/api.htm?apiId=45803)
+  - [Dropshipper product lookup](https://developer.alibaba.com/docs/api.htm?apiId=60452)
   - [API permission groups](https://developer.alibaba.com/docs/doc.htm?articleId=120676&docType=1&treeId=727)
 - **Alibaba.com:** the official Open API process requires developer registration, app credentials and an authorization-code/access-token flow. Product listing/query scope depends on the developer account and API entitlement; it must be confirmed for the actual account before a catalogue connector is enabled.
   - [Alibaba Open API onboarding](https://developer.alibaba.com/docs/doc.htm?articleId=118416&docType=1&treeId=684)
@@ -79,3 +80,5 @@ Backend-only settings:
 - optional `ALIEXPRESS_TRACKING_ID`
 
 The admin-only `POST /api/admin/aliexpress/search` endpoint is deliberately **search-only**. The official affiliate query response exposes a sale price and delivery-day hint, but does not establish current stock or provide a freight price. ShopMore therefore labels these results as not import-ready and does not insert them into `product_import_drafts`. Adding them to the review queue requires a separately authorized AliExpress dropshipping product/variant and freight flow, with inventory and shipping independently verified. The app key, secret and tracking ID are never returned to the browser.
+
+The AliExpress affiliate search flow is intentionally marked `catalogue_search_enabled` when its app key and secret exist, but `import_enabled` remains false. CJ is marked import-enabled only when its backend API key is configured. Alibaba remains disabled until its permitted buyer/supplier sourcing API scope is established.

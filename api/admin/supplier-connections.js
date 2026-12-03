@@ -34,7 +34,18 @@ module.exports = async function(req, res) {
   // Deliberately report only integration readiness. Never return environment variables,
   // access tokens, signing keys, or other supplier credentials to the browser.
   return json(res, 200, {
-    providers: PROVIDERS.map(provider => ({ ...provider, credentials_exposed: false, live_api_enabled: (provider.id === 'cjdropshipping' && Boolean(process.env.CJ_API_KEY)) || (provider.id === 'aliexpress' && Boolean(process.env.ALIEXPRESS_APP_KEY && process.env.ALIEXPRESS_APP_SECRET)), })),
+    providers: PROVIDERS.map(provider => {
+      const cjEnabled = provider.id === 'cjdropshipping' && Boolean(process.env.CJ_API_KEY);
+      const aliExpressSearchEnabled = provider.id === 'aliexpress' &&
+        Boolean(process.env.ALIEXPRESS_APP_KEY && process.env.ALIEXPRESS_APP_SECRET);
+      return {
+        ...provider,
+        credentials_exposed: false,
+        live_api_enabled: cjEnabled || aliExpressSearchEnabled,
+        catalogue_search_enabled: cjEnabled || aliExpressSearchEnabled,
+        import_enabled: cjEnabled
+      };
+    }),
     review_required: true,
     automatic_publishing: false
   });
