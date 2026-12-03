@@ -14,6 +14,9 @@ test('countdown is derived from the promotion end timestamp and updates every se
 test('expired campaigns are refreshed and do not retain a stale countdown', () => {
   assert.match(script, /if\(t\.expired\)\{el\.textContent='OFFER ENDED';load\(\);return;\}/);
   assert.match(script, /setInterval\(load,60000\)/);
+  assert.match(script, /Promotions are temporarily unavailable/);
+  assert.match(script, /observer\.observe\(document\.documentElement,\{childList:true,subtree:true\}\)/);
+  assert.doesNotMatch(script, /setTimeout\(function\(\)\{observer\.disconnect\(\)\},10000\)/);
   assert.match(script, /if\(!p\)\{current=null;bar\.classList\.remove\(['"]has-promotion['"]\)/);
 });
 
