@@ -65,7 +65,7 @@ test('hero manager preserves the admin session and intercepts form submission be
   assert.ok(admin.includes("var form = event.target, button = form && form.querySelector('[type=submit]');"), 'submit handler must read the form from event.target, not the document listener currentTarget');
   assert.ok(admin.includes("addEventListener('submit', function (event)"));
   assert.ok(admin.includes("await sb.auth.getSession()"));
-  assert.ok(admin.includes('Your admin session has expired.'));
+  assert.ok(admin.includes('Your admin session is no longer available.'));
   assert.ok(admin.includes('id="hero-save-status"'));
   assert.ok(admin.includes('aria-live="polite"'));
 });
