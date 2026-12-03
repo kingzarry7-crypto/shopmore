@@ -54,12 +54,17 @@ test('homepage and product promotions show live countdowns and animate percentag
 });
 
 
-test('shared shell includes the promotion ticker mount required by the countdown script', () => {
-  const shell = html.indexOf('function shell(view)');
-  const ticker = html.indexOf('<div class="promo" role="region"');
-  const main = html.indexOf('<main id="view">', shell);
-  assert.ok(shell >= 0 && ticker > shell && main > ticker);
-  assert.match(html, /function home\(\)\{return '<section class="hero hero-banner">/, 'homepage route no longer owns the shared ticker');
+test('homepage mounts the promotion ticker directly after the hero and before the trust strip', () => {
+  const homeStart = html.indexOf('function home()');
+  const homeEnd = html.indexOf('\\nfunction ', homeStart + 10);
+  const home = html.slice(homeStart, homeEnd);
+  const heroEnd = home.indexOf('</section>');
+  const ticker = home.indexOf('<div class="promo" role="region"');
+  const trust = home.indexOf('<section class="lux-trust');
+  assert.ok(heroEnd >= 0 && ticker > heroEnd && ticker < trust);
+  const shellStart = html.indexOf('function shell(view)');
+  const shell = html.slice(shellStart, html.indexOf('\\nfunction ', shellStart + 10));
+  assert.ok(!shell.includes('class="promo"'));
   assert.ok(fs.readFileSync(path.join(root, 'assets', 'promotion-countdown.js'), 'utf8').includes("document.querySelector('.promo')"));
 });
 
