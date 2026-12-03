@@ -33,7 +33,7 @@ test('slap-sale scene visibly depicts a clothed rear-view target, contacting han
 
 test('promotion message, configured discount and countdown remain readable on mobile', () => {
   assert.ok(ticker.includes('Number(p.discount_value)'), 'discount must use the configured promotion value');
-  assert.ok(ticker.includes('DISCOUNT APPLIED AUTOMATICALLY AT CHECKOUT'));
+  assert.ok(ticker.includes('Discount applied automatically at checkout'));
   assert.ok(css.includes('.promo-message'));
   assert.ok(css.includes('.promo-countdown strong'));
   assert.ok(css.includes('@media(max-width:620px)'));
