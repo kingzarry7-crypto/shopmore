@@ -10,10 +10,10 @@ const css = fs.readFileSync(path.join(root, 'assets', 'december-slap-sale.css'),
 
 test('homepage places the promotion directly after the hero, not in the shared header', () => {
   const shellStart = html.indexOf('function shell(view)');
-  const shellEnd = html.indexOf('\\nfunction ', shellStart + 10);
+  const shellEnd = html.indexOf('\nfunction ', shellStart + 10);
   const shell = html.slice(shellStart, shellEnd);
   const homeStart = html.indexOf('function home()');
-  const homeEnd = html.indexOf('\\nfunction ', homeStart + 10);
+  const homeEnd = html.indexOf('\nfunction ', homeStart + 10);
   const home = html.slice(homeStart, homeEnd);
   assert.ok(!shell.includes('class="promo"'), 'shared header must not place the promotion above the hero');
   const heroEnd = home.indexOf('</section>');
