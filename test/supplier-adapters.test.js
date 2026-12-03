@@ -165,3 +165,22 @@ test('CJ admin routes reuse one in-process client and access-token cache', () =>
     else process.env.CJ_API_KEY = previous;
   }
 });
+
+test('admin inline scripts, including CJ supplier UI, parse as valid JavaScript', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const vm = require('node:vm');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
+    .filter(match => !/\\bsrc\\s*=/.test(match[1]) && match[2].trim());
+  assert.ok(scripts.length > 0, 'Expected at least one inline admin script');
+  scripts.forEach((match, index) => {
+    assert.doesNotThrow(
+      () => new vm.Script(match[2], { filename: 'admin.html inline script ' + index }),
+      'Admin inline script ' + index + ' must parse'
+    );
+  });
+  assert.match(html, /id="cj-product-search-form"/);
+  assert.match(html, /data-cj-quote-form/);
+  assert.match(html, /data-cj-import/);
+});
