@@ -44,3 +44,13 @@ test('public homepage uses published banners and preserves the existing carousel
   assert.match(script, /Keep the existing built-in carousel as a resilient fallback/);
   assert.match(script, /5500/);
 });
+
+test('Homepage heroes tab uses delegated tap handling and recovers if its manager script is unavailable', () => {
+  const admin = read('admin.html');
+  assert.match(admin, /document\.addEventListener\('click',function\(event\)/);
+  assert.match(admin, /closest\('\.tab\[data-tab\]'\)/);
+  assert.match(admin, /window\.heroBannersView==='function'/);
+  assert.match(admin, /window\.loadHeroBanners==='function'/);
+  assert.match(admin, /hero-manager-retry/);
+  assert.match(admin, /admin-hero-banners\.js\?v=20261203-hero-admin3/);
+});
