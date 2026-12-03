@@ -47,11 +47,11 @@ test('category promotions can be selected from the store category options and in
 });
 
 test('discount labels are calculated from each product old price and sale price, not a global campaign percentage', () => {
-  assert.match(storefront, /Math\\.round\\(\\(1-cardPrice\\/Number\\(p\\.oldPrice\\)\\)\\*100\\)/);
-  assert.match(storefront, /discountPercent=Number\\(p\\.oldPrice\\)>displayPrice&&Number\\(p\\.oldPrice\\)>0\\?Math\\.round\\(\\(1-displayPrice\\/Number\\(p\\.oldPrice\\)\\)\\*100\\):0/);
-  assert.doesNotMatch(storefront, /priceBadge=promoDeal&&promoDeal\\.label/);
-  assert.doesNotMatch(storefront, /campaignDeal&&campaignDeal\\.label/);
-  assert.doesNotMatch(storefront, /Number\\(promo\\.discount_value\\)\\+'% OFF'/);
+  assert.ok(storefront.includes("Math.round((1-cardPrice/Number(p.oldPrice))*100)"));
+  assert.ok(storefront.includes("discountPercent=Number(p.oldPrice)>displayPrice&&Number(p.oldPrice)>0?Math.round((1-displayPrice/Number(p.oldPrice))*100):0"));
+  assert.ok(!storefront.includes("priceBadge=promoDeal&&promoDeal.label"));
+  assert.ok(!storefront.includes("campaignDeal&&campaignDeal.label"));
+  assert.ok(!storefront.includes("Number(promo.discount_value)+'% OFF'"));
   assert.ok(storefront.includes("discountPercent+'% OFF'"));
 });
 
