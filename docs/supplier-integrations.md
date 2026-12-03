@@ -81,7 +81,7 @@ Backend-only settings:
 
 The admin-only `POST /api/admin/aliexpress/search` endpoint uses the affiliate product query for discovery only. Its results are not import-ready by themselves. When `ALIEXPRESS_SESSION_KEY` is available, the admin can load product details through the separately authorized dropshipper API, verify SKU stock and calculate freight before importing. App credentials and the session are never returned to the browser.
 
-The AliExpress affiliate search flow is intentionally marked `catalogue_search_enabled` when its app key and secret exist, but `import_enabled` remains false. CJ is marked import-enabled only when its backend API key is configured. Alibaba remains disabled until its permitted buyer/supplier sourcing API scope is established.
+The AliExpress affiliate search flow is marked `catalogue_search_enabled` when its app key and secret exist; `import_enabled` becomes true only when a separate `ALIEXPRESS_SESSION_KEY` is configured. CJ import becomes enabled only when its backend API key is configured. Alibaba buyer history may be enabled with its app credentials and buyer session, but it is never marked product-import enabled because the history API does not provide a current exact price, stock and freight quote.
 
 ## Optional AI writing assist for supplier drafts
 
@@ -100,3 +100,15 @@ The admin flow is: affiliate search → load the product through the authorized 
 The dropshipper routes require the app credentials above plus `ALIEXPRESS_SESSION_KEY`, all configured only as private backend secrets. The user authorization/session must be obtained and maintained according to the AliExpress developer account's approved permissions. This PR does not set that session or pretend that affiliate app credentials alone authorize dropshipper product and freight endpoints.
 
 The importer currently uses a one-unit freight calculation so that the quote is not incorrectly treated as a per-unit cost when freight is calculated for a larger quantity. It converts the returned USD item price and USD freight into NGN using the administrator-supplied exchange rate, applies the existing 50% markup, and requires the normal admin review before publishing.
+
+## Alibaba buyer supplier-history API
+
+The Alibaba.com Open API documents two buyer-side endpoints that require authorization:
+- `alibaba.procurement.mysupplier.list` returns the list of suppliers from previous Trade Assurance orders.
+- `alibaba.procurement.supplier.items.get` retrieves products previously ordered from one of those suppliers.
+
+The admin-only endpoints are:
+- `POST /api/admin/alibaba/suppliers` — list the buyer account's prior suppliers.
+- `POST /api/admin/alibaba/supplier-products` — retrieve the product history for a selected encrypted supplier reference.
+
+The integration uses `ALIBABA_APP_KEY`, `ALIBABA_APP_SECRET` and `ALIBABA_SESSION_KEY`, configured only as private backend secrets. This is intentionally **supplier history**, not general Alibaba product search. The API's product response contains a historical `price_range`; it does not verify today's exact unit price, stock availability or freight. The admin panel therefore displays these records as research-only and does not add them to the review queue. A fresh exact supplier quote and shipping/stock validation would be needed before calculating ShopMore's landed cost and 50% markup.

@@ -20,8 +20,8 @@ const PROVIDERS = [
   {
     id: 'alibaba',
     name: 'Alibaba.com',
-    adapter_status: 'Product-field adapter prepared',
-    connection_status: 'Not connected. Requires developer registration, app credentials and user authorization; product API access depends on the account and API entitlement.',
+    adapter_status: 'Authorized buyer supplier-history adapter prepared',
+    connection_status: process.env.ALIBABA_APP_KEY && process.env.ALIBABA_APP_SECRET && process.env.ALIBABA_SESSION_KEY ? 'Alibaba buyer history API configured. This lists prior order suppliers and their previously ordered products only; no current stock/freight import.' : 'Not connected. Configure ALIBABA_APP_KEY, ALIBABA_APP_SECRET and the authorized buyer ALIBABA_SESSION_KEY as private backend secrets.',
     setup_url: 'https://developer.alibaba.com/',
     api_docs_url: 'https://developer.alibaba.com/docs/doc.htm?articleId=118416&docType=1&treeId=684'
   }
@@ -39,12 +39,14 @@ module.exports = async function(req, res) {
       const aliExpressSearchEnabled = provider.id === 'aliexpress' &&
         Boolean(process.env.ALIEXPRESS_APP_KEY && process.env.ALIEXPRESS_APP_SECRET);
       const aliExpressImportEnabled = aliExpressSearchEnabled && Boolean(process.env.ALIEXPRESS_SESSION_KEY);
+      const alibabaBuyerEnabled = provider.id === 'alibaba' && Boolean(process.env.ALIBABA_APP_KEY && process.env.ALIBABA_APP_SECRET && process.env.ALIBABA_SESSION_KEY);
       return {
         ...provider,
         credentials_exposed: false,
-        live_api_enabled: cjEnabled || aliExpressSearchEnabled || aliExpressImportEnabled,
+        live_api_enabled: cjEnabled || aliExpressSearchEnabled || aliExpressImportEnabled || alibabaBuyerEnabled,
         catalogue_search_enabled: cjEnabled || aliExpressSearchEnabled,
-        import_enabled: cjEnabled || aliExpressImportEnabled
+        import_enabled: cjEnabled || aliExpressImportEnabled,
+        supplier_history_enabled: alibabaBuyerEnabled
       };
     }),
     review_required: true,

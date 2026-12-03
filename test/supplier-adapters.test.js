@@ -407,3 +407,56 @@ test('AliExpress status keeps affiliate search and dropshipper import permission
   assert.match(source, /aliExpressImportEnabled/);
   assert.match(source, /import_enabled: cjEnabled \|\| aliExpressImportEnabled/);
 });
+
+test('Alibaba buyer API lists prior suppliers and reads products from an authorized supplier', async () => {
+  const { createAlibabaBuyerClient } = require('../lib/suppliers/alibaba-buyer-client');
+  const calls = [];
+  const client = createAlibabaBuyerClient({
+    appKey: 'alibaba-key-hidden', appSecret: 'alibaba-secret-hidden', sessionKey: 'alibaba-session-hidden',
+    now: () => new Date('2026-12-03T00:00:00.000Z'),
+    fetchImpl: async (url, options) => {
+      const body = new URLSearchParams(options.body);
+      calls.push({ method: body.get('method'), body });
+      if (body.get('method') === 'alibaba.procurement.mysupplier.list') {
+        return { ok: true, json: async () => ({
+          alibaba_procurement_mysupplier_list_response: {
+            result: { success: true, curr_page: 0, page_size: 10, total_item: 2, supplier_id_enc_list: { string: ['supplier-enc-1', 'supplier-enc-2'] } }
+          }
+        }) };
+      }
+      return { ok: true, json: async () => ({
+        alibaba_procurement_supplier_items_get_response: {
+          result: { success: true, curr_page: 0, page_size: 1, total_order_count: 1,
+            product_list: { product_detail_dto: [{ id: 123, subject: 'USB desk fan', description: '<p>Small desk fan</p>', price_range: '3.00~5.00', product_detail_url: 'www.alibaba.com/product/123.htm' }] } }
+        }
+      }) };
+    }
+  });
+  const suppliers = await client.listPreviouslyOrderedSuppliers();
+  assert.deepEqual(suppliers.supplier_ids, ['supplier-enc-1', 'supplier-enc-2']);
+  const products = await client.getPreviouslyOrderedProducts({ sellerAccountId: 'supplier-enc-1' });
+  assert.equal(products.products[0].title, 'USB desk fan');
+  assert.equal(products.products[0].description, 'Small desk fan');
+  assert.equal(products.products[0].price_range, '3.00~5.00');
+  assert.equal(products.products[0].import_ready, false);
+  assert.equal(calls[0].method, 'alibaba.procurement.mysupplier.list');
+  assert.equal(calls[1].method, 'alibaba.procurement.supplier.items.get');
+  assert.equal(JSON.parse(calls[1].body.get('product_list_query')).seller_account_id, 'supplier-enc-1');
+  assert.equal(calls[0].body.get('session'), 'alibaba-session-hidden');
+  assert.doesNotMatch(JSON.stringify(suppliers) + JSON.stringify(products), /alibaba-secret-hidden|alibaba-session-hidden/);
+});
+
+test('Alibaba buyer endpoints are admin-only and never create import drafts', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const suppliers = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin', 'alibaba', 'suppliers.js'), 'utf8');
+  const products = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin', 'alibaba', 'supplier-products.js'), 'utf8');
+  const server = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
+  assert.ok(suppliers.indexOf('requireAdmin(req, res)') < suppliers.indexOf("if (req.method !== 'POST')"));
+  assert.ok(products.indexOf('requireAdmin(req, res)') < products.indexOf("if (req.method !== 'POST')"));
+  assert.match(suppliers, /history_only: true/);
+  assert.match(products, /import_enabled: false/);
+  assert.doesNotMatch(suppliers + products, /product_import_drafts|rest\/v1\/products/);
+  assert.match(server, /'\/api\/admin\/alibaba\/suppliers': '\.\/api\/admin\/alibaba\/suppliers\.js'/);
+  assert.match(server, /'\/api\/admin\/alibaba\/supplier-products': '\.\/api\/admin\/alibaba\/supplier-products\.js'/);
+});

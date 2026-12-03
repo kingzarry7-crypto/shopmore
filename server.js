@@ -57,6 +57,8 @@ const API_ROUTES = {
   '/api/admin/aliexpress/product': './api/admin/aliexpress/product.js',
   '/api/admin/aliexpress/shipping-quote': './api/admin/aliexpress/shipping-quote.js',
   '/api/admin/aliexpress/import': './api/admin/aliexpress/import.js',
+  '/api/admin/alibaba/suppliers': './api/admin/alibaba/suppliers.js',
+  '/api/admin/alibaba/supplier-products': './api/admin/alibaba/supplier-products.js',
   '/api/admin/cjdropshipping/search': './api/admin/cjdropshipping/search.js',
   '/api/admin/cjdropshipping/product': './api/admin/cjdropshipping/product.js',
   '/api/admin/cjdropshipping/shipping-quote': './api/admin/cjdropshipping/shipping-quote.js',
