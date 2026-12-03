@@ -26,7 +26,6 @@ module.exports = async function(req, res) {
       image_url: /^https:\/\//i.test(String(item.bigImage || '')) ? item.bigImage : '',
       description: String(item.description || '').trim(),
       source_cost_usd: Number(item.nowPrice || item.discountPrice || item.sellPrice),
-      stock: Number(item.totalVerifiedInventory ?? item.warehouseInventoryNum ?? 0),
       free_shipping_flag: Number(item.addMarkStatus) === 1
     })).filter(item => item.id && item.title && Number.isFinite(item.source_cost_usd) && item.source_cost_usd > 0);
     return json(res, 200, {

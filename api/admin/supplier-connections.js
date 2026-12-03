@@ -12,7 +12,7 @@ const PROVIDERS = [
   {
     id: 'cjdropshipping',
     name: 'CJdropshipping',
-    adapter_status: 'Product-field adapter prepared',
+    adapter_status: 'CJ API v2 catalogue, verified real-time inventory and freight adapters prepared',
     connection_status: process.env.CJ_API_KEY ? 'CJ API key configured on the backend; live search and freight quote endpoints are ready to test.' : 'Not connected. Add CJ_API_KEY as a private backend secret after installing the CJ API app and creating an API key.',
     setup_url: 'https://www.cjdropshipping.com/my.html#/authorize/API',
     api_docs_url: 'https://developers.cjdropshipping.com/en/api/api2/api/product.html'

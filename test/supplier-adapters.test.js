@@ -89,6 +89,16 @@ test('supplier status endpoint provides provider-specific official setup and API
   assert.doesNotMatch(source, /SUPABASE_SERVICE_ROLE_KEY/);
 });
 
+test('CJ catalogue search does not present unverified search stock as available inventory', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const search = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin', 'cjdropshipping', 'search.js'), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  assert.doesNotMatch(search, /stock:\s*Number\(item\.(?:totalVerifiedInventory|warehouseInventoryNum)/);
+  assert.match(html, /Stock and warehouse availability are checked against verified real-time inventory after selecting a variant/);
+  assert.match(search, /source_cost_usd/);
+});
+
 test('CJ API client authenticates once and searches the official Product List V2 endpoint', async () => {
   const { createCjClient } = require('../lib/suppliers/cjdropshipping-client');
   const calls = [];
