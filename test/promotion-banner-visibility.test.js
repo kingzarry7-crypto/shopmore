@@ -9,8 +9,8 @@ const script = fs.readFileSync(path.join(root, 'assets', 'promotion-countdown.js
 const styles = fs.readFileSync(path.join(root, 'assets', 'december-slap-sale.css'), 'utf8');
 
 test('active automatic promotions reveal a high-contrast photographic animated storefront banner', () => {
-  assert.ok(styles.includes('#app .promo,#app .promo.has-promotion'));
-  assert.ok(styles.includes('display:flex!important'));
+  assert.ok(styles.includes('#app .promo{display:none!important'), 'empty promotion placeholder must not occupy homepage space');
+  assert.ok(styles.includes('#app .promo.has-promotion{display:flex!important'), 'only an active promotion may reveal the banner');
   assert.ok(styles.includes('.promo-photo'));
   assert.ok(styles.includes('shopmorePhotoSlap'));
   assert.ok(styles.includes('shopmoreImpactFlash'));
@@ -20,8 +20,14 @@ test('active automatic promotions reveal a high-contrast photographic animated s
   assert.ok(html.includes('promotion-countdown.js'));
 });
 
-test('storefront announcement clears when no active promotions are returned', () => {
+test('storefront announcement clears and collapses when no active promotions are returned', () => {
   assert.ok(script.includes("current=null;bar.classList.remove('has-promotion')"));
+  assert.ok(styles.includes('#app .promo{display:none!important'), 'cleared banner must collapse instead of leaving a blank gap');
+});
+
+test('promotion placeholder stays collapsed while the API request is pending or unavailable', () => {
+  assert.ok(styles.includes('#app .promo{display:none!important'), 'default state must be hidden before an active offer is confirmed');
+  assert.ok(script.includes("bar.classList.add('has-promotion')"), 'successful active-offer response is the only reveal state');
 });
 
 test('ticker remains visible on small screens and reduced-motion devices retain the photographic campaign visual', () => {
