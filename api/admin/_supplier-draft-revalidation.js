@@ -68,7 +68,8 @@ async function revalidateSupplierDraft(draft, deps = {}) {
         startCountryCode: origin,
         endCountryCode: destination,
         variantId: String(raw.variant_id),
-        quantity: 1
+        quantity: 1,
+        zip: quote.destination_postcode || undefined
       });
       const method = String(quote.method || '').trim();
       const option = freight.options.find(item => String(item.logisticName || '').trim() === method);
@@ -115,8 +116,8 @@ async function revalidateSupplierDraft(draft, deps = {}) {
       if (!variant.stock_verified || !Number.isInteger(stock) || stock < 1) {
         fail(409, 'AliExpress does not report verified available stock for this SKU. This draft cannot be published.');
       }
-      if (details.product.status && String(details.product.status).toLowerCase() !== 'onselling') {
-        fail(409, 'AliExpress has taken this product off sale. This draft cannot be published.');
+      if (String(details.product.status || '').toLowerCase() !== 'onselling') {
+        fail(409, 'AliExpress has not confirmed that this product is currently on sale. This draft cannot be published.');
       }
       const sourceCost = Number(variant.source_cost);
       if (!Number.isFinite(sourceCost) || sourceCost <= 0 || variant.currency !== 'USD') {

@@ -111,6 +111,26 @@ test('live supplier revalidation refreshes cost, stock and freight snapshots bef
   assert.equal(snapshotChanged(aliDraft, aliSnapshot), true);
 });
 
+test('AliExpress approval revalidation fails closed if the product is not explicitly on sale', async () => {
+  const { revalidateSupplierDraft } = require('../api/admin/_supplier-draft-revalidation');
+  const draft = {
+    supplier: 'aliexpress',
+    exchange_rate: 1500,
+    raw_data: {
+      aliexpress_product_id: '32982857990',
+      sku_id: 'sku-1',
+      freight_quote: { service_name: 'CAINIAO', origin_country: 'CN', destination_country: 'NG', quantity: 1 }
+    }
+  };
+  const aliExpressClient = {
+    getProductDetails: async () => ({ product: { status: '' }, variants: [{ id: 'sku-1', minimum_order_quantity: 1, stock_verified: true, available_stock: 5, source_cost: 5, currency: 'USD' }] })
+  };
+  await assert.rejects(
+    () => revalidateSupplierDraft(draft, { aliExpressClient }),
+    error => error.status === 409 && /not confirmed.*currently on sale/.test(error.message)
+  );
+});
+
 test('supplier drafts without a provider API snapshot do not require live revalidation', async () => {
   const { revalidateSupplierDraft } = require('../api/admin/_supplier-draft-revalidation');
   assert.equal(await revalidateSupplierDraft({

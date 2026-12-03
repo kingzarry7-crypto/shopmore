@@ -50,7 +50,7 @@ module.exports = async function(req,res) {
       source_cost:sourceCost,shipping_cost:shippingUsd,stock,currency:'USD',
       product_id:String(pid+':'+vid).slice(0,180),cj_product_id:pid,variant_id:vid,product_sku:String(product.productSku||''),variant_sku:String(variant.variantSku||''),
       inventory_request_id:liveInventory.request_id,
-      shipping_quote:{origin_country:origin,destination_country:destination,quantity,method:logisticName,
+      shipping_quote:{origin_country:origin,destination_country:destination,destination_postcode:String(body.destination_postcode||'').trim().slice(0,32),quantity,method:logisticName,
         freight_usd:shippingUsd,delivery_estimate:String(option.logisticAging||option.arrivalTime||''),request_id:freight.request_id||null}
     };
     const normalized=normalizeSupplierProduct('cjdropshipping',record,{exchangeRate,currency:'USD'});

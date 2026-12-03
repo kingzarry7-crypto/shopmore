@@ -11,6 +11,7 @@ module.exports=async function(req,res){
   if(!productId||!variantId)return json(res,400,{error:'Choose a product and SKU variant before requesting shipping.'});
   if(!Number.isFinite(exchangeRate)||exchangeRate<=0||exchangeRate>100000000)return json(res,400,{error:'Enter a valid currency-to-NGN exchange rate.'});
   const client=getAliExpressDropshipClient(),product=await client.getProductDetails({productId,shipToCountry:body.destination_country||'NG',targetCurrency:'USD'});
+  if(String(product.product.status||'').toLowerCase()!=='onselling')return json(res,409,{error:'AliExpress has not confirmed that this product is currently on sale.'});
   const variant=product.variants.find(item=>item.id===variantId);
   if(!variant)return json(res,404,{error:'The selected AliExpress SKU variant is no longer available.'});
   const minimumOrder=variant.minimum_order_quantity;

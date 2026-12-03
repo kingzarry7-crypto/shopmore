@@ -21,7 +21,7 @@ module.exports=async function(req,res){
   if(!Number.isInteger(minimumOrder)||minimumOrder!==1)return json(res,409,{error:minimumOrder&&minimumOrder>1?'This AliExpress SKU requires a minimum order of '+minimumOrder+' units. The current ShopMore unit importer only supports one-unit SKUs.':'AliExpress did not provide a verified minimum order quantity for this SKU. Reload the product or choose another SKU.'});
   const stock=safeIntegerStock(variant.available_stock);
   if(!variant.stock_verified||stock===null||stock<1)return json(res,409,{error:'AliExpress does not report verified available stock for this SKU.'});
-  if(product.status&&product.status.toLowerCase()!=='onselling')return json(res,409,{error:'This AliExpress product is no longer on sale.'});
+  if(String(product.status||'').toLowerCase()!=='onselling')return json(res,409,{error:'AliExpress has not confirmed that this product is currently on sale.'});
   const sourceCost=Number(variant.source_cost);
   if(!Number.isFinite(sourceCost)||sourceCost<=0||variant.currency!=='USD')return json(res,409,{error:'The selected SKU has no usable USD supplier price. Reload the product before importing.'});
   const options=await client.calculateFreight({productId,quantity:1,originCountry:origin,destinationCountry:destination,price:sourceCost,priceCurrency:variant.currency});

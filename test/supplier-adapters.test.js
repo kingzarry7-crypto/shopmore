@@ -475,6 +475,17 @@ test('AliExpress shipping quotes enforce one-unit landed-cost consistency', () =
   assert.match(quote, /currently supports one unit per draft/);
 });
 
+test('AliExpress product lookup, quote and import require an explicit on-sale product status', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const product = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin', 'aliexpress', 'product.js'), 'utf8');
+  const quote = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin', 'aliexpress', 'shipping-quote.js'), 'utf8');
+  const importer = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin', 'aliexpress', 'import.js'), 'utf8');
+  assert.match(product, /String\(result\.product\.status\|\|''\)\.toLowerCase\(\)!=='onselling'/);
+  assert.match(quote, /String\(product\.product\.status\|\|''\)\.toLowerCase\(\)!=='onselling'/);
+  assert.match(importer, /String\(product\.status\|\|''\)\.toLowerCase\(\)!=='onselling'/);
+});
+
 test('AliExpress unit quote and import routes block supplier SKUs with a minimum order above one', () => {
   const fs = require('node:fs');
   const path = require('node:path');
