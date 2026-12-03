@@ -305,3 +305,105 @@ test('admin supplier review queue exposes optional AI copy edit only for pending
   assert.match(html, /data-import-enrich/);
   assert.match(html, /Improve text with AI/);
 });
+
+test('AliExpress dropshipper product parser extracts variant price and stock without exposing credentials', () => {
+  const { unwrapDropshipProduct } = require('../lib/suppliers/aliexpress-dropship-client');
+  const result = unwrapDropshipProduct({
+    aliexpress_ds_product_get_response: {
+      rsp_code: '200',
+      result: {
+        ae_item_base_info_dto: {
+          product_id: 32982857990, subject: 'Wireless earbuds', currency_code: 'USD',
+          product_status_type: 'onSelling', detail: '<p>Bluetooth earbuds</p>'
+        },
+        ae_item_sku_info_dtos: {
+          ae_item_sku_info_d_t_o: [{
+            id: '200000182:193', sku_code: 'EARBUDS-BLK', sku_stock: true,
+            sku_price: '8.00', offer_sale_price: '6.50', sku_available_stock: 12,
+            currency_code: 'USD',
+            ae_sku_property_dtos: { ae_sku_property_d_t_o: [{ sku_property_name: 'Colour', sku_property_value: 'Black' }] }
+          }]
+        },
+        ae_multimedia_info_dto: { image_urls: 'https://images.example.com/earbuds.jpg;http://unsafe.example/skip.jpg' }
+      }
+    }
+  });
+  assert.equal(result.product.id, '32982857990');
+  assert.equal(result.product.description, 'Bluetooth earbuds');
+  assert.equal(result.product.image_url, 'https://images.example.com/earbuds.jpg');
+  assert.equal(result.variants[0].source_cost, 6.5);
+  assert.equal(result.variants[0].available_stock, 12);
+  assert.equal(result.variants[0].title, 'Colour: Black');
+});
+
+test('AliExpress dropshipper client signs product-detail and freight calls with the authorized session', async () => {
+  const { createAliExpressDropshipClient } = require('../lib/suppliers/aliexpress-dropship-client');
+  const calls = [];
+  const client = createAliExpressDropshipClient({
+    appKey: 'app-key-hidden', appSecret: 'app-secret-hidden', sessionKey: 'session-hidden',
+    now: () => new Date('2026-12-03T00:00:00.000Z'),
+    fetchImpl: async (url, options) => {
+      const body = new URLSearchParams(options.body);
+      calls.push({ url, method: body.get('method'), session: body.get('session'), body });
+      if (body.get('method') === 'aliexpress.ds.product.get') {
+        return { ok: true, json: async () => ({
+          aliexpress_ds_product_get_response: { rsp_code: '200', result: {
+            ae_item_base_info_dto: { product_id: 32982857990, subject: 'Earbuds', product_status_type: 'onSelling' },
+            ae_item_sku_info_dtos: { ae_item_sku_info_d_t_o: [{
+              id: 'sku-1', sku_price: '8', offer_sale_price: '6', currency_code: 'USD', sku_stock: true, sku_available_stock: 8
+            }] }
+          } }
+        }) };
+      }
+      return { ok: true, json: async () => ({
+        aliexpress_logistics_buyer_freight_calculate_response: { result: {
+          success: true,
+          aeop_freight_calculate_result_for_buyer_d_t_o_list: {
+            aeop_freight_calculate_result_for_buyer_dto: [{
+              success: true, error_code: 0, service_name: 'CAINIAO_STANDARD',
+              estimated_delivery_time: '5-8 days', freight: { amount: '2.50', currency_code: 'USD' }
+            }]
+          }
+        } }
+      }) };
+    }
+  });
+  const details = await client.getProductDetails({ productId: '32982857990', shipToCountry: 'NG' });
+  assert.equal(details.variants[0].source_cost, 6);
+  const quotes = await client.calculateFreight({
+    productId: '32982857990', quantity: 1, originCountry: 'CN',
+    destinationCountry: 'NG', price: 6, priceCurrency: 'USD'
+  });
+  assert.equal(quotes[0].cost, 2.5);
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].session, 'session-hidden');
+  assert.equal(calls[0].method, 'aliexpress.ds.product.get');
+  assert.equal(calls[1].method, 'aliexpress.logistics.buyer.freight.calculate');
+  assert.equal(JSON.parse(calls[1].body.get('param_aeop_freight_calculate_for_buyer_d_t_o')).country_code, 'NG');
+  assert.doesNotMatch(JSON.stringify(details) + JSON.stringify(quotes), /session-hidden|app-secret-hidden|app-key-hidden/);
+});
+
+test('AliExpress dropshipper import is admin-only, rechecks stock/freight and persists drafts only', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const source = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin', 'aliexpress', 'import.js'), 'utf8');
+  const server = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
+  assert.ok(source.indexOf('requireAdmin(req, res)') < source.indexOf("if(req.method!=='POST')"));
+  assert.match(source, /getProductDetails/);
+  assert.match(source, /calculateFreight/);
+  assert.match(source, /product_import_drafts/);
+  assert.match(source, /published:false/);
+  assert.match(source, /order_created:false/);
+  assert.doesNotMatch(source, /rest\/v1\/products(?:['"`])/);
+  assert.match(server, /'\/api\/admin\/aliexpress\/product': '\.\/api\/admin\/aliexpress\/product\.js'/);
+  assert.match(server, /'\/api\/admin\/aliexpress\/shipping-quote': '\.\/api\/admin\/aliexpress\/shipping-quote\.js'/);
+  assert.match(server, /'\/api\/admin\/aliexpress\/import': '\.\/api\/admin\/aliexpress\/import\.js'/);
+});
+
+test('AliExpress status keeps affiliate search and dropshipper import permissions separate', () => {
+  const fs = require('node:fs');
+  const source = fs.readFileSync(require.resolve('../api/admin/supplier-connections'), 'utf8');
+  assert.match(source, /ALIEXPRESS_SESSION_KEY/);
+  assert.match(source, /aliExpressImportEnabled/);
+  assert.match(source, /import_enabled: cjEnabled \|\| aliExpressImportEnabled/);
+});

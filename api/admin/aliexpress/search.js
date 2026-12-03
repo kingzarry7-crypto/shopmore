@@ -34,7 +34,8 @@ module.exports = async function(req, res) {
       total_records: result.total_records,
       total_pages: result.total_pages,
       catalogue_search_only: true,
-      import_enabled: false
+      import_enabled: Boolean(process.env.ALIEXPRESS_SESSION_KEY),
+      dropshipper_authorized: Boolean(process.env.ALIEXPRESS_SESSION_KEY)
     });
   } catch (error) {
     return json(res, 502, { error: error.message || 'AliExpress search failed.' });

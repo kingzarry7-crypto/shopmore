@@ -79,7 +79,7 @@ Backend-only settings:
 - `ALIEXPRESS_APP_SECRET`
 - optional `ALIEXPRESS_TRACKING_ID`
 
-The admin-only `POST /api/admin/aliexpress/search` endpoint is deliberately **search-only**. The official affiliate query response exposes a sale price and delivery-day hint, but does not establish current stock or provide a freight price. ShopMore therefore labels these results as not import-ready and does not insert them into `product_import_drafts`. Adding them to the review queue requires a separately authorized AliExpress dropshipping product/variant and freight flow, with inventory and shipping independently verified. The app key, secret and tracking ID are never returned to the browser.
+The admin-only `POST /api/admin/aliexpress/search` endpoint uses the affiliate product query for discovery only. Its results are not import-ready by themselves. When `ALIEXPRESS_SESSION_KEY` is available, the admin can load product details through the separately authorized dropshipper API, verify SKU stock and calculate freight before importing. App credentials and the session are never returned to the browser.
 
 The AliExpress affiliate search flow is intentionally marked `catalogue_search_enabled` when its app key and secret exist, but `import_enabled` remains false. CJ is marked import-enabled only when its backend API key is configured. Alibaba remains disabled until its permitted buyer/supplier sourcing API scope is established.
 
@@ -88,3 +88,15 @@ The AliExpress affiliate search flow is intentionally marked `catalogue_search_e
 The importer now offers an explicit **Improve text with AI** action on pending review drafts. It uses the existing backend OpenAI-compatible settings: `OPENAI_API_KEY` (or the existing fallback `AI_API_KEY`), optional `OPENAI_BASE_URL`, and `OPENAI_MODEL`. These settings stay server-side.
 
 The endpoint re-reads the draft and only updates `title` and `description`, with a second pending-status filter on the database update. It instructs the model to preserve product facts and not invent specifications, warranties, compatibility, certifications, delivery promises, stock or pricing. If the draft is no longer pending, the update is rejected. Price, shipping, markup, stock, supplier identifiers, status and product rows are not changed. AI copy editing does not publish the item; the administrator must still review and approve it separately.
+
+## AliExpress authorized dropshipper product and freight flow
+
+In addition to affiliate catalogue search, the PR now has a separate server-side authorized dropshipper client using the official:
+- `aliexpress.ds.product.get` product-detail API, which returns SKU IDs, SKU-level price and stock fields.
+- `aliexpress.logistics.buyer.freight.calculate` freight API, which calculates shipping using product ID, quantity, origin country, destination country and price/currency.
+
+The admin flow is: affiliate search → load the product through the authorized dropshipper API → select a SKU with a verified positive stock count and USD price → calculate one-unit freight to Nigeria → add the SKU to the private review queue. The final import endpoint re-fetches the product, verifies the SKU and stock again, obtains a fresh freight quote, and writes only to `product_import_drafts`. It does not call AliExpress order-placement APIs or create a supplier order.
+
+The dropshipper routes require the app credentials above plus `ALIEXPRESS_SESSION_KEY`, all configured only as private backend secrets. The user authorization/session must be obtained and maintained according to the AliExpress developer account's approved permissions. This PR does not set that session or pretend that affiliate app credentials alone authorize dropshipper product and freight endpoints.
+
+The importer currently uses a one-unit freight calculation so that the quote is not incorrectly treated as a per-unit cost when freight is calculated for a larger quantity. It converts the returned USD item price and USD freight into NGN using the administrator-supplied exchange rate, applies the existing 50% markup, and requires the normal admin review before publishing.
