@@ -31,13 +31,34 @@
   }
   function load(){
     if(busy)return;busy=true;
-    fetch('/api/promotions',{cache:'no-store'}).then(function(r){return r.ok?r.json():{promotions:[]};}).then(function(data){
-      var list=Array.isArray(data.promotions)?data.promotions.filter(function(x){return x&&x.active!==false;}):[],now=Date.now();
-      var p=list.find(function(x){return !x.ends_at||Date.parse(x.ends_at)>now;}),bar=document.querySelector('.promo');
-      if(!bar)return;
-      if(!p){current=null;bar.classList.remove('has-promotion');bar.removeAttribute('aria-label');bar.textContent='';if(tick){clearInterval(tick);tick=null;}return;}
-      if(!p.ends_at||Number.isFinite(Date.parse(p.ends_at))){current=p;draw(bar,p);update();if(!tick)tick=setInterval(update,1000);}
-    }).catch(function(){}).finally(function(){busy=false;});
+    fetch('/api/promotions',{cache:'no-store',headers:{Accept:'application/json'}})
+      .then(function(response){
+        if(!response.ok)throw new Error('Promotion service unavailable ('+response.status+')');
+        return response.json();
+      })
+      .then(function(data){
+        if(!data||!Array.isArray(data.promotions))throw new Error('Promotion service returned an invalid response');
+        var now=Date.now();
+        var list=data.promotions.filter(function(x){
+          if(!x||x.active===false)return false;
+          var start=x.starts_at?Date.parse(x.starts_at):0;
+          var end=x.ends_at?Date.parse(x.ends_at):Infinity;
+          return (!x.starts_at||Number.isFinite(start)&&start<=now)&&(!x.ends_at||Number.isFinite(end)&&end>now);
+        });
+        var p=list[0],bar=document.querySelector('.promo');
+        if(!bar)return;
+        if(!p){
+          current=null;bar.classList.remove('has-promotion');bar.removeAttribute('aria-label');
+          bar.textContent='';if(tick){clearInterval(tick);tick=null;}return;
+        }
+        current=p;draw(bar,p);update();if(!tick)tick=setInterval(update,1000);
+      })
+      .catch(function(error){
+        var bar=document.querySelector('.promo');
+        if(bar){bar.classList.remove('has-promotion');bar.textContent='Promotions are temporarily unavailable. Please check back shortly.';bar.setAttribute('role','status');}
+        console.error('ShopMore promotion ticker:',error&&error.message?error.message:error);
+      })
+      .finally(function(){busy=false;});
   }
   function start(){
     if(!document.querySelector('.promo'))return false;
@@ -46,6 +67,6 @@
   if(!start()){
     var observer=new MutationObserver(function(){if(start())observer.disconnect();});
     observer.observe(document.documentElement,{childList:true,subtree:true});
-    setTimeout(function(){observer.disconnect();},10000);
+    // Keep observing until the SPA mounts its shared header and ticker.
   }
 })();
