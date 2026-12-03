@@ -456,7 +456,8 @@ init();
   async function save(event) {
     event.preventDefault();
     var form = event.target, button = form && form.querySelector('[type=submit]');
-    if (!form || form.id !== 'hero-banner-form') return;
+    if (!form || form.id !== 'hero-banner-form' || form.dataset.heroSaving === 'true') return;
+    form.dataset.heroSaving = 'true';
     var f = new FormData(form);
     var status = document.getElementById('hero-save-status');
     var originalLabel = button ? button.textContent : 'Save hero banner';
@@ -498,10 +499,24 @@ init();
       showStatus(message, '#b42318');
       msg(message);
     } finally {
+      form.dataset.heroSaving = 'false';
       if (button) { button.disabled = false; button.textContent = originalLabel; }
     }
   }
   function bind() {
+    // Some mobile browsers/admin shell states do not dispatch the expected submit
+    // event for dynamically rendered forms. Handle the actual button tap as a
+    // fallback, and suppress the native submit so save() can only run once.
+    document.addEventListener('click', function (event) {
+      var target = event.target;
+      var submit = target && target.closest ? target.closest('#hero-banner-form [type="submit"]') : null;
+      if (!submit) return;
+      var form = submit.form || submit.closest('form');
+      if (!form || form.id !== 'hero-banner-form' || form.dataset.heroSaving === 'true') return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      save({ preventDefault: function () {}, target: form });
+    }, true);
     document.addEventListener('submit', function (event) { if (event.target && event.target.id === 'hero-banner-form') { event.preventDefault(); event.stopImmediatePropagation(); save(event); } }, true);
     document.addEventListener('click', async function (event) {
       var edit = event.target.closest('[data-hero-edit]'), toggle = event.target.closest('[data-hero-toggle]'), del = event.target.closest('[data-hero-delete]');
