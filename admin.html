@@ -458,7 +458,6 @@ init();
     var form = event.target, button = form && form.querySelector('[type=submit]');
     if (!form || form.id !== 'hero-banner-form' || form.dataset.heroSaving === 'true') return;
     form.dataset.heroSaving = 'true';
-    var f = new FormData(form);
     var status = document.getElementById('hero-save-status');
     var originalLabel = button ? button.textContent : 'Save hero banner';
     function showStatus(message, color) {
@@ -467,6 +466,7 @@ init();
     if (button) { button.disabled = true; button.textContent = 'Preparing banner…'; }
     showStatus('Preparing your banner…');
     try {
+      var f = new FormData(form);
       if (!sb) throw new Error('Admin storage is not ready. Refresh the admin page and sign in again.');
       var sessionResult = await sb.auth.getSession();
       if (sessionResult.error) throw sessionResult.error;
