@@ -10,7 +10,7 @@ const styles = fs.readFileSync(path.join(root, 'assets', 'december-slap-sale.css
 
 test('active automatic promotions reveal a high-contrast photographic animated storefront banner', () => {
   assert.ok(styles.includes('#app .promo{display:none!important'), 'empty promotion placeholder must not occupy homepage space');
-  assert.ok(styles.includes('#app .promo.has-promotion{display:flex!important'), 'only an active promotion may reveal the banner');
+  assert.match(styles, /#app \.promo\.has-promotion\{[^}]*display:flex!important/, 'only an active promotion may reveal the banner');
   assert.ok(styles.includes('.promo-photo'));
   assert.ok(styles.includes('shopmorePhotoSlap'));
   assert.ok(styles.includes('shopmoreImpactFlash'));
