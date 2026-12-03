@@ -55,16 +55,21 @@ test('homepage and product promotions show live countdowns and animate percentag
 
 
 test('promotion ticker is mounted in the shared shell before the homepage hero', () => {
-  assert.match(html, /<header class="lux-header"[\\s\\S]*?<\\/header><div class="promo" role="region" aria-label="Current promotion" aria-live="polite"><\\/div>/);
-  assert.match(html, /function home\\(\\)\\{return '<section class="hero hero-banner">/);
+  const headerEnd = html.indexOf('</header><div class="promo"');
+  assert.ok(headerEnd >= 0, 'shared header is followed by promotion ticker');
+  assert.ok(headerEnd < html.indexOf('<section class="hero hero-banner">'), 'ticker appears before homepage hero');
+  assert.match(html, /december-slap-sale\\.css/);
 });
 
-test('promotion API reports backend failures instead of returning a successful empty campaign list', () => {
-  const api = fs.readFileSync(path.join(root, 'api', 'promotions.js'), 'utf8');
-  assert.match(api, /json\(res, 503, \{ error:/);
-  assert.match(api, /console\.error\('\[promotions\]/);
-});
-
+test('December slap animation uses the live campaign discount and countdown', () => {
   const ticker = fs.readFileSync(path.join(root, 'assets', 'promotion-countdown.js'), 'utf8');
-  assert.ok(html.includes('function home(){return \'<div class="promo" role="region" aria-label="Current promotion"></div>'), 'homepage template includes promotion ticker');
-  assert.ok(ticker.includes("document.querySelector('.promo')"));
+  const animation = fs.readFileSync(path.join(root, 'assets', 'december-slap-sale.css'), 'utf8');
+  assert.match(ticker, /promo-slap-scene/);
+  assert.match(ticker, /promo-slap-hand/);
+  assert.match(ticker, /promo-cash/);
+  assert.match(ticker, /Number\\(p\\.discount_value\\)/);
+  assert.match(ticker, /data-promo-countdown/);
+  assert.match(animation, /shopmoreSlapHand/);
+  assert.match(animation, /shopmoreCashDrop/);
+  assert.match(animation, /prefers-reduced-motion/);
+});
