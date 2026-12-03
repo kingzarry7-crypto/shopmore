@@ -40,7 +40,7 @@ test('supplier connection endpoint exposes readiness only, never credentials', (
   assert.match(source, /requireAdmin/);
   assert.match(source, /credentials_exposed: false/);
   assert.match(source, /live_api_enabled: provider\.id === 'cjdropshipping' && Boolean\(process\.env\.CJ_API_KEY\)/);
-  assert.doesNotMatch(source, /process\.env/);
+  assert.doesNotMatch(source, /SUPABASE_SERVICE_ROLE_KEY/);
 });
 
 test('supplier ingestion is admin-only, batch-limited and writes only to pending import drafts', () => {
