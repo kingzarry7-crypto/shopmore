@@ -31,3 +31,29 @@
 @media(max-width:620px){#app .promo,#app .promo.has-promotion{min-height:150px!important;gap:8px!important;padding:10px 9px!important}#app .promo-slap-scene{flex-basis:112px!important;width:112px!important;height:112px!important}#app .promo-inner{gap:7px!important;align-items:center!important}#app .promo-kicker{font-size:8px!important;letter-spacing:.1em!important}#app .promo-headline{font-size:14px!important}#app .promo-discount{font-size:23px!important}#app .promo-detail{font-size:10px!important}#app .promo-countdown{min-width:0!important;padding-left:8px!important;gap:4px!important}#app .promo-countdown-label{font-size:8px!important}#app .promo-countdown strong,#app .promo [data-promo-countdown]{font-size:11px!important}#app .promo-slap-caption{font-size:6px!important}}
 @media(max-width:380px){#app .promo,#app .promo.has-promotion{gap:6px!important;padding:8px 6px!important}#app .promo-slap-scene{flex-basis:94px!important;width:94px!important;height:100px!important}#app .promo-countdown{border-left:0!important;padding-left:0!important;align-items:flex-start!important}#app .promo-inner{flex-wrap:wrap!important}}
 @media(prefers-reduced-motion:reduce){#app .promo-photo,#app .promo-impact,#app .promo-note,#app .promo-coin{animation:none!important}#app .promo-photo{transform:none!important}#app .promo-note,#app .promo-coin{display:none!important}}
+
+
+/* Transparent cushion slap animation: no photo panel or scene background. */
+#app .promo-slap-scene{flex-basis:190px!important;width:190px!important;height:122px!important;overflow:visible!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#app .promo-photo,#app .promo-impact,#app .promo-slap-caption{display:none!important}
+#app .promo-slap-art{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;overflow:visible!important}
+#app .slap-cushion{transform-box:fill-box;transform-origin:50% 100%;animation:shopmoreCushionBounce 3.8s cubic-bezier(.2,.7,.25,1) infinite}
+#app .slap-hand{transform-box:fill-box;transform-origin:80% 90%;animation:shopmoreHandStrike 3.8s cubic-bezier(.4,0,.2,1) infinite}
+#app .slap-impact{opacity:0;transform-box:fill-box;transform-origin:center;animation:shopmoreSlapBurst 3.8s ease-out infinite}
+#app .promo-cash{position:absolute!important;inset:0!important;overflow:visible!important}
+#app .promo-note{top:38%!important;width:34px!important;height:19px!important;border:1px solid #34764b!important;border-radius:3px!important;background:linear-gradient(135deg,#e8f5d8,#a8d59b 55%,#e6f1d2)!important;color:#24623a!important;font-size:12px!important;box-shadow:0 2px 5px rgba(0,0,0,.25)!important}
+#app .promo-note:after{content:none!important}
+#app .note-one{left:18%!important;animation:shopmoreCashBurst 3.8s .02s ease-out infinite!important}
+#app .note-two{left:48%!important;animation:shopmoreCashBurst 3.8s .1s ease-out infinite!important}
+#app .note-three{left:72%!important;animation:shopmoreCashBurst 3.8s .18s ease-out infinite!important}
+#app .promo-coin{top:44%!important;opacity:0}
+#app .coin-one{left:34%!important;animation:shopmoreCoinBurst 3.8s .06s ease-out infinite!important}
+#app .coin-two{left:66%!important;animation:shopmoreCoinBurst 3.8s .16s ease-out infinite!important}
+@keyframes shopmoreCushionBounce{0%,20%,100%{transform:translateY(0) scale(1,1)}24%{transform:translateY(8px) scale(1.13,.78)}29%{transform:translateY(-13px) scale(.94,1.08)}35%{transform:translateY(4px) scale(1.04,.96)}42%,100%{transform:translateY(0) scale(1,1)}}
+@keyframes shopmoreHandStrike{0%,17%,100%{transform:translate(26px,-34px) rotate(-18deg)}22%{transform:translate(0,13px) rotate(5deg)}25%{transform:translate(-3px,5px) rotate(0)}31%,100%{transform:translate(26px,-34px) rotate(-18deg)}}
+@keyframes shopmoreSlapBurst{0%,21%,100%{opacity:0;transform:scale(.35)}24%{opacity:1;transform:scale(1.12)}32%{opacity:0;transform:scale(1.55)}}
+@keyframes shopmoreCashBurst{0%,23%{opacity:0;transform:translate3d(0,0,0) rotate(-12deg) scale(.65)}28%{opacity:1}72%{opacity:1;transform:translate3d(13px,76px,0) rotate(165deg) scale(1)}88%,100%{opacity:0;transform:translate3d(20px,102px,0) rotate(230deg) scale(.8)}}
+@keyframes shopmoreCoinBurst{0%,24%{opacity:0;transform:translate3d(0,0,0) rotateY(0) scale(.5)}30%{opacity:1}72%{opacity:1;transform:translate3d(-10px,74px,0) rotateY(640deg) scale(1)}88%,100%{opacity:0;transform:translate3d(-14px,100px,0) rotateY(800deg) scale(.75)}}
+@media(max-width:620px){#app .promo-slap-scene{flex-basis:112px!important;width:112px!important;height:112px!important}#app .promo-note{width:27px!important;height:16px!important;font-size:10px!important}#app .promo-note:after{font-size:10px!important}}
+@media(max-width:380px){#app .promo-slap-scene{flex-basis:94px!important;width:94px!important;height:102px!important}}
+@media(prefers-reduced-motion:reduce){#app .slap-cushion,#app .slap-hand,#app .slap-impact{animation:none!important}#app .slap-hand{transform:translate(18px,-24px) rotate(-12deg)}#app .promo-note,#app .promo-coin{display:none!important}}

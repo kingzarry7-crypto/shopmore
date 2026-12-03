@@ -22,15 +22,18 @@ test('homepage places the promotion directly after the hero, not in the shared h
   assert.ok(heroEnd >= 0 && promoAt > heroEnd && promoAt < trustAt, 'promotion must be immediately below hero and before trust strip');
 });
 
-test('slap-sale scene uses a photographic impact and falling banknote and coin effects', () => {
-  assert.ok(ticker.includes('promo-photo'), 'scene must use a photographic campaign visual');
-  assert.ok(ticker.includes('promo-impact'), 'scene must show the impact flash');
+test('slap-sale scene uses a transparent cushion, striking hand, bounce and falling money', () => {
+  assert.ok(ticker.includes('promo-slap-art'), 'scene must use inline transparent vector artwork');
+  assert.ok(ticker.includes('slap-cushion'), 'scene must include the cushion character');
+  assert.ok(ticker.includes('slap-hand'), 'scene must include the slapping hand');
+  assert.ok(ticker.includes('slap-impact'), 'scene must show the impact burst');
   assert.ok(ticker.includes('promo-note'), 'scene must animate falling banknotes');
   assert.ok(ticker.includes('promo-coin'), 'scene must animate falling coins');
-  assert.ok(ticker.includes('SHOP MORE. SAVE MORE.'));
-  assert.ok(css.includes('@keyframes shopmorePhotoSlap'));
-  assert.ok(css.includes('@keyframes shopmoreMoneyFall'));
-  assert.ok(css.includes('@keyframes shopmoreCoinFall'));
+  assert.ok(css.includes('@keyframes shopmoreCushionBounce'));
+  assert.ok(css.includes('@keyframes shopmoreHandStrike'));
+  assert.ok(css.includes('@keyframes shopmoreCashBurst'));
+  assert.ok(css.includes('@keyframes shopmoreCoinBurst'));
+  assert.ok(css.includes('background:transparent!important'));
 });
 
 test('promotion message, configured discount and countdown remain readable on mobile', () => {
@@ -42,9 +45,9 @@ test('promotion message, configured discount and countdown remain readable on mo
   assert.ok(css.includes('color:#fff'));
 });
 
-test('sale copy stays readable and motion is disabled when reduced motion is requested', () => {
+test('sale copy stays readable and motion respects reduced-motion preferences', () => {
   assert.ok(css.includes('#app .promo-discount'));
   assert.ok(css.includes('#app .promo [data-promo-countdown]'));
   assert.ok(css.includes('@media(prefers-reduced-motion:reduce)'));
-  assert.ok(css.includes('#app .promo-photo,#app .promo-impact,#app .promo-note,#app .promo-coin{animation:none!important}'));
+  assert.ok(css.includes('#app .slap-cushion,#app .slap-hand,#app .slap-impact{animation:none!important}'));
 });
