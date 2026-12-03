@@ -77,3 +77,20 @@ test('legacy homepage heroes are restored to the admin manager without overwriti
   assert.ok(sql.includes('existing.title = legacy.title and existing.image_url = legacy.image_url'));
   assert.ok(!/delete from|update public\.homepage_hero_banners/i.test(sql));
 });
+
+
+test('hero save does not redirect the dashboard on unrelated or empty Supabase auth events', () => {
+  const admin = read('admin.html');
+  assert.ok(admin.includes("sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){showAuth();return;}if(event==='SIGNED_IN'&&session)checkAdmin(session.access_token);})"));
+  assert.ok(!admin.includes("sb.auth.onAuthStateChange((_e,s)=>{if(s)checkAdmin(s.access_token);else showAuth()})"));
+});
+
+test('hero save starts by preventing native form navigation and keeps errors in the form', () => {
+  const admin = read('admin.html');
+  const start = admin.indexOf('async function save(event)');
+  const end = admin.indexOf('function bind()', start);
+  const save = admin.slice(start, end);
+  assert.ok(save.includes('event.preventDefault()'));
+  assert.ok(save.includes("status.textContent = message"));
+  assert.ok(save.includes('finally { button.disabled = false;'));
+});
