@@ -57,3 +57,17 @@
 @media(max-width:620px){#app .promo-slap-scene{flex-basis:112px!important;width:112px!important;height:112px!important}#app .promo-note{width:27px!important;height:16px!important;font-size:10px!important}#app .promo-note:after{font-size:10px!important}}
 @media(max-width:380px){#app .promo-slap-scene{flex-basis:94px!important;width:94px!important;height:102px!important}}
 @media(prefers-reduced-motion:reduce){#app .slap-cushion,#app .slap-hand,#app .slap-impact{animation:none!important}#app .slap-hand{transform:translate(18px,-24px) rotate(-12deg)}#app .promo-note,#app .promo-coin{display:none!important}}
+
+
+/* High-contrast sale card: readable copy, breathing discount, and an unboxed timer. */
+#app .promo.has-promotion{background:#fff!important;color:#202124!important;border:1px solid #e8e8e8!important;box-shadow:0 8px 22px rgba(0,0,0,.08)!important}
+#app .promo-message{color:#202124!important}
+#app .promo-kicker{color:#8a6a2c!important}
+#app .promo-headline{color:#202124!important}
+#app .promo-discount{color:#c62828!important;text-shadow:none!important;transform-origin:center left;animation:shopmoreDiscountBreath 1.8s ease-in-out infinite!important}
+#app .promo-detail{color:#4b5563!important}
+#app .promo-countdown{background:transparent!important;background-color:transparent!important;box-shadow:none!important;border:0!important;border-left:0!important;border-radius:0!important;padding:0!important;color:#202124!important}
+#app .promo-countdown-label{color:#7a5b25!important}
+#app .promo-countdown strong,#app .promo [data-promo-countdown]{color:#202124!important;background:transparent!important;background-color:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:0!important}
+@keyframes shopmoreDiscountBreath{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.075);opacity:.82}}
+@media(prefers-reduced-motion:reduce){#app .promo-discount{animation:none!important}}
