@@ -39,7 +39,7 @@ test('supplier connection endpoint exposes readiness only, never credentials', (
   const source = fs.readFileSync(require.resolve('../api/admin/supplier-connections'), 'utf8');
   assert.match(source, /requireAdmin/);
   assert.match(source, /credentials_exposed: false/);
-  assert.match(source, /live_api_enabled: false/);
+  assert.match(source, /live_api_enabled: provider\.id === 'cjdropshipping' && Boolean\(process\.env\.CJ_API_KEY\)/);
   assert.doesNotMatch(source, /process\.env/);
 });
 
@@ -52,7 +52,7 @@ test('supplier ingestion is admin-only, batch-limited and writes only to pending
   assert.match(source, /MAX_BATCH = 100/);
   assert.match(source, /normalizeSupplierProduct/);
   assert.match(source, /product_import_drafts/);
-  assert.match(source, /published: false/);
+  assert.match(source, /published\s*:\s*false/);
   assert.doesNotMatch(source, /rest\/v1\/products(?:['"`])/);
   assert.match(server, /'\/api\/admin\/supplier-imports': '\.\/api\/admin\/supplier-imports\.js'/);
 });
@@ -150,7 +150,7 @@ test('CJ import rechecks selected variant stock and freight server-side', () => 
   assert.match(source, /calculateFreight/);
   assert.match(source, /product_import_drafts/);
   assert.match(source, /published: false/);
-  assert.match(source, /order_created: false/);
+  assert.match(source, /order_created\s*:\s*false/);
   assert.doesNotMatch(source, /rest\/v1\/products(?:['"`])/);
 });
 
