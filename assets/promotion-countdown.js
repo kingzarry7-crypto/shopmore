@@ -24,7 +24,7 @@
     var kicker=document.createElement('span');kicker.className='promo-kicker';kicker.textContent='DECEMBER SALES · LIMITED TIME';
     var headline=document.createElement('strong');headline.className='promo-headline';headline.textContent=String(p.name||'SHOPMORE DECEMBER SALE');
     var discount=document.createElement('span');discount.className='promo-discount';discount.textContent=offer;
-    var detail=document.createElement('span');detail.className='promo-detail';detail.textContent=eligibility?eligibility.replace(/^ · /,''):'Discount applied automatically at checkout';
+    var detail=document.createElement('span');detail.className='promo-detail';detail.textContent=(eligibility?eligibility.replace(/^ · /,'')+' · ':'')+'Discount applied automatically at checkout';
     message.appendChild(kicker);message.appendChild(headline);message.appendChild(discount);message.appendChild(detail);
     var clock=document.createElement('div');clock.className='promo-countdown';clock.setAttribute('role','timer');clock.setAttribute('aria-live','off');
     var cap=document.createElement('span');cap.className='promo-countdown-label';cap.textContent=p.ends_at?'ENDS IN':'ONGOING';
