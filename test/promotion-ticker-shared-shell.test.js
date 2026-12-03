@@ -8,13 +8,18 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const ticker = fs.readFileSync(path.join(root, 'assets', 'promotion-countdown.js'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'assets', 'december-slap-sale.css'), 'utf8');
 
-test('promotion ticker is mounted in the shared shell, not only inside the homepage template', () => {
-  const shell = html.indexOf('function shell(view)');
-  const tickerAt = html.indexOf('<div class="promo" role="region"');
-  const mainAt = html.indexOf('<main id="view">', shell);
-  assert.ok(shell >= 0 && tickerAt > shell && mainAt > tickerAt, 'ticker must appear after shared navigation and before route content');
+test('promotion ticker is mounted directly below the homepage hero, not in the shared shell', () => {
+  const shellStart = html.indexOf('function shell(view)');
+  const shell = html.slice(shellStart, html.indexOf('\nfunction ', shellStart + 10));
+  const homeStart = html.indexOf('function home()');
+  const home = html.slice(homeStart, html.indexOf('\nfunction ', homeStart + 10));
+  const heroEnd = home.indexOf('</section>');
+  const tickerAt = home.indexOf('<div class="promo"');
+  const trustAt = home.indexOf('<section class="lux-trust');
+  assert.ok(!shell.includes('class="promo"'), 'other routes must not receive a header-level promotion bar');
+  assert.ok(heroEnd >= 0 && tickerAt > heroEnd && tickerAt < trustAt);
   assert.ok(html.includes('december-slap-sale.css'));
-  assert.equal((html.match(/class="promo" role="region"/g) || []).length, 1, 'one shared ticker placeholder avoids duplicate bars');
+  assert.equal((html.match(/class="promo" role="region"/g) || []).length, 1);
 });
 
 test('ticker waits for the SPA shared shell and does not abandon observation after a timeout', () => {
@@ -37,5 +42,6 @@ test('December animation respects reduced-motion preferences and mobile layouts'
   assert.ok(css.includes('@media(max-width:620px)'));
   assert.ok(css.includes('@media(prefers-reduced-motion:reduce)'));
   assert.ok(css.includes('shopmoreSlapHand'));
+  assert.ok(css.includes('#app .promo.has-promotion'));
   assert.ok(css.includes('shopmoreCashDrop'));
 });
