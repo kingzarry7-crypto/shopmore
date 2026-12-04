@@ -27,6 +27,7 @@ test('CSV draft normalization rejects zero supplier cost and invalid currency co
   assert.throws(() => normalizeDraft({ ...base, source_cost: 0 }), /greater than zero/);
   assert.throws(() => normalizeDraft({ ...base, currency: 'US Dollars' }), /three-letter ISO code/);
   assert.equal(normalizeDraft(base).currency, 'USD');
+  assert.equal(normalizeDraft(base).suggested_price, 22500, '50% markup applies to item cost only; recorded freight is excluded');
 });
 
 test('CSV draft normalization rejects landed costs and suggested prices above numeric(14,2)', () => {
@@ -82,7 +83,7 @@ test('live supplier revalidation refreshes cost, stock and freight snapshots bef
   assert.equal(snapshot.source_cost, 9);
   assert.equal(snapshot.shipping_cost, 1.5);
   assert.equal(snapshot.source_stock, 7);
-  assert.equal(snapshot.suggested_price, Math.ceil((9 + 1.5) * 1500 * 1.5));
+  assert.equal(snapshot.suggested_price, Math.ceil(9 * 1500 * 1.5), 'refreshed freight must not inflate the item price');
   assert.equal(snapshot.raw_data.inventory_request_id, 'inventory-new');
   assert.equal(snapshotChanged(cjDraft, snapshot), true);
 
