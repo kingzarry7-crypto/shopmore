@@ -112,6 +112,30 @@ test('live supplier revalidation refreshes cost, stock and freight snapshots bef
   assert.equal(snapshotChanged(aliDraft, aliSnapshot), true);
 });
 
+test('CJ product-only drafts revalidate verified stock without requesting per-item freight', async () => {
+  const { revalidateSupplierDraft } = require('../api/admin/_supplier-draft-revalidation');
+  const draft = {
+    supplier: 'cjdropshipping', exchange_rate: 1500, source_cost: 10,
+    shipping_cost: 0, source_stock: 3, raw_data: {
+      cj_product_id: 'cj-2', variant_id: 'vid-2',
+      origin_country: 'CN', destination_country: 'NG'
+    }
+  };
+  const cjClient = {
+    getProductDetails: async () => ({ product: { sellPrice: 8, variants: [{ vid: 'vid-2', variantSellPrice: 8 }] } }),
+    getInventoryByProductId: async () => ({ request_id: 'inventory-only', inventory: {
+      variantInventories: [{ vid: 'vid-2', inventory: [{ countryCode: 'CN', totalInventory: 6, verifiedWarehouse: 1 }] }]
+    } }),
+    calculateFreight: async () => { throw new Error('Freight must not be requested for product pricing'); }
+  };
+  const snapshot = await revalidateSupplierDraft(draft, { cjClient });
+  assert.equal(snapshot.source_cost, 8);
+  assert.equal(snapshot.shipping_cost, 0);
+  assert.equal(snapshot.suggested_price, 18000);
+  assert.equal(snapshot.source_stock, 6);
+  assert.equal(snapshot.raw_data.shipping_quote.method, '');
+});
+
 test('AliExpress approval revalidation fails closed if the product is not explicitly on sale', async () => {
   const { revalidateSupplierDraft } = require('../api/admin/_supplier-draft-revalidation');
   const draft = {
