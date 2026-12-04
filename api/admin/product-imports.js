@@ -207,34 +207,34 @@ function normalizeImportedVariants(draft, productId) {
   const raw = draft && draft.raw_data && typeof draft.raw_data === 'object' ? draft.raw_data : {};
   const source = Array.isArray(raw.variants) ? raw.variants.slice(0, 100) : [];
   const exchangeRate = Number(draft.exchange_rate);
-  const shippingCost = Number(draft.shipping_cost || 0);
   const draftCurrency = String(draft.currency || '').toUpperCase();
   if (!source.length) return [];
   if (!Number.isFinite(exchangeRate) || exchangeRate <= 0) throw new Error('This draft has an invalid currency conversion rate.');
   return source.map((variant, index) => {
-    const sourceCost = Number(variant && variant.source_cost);
+    const sourceCost = Number(variant && (variant.source_cost == null ? variant.price : variant.source_cost));
     const variantCurrency = String(variant && variant.currency || draftCurrency).toUpperCase();
-    if (!Number.isFinite(sourceCost) || sourceCost <= 0) throw new Error('A Jumia variant is missing a valid source price.');
-    if (variantCurrency !== draftCurrency) throw new Error('Jumia returned variants in different currencies. Review the source prices before publishing.');
+    if (!Number.isFinite(sourceCost) || sourceCost <= 0) throw new Error('A supplier variant is missing a valid source price.');
+    if (variantCurrency !== draftCurrency) throw new Error('Supplier variants use different currencies. Review the source prices before publishing.');
     const attributes = {};
-    const supplied = variant && variant.attributes && typeof variant.attributes === 'object' && !Array.isArray(variant.attributes)
-      ? variant.attributes : {};
+    const supplied = variant && variant.attributes && typeof variant.attributes === 'object' && !Array.isArray(variant.attributes) ? variant.attributes : {};
     for (const [key, value] of Object.entries(supplied).slice(0, 12)) {
       const name = clean(key, 50), text = clean(value, 100);
       if (name && text) attributes[name] = text;
     }
-    if (!Object.keys(attributes).length) throw new Error('A Jumia variant is missing its option values.');
-    const stock = Number(variant.stock == null ? 0 : variant.stock);
-    if (!Number.isInteger(stock) || stock < 0 || stock > 1000000) throw new Error('A Jumia variant has an invalid stock quantity.');
-    const originalSourceCost = Number(variant && variant.original_source_cost || 0);
-    const prices = calculateImportedSellingPrices(sourceCost, originalSourceCost, shippingCost, exchangeRate);
-    const price = prices.price;
-    const oldPrice = prices.old_price;
-    if (price > 9999999999.99 || oldPrice > 9999999999.99) {
-      throw new Error('A Jumia variant sale or original price exceeds the variant database amount range.');
+    if (!Object.keys(attributes).length) {
+      const label = clean(variant && (variant.title || variant.name), 100);
+      if (label) attributes.Option = label;
     }
-    if (!Number.isFinite(price) || price <= 0 || price > MAX_DB_AMOUNT) throw new Error('A Jumia variant price exceeds the supported amount range.');
-    const sku = clean(variant.sku, 100) || ('JM-' + String(productId).slice(-24) + '-' + (index + 1));
+    if (!Object.keys(attributes).length) throw new Error('A supplier variant is missing its option values.');
+    const stock = Number(variant.stock == null ? (variant.available_stock == null ? 0 : variant.available_stock) : variant.stock);
+    if (!Number.isInteger(stock) || stock < 0 || stock > 1000000) throw new Error('A supplier variant has an invalid stock quantity.');
+    const originalSourceCost = Number(variant && (variant.original_source_cost || variant.original_price) || 0);
+    const prices = calculateImportedSellingPrices(sourceCost, originalSourceCost, 0, exchangeRate);
+    const price = prices.price, oldPrice = prices.old_price;
+    if (!Number.isFinite(price) || price <= 0 || price > MAX_DB_AMOUNT || oldPrice > MAX_DB_AMOUNT) {
+      throw new Error('A supplier variant sale or original price exceeds the supported amount range.');
+    }
+    const sku = clean(variant.sku || variant.variant_sku || variant.id, 100) || ('SM-' + String(productId).slice(-24) + '-' + (index + 1));
     return { product_id: productId, sku, attributes, price, old_price: oldPrice > price ? oldPrice : 0, stock, active: stock > 0, sort_order: index };
   });
 }
