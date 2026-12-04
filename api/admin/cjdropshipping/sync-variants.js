@@ -57,6 +57,7 @@ module.exports = async function(req, res) {
 
     const inventory = await client.getInventoryByProductId({ productId: cjProductId });
     const payload = [];
+    const draftVariants = [];
     const seenSkus = new Set();
     const seenAttributes = new Set();
 
@@ -87,6 +88,11 @@ module.exports = async function(req, res) {
       payload.push({
         product_id: productId, sku, attributes, price, old_price: 0,
         stock, active: true, sort_order: index
+      });
+      draftVariants.push({
+        id, sku, title: String(variant.variantNameEn || variant.variantKey || sku),
+        attributes, source_cost: sourceCost, currency: 'USD', stock,
+        image_url: String(variant.variantImage || '')
       });
     }
 
@@ -127,6 +133,18 @@ module.exports = async function(req, res) {
       method: 'PATCH', body: JSON.stringify(productUpdate)
     }, true);
     if (!updated.ok) throw new Error('Variants were saved, but product description/gallery metadata could not be refreshed: ' + (await updated.text()).slice(0, 180));
+
+    const draftSnapshot = {
+      ...raw,
+      variants: draftVariants,
+      description: productUpdate.description,
+      images: productUpdate.images
+    };
+    const draftSaved = await supa('/rest/v1/product_import_drafts?id=eq.' + encodeURIComponent(draft.id), {
+      method: 'PATCH',
+      body: JSON.stringify({ source_stock: productUpdate.stock, raw_data: draftSnapshot })
+    }, true);
+    if (!draftSaved.ok) throw new Error('Product options were refreshed, but the CJ source snapshot could not be updated: ' + (await draftSaved.text()).slice(0, 180));
 
     return json(res, 200, {
       success: true,
