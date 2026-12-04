@@ -195,3 +195,16 @@ test('supplier approval revalidation refreshes the complete option list before p
   assert.equal(refreshed.raw_data.variants[1].stock, 3);
   assert.equal(snapshotChanged(draft, refreshed), true);
 });
+
+test('supplier import queue offers Publish, Reject and Ask AI for help without an approval step', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  const endpoint = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin', 'product-imports.js'), 'utf8');
+  assert.match(html, /data-import-approve=.*?>Publish/);
+  assert.match(html, /data-import-reject=.*?>Reject/);
+  assert.match(html, /data-import-enrich=.*?>Ask AI for help/);
+  assert.match(html, /action:approve\?'publish':'reject'/);
+  assert.match(html, /item\.status==='pending'\?'Ready to publish'/);
+  assert.match(endpoint, /\['publish', 'approve', 'reject'\]/);
+  assert.match(endpoint, /status: 'published'/);
+  assert.doesNotMatch(html, /Approve &amp; publish|Approve & publish/);
+});
