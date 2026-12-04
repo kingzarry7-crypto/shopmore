@@ -104,6 +104,21 @@ test('CJ catalogue search does not present unverified search stock as available 
   assert.match(html, /Unverified factory\/supplier stock is excluded/);
 });
 
+test('CJ product details expose all HTTPS product photos and admin renders a selectable photo gallery', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const product = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin', 'cjdropshipping', 'product.js'), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  assert.match(product, /productImageSet/);
+  assert.match(product, /images:\s*\(Array\.isArray\(product\.productImageSet\)/);
+  assert.match(html, /cj-photo-gallery/);
+  assert.match(html, /cj-photo-main/);
+  assert.match(html, /data-cj-image/);
+  assert.match(html, /aria-pressed/);
+  assert.match(html, /galleryImages=Array\.from\(new Set/);
+  assert.match(html, /photoButton\.dataset\.cjImage/);
+});
+
 test('CJ supplier quote automatically queues the cheapest valid freight option and shows server calculations', () => {
   const fs = require('node:fs');
   const path = require('node:path');

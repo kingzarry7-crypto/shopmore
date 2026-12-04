@@ -213,6 +213,15 @@ html,body,#dashboard,#admin-view,.main,.wrap{
 .status.status-info{background:#dbeafe!important;color:#1e40af!important}
 
 
+/* CJ product photo gallery: compact, touch-friendly thumbnails for mobile and desktop. */
+.cj-photo-gallery{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;width:100%;margin:0 0 14px}
+.cj-photo-main{width:100%;height:clamp(190px,38vw,340px);object-fit:contain;background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px}
+.cj-photo-thumbs{display:flex;gap:8px;overflow-x:auto;max-width:100%;padding:2px 1px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.cj-photo-thumb{flex:0 0 68px;width:68px;height:68px;padding:3px;border:1px solid #d1d5db;border-radius:9px;background:#fff;scroll-snap-align:start;cursor:pointer}
+.cj-photo-thumb[aria-pressed="true"]{border:2px solid #147a5a}
+.cj-photo-thumb img{display:block;width:100%;height:100%;object-fit:contain}
+.cj-photo-thumb:focus-visible{outline:2px solid #147a5a;outline-offset:2px}
+@media(max-width:560px){.cj-photo-main{height:clamp(180px,65vw,280px)}.cj-photo-thumb{flex-basis:60px;width:60px;height:60px}}
 /* CJ supplier variant details: keep the detail panel full-width instead of
    allowing the third product-card grid column to collapse to its min-content width. */
 .product-row[data-cj-product-card]{
@@ -486,6 +495,12 @@ function bindTab(){$('#add-product-variant')?.addEventListener('click',()=>{cons
 function escapeHtml(v){return String(v??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}function escapeAttr(v){return escapeHtml(v)}
 document.addEventListener('click',function(event){
  const target=event.target instanceof Element?event.target:null;
+ const photoButton=target&&target.closest('[data-cj-image]');
+ if(photoButton){
+  const gallery=photoButton.closest('.cj-photo-gallery'),main=gallery&&gallery.querySelector('[data-cj-main-image]');
+  if(main){main.src=photoButton.dataset.cjImage;main.alt='CJ product photo '+(Number(photoButton.dataset.cjImageIndex)+1);gallery.querySelectorAll('[data-cj-image]').forEach(item=>item.setAttribute('aria-pressed',item===photoButton?'true':'false'))}
+  return;
+ }
  const button=target&&target.closest('.tab[data-tab]');
  if(button){event.preventDefault();tab=button.dataset.tab;renderTab();return}
 
@@ -946,7 +961,9 @@ function renderCJQuoteForm(product,variants){
  const origins=firstInventories.map(x=>'<option value="'+escapeHtml(x.country_code)+'">'+escapeHtml(x.country_code)+' · '+Number(x.available).toLocaleString('en-NG')+' verified</option>').join('');
  const originOptions=origins||'<option value="" selected disabled>No verified shipping origin for this variant</option>';
  const canQuote=firstInventories.length>0;
- return '<form class="product-form" data-cj-quote-form><input type="hidden" name="product_id" value="'+escapeHtml(product.id)+'"><input type="hidden" name="destination_country" value="'+escapeHtml(cjSearchDefaults.destinationCountry)+'"><div class="field full"><label>All supplier variants ('+variants.length+')</label><select name="variant_id" data-cj-variant-select required>'+options+'</select></div><div class="field full" data-cj-stock-status aria-live="polite">'+renderCJVariantStockStatus({dataset:{inventorySummary:JSON.stringify(first.inventory_summary||[])}})+'</div><div class="field"><label>Shipping origin</label><select name="origin_country" data-cj-origin-select required>'+originOptions+'</select></div><div class="field"><label>Quantity</label><input type="number" name="quantity" min="1" max="1" step="1" value="1" readonly required></div><div class="field"><label>USD to NGN exchange rate</label><input type="number" name="exchange_rate" min="0.000001" step="0.000001" value="'+(cjSearchDefaults.exchangeRate>0?cjSearchDefaults.exchangeRate:'')+'" placeholder="Enter current rate" required></div><div class="field"><label>Destination postcode (optional)</label><input name="destination_postcode" maxlength="32"></div><div class="field full"><button class="btn primary" type="submit" data-cj-quote-submit '+(canQuote?'':'disabled')+'>Calculate &amp; add to private review queue</button></div><div class="field full" data-cj-quote-results aria-live="polite"></div></form>';
+ const galleryImages=Array.from(new Set([product.image_url,...(Array.isArray(product.images)?product.images:[])].filter(url=>/^https:\/\//i.test(String(url||'')))));
+ const gallery=galleryImages.length?'<div class="field full cj-photo-gallery" aria-label="Product photos"><img class="cj-photo-main" data-cj-main-image src="'+escapeHtml(galleryImages[0])+'" alt="'+escapeHtml(product.title||'CJ product')+' photo 1" loading="lazy">'+(galleryImages.length>1?'<div class="cj-photo-thumbs" aria-label="More product photos">'+galleryImages.map((url,index)=>'<button class="cj-photo-thumb" type="button" data-cj-image="'+escapeHtml(url)+'" data-cj-image-index="'+index+'" aria-label="Show product photo '+(index+1)+'" aria-pressed="'+(index===0?'true':'false')+'"><img src="'+escapeHtml(url)+'" alt="" loading="lazy"></button>').join('')+'</div>':'')+'</div>':'';
+ return '<form class="product-form" data-cj-quote-form>'+gallery<input type="hidden" name="product_id" value="'+escapeHtml(product.id)+'"><input type="hidden" name="destination_country" value="'+escapeHtml(cjSearchDefaults.destinationCountry)+'"><div class="field full"><label>All supplier variants ('+variants.length+')</label><select name="variant_id" data-cj-variant-select required>'+options+'</select></div><div class="field full" data-cj-stock-status aria-live="polite">'+renderCJVariantStockStatus({dataset:{inventorySummary:JSON.stringify(first.inventory_summary||[])}})+'</div><div class="field"><label>Shipping origin</label><select name="origin_country" data-cj-origin-select required>'+originOptions+'</select></div><div class="field"><label>Quantity</label><input type="number" name="quantity" min="1" max="1" step="1" value="1" readonly required></div><div class="field"><label>USD to NGN exchange rate</label><input type="number" name="exchange_rate" min="0.000001" step="0.000001" value="'+(cjSearchDefaults.exchangeRate>0?cjSearchDefaults.exchangeRate:'')+'" placeholder="Enter current rate" required></div><div class="field"><label>Destination postcode (optional)</label><input name="destination_postcode" maxlength="32"></div><div class="field full"><button class="btn primary" type="submit" data-cj-quote-submit '+(canQuote?'':'disabled')+'>Calculate &amp; add to private review queue</button></div><div class="field full" data-cj-quote-results aria-live="polite"></div></form>';
 }
 async function submitCJSearch(form){
  const button=form.querySelector('[type=submit]'),data=new FormData(form);
