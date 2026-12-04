@@ -67,6 +67,6 @@ test('storefront hides supplier colour and size lines only after real variant gr
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.match(html, /function productDescriptionForDisplay/);
   assert.match(html, /productDescriptionForDisplay\(p\.description,p\)/);
-  assert.match(html, /hasColor&&\/\^\\s\*colou\?r/);
-  assert.match(html, /hasSize&&\/\^\\s\*size/);
+  assert.ok(html.includes('hasColor&&/^\\s*colou?r\\s*:/i'));
+  assert.ok(html.includes('hasSize&&/^\\s*size\\s*:/i'));
 });
