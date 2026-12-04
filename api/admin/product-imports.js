@@ -76,6 +76,17 @@ module.exports = async function(req, res) {
       const inserted = await response.json();
       return json(res, 201, { imported: inserted.length, skipped_duplicates: rows.length - inserted.length });
     }
+    if (req.method === 'DELETE') {
+      const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+      const ids = Array.isArray(body.ids) ? [...new Set(body.ids.map(value => clean(value, 80)).filter(Boolean))] : [];
+      if (!ids.length || ids.length > MAX_BATCH) return json(res, 400, { error: 'Select between 1 and 100 unpublished drafts to delete.' });
+      const response = await supa('/rest/v1/product_import_drafts?id=in.(' + ids.map(encodeURIComponent).join(',') + ')&status=in.(pending,rejected)', {
+        method: 'DELETE', headers: { Prefer: 'return=representation' }
+      }, true);
+      if (!response.ok) throw new Error('Could not delete unpublished import drafts.');
+      const deleted = await response.json();
+      return json(res, 200, { deleted: deleted.length });
+    }
     if (req.method === 'PATCH') {
       const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
       const id = clean(body.id, 80), action = clean(body.action, 20);
@@ -127,7 +138,9 @@ module.exports = async function(req, res) {
         const images = (Array.isArray(rawData.images) ? rawData.images : [draft.image_url])
           .filter(value => typeof value === 'string' && /^https:\/\/[^\s]+$/i.test(value))
           .filter((value, index, all) => all.indexOf(value) === index).slice(0, 12);
-        const variantRows = normalizeImportedVariants(draft, productId);
+        const normalizedVariantRows = normalizeImportedVariants(draft, productId);
+        const variantAttributeKey = variant => JSON.stringify(Object.entries(variant.attributes || {}).sort(([a], [b]) => a.localeCompare(b)));
+        const variantRows = [...new Map(normalizedVariantRows.map(variant => [variantAttributeKey(variant), variant])).values()];
         const originalSourcePrice = Number(rawData.source_original_price || 0);
         const productPrices = originalSourcePrice > Number(draft.source_cost || 0)
           ? calculateImportedSellingPrices(draft.source_cost, originalSourcePrice, draft.shipping_cost, draft.exchange_rate)
@@ -152,15 +165,25 @@ module.exports = async function(req, res) {
           saved = (await created.json())[0];
         }
         if (variantRows.length) {
-          const existingVariantsResponse = await supa('/rest/v1/product_variants?product_id=eq.' + encodeURIComponent(productId) + '&select=id,sku&limit=200', {}, true);
+          const existingVariantsResponse = await supa('/rest/v1/product_variants?product_id=eq.' + encodeURIComponent(productId) + '&select=id,sku,attributes&limit=200', {}, true);
           if (!existingVariantsResponse.ok) throw new Error('Could not check existing product options before publishing.');
           const existingVariants = await existingVariantsResponse.json();
           const existingBySku = new Map(existingVariants.map(item => [String(item.sku || ''), item]));
+          const existingByAttributes = new Map(existingVariants.map(item => [variantAttributeKey(item), item]));
           const incomingSkus = new Set(variantRows.map(item => String(item.sku || '')));
-          const updates = variantRows.filter(item => existingBySku.has(String(item.sku || '')));
-          const inserts = variantRows.filter(item => !existingBySku.has(String(item.sku || '')));
-          for (const variant of updates) {
-            const existing = existingBySku.get(String(variant.sku || ''));
+          const matchedExisting = new Set();
+          const updates = [];
+          const inserts = [];
+          for (const variant of variantRows) {
+            const existing = existingBySku.get(String(variant.sku || '')) || existingByAttributes.get(variantAttributeKey(variant));
+            if (existing && !matchedExisting.has(String(existing.id))) {
+              matchedExisting.add(String(existing.id));
+              updates.push({ variant, existing });
+            } else {
+              inserts.push(variant);
+            }
+          }
+          for (const { variant, existing } of updates) {
             const updated = await supa('/rest/v1/product_variants?id=eq.' + encodeURIComponent(existing.id), {
               method: 'PATCH', headers: { Prefer: 'return=minimal' },
               body: JSON.stringify({ attributes: variant.attributes, price: variant.price, old_price: variant.old_price, stock: variant.stock, active: true, sort_order: variant.sort_order })
