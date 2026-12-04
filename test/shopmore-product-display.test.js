@@ -111,7 +111,7 @@ test('product colour, size and other variant attributes are tappable and select 
   assert.match(html, /data-variant-value=/);
   assert.match(html, /shopmore-variant-swatches/);
   assert.match(html, /shopmore-variant-chips/);
-  assert.match(html, /variantMatchesSelection\\(v,current\\)/);
+  assert.match(html, /variantMatchesSelection\(v,current\)/);
   assert.match(html, /picked\\[id\\]=Object\\.assign\\([\\s\\S]*?attributes:Object\\.assign\\(\\{\\},match\\.attributes\\|\\|\\{\\}\\)\\)/);
   assert.match(html, /That combination is unavailable/);
   assert.match(html, /shopmore-variant-choice:disabled/);
