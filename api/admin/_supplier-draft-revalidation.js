@@ -1,5 +1,7 @@
 'use strict';
 
+const { parseCjVariantAttributes } = require('../../lib/suppliers/cjdropshipping-variants');
+
 const MAX_DB_AMOUNT = 999999999999.99;
 
 function fail(status, message) {
@@ -123,12 +125,7 @@ async function revalidateSupplierDraft(draft, deps = {}) {
       }
       const refreshedVariants = (Array.isArray(details.product.variants) ? details.product.variants : []).slice(0, 100).map(item => {
         const label = String(item.variantNameEn || item.variantKey || item.variantSku || item.vid || '').trim();
-        const attributes = {};
-        if (item.variantKey && typeof item.variantKey === 'object' && !Array.isArray(item.variantKey)) Object.assign(attributes, item.variantKey);
-        if (!Object.keys(attributes).length) label.split(/[;,|/]+/).forEach(part => {
-          const match = part.match(/^\\s*([^:=]+)\\s*[:=]\\s*(.+)\\s*$/);
-          if (match) attributes[match[1].trim()] = match[2].trim();
-        });
+        const attributes = parseCjVariantAttributes(item, details.product.description);
         if (!Object.keys(attributes).length && label) attributes.Option = label;
         const variantStock = verifiedInventoryForVariant(live.inventory, item.vid, origin);
         const cost = Number(item.variantSellPrice || details.product.sellPrice);
