@@ -265,7 +265,7 @@ test('supplier publish feedback uses a compact storefront toast and distinguishe
   assert.match(html, /#toast-root\{position:static/);
   assert.match(html, /\.shopmore-toast-notice\.is-visible/);
   assert.match(html, /bottom:calc\(76px \+ env\(safe-area-inset-bottom/);
-  assert.match(html, /Done — product published to your storefront\./);
+  assert.match(html, /Product published successfully\. You can continue working on this screen\./);
   assert.match(html, /The draft was refreshed, not published/);
   assert.match(html, /changed\?'warning':'error'/);
   assert.doesNotMatch(html, /top:50%;left:50%;right:auto;bottom:auto/);
