@@ -202,7 +202,7 @@ test('supplier import queue offers Publish, Reject and Ask AI for help without a
   assert.match(html, /data-import-approve=.*?>Publish/);
   assert.match(html, /data-import-reject=.*?>Reject/);
   assert.match(html, /data-import-enrich=.*?>Ask AI for help/);
-  assert.match(html, /action:approve\?'publish':'reject'/);
+  assert.ok(html.includes("action:approve?'publish':'reject'"));
   assert.match(html, /item\.status==='pending'\?'Ready to publish'/);
   assert.match(endpoint, /\['publish', 'approve', 'reject'\]/);
   assert.match(endpoint, /status: 'published'/);
