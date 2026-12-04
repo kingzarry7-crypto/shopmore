@@ -78,10 +78,12 @@ test('customer and admin interfaces expose exact variants and sold-out states', 
   const storefront = read('index.html');
   const admin = read('admin.html');
   assert.match(storefront, /data-variant-select/);
-  assert.match(storefront, /CANCELLED/);
-  assert.match(storefront, /available options/);
+  assert.doesNotMatch(storefront, /CANCELLED/);
+  assert.match(storefront, /soldOutOptions=variants\.filter/);
+  assert.match(storefront, /sold out/);
   assert.match(storefront, /in stock/);
-  assert.match(storefront, /is-unavailable/);
+  assert.match(storefront, /visibleGroups=groups\.filter/);
+  assert.match(storefront, /values:groups\[name\]\.sort\(function\(a,b\)\{return valueSort\(name,a,b\)\}\)/);
   assert.match(storefront, /shopmore-variant-selected-label/);
   assert.match(storefront, /SELECTED ✓/);
   assert.match(storefront, /variantId:x\.variantId/);
