@@ -85,7 +85,7 @@ module.exports = async function(req, res) {
         return json(res, 409, { error: 'A CJ variant price is outside ShopMore supported limits. No variants were written.' });
       }
       payload.push({
-        product_id: productId, sku, attributes, price, old_price: 0,
+        product_id: productId, sku, attributes, price,
         stock, active: true, sort_order: index
       });
     }
@@ -113,6 +113,9 @@ module.exports = async function(req, res) {
 
     const images = uniqueImages(supplierProduct);
     const productUpdate = {
+      stock: payload.reduce((sum, item) => sum + item.stock, 0),
+      options: Array.from(new Set(payload.map(item => item.attributes.Size))),
+      colors: Array.from(new Set(payload.map(item => item.attributes.Color))),
       description: stripVariantOptionLines(String(supplierProduct.description || shopProduct.description || ''), true).slice(0, 1500),
       images: images.length ? images : (Array.isArray(shopProduct.images) ? shopProduct.images : []),
       image_url: images[0] || shopProduct.image_url || ''
