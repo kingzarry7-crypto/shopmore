@@ -84,8 +84,8 @@ test('customer and admin interfaces expose exact variants and sold-out states', 
   assert.match(storefront, /in stock/);
   assert.match(storefront, /visibleGroups=groups\.filter/);
   assert.match(storefront, /values:groups\[name\]\.sort\(function\(a,b\)\{return valueSort\(name,a,b\)\}\)/);
-  assert.match(storefront, /shopmore-variant-selected-label/);
-  assert.match(storefront, /SELECTED ✓/);
+  assert.match(storefront, /shopmore-variant-group field/);
+  assert.match(storefront, /data-variant-attribute-name/);
   assert.match(storefront, /variantId:x\.variantId/);
   assert.match(storefront, /That exact option is sold out/);
   assert.match(admin, /id="variant-editor-rows"/);
