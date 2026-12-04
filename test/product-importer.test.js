@@ -210,6 +210,19 @@ test('supplier import queue offers Publish, Reject and Ask AI for help without a
 });
 
 
+
+test('supplier publish preserves sold-out options and reconciles every SKU on a retry', () => {
+  const endpoint = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin', 'product-imports.js'), 'utf8');
+  assert.match(endpoint, /active: true, sort_order: index/);
+  assert.match(endpoint, /const existingBySku = new Map\(existingVariants\.map/);
+  assert.match(endpoint, /const inserts = variantRows\.filter/);
+  assert.match(endpoint, /const updates = variantRows\.filter/);
+  assert.match(endpoint, /active: true, sort_order: variant\.sort_order/);
+  assert.match(endpoint, /const incomingSkus = new Set/);
+  assert.match(endpoint, /active: false/);
+  assert.doesNotMatch(endpoint, /Jumia variants could not be created/);
+});
+
 test('CJ product details render sanitized description text and reuse embedded photos in the gallery', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
   assert.match(html, /function extractCJDescriptionAndImages\(description\)/);
