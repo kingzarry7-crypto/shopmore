@@ -243,8 +243,10 @@ test('supplier publish preserves sold-out options and reconciles every SKU on a 
   const endpoint = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin', 'product-imports.js'), 'utf8');
   assert.match(endpoint, /active: true, sort_order: index/);
   assert.match(endpoint, /const existingBySku = new Map\(existingVariants\.map/);
-  assert.match(endpoint, /const inserts = variantRows\.filter/);
-  assert.match(endpoint, /const updates = variantRows\.filter/);
+  assert.match(endpoint, /const inserts = \[\]/);
+  assert.match(endpoint, /const updates = \[\]/);
+  assert.match(endpoint, /existingByAttributes/);
+  assert.match(endpoint, /matchedExisting/);
   assert.match(endpoint, /active: true, sort_order: variant\.sort_order/);
   assert.match(endpoint, /const incomingSkus = new Set/);
   assert.match(endpoint, /active: false/);
