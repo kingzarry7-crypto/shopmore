@@ -152,15 +152,36 @@ module.exports = async function(req, res) {
           saved = (await created.json())[0];
         }
         if (variantRows.length) {
-          const existingVariants = await supa('/rest/v1/product_variants?product_id=eq.' + encodeURIComponent(productId) + '&select=id&limit=1', {}, true);
-          if (!existingVariants.ok) throw new Error('Could not check existing product options before publishing.');
-          if (!(await existingVariants.json()).length) {
-            const createdVariants = await supa('/rest/v1/product_variants', {
-              method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(variantRows)
+          const existingVariantsResponse = await supa('/rest/v1/product_variants?product_id=eq.' + encodeURIComponent(productId) + '&select=id,sku&limit=200', {}, true);
+          if (!existingVariantsResponse.ok) throw new Error('Could not check existing product options before publishing.');
+          const existingVariants = await existingVariantsResponse.json();
+          const existingBySku = new Map(existingVariants.map(item => [String(item.sku || ''), item]));
+          const incomingSkus = new Set(variantRows.map(item => String(item.sku || '')));
+          const updates = variantRows.filter(item => existingBySku.has(String(item.sku || '')));
+          const inserts = variantRows.filter(item => !existingBySku.has(String(item.sku || '')));
+          for (const variant of updates) {
+            const existing = existingBySku.get(String(variant.sku || ''));
+            const updated = await supa('/rest/v1/product_variants?id=eq.' + encodeURIComponent(existing.id), {
+              method: 'PATCH', headers: { Prefer: 'return=minimal' },
+              body: JSON.stringify({ attributes: variant.attributes, price: variant.price, old_price: variant.old_price, stock: variant.stock, active: true, sort_order: variant.sort_order })
             }, true);
-            if (!createdVariants.ok) throw new Error('Product saved but its Jumia variants could not be created: ' + (await createdVariants.text()).slice(0, 220));
-            saved.variants = await createdVariants.json();
+            if (!updated.ok) throw new Error('Product saved but an existing supplier option could not be refreshed: ' + (await updated.text()).slice(0, 180));
           }
+          if (inserts.length) {
+            const createdVariants = await supa('/rest/v1/product_variants', {
+              method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(inserts)
+            }, true);
+            if (!createdVariants.ok) throw new Error('Product saved but its supplier options could not be created: ' + (await createdVariants.text()).slice(0, 220));
+          }
+          for (const existing of existingVariants) {
+            if (!incomingSkus.has(String(existing.sku || ''))) {
+              const retired = await supa('/rest/v1/product_variants?id=eq.' + encodeURIComponent(existing.id), {
+                method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ active: false })
+              }, true);
+              if (!retired.ok) throw new Error('Product saved but an obsolete supplier option could not be disabled.');
+            }
+          }
+          saved.variants = variantRows;
         }
         const done = await supa('/rest/v1/product_import_drafts?id=eq.' + encodeURIComponent(id), {
           method: 'PATCH', headers: { Prefer: 'return=minimal' },
