@@ -123,7 +123,7 @@ test('CJ product details expose all HTTPS product photos and admin renders a sel
   assert.match(html, /photoButton\.dataset\.cjImage/);
 });
 
-test('CJ supplier quote automatically queues the cheapest valid freight option and shows server calculations', () => {
+test('CJ supplier import uses item-only pricing and queues private drafts without a per-item freight quote', () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
@@ -131,6 +131,7 @@ test('CJ supplier quote automatically queues the cheapest valid freight option a
   assert.match(html, /Add product using item price only/);
   assert.match(html, /quotes\.sort\(\(a,b\)=>Number\(a\.cost_usd\)-Number\(b\.cost_usd\)\)/);
   assert.match(html, /queueCJProductAutomatically/);
+  assert.match(html, /Freight is excluded from this product price/);
   assert.match(html, /Added to the private review queue/);
   assert.match(html, /Pending your review/);
   assert.match(importer, /landed_cost_ngn: normalized\.landed_cost/);
