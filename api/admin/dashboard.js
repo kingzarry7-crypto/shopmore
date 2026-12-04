@@ -29,7 +29,6 @@ module.exports=async function(req,res){
  const admin=await requireAdmin(req,res);if(!admin)return;if(req.method!=='GET')return json(res,405,{error:'Method not allowed'});
  try{
   const specs=[
-   ['products','/rest/v1/products?select=*&order=created_at.desc&limit=500'],
    ['users','/rest/v1/profiles?select=id,email,phone,full_name,role,marketing_opt_in,created_at&order=created_at.desc&limit=1000'],
    ['messages','/rest/v1/messages?select=*&order=created_at.desc&limit=200']
   ];
@@ -61,15 +60,25 @@ module.exports=async function(req,res){
   }
   out.orders=orders;
   for(const [name,path] of specs)out[name]=await readList(path,name);
-  if(out.products.length){
-   const ids=out.products.map(product=>'"'+String(product.id).replace(/"/g,'')+'"').join(',');
+  // Load the complete inventory: a single 500-row page hid older published
+  // products (including CJ imports) from the standard edit screen.
+  out.products=[];
+  for(let offset=0;offset<100000;offset+=1000){
+   const page=await readList('/rest/v1/products?select=*&order=created_at.desc','products',{headers:{Range:offset+'-'+(offset+999)}});
+   out.products.push(...page);
+   if(page.length<1000)break;
+  }
+  // Load variants in bounded batches to keep PostgREST URLs manageable and
+  // preserve each imported supplier variant's ID and SKU in the editor.
+  for(let offset=0;offset<out.products.length;offset+=100){
+   const group=out.products.slice(offset,offset+100);
+   const ids=group.map(product=>'"'+String(product.id).replace(/"/g,'')+'"').join(',');
    const variants=await readList('/rest/v1/product_variants?select=*&product_id=in.('+encodeURIComponent(ids)+')&order=sort_order.asc','product variants');
    const byProduct=new Map();
    for(const variant of variants){const list=byProduct.get(variant.product_id)||[];list.push(variant);byProduct.set(variant.product_id,list)}
-   for(const product of out.products)product.variants=byProduct.get(product.id)||[];
-  }else{
-   for(const product of out.products)product.variants=[];
+   for(const product of group)product.variants=byProduct.get(product.id)||[];
   }
+  for(const product of out.products)if(!Array.isArray(product.variants))product.variants=[];
   out.analytics=summarizeAdminData(out.orders,out.products);
   const reportUrl=new URL(req.url,'https://shopmore.invalid');
   const reportFilters={};
