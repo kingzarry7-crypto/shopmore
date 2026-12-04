@@ -75,7 +75,7 @@ test('live supplier revalidation refreshes cost, stock and freight snapshots bef
   const cjClient = {
     getProductDetails: async () => ({ product: { sellPrice: 9, variants: [{ vid: 'vid-1', variantSellPrice: 9 }] } }),
     getInventoryByProductId: async () => ({ request_id: 'inventory-new', inventory: {
-      variantInventories: [{ vid: 'vid-1', inventory: [{ countryCode: 'CN', totalInventory: 7, verifiedWarehouse: 1 }] }]
+      variantInventories: [{ vid: 'vid-1', inventory: [{ countryCode: 'CN', totalInventory: 7, cjInventory: 7, factoryInventory: 0, verifiedWarehouse: 1 }] }]
     } }),
     calculateFreight: async () => ({ request_id: 'freight-new', options: [{ logisticName: 'CJ Packet', logisticPrice: 1.5 }] })
   };
@@ -124,7 +124,7 @@ test('CJ product-only drafts revalidate verified stock without requesting per-it
   const cjClient = {
     getProductDetails: async () => ({ product: { sellPrice: 8, variants: [{ vid: 'vid-2', variantSellPrice: 8 }] } }),
     getInventoryByProductId: async () => ({ request_id: 'inventory-only', inventory: {
-      variantInventories: [{ vid: 'vid-2', inventory: [{ countryCode: 'CN', totalInventory: 6, verifiedWarehouse: 1 }] }]
+      variantInventories: [{ vid: 'vid-2', inventory: [{ countryCode: 'CN', totalInventory: 6, cjInventory: 6, factoryInventory: 0, verifiedWarehouse: 1 }] }]
     } }),
     calculateFreight: async () => { throw new Error('Freight must not be requested for product pricing'); }
   };
