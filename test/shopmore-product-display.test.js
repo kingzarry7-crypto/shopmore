@@ -103,6 +103,21 @@ test('ShopMore moves description images into the product gallery and renders des
   assert.match(html, /Number\(v\.old_price\|\|0\)/);
 });
 
+test('product colour, size and other variant attributes are tappable and select a real in-stock combination', () => {
+  const html = read('index.html');
+  assert.match(html, /function variantAttributeGroups/);
+  assert.match(html, /function variantAttributeControls/);
+  assert.match(html, /data-variant-attribute=/);
+  assert.match(html, /data-variant-value=/);
+  assert.match(html, /shopmore-variant-swatches/);
+  assert.match(html, /shopmore-variant-chips/);
+  assert.match(html, /variantMatchesSelection\\(v,current\\)/);
+  assert.match(html, /picked\\[id\\]=Object\\.assign\\([\\s\\S]*?attributes:Object\\.assign\\(\\{\\},match\\.attributes\\|\\|\\{\\}\\)\\)/);
+  assert.match(html, /That combination is unavailable/);
+  assert.match(html, /shopmore-variant-choice:disabled/);
+  assert.match(html, /data-variant-select/);
+});
+
 test('original variant prices are persisted, returned by the catalogue API and editable in admin', () => {
   const migration = read('supabase/migrations/202612040001_product_variant_old_price.sql');
   const productApi = read('api/products.js');
