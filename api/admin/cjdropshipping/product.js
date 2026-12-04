@@ -2,6 +2,7 @@
 
 const { json, requireAdmin } = require('../../_supabase');
 const { getCjClient } = require('./_client');
+const { parseCjVariantAttributes } = require('../../../lib/suppliers/cjdropshipping-variants');
 
 function inventorySummaryForVariant(inventoryData, variantId) {
   const variants = inventoryData && Array.isArray(inventoryData.variantInventories)
@@ -51,6 +52,7 @@ module.exports = async function(req, res) {
         id: variantId,
         sku: String(variant.variantSku || ''),
         name: String(variant.variantNameEn || variant.variantKey || variant.variantSku || ''),
+        attributes: parseCjVariantAttributes(variant, product.description),
         image_url: /^https:\/\//i.test(String(variant.variantImage || '')) ? variant.variantImage : '',
         price_usd: Number(variant.variantSellPrice),
         weight_g: Number(variant.variantWeight || 0),
