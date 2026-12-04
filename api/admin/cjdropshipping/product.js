@@ -2,6 +2,7 @@
 
 const { json, requireAdmin } = require('../../_supabase');
 const { getCjClient } = require('./_client');
+const { parseCjVariantAttributes } = require('../../../lib/suppliers/cjdropshipping-variants');
 
 function inventorySummaryForVariant(inventoryData, variantId) {
   const variants = inventoryData && Array.isArray(inventoryData.variantInventories)
@@ -11,10 +12,22 @@ function inventorySummaryForVariant(inventoryData, variantId) {
   const totals = new Map();
   for (const entry of entries) {
     const countryCode = String(entry.countryCode || '').trim().toUpperCase();
-    const quantity = Number(entry.totalInventory);
-    if (!/^[A-Z]{2}$/.test(countryCode) || !Number.isSafeInteger(quantity) || quantity < 0) continue;
+    if (!/^[A-Z]{2}$/.test(countryCode)) continue;
     const rawStatus = Number(entry.verifiedWarehouse);
     const verificationStatus = rawStatus === 1 ? 'verified' : rawStatus === 2 ? 'unverified' : 'unknown';
+    let quantity = 0;
+    if (verificationStatus === 'verified') {
+      if (entry.cjInventory !== undefined && entry.cjInventory !== null) quantity = Number(entry.cjInventory);
+      else if (Array.isArray(entry.stock)) quantity = entry.stock.reduce((sum, warehouse) => sum + Number(warehouse.inventory || 0), 0);
+      else if (Number(entry.totalInventory) !== 0) continue;
+    } else if (verificationStatus === 'unverified') {
+      if (entry.factoryInventory !== undefined && entry.factoryInventory !== null) quantity = Number(entry.factoryInventory);
+      else if (Array.isArray(entry.stock)) quantity = entry.stock.reduce((sum, warehouse) => sum + Number(warehouse.factoryInventory || 0), 0);
+      else if (Number(entry.totalInventory) !== 0) continue;
+    } else {
+      quantity = Number(entry.totalInventory);
+    }
+    if (!Number.isSafeInteger(quantity) || quantity < 0) continue;
     const key = countryCode + ':' + verificationStatus;
     const current = totals.get(key) || { country_code: countryCode, available: 0, verification_status: verificationStatus };
     current.available += quantity;
@@ -51,6 +64,7 @@ module.exports = async function(req, res) {
         id: variantId,
         sku: String(variant.variantSku || ''),
         name: String(variant.variantNameEn || variant.variantKey || variant.variantSku || ''),
+        attributes: parseCjVariantAttributes(variant, product.description),
         image_url: /^https:\/\//i.test(String(variant.variantImage || '')) ? variant.variantImage : '',
         price_usd: Number(variant.variantSellPrice),
         weight_g: Number(variant.variantWeight || 0),

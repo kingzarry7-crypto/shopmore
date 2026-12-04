@@ -29,7 +29,7 @@ module.exports=async function(req,res){
   if(!freight)return json(res,409,{error:'The selected shipping option or USD price is no longer available. Request a fresh quote.'});
   const skuId=variant.id,title=String(product.title||'').slice(0,150);
   const sourceUrl=product.product_url||'https://www.aliexpress.com/item/'+productId+'.html';
-  const record={id:String(productId+':'+skuId).slice(0,180),product_id:String(productId+':'+skuId).slice(0,180),aliexpress_product_id:productId,
+  const record={id:String(productId+':'+skuId).slice(0,180),product_id:String(productId+':'+skuId).slice(0,180),aliexpress_product_id:productId,brand:String(product.brand||product.brandName||'').trim().slice(0,80),
    sku_id:skuId,sku_code:variant.sku,title,description:product.description||title,category:product.category||'General',image_url:product.image_url||'',
    product_url:sourceUrl,source_cost:sourceCost,shipping_cost:0,currency:'USD',stock,
    variants:details.variants.slice(0,100).filter(item=>item&&item.id&&item.stock_verified&&Number(item.minimum_order_quantity)===1&&Number.isFinite(Number(item.source_cost))&&Number(item.source_cost)>0).map(item=>({
@@ -41,7 +41,7 @@ module.exports=async function(req,res){
    freight_quote:{service_name:freight.service_name,cost:freight.cost,currency:freight.currency,delivery_estimate:freight.delivery_estimate,
     origin_country:origin,destination_country:destination,quantity:1}};
   const normalized=normalizeSupplierProduct('aliexpress',{product_id:record.product_id,title:record.title,description:record.description,category:record.category,
-   image_url:record.image_url,source_url:record.product_url,source_cost:record.source_cost,shipping_cost:record.shipping_cost,stock:record.stock,currency:'USD'},
+   image_url:record.image_url,source_url:record.product_url,brand:record.brand,source_cost:record.source_cost,shipping_cost:record.shipping_cost,stock:record.stock,currency:'USD'},
    {exchangeRate,currency:'USD'});
   const rawJson=JSON.stringify(record);if(rawJson.length>MAX_RAW_DATA)return json(res,400,{error:'AliExpress product data is too large to store in an import draft.'});
   normalized.raw_data=record;

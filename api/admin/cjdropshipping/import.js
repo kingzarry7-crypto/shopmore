@@ -4,6 +4,7 @@ const { getCjClient } = require('./_client');
 const { verifiedInventoryForVariant } = require('../../../lib/suppliers/cjdropshipping-client');
 const { normalizeSupplierProduct } = require('../../../lib/suppliers/registry');
 const { quoteTotalUsd } = require('./shipping-quote');
+const { parseCjVariantAttributes, stripVariantOptionLines } = require('../../../lib/suppliers/cjdropshipping-variants');
 const MAX_RAW_DATA = 30000;
 function availableInventory(inventoryData, variantId, countryCode) {
   return verifiedInventoryForVariant(inventoryData, variantId, countryCode);
@@ -50,9 +51,9 @@ module.exports = async function(req,res) {
     const title=productTitle.slice(0,150);
     const record={
       id:String(pid+':'+vid).slice(0,180),title,
-      description:String(product.description||title).slice(0,1500),
+      description:stripVariantOptionLines(String(product.description||title),Array.isArray(product.variants)&&product.variants.length>0&&product.variants.every(item=>{const attrs=parseCjVariantAttributes(item,product.description);return Boolean(attrs.Color&&attrs.Size)})).slice(0,1500),
       category:String(product.categoryName||'General').slice(0,60),
-      brand:String(product.supplierName||'').slice(0,80),
+      brand:String(product.brandName||product.brand||'').trim().slice(0,80),
       image_url:variant.variantImage||product.bigImage||'',
       source_cost:sourceCost,shipping_cost:0,quoted_shipping_cost:shippingUsd,stock,currency:'USD',
       product_id:String(pid+':'+vid).slice(0,180),cj_product_id:pid,variant_id:vid,product_sku:String(product.productSku||''),variant_sku:String(variant.variantSku||''),
@@ -63,12 +64,7 @@ module.exports = async function(req,res) {
       procurement_shipping_policy:'consolidated_batch',
       variants:(Array.isArray(product.variants)?product.variants:[]).slice(0,100).map((item,index)=>{
         const label=String(item.variantNameEn||item.variantKey||item.variantSku||('Option '+(index+1))).trim();
-        const attributes={};
-        if(item.variantKey&&typeof item.variantKey==='object'&&!Array.isArray(item.variantKey))Object.assign(attributes,item.variantKey);
-        if(!Object.keys(attributes).length)label.split(/[;,|/]+/).forEach(part=>{
-          const match=part.match(/^\\s*([^:=]+)\\s*[:=]\\s*(.+)\\s*$/);
-          if(match)attributes[match[1].trim()]=match[2].trim();
-        });
+        const attributes=parseCjVariantAttributes(item,product.description);
         if(!Object.keys(attributes).length)attributes.Option=label;
         const available=verifiedInventoryForVariant(liveInventory.inventory,item.vid,origin);
         const cost=Number(item.variantSellPrice||product.sellPrice);

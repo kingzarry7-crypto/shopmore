@@ -190,6 +190,25 @@ test('CJ API client reads dedicated real-time product inventory and counts only 
   assert.doesNotMatch(JSON.stringify(result), /inventory-token|private-api-key/);
 });
 
+test('CJ verified inventory excludes factory inventory even when totalInventory includes both', () => {
+  const { verifiedInventoryForVariant } = require('../lib/suppliers/cjdropshipping-client');
+  const data = { variantInventories: [{
+    vid: 'vest-gray-5xl',
+    inventory: [{
+      countryCode: 'CN',
+      totalInventory: 11754,
+      cjInventory: 1,
+      factoryInventory: 11753,
+      verifiedWarehouse: 1,
+      stock: [
+        { inventory: 0, factoryInventory: 11753 },
+        { inventory: 1, factoryInventory: 0 }
+      ]
+    }]
+  }] };
+  assert.equal(verifiedInventoryForVariant(data, 'vest-gray-5xl', 'CN'), 1);
+});
+
 test('CJ API client validates product and shipping inputs and refreshes an expired token', async () => {
   const { createCjClient } = require('../lib/suppliers/cjdropshipping-client');
   let time = Date.now();
@@ -238,7 +257,7 @@ test('CJ shipping quote converts official USD freight totals into NGN and never 
 test('CJ import rechecks verified real-time variant inventory and freight server-side', () => {
   const { availableInventory } = require('../api/admin/cjdropshipping/import');
   const inventory = { variantInventories: [{ vid: 'vid-1', inventory: [
-    { countryCode: 'CN', totalInventory: 9, verifiedWarehouse: 1 },
+    { countryCode: 'CN', totalInventory: 9, cjInventory: 9, factoryInventory: 0, verifiedWarehouse: 1 },
     { countryCode: 'US', totalInventory: 900, verifiedWarehouse: 2 }
   ] }] };
   assert.equal(availableInventory(inventory, 'vid-1', 'CN'), 9);
@@ -666,8 +685,8 @@ test('CJ product details expose unverified factory stock without treating it as 
     variantInventories: [{
       vid: 'variant-1',
       inventory: [
-        { countryCode: 'CN', totalInventory: 12000, verifiedWarehouse: 2 },
-        { countryCode: 'US', totalInventory: 7, verifiedWarehouse: 1 },
+        { countryCode: 'CN', totalInventory: 12000, cjInventory: 0, factoryInventory: 12000, verifiedWarehouse: 2 },
+        { countryCode: 'US', totalInventory: 7, cjInventory: 7, factoryInventory: 0, verifiedWarehouse: 1 },
         { countryCode: 'GB', totalInventory: 4, verifiedWarehouse: 0 },
         { countryCode: '1Z', totalInventory: 99, verifiedWarehouse: 1 },
         { countryCode: 'DE', totalInventory: -1, verifiedWarehouse: 1 }

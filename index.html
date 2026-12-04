@@ -671,6 +671,24 @@ function config(){var fallback={supabaseUrl:"https://rsywqilmggkbnjektivp.supaba
 function hydrate(t){return fetch("/api/me",{headers:{Authorization:"Bearer "+t}}).then(function(r){return r.ok?r.json():null}).then(function(j){profile=j;updateHeader();return j}).catch(function(){})}
 function normalizeProductChoices(value){if(Array.isArray(value))return value.filter(function(item){return typeof item==="string"||typeof item==="number"}).map(String);if(typeof value!=="string"||!value.trim())return[];var raw=value.trim();try{var parsed=JSON.parse(raw);if(Array.isArray(parsed))return parsed.filter(function(item){return typeof item==="string"||typeof item==="number"}).map(String)}catch(e){}return raw.split(/[,\n]/).map(function(item){return item.trim()}).filter(Boolean)}
 var productLoadPromise=null;
+function productDescriptionForDisplay(input,product){
+ var source=String(input||'');
+ var variants=Array.isArray(product&&product.variants)?product.variants:[];
+ var hasColor=variants.some(function(v){return Object.keys(v.attributes||{}).some(function(k){return /^(colou?r)$/i.test(k)})});
+ var hasSize=variants.some(function(v){return Object.keys(v.attributes||{}).some(function(k){return /^size$/i.test(k)})});
+ if(!hasColor&&!hasSize)return source;
+ var doc=new DOMParser().parseFromString(source,'text/html');
+ var walker=doc.createTreeWalker(doc.body,NodeFilter.SHOW_TEXT),nodes=[],node;
+ while((node=walker.nextNode()))nodes.push(node);
+ nodes.forEach(function(textNode){
+  if((hasColor&&/^\s*colou?r\s*:/i.test(textNode.nodeValue||''))||(hasSize&&/^\s*size\s*:/i.test(textNode.nodeValue||''))){
+   var previous=textNode.previousSibling;
+   if(previous&&previous.nodeName==='BR')previous.remove();
+   textNode.remove();
+  }
+ });
+ return doc.body.innerHTML;
+}
 function productDescriptionImageUrls(input){
 var parser=new DOMParser(),doc=parser.parseFromString(String(input||""),"text/html");
 return Array.from(doc.querySelectorAll("img")).map(function(img){
@@ -788,7 +806,7 @@ var wa="https://wa.me/2349121392118?text="+encodeURIComponent("Hello ShopMore, I
 var thumbs=(p.images&&p.images.length?p.images:[p.image_url].filter(Boolean)).slice(0,12);
 var thumbHtml=thumbs.map(function(src,i){return src?'<button type="button" class="'+(i===0?'active':'')+'" data-thumb="'+i+'" aria-label="View product photo '+(i+1)+'" aria-pressed="'+(i===0?'true':'false')+'"><img src="'+esc(src)+'" alt="'+esc(p.title)+' photo '+(i+1)+'" loading="lazy"></button>':''}).join("");
 var mainImg=(thumbs[0]||p.image_url)?'<img id="main-product-img" class="detail-main-image" data-gallery-open="true" data-zoom-image="'+esc(thumbs[0]||p.image_url)+'" src="'+esc(thumbs[0]||p.image_url)+'" alt="'+esc(p.title)+' — tap to enlarge" loading="eager" decoding="auto" style="width:100%;height:100%;object-fit:cover;border-radius:16px">':'<div style="display:grid;place-items:center;height:100%;font-size:64px">'+(p.emoji||"🛍")+'</div>';
-var fullDescription=String(p.description||"").trim();
+var fullDescription=productDescriptionForDisplay(p.description,p).trim();
 var descriptionText=productDescriptionPlainText(fullDescription);
 var descriptionRichHtml=sanitizeProductDescriptionHtml(fullDescription);
 var descriptionLimit=155;
