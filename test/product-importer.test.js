@@ -305,3 +305,17 @@ test('supplier revalidation ignores variant ordering, display labels and object-
   changedOption.raw_data.variants[1].attributes.Colour = 'Blue';
   assert.equal(snapshotChanged(draft, changedOption), true, 'a real option change must require review');
 });
+
+test('CJ apparel variant keys preserve full colour and size when variantProperty is empty', () => {
+  const { parseCjVariantAttributes } = require('../lib/suppliers/cjdropshipping-variants');
+  const description = '<p>Product information:<br/>Color: gray, black, blue<br/> Size: S,M,L</p>';
+  const cases = [
+    ['Flower Gray-S', { Color: 'Flower Gray', Size: 'S' }],
+    ['Flower Gray-M', { Color: 'Flower Gray', Size: 'M' }],
+    ['Black-L', { Color: 'Black', Size: 'L' }],
+    ['Blue-M', { Color: 'Blue', Size: 'M' }]
+  ];
+  for (const [variantKey, expected] of cases) {
+    assert.deepEqual(parseCjVariantAttributes({ variantKey, variantNameEn: 'Sweater ' + variantKey, variantProperty: '[]' }, description), expected);
+  }
+});
