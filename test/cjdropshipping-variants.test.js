@@ -38,3 +38,35 @@ test('variant description cleanup removes only duplicated colour and size lines'
   assert.match(cleaned, /Version: Loose/);
   assert.match(stripVariantOptionLines(description, false), /Color:\s*red/i);
 });
+
+test('CJ import stores real brand metadata only and uses structured attributes', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const importer = fs.readFileSync(path.join(__dirname, '..', 'api/admin/cjdropshipping/import.js'), 'utf8');
+  assert.match(importer, /brand:String\(product\.brandName\|\|product\.brand\|\|''\)/);
+  assert.doesNotMatch(importer, /brand:String\(product\.supplierName/);
+  assert.match(importer, /parseCjVariantAttributes\(item,product\.description\)/);
+});
+
+test('published vest has an admin-only live CJ variant refresh with verified stock and 50 percent item markup', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const endpoint = fs.readFileSync(path.join(__dirname, '..', 'api/admin/cjdropshipping/sync-variants.js'), 'utf8');
+  const admin = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  assert.match(endpoint, /requireAdmin/);
+  assert.match(endpoint, /verifiedInventoryForVariant/);
+  assert.match(endpoint, /sourceCost \* exchangeRate \* 1\.5/);
+  assert.match(endpoint, /TARGET_SLUG/);
+  assert.match(admin, /data-refresh-cj-variants/);
+  assert.match(admin, /sync-variants/);
+});
+
+test('storefront hides supplier colour and size lines only after real variant groups exist', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /function productDescriptionForDisplay/);
+  assert.match(html, /productDescriptionForDisplay\(p\.description,p\)/);
+  assert.match(html, /hasColor&&\/\^\\s\*colou\?r/);
+  assert.match(html, /hasSize&&\/\^\\s\*size/);
+});
