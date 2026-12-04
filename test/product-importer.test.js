@@ -357,3 +357,24 @@ test('supplier import queue provides sequential Publish All for pending drafts w
   assert.match(html, /Bulk publish finished:/);
   assert.match(html, /Products that need review will remain unpublished/);
 });
+
+test('supplier import deletion removes only pending and rejected drafts in bounded bulk batches', () => {
+  const endpoint = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin', 'product-imports.js'), 'utf8');
+  assert.match(endpoint, /req\.method === 'DELETE'/);
+  assert.match(endpoint, /status=in\.\(pending,rejected\)/);
+  assert.match(endpoint, /ids\.length > MAX_BATCH/);
+  assert.doesNotMatch(endpoint.slice(endpoint.indexOf("if (req.method === 'DELETE')"), endpoint.indexOf("if (req.method === 'PATCH')")), /status=in\.\(approved|publishing/);
+  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  assert.match(html, /id="product-import-delete-unpublished"/);
+  assert.match(html, /function deleteUnpublishedProductImports\(button\)/);
+  assert.match(html, /Published products will not be touched/);
+});
+
+test('supplier publish reconciles existing options by unique attributes and deduplicates incoming options', () => {
+  const endpoint = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin', 'product-imports.js'), 'utf8');
+  assert.match(endpoint, /select=id,sku,attributes/);
+  assert.match(endpoint, /existingByAttributes/);
+  assert.match(endpoint, /variantAttributeKey/);
+  assert.match(endpoint, /normalizedVariantRows/);
+  assert.match(endpoint, /matchedExisting/);
+});
