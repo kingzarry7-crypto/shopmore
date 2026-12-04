@@ -396,12 +396,15 @@ test('AI supplier copy endpoint is admin-only, pending-only and only updates dra
   assert.match(source, /published: false/);
 });
 
-test('admin supplier review queue exposes optional AI copy edit only for pending drafts', () => {
+test('admin supplier import queue offers AI help and direct publish/reject actions', () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
   assert.match(html, /data-import-enrich/);
-  assert.match(html, /Improve text with AI/);
+  assert.match(html, /Ask AI for help/);
+  assert.match(html, /data-import-approve=.*?>Publish/);
+  assert.match(html, /data-import-reject=.*?>Reject/);
+  assert.ok(html.includes("action:approve?'publish':'reject'"));
 });
 
 test('AliExpress image handling upgrades only official CDN HTTP URLs to HTTPS', () => {

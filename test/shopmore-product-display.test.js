@@ -141,3 +141,34 @@ test('Jumia importer does not publish products and continues to use the canonica
   assert.match(imports, /old_price: productOldPrice/);
   assert.match(imports, /old_price: oldPrice > price \? oldPrice : 0/);
 });
+
+test('supplier option variants normalize into selectable colour and size records with independent prices and stock', () => {
+  const { normalizeImportedVariants } = require('../api/admin/product-imports');
+  const draft = {
+    currency: 'USD', exchange_rate: 1500, shipping_cost: 0,
+    raw_data: { variants: [
+      { id: 'sku-black-m', sku: 'BLACK-M', currency: 'USD', source_cost: 4, stock: 8, attributes: { Colour: 'Black', Size: 'M' } },
+      { id: 'sku-white-l', sku: 'WHITE-L', currency: 'USD', source_cost: 5, stock: 3, attributes: { Colour: 'White', Size: 'L' } }
+    ] }
+  };
+  const variants = normalizeImportedVariants(draft, 'imported-product');
+  assert.equal(variants.length, 2);
+  assert.deepEqual(variants[0].attributes, { Colour: 'Black', Size: 'M' });
+  assert.deepEqual(variants[1].attributes, { Colour: 'White', Size: 'L' });
+  assert.equal(variants[0].price, 9000);
+  assert.equal(variants[1].price, 11250);
+  assert.equal(variants[0].stock, 8);
+  assert.equal(variants[1].stock, 3);
+  assert.equal(variants[1].active, true);
+});
+
+test('supplier importer endpoints retain all structured SKU variants instead of only the chosen SKU', () => {
+  const cj = read('api/admin/cjdropshipping/import.js');
+  const ali = read('api/admin/aliexpress/import.js');
+  const aliClient = read('lib/suppliers/aliexpress-dropship-client.js');
+  assert.match(cj, /variants:\(Array\.isArray\(product\.variants\)/);
+  assert.match(cj, /verifiedInventoryForVariant\(liveInventory\.inventory,item\.vid,origin\)/);
+  assert.match(ali, /variants:details\.variants\.slice\(0,100\)/);
+  assert.match(aliClient, /attributes\[name\]=value/);
+  assert.match(aliClient, /attributes,\s*source_cost/);
+});

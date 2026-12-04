@@ -171,3 +171,40 @@ test('supplier import migration keeps drafts private and restricts markup to 50 
   assert.match(source, /revoke all on public\.product_import_drafts from anon, authenticated/i);
   assert.match(source, /unique index/i);
 });
+
+test('supplier approval revalidation refreshes the complete option list before publishing', async () => {
+  const { revalidateSupplierDraft, snapshotChanged } = require('../api/admin/_supplier-draft-revalidation');
+  const draft = {
+    supplier: 'aliexpress', exchange_rate: 1500, currency: 'USD', source_cost: 4,
+    raw_data: {
+      aliexpress_product_id: '32982857990', sku_id: 'sku-black-m',
+      variants: [{ id: 'sku-black-m', source_cost: 4, currency: 'USD', stock: 2, attributes: { Colour: 'Black', Size: 'M' } }],
+      freight_quote: { service_name: 'CAINIAO', origin_country: 'CN', destination_country: 'NG', quantity: 1 }
+    }
+  };
+  const client = {
+    getProductDetails: async () => ({ product: { status: 'onSelling' }, variants: [
+      { id: 'sku-black-m', title: 'Black / M', sku: 'BLACK-M', attributes: { Colour: 'Black', Size: 'M' }, minimum_order_quantity: 1, stock_verified: true, available_stock: 5, source_cost: 4, currency: 'USD' },
+      { id: 'sku-white-l', title: 'White / L', sku: 'WHITE-L', attributes: { Colour: 'White', Size: 'L' }, minimum_order_quantity: 1, stock_verified: true, available_stock: 3, source_cost: 5, currency: 'USD' }
+    ] }),
+    calculateFreight: async () => [{ service_name: 'CAINIAO', cost: 2, currency: 'USD' }]
+  };
+  const refreshed = await revalidateSupplierDraft(draft, { aliExpressClient: client });
+  assert.equal(refreshed.raw_data.variants.length, 2);
+  assert.deepEqual(refreshed.raw_data.variants[1].attributes, { Colour: 'White', Size: 'L' });
+  assert.equal(refreshed.raw_data.variants[1].stock, 3);
+  assert.equal(snapshotChanged(draft, refreshed), true);
+});
+
+test('supplier import queue offers Publish, Reject and Ask AI for help without an approval step', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  const endpoint = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin', 'product-imports.js'), 'utf8');
+  assert.match(html, /data-import-approve=.*?>Publish/);
+  assert.match(html, /data-import-reject=.*?>Reject/);
+  assert.match(html, /data-import-enrich=.*?>Ask AI for help/);
+  assert.ok(html.includes("action:approve?'publish':'reject'"));
+  assert.match(html, /item\.status==='pending'\?'Ready to publish'/);
+  assert.match(endpoint, /\['publish', 'approve', 'reject'\]/);
+  assert.match(endpoint, /status: 'published'/);
+  assert.doesNotMatch(html, /Approve &amp; publish|Approve & publish/);
+});
