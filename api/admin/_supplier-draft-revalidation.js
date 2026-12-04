@@ -22,7 +22,7 @@ function snapshotChanged(draft, snapshot) {
   for (const key of ['method', 'service_name', 'origin_country', 'destination_country', 'delivery_estimate', 'quantity']) {
     if (String(oldQuote[key] == null ? '' : oldQuote[key]) !== String(newQuote[key] == null ? '' : newQuote[key])) return true;
   }
-  if (before.source_provider === 'jumia' || after.source_provider === 'jumia') {
+  if (before.source_provider === 'jumia' || after.source_provider === 'jumia' || Array.isArray(before.variants) || Array.isArray(after.variants)) {
     for (const key of ['availability_status', 'stock_quantity_verified', 'stock_estimated']) {
       if (String(before[key] == null ? '' : before[key]) !== String(after[key] == null ? '' : after[key])) return true;
     }
@@ -90,11 +90,26 @@ async function revalidateSupplierDraft(draft, deps = {}) {
       if (!Number.isFinite(sourceCost) || sourceCost <= 0 || shippingCost === null) {
         fail(409, 'CJ did not return a valid current item or freight price. This draft cannot be published.');
       }
+      const refreshedVariants = (Array.isArray(details.product.variants) ? details.product.variants : []).slice(0, 100).map(item => {
+        const label = String(item.variantNameEn || item.variantKey || item.variantSku || item.vid || '').trim();
+        const attributes = {};
+        if (item.variantKey && typeof item.variantKey === 'object' && !Array.isArray(item.variantKey)) Object.assign(attributes, item.variantKey);
+        if (!Object.keys(attributes).length) label.split(/[;,|/]+/).forEach(part => {
+          const match = part.match(/^\\s*([^:=]+)\\s*[:=]\\s*(.+)\\s*$/);
+          if (match) attributes[match[1].trim()] = match[2].trim();
+        });
+        if (!Object.keys(attributes).length && label) attributes.Option = label;
+        const variantStock = verifiedInventoryForVariant(live.inventory, item.vid, origin);
+        const cost = Number(item.variantSellPrice || details.product.sellPrice);
+        return { id: String(item.vid || ''), sku: String(item.variantSku || item.vid || ''), title: label, attributes,
+          source_cost: Number.isFinite(cost) && cost > 0 ? cost : null, currency: 'USD', stock: variantStock === null ? 0 : variantStock };
+      }).filter(item => item.id && item.attributes && Object.keys(item.attributes).length && Number.isFinite(item.source_cost) && item.source_cost > 0);
       const nextRaw = {
         ...raw,
         source_cost: sourceCost,
         shipping_cost: shippingCost,
         stock,
+        variants: refreshedVariants,
         inventory_request_id: live.request_id || null,
         shipping_quote: {
           ...quote,
@@ -148,11 +163,18 @@ async function revalidateSupplierDraft(draft, deps = {}) {
       const method = String(quote.service_name || '').trim();
       const freight = freightOptions.find(item => item.service_name === method && item.currency === 'USD');
       if (!freight) fail(409, 'The saved AliExpress shipping service is no longer available. Reject this draft and request a new quote.');
+      const refreshedVariants = details.variants.slice(0, 100).filter(item => item && item.id && item.stock_verified &&
+        Number(item.minimum_order_quantity) === 1 && Number.isFinite(Number(item.source_cost)) && Number(item.source_cost) > 0)
+        .map(item => ({ id: String(item.id), sku: String(item.sku || item.id), title: String(item.title || item.sku || item.id),
+          attributes: item.attributes && typeof item.attributes === 'object' ? item.attributes : { Option: String(item.title || item.sku || item.id) },
+          source_cost: Number(item.source_cost), currency: String(item.currency || 'USD'),
+          stock: Number.isInteger(Number(item.available_stock)) ? Number(item.available_stock) : 0 }));
       const nextRaw = {
         ...raw,
         source_cost: sourceCost,
         shipping_cost: freight.cost,
         stock,
+        variants: refreshedVariants,
         freight_quote: {
           ...quote,
           cost: freight.cost,
