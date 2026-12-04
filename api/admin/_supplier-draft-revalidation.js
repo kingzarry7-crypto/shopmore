@@ -12,6 +12,31 @@ function money(value) {
   return Math.round(Number(value) * 100) / 100;
 }
 
+function stableObject(value) {
+  if (Array.isArray(value)) return value.map(stableObject);
+  if (!value || typeof value !== 'object') return value;
+  return Object.keys(value).sort().reduce((result, key) => {
+    result[key] = stableObject(value[key]);
+    return result;
+  }, {});
+}
+
+function comparableVariants(value) {
+  if (!Array.isArray(value)) return [];
+  return value.map(item => {
+    const attributes = item && item.attributes && typeof item.attributes === 'object' && !Array.isArray(item.attributes)
+      ? stableObject(item.attributes) : {};
+    return {
+      id: String(item && (item.id || item.vid || item.sku_id) || ''),
+      sku: String(item && (item.sku || item.variant_sku) || ''),
+      currency: String(item && item.currency || '').toUpperCase(),
+      source_cost: money(Number(item && (item.source_cost == null ? item.price : item.source_cost)) || 0),
+      stock: Number(item && (item.stock == null ? item.available_stock : item.stock)) || 0,
+      attributes
+    };
+  }).filter(item => item.id).sort((a, b) => a.id.localeCompare(b.id));
+}
+
 function snapshotChanged(draft, snapshot) {
   for (const key of ['source_cost', 'shipping_cost', 'source_stock', 'landed_cost', 'suggested_price']) {
     if (Number(draft[key] || 0) !== Number(snapshot[key] || 0)) return true;
@@ -26,9 +51,9 @@ function snapshotChanged(draft, snapshot) {
     for (const key of ['availability_status', 'stock_quantity_verified', 'stock_estimated']) {
       if (String(before[key] == null ? '' : before[key]) !== String(after[key] == null ? '' : after[key])) return true;
     }
-    for (const key of ['images', 'variants']) {
-      if (JSON.stringify(before[key] || []) !== JSON.stringify(after[key] || [])) return true;
-    }
+    // Supplier APIs may reorder options or change labels, image URLs and object-key order
+    // between calls. Only compare identifiers, SKU, currency, item price, stock and options.
+    if (JSON.stringify(comparableVariants(before.variants)) !== JSON.stringify(comparableVariants(after.variants))) return true;
   }
   return false;
 }
