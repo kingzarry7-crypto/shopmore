@@ -960,6 +960,17 @@ function renderCJVariantStockStatus(option){
  if(!verified.length)html+='<p class="small muted">ShopMore requires verified warehouse stock before it can calculate freight or create an import draft.</p>';
  return html;
 }
+function extractCJDescriptionAndImages(description){
+ const source=String(description||'');
+ if(!source)return {text:'',images:[]};
+ const doc=new DOMParser().parseFromString(source,'text/html');
+ const images=Array.from(doc.querySelectorAll('img')).map(function(img){
+  return img.getAttribute('src')||img.getAttribute('data-src')||img.getAttribute('data-original')||img.getAttribute('data-lazy-src')||'';
+ }).filter(function(url){return /^https:\/\//i.test(url)});
+ doc.querySelectorAll('script,style,iframe,object,embed').forEach(function(node){node.remove()});
+ const text=String(doc.body.textContent||'').replace(/\u00a0/g,' ').replace(/[ \t]+\n/g,'\n').replace(/\n[ \t]+/g,'\n').replace(/[ \t]{2,}/g,' ').replace(/\n{3,}/g,'\n\n').trim();
+ return {text:text,images:Array.from(new Set(images))};
+}
 function renderCJQuoteForm(product,variants){
  if(!Array.isArray(variants)||!variants.length)return '<p class="small muted">CJ did not return selectable variants for this product.</p>';
  const options=variants.map(v=>{
@@ -975,9 +986,10 @@ function renderCJQuoteForm(product,variants){
  const origins=firstInventories.map(x=>'<option value="'+escapeHtml(x.country_code)+'">'+escapeHtml(x.country_code)+' · '+Number(x.available).toLocaleString('en-NG')+' verified</option>').join('');
  const originOptions=origins||'<option value="" selected disabled>No verified shipping origin for this variant</option>';
  const canQuote=firstInventories.length>0;
- const galleryImages=Array.from(new Set([product.image_url,...(Array.isArray(product.images)?product.images:[])].filter(url=>/^https:\/\//i.test(String(url||'')))));
+ const descriptionData=extractCJDescriptionAndImages(product.description);
+ const galleryImages=Array.from(new Set([product.image_url,...(Array.isArray(product.images)?product.images:[]),...descriptionData.images].filter(url=>/^https:\/\//i.test(String(url||'')))));
  const gallery=galleryImages.length?'<div class="field full cj-photo-gallery" aria-label="Product photos"><img class="cj-photo-main" data-cj-main-image src="'+escapeHtml(galleryImages[0])+'" alt="'+escapeHtml(product.title||'CJ product')+' photo 1" loading="lazy">'+(galleryImages.length>1?'<div class="cj-photo-thumbs" aria-label="More product photos">'+galleryImages.map((url,index)=>'<button class="cj-photo-thumb" type="button" data-cj-image="'+escapeHtml(url)+'" data-cj-image-index="'+index+'" aria-label="Show product photo '+(index+1)+'" aria-pressed="'+(index===0?'true':'false')+'"><img src="'+escapeHtml(url)+'" alt="" loading="lazy"></button>').join('')+'</div>':'')+'</div>':'';
- const productDetails='<section class="cj-product-details"><h3>'+escapeHtml(product.title||'CJ product')+'</h3><p class="small muted">'+escapeHtml([product.category,product.sku].filter(Boolean).join(' · '))+'</p>'+(product.description?'<div class="small cj-product-description">'+escapeHtml(product.description).replace(/\r?\n/g,'<br>')+'</div>':'')+'</section>';
+ const productDetails='<section class="cj-product-details"><h3>'+escapeHtml(product.title||'CJ product')+'</h3><p class="small muted">'+escapeHtml([product.category,product.sku].filter(Boolean).join(' · '))+'</p>'+(descriptionData.text?'<div class="small cj-product-description">'+escapeHtml(descriptionData.text).replace(/\r?\n/g,'<br>')+'</div>':'')+'</section>';
  return productDetails+gallery+'<form class="product-form" data-cj-quote-form><input type="hidden" name="product_id" value="'+escapeHtml(product.id)+'"><input type="hidden" name="destination_country" value="'+escapeHtml(cjSearchDefaults.destinationCountry)+'"><div class="field full"><label>All supplier variants ('+variants.length+')</label><select name="variant_id" data-cj-variant-select required>'+options+'</select></div><div class="field full" data-cj-stock-status aria-live="polite">'+renderCJVariantStockStatus({dataset:{inventorySummary:JSON.stringify(first.inventory_summary||[])}})+'</div><div class="field"><label>Shipping origin</label><select name="origin_country" data-cj-origin-select required>'+originOptions+'</select></div><div class="field"><label>Quantity</label><input type="number" name="quantity" min="1" max="1" step="1" value="1" readonly required></div><div class="field"><label>USD to NGN exchange rate</label><input type="number" name="exchange_rate" min="0.000001" step="0.000001" value="'+(cjSearchDefaults.exchangeRate>0?cjSearchDefaults.exchangeRate:'')+'" placeholder="Enter current rate" required></div><div class="field"><label>Destination postcode (optional)</label><input name="destination_postcode" maxlength="32"></div><div class="field full"><button class="btn primary" type="submit" data-cj-quote-submit '+(canQuote?'':'disabled')+'>Calculate &amp; add to private review queue</button></div><div class="field full" data-cj-quote-results aria-live="polite"></div></form>';
 }
 async function submitCJSearch(form){

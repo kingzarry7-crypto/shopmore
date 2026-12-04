@@ -30,6 +30,17 @@ test('supplier categories map to the exact existing ShopMore category names', ()
   assert.equal(mapShopMoreCategory('Kitchen & Dining', 'Plate set'), 'Kitchen & Dining');
 });
 
+test('CJ catalogue HTML descriptions become plain text and embedded photos join the product gallery', () => {
+  const admin = read('admin.html');
+  assert.match(admin, /function extractCJDescriptionAndImages\(description\)/);
+  assert.match(admin, /new DOMParser\(\)\.parseFromString\(source,'text\/html'\)/);
+  assert.match(admin, /doc\.querySelectorAll\('img'\)/);
+  assert.match(admin, /descriptionData\.images/);
+  assert.match(admin, /descriptionData\.text/);
+  assert.match(admin, /doc\.querySelectorAll\('script,style,iframe,object,embed'\)/);
+  assert.match(admin, /escapeHtml\(descriptionData\.text\)/);
+});
+
 test('Jumia descriptions contribute their embedded product photos to the main gallery, not description markup', () => {
   const html = '<script type="application/ld+json">' + JSON.stringify({
     '@type': 'Product',
