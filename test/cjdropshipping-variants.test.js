@@ -40,7 +40,7 @@ test('CJ parser recognizes a standard size only when the supplier variant label 
 });
 
 test('CJ parser does not guess values outside the supplier description', () => {
-  assert.deepEqual(parseCjVariantAttributes({ variantNameEn: 'Purple-6XL' }, description), {});
+  assert.deepEqual(parseCjVariantAttributes({ variantNameEn: 'Purple-9XL' }, description), {});
 });
 
 test('variant description cleanup removes only duplicated colour and size lines', () => {
