@@ -62,9 +62,19 @@ module.exports = async function(req,res) {
     },true);
     if(!saved.ok)throw new Error('Could not save the CJ product to the review queue: '+(await saved.text()).slice(0,220));
     const inserted=await saved.json();
+    const calculation = inserted.length ? {
+      exchange_rate: exchangeRate,
+      supplier_cost_usd: sourceCost,
+      shipping_cost_usd: shippingUsd,
+      supplier_cost_ngn: Math.round(sourceCost * exchangeRate * 100) / 100,
+      shipping_cost_ngn: Math.round(shippingUsd * exchangeRate * 100) / 100,
+      landed_cost_ngn: normalized.landed_cost,
+      markup_percent: normalized.markup_percent,
+      suggested_price_ngn: normalized.suggested_price
+    } : null;
     return json(res,201,{supplier:'cjdropshipping',imported:inserted.length,skipped_duplicates:inserted.length?0:1,
       status:inserted.length?'pending_review':'duplicate',suggested_price_ngn:inserted.length?normalized.suggested_price:null,
-      shipping_cost_usd:shippingUsd,published:false,order_created:false});
+      shipping_cost_usd:shippingUsd,calculation,published:false,order_created:false});
   } catch(error) { return json(res,502,{error:error.message||'Could not import the CJ product.'}); }
 };
 module.exports.availableInventory=availableInventory;
