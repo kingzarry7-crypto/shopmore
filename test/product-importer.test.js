@@ -136,6 +136,34 @@ test('CJ product-only drafts revalidate verified stock without requesting per-it
   assert.equal(snapshot.raw_data.shipping_quote.method, '');
 });
 
+test('legacy CJ drafts infer the product and selected variant IDs and refresh the complete supplier option list', async () => {
+  const { revalidateSupplierDraft } = require('../api/admin/_supplier-draft-revalidation');
+  const draft = {
+    supplier: 'cjdropshipping', exchange_rate: 1500, currency: 'USD',
+    source_cost: 1.93, shipping_cost: 0, source_stock: 5,
+    supplier_product_id: 'cj-2:vid-2',
+    raw_data: { product_id: 'cj-2:vid-2', variant_id: 'vid-2', origin_country: 'CN' }
+  };
+  const cjClient = {
+    getProductDetails: async ({ productId }) => {
+      assert.equal(productId, 'cj-2');
+      return { product: { sellPrice: 1.93, variants: [
+        { vid: 'vid-2', variantSku: 'SILVER-IPHONE', variantNameEn: 'Bright silver Iphone 14', variantKey: 'Bright silver-Iphone 14', variantSellPrice: 1.93 },
+        { vid: 'vid-3', variantSku: 'GOLD-IPHONE', variantNameEn: 'Bright gold Iphone 14', variantKey: 'Bright gold-Iphone 14', variantSellPrice: 2.01 }
+      ] } };
+    },
+    getInventoryByProductId: async () => ({ request_id: 'inventory', inventory: { variantInventories: [
+      { vid: 'vid-2', inventory: [{ countryCode: 'CN', totalInventory: 5, cjInventory: 5, factoryInventory: 0, verifiedWarehouse: 1 }] },
+      { vid: 'vid-3', inventory: [{ countryCode: 'CN', totalInventory: 7, cjInventory: 7, factoryInventory: 0, verifiedWarehouse: 1 }] }
+    ] } })
+  };
+  const refreshed = await revalidateSupplierDraft(draft, { cjClient });
+  assert.equal(refreshed.raw_data.cj_product_id, 'cj-2');
+  assert.equal(refreshed.raw_data.variants.length, 2);
+  assert.equal(refreshed.raw_data.variants[1].id, 'vid-3');
+  assert.equal(refreshed.raw_data.variants[1].stock, 7);
+});
+
 test('AliExpress approval revalidation fails closed if the product is not explicitly on sale', async () => {
   const { revalidateSupplierDraft } = require('../api/admin/_supplier-draft-revalidation');
   const draft = {
