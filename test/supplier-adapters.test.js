@@ -404,7 +404,7 @@ test('admin supplier import queue offers AI help and direct publish/reject actio
   assert.match(html, /Ask AI for help/);
   assert.match(html, /data-import-approve=.*?>Publish/);
   assert.match(html, /data-import-reject=.*?>Reject/);
-  assert.match(html, /action:approve\\?'publish':'reject'/);
+  assert.ok(html.includes("action:approve?'publish':'reject'"));
 });
 
 test('AliExpress image handling upgrades only official CDN HTTP URLs to HTTPS', () => {
