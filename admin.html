@@ -1205,7 +1205,28 @@ document.addEventListener('click',async function(event){
  const approve=event.target.closest('[data-import-approve]'),reject=event.target.closest('[data-import-reject]');const button=approve||reject;if(!button)return;
  if(reject&&!confirm('Reject this imported product?'))return;
  button.disabled=true;
-  try{await api('/api/admin/product-imports',{id:button.dataset.importApprove||button.dataset.importReject,action:approve?'publish':'reject'},'PATCH');msg(approve?'Done — product published to your storefront.':'Import draft rejected.');await loadProductImports();if(approve)await loadDashboard()}catch(error){const changed=Number(error.status)===409;msg(changed?'Supplier details changed. The draft was refreshed, not published. Review the updated values, then tap Publish again.':(error.message||'Could not update imported product'),changed?'warning':'error');button.disabled=false;await loadProductImports()}
+ const originalLabel=button.textContent;
+ if(approve)button.textContent='Publishing…';
+ try{
+  await api('/api/admin/product-imports',{id:button.dataset.importApprove||button.dataset.importReject,action:approve?'publish':'reject'},'PATCH');
+  if(approve){
+   const card=button.closest('.product-row');
+   const status=card&&card.querySelector('.status');
+   if(status){status.textContent='Published';status.classList.remove('status-pending','status-danger');status.classList.add('status-success')}
+   const actions=button.closest('.row');
+   if(actions)actions.remove();
+   msg('Product published successfully. You can continue working on this screen.');
+  }else{
+   const card=button.closest('.product-row');
+   if(card)card.remove();
+   msg('Import draft rejected.');
+  }
+ }catch(error){
+  const changed=Number(error.status)===409;
+  msg(changed?'Supplier details changed. This draft was not published. Please review the supplier details before trying again.':(error.message||'Could not update imported product'),changed?'warning':'error');
+  button.disabled=false;
+  button.textContent=originalLabel;
+ }
 });
 
 document.addEventListener('click',async function(event){
