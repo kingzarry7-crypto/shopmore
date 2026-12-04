@@ -98,7 +98,7 @@ test('ShopMore moves description images into the product gallery and renders des
   const html = read('index.html');
   assert.match(html, /function productDescriptionImageUrls/);
   assert.match(html, /productDescriptionImageUrls\(p\.description\)/);
-  assert.match(html, /if\(tag==="IMG"\)return ""/);
+  assert.match(html, /if\(tag==="IMG"\)[\\s\\S]*?url\\.protocol!==\\"https:\\"[\\s\\S]*?return ""/);
   assert.match(html, /displayOldPrice/);
   assert.match(html, /Number\(v\.old_price\|\|0\)/);
 });
@@ -110,7 +110,7 @@ test('original variant prices are persisted, returned by the catalogue API and e
   const adminHtml = read('admin.html');
   assert.match(migration, /add column if not exists old_price numeric\(12,2\)/i);
   assert.match(migration, /old_price = 0 or old_price > price/i);
-  assert.match(productApi, /price,old_price,stock,low_stock_threshold/);
+  assert.match(productApi, /price,stock,old_price,low_stock_threshold/);
   assert.match(adminApi, /old_price:oldPrice/);
   assert.match(adminHtml, /data-variant-old-price/);
   assert.match(adminHtml, /old_price:oldPrice/);
