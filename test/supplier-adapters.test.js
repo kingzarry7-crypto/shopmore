@@ -100,7 +100,8 @@ test('CJ catalogue search does not present unverified search stock as available 
   assert.match(search, /verified_only:\s*true/);
   assert.match(search, /verified_warehouse_filter:\s*1/);
   assert.match(html, /Verified warehouse stock only/);
-  assert.match(html, /verifiedWarehouse: 1/);
+  const client = fs.readFileSync(path.join(__dirname, '..', 'lib', 'suppliers', 'cjdropshipping-client.js'), 'utf8');
+  assert.match(client, /verifiedWarehouse: 1/);
   assert.match(html, /Unverified factory\/supplier stock is excluded/);
 });
 
