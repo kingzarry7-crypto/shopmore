@@ -14,5 +14,5 @@ begin
     alter table public.product_variants
       add constraint product_variants_old_price_nonnegative check (old_price >= 0);
   end if;
-end
-$$;
+end;
+$;
