@@ -581,3 +581,35 @@ test('AliExpress admin variant options disclose the supplier minimum quantity', 
   assert.match(html, /v\.minimum_order_quantity===1/);
   assert.match(html, /MOQ '\+\(Number\.isInteger\(v\.minimum_order_quantity\)\?Number\(v\.minimum_order_quantity\):'unknown'\)/);
 });
+
+
+test('CJ catalogue search keeps price ranges visible and exposes exact price only for scalar values', () => {
+  const { exactCataloguePrice } = require('../api/admin/cjdropshipping/search');
+  assert.equal(exactCataloguePrice('8.70'), 8.7);
+  assert.equal(exactCataloguePrice('USD 8.70'), 8.7);
+  assert.equal(exactCataloguePrice('8.7 -- 10.19'), null);
+  assert.equal(exactCataloguePrice(null), null);
+  const source = require('node:fs').readFileSync(require.resolve('../api/admin/cjdropshipping/search'), 'utf8');
+  assert.match(source, /source_price_label/);
+  assert.match(source, /filter\(item => item\.id && item\.title\)/);
+  assert.match(source, /size > 100/);
+});
+
+test('CJ admin search is paginated and does not require FX conversion before catalogue discovery', () => {
+  const html = require('node:fs').readFileSync(require.resolve('../admin.html'), 'utf8');
+  assert.match(html, /id="cj-load-more"/);
+  assert.match(html, /async function loadCJSearchPage\(page,append\)/);
+  assert.match(html, /optional for search/);
+  assert.match(html, /placeholder="Needed when quoting shipping"/);
+});
+
+test('CJ live connection diagnostic is protected and performs read-only catalogue search', () => {
+  const source = require('node:fs').readFileSync(require.resolve('../api/admin/cjdropshipping/test'), 'utf8');
+  const server = require('node:fs').readFileSync(require.resolve('../server.js'), 'utf8');
+  assert.ok(source.indexOf('requireAdmin(req, res)') < source.indexOf("if (req.method !== 'POST')"));
+  assert.match(source, /process\.env\.CJ_API_KEY/);
+  assert.match(source, /searchProducts/);
+  assert.match(source, /total_records/);
+  assert.doesNotMatch(source, /product_import_drafts|createSourcing|createOrder/i);
+  assert.match(server, /\/api\/admin\/cjdropshipping\/test/);
+});
