@@ -17,6 +17,13 @@ test('variant schema keeps prices and stock per exact product combination', () =
   assert.match(sql, /variant_inventory_adjustments/i);
 });
 
+test('variant schema includes the original-price field requested by the storefront product API', () => {
+  const migration = read('supabase/migrations/20261204100000_product_variant_old_price.sql');
+  const source = read('api/products.js');
+  assert.match(migration, /add column if not exists old_price numeric\(12,2\) not null default 0/i);
+  assert.match(source, /product_variants\?select=id,product_id,sku,attributes,price,stock,old_price/i);
+});
+
 test('variant stock reservation and release are atomic and preserve legacy products', () => {
   const sql = read('supabase/migrations/20261117010000_product_variant_inventory.sql');
   assert.match(sql, /select \* into v_order from public\.orders where id = p_order_id for update/i);
