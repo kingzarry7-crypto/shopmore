@@ -1154,7 +1154,7 @@ async function publishAllProductImports(button){
 async function deleteUnpublishedProductImports(button){
  const queue=document.querySelector('#product-import-queue'),status=document.querySelector('#product-import-bulk-status');if(!queue||!button)return;
  const cards=Array.from(queue.querySelectorAll('[data-import-card]'));
- const ids=cards.filter(card=>{const badge=card.querySelector('.status');return badge&&['Ready to publish','rejected'].includes(badge.textContent.trim())}).map(card=>card.dataset.importCard).filter(Boolean);
+ const ids=cards.filter(card=>{const badge=card.querySelector('.status');return badge&&['Ready to publish','Needs review','rejected'].includes(badge.textContent.trim())}).map(card=>card.dataset.importCard).filter(Boolean);
  if(!ids.length){button.hidden=true;if(status)status.textContent='There are no unpublished drafts to delete.';return}
  if(!confirm('Permanently delete all '+ids.length+' unpublished drafts? Published products will not be touched.'))return;
  button.disabled=true;button.textContent='Deleting…';
