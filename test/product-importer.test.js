@@ -345,3 +345,15 @@ test('CJ importer normalizes supplier property arrays and objects into separate 
     variantNameEn: 'Soft Black-30x10.5x20cm'
   }, ''), { Color: 'Soft Black', Size: '30x10.5x20cm' });
 });
+
+
+test('supplier import queue provides sequential Publish All for pending drafts with per-product failure handling', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  assert.match(html, /id="product-import-publish-all"/);
+  assert.match(html, /function publishAllProductImports\(button\)/);
+  assert.match(html, /queue\.querySelectorAll\('\[data-import-approve\]'\)/);
+  assert.match(html, /for\(let index=0;index<buttons\.length;index\+\+\)/);
+  assert.match(html, /action:'publish'/);
+  assert.match(html, /Bulk publish finished:/);
+  assert.match(html, /Products that need review will remain unpublished/);
+});
