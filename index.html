@@ -648,10 +648,11 @@ function variantAttributeControls(product,selectedVariant,selection){
  var availableUnits=availableVariants.reduce(function(total,v){return total+Math.max(0,Number(v.stock)||0)},0);
  var chosen=Object.assign({},selection&&selection.attributes||selectedVariant&&selectedVariant.attributes||{});
  if(!availableVariants.some(function(v){return variantMatchesSelection(v,chosen)}))chosen=Object.assign({},selectedVariant&&selectedVariant.attributes||{});
- var soldOutOptions=Math.max(0,variants.length-availableVariants.length);
+ var soldOutOptions=variants.filter(function(v){return v&&v.active!==false&&Number(v.stock)<=0}).length;
+ var visibleGroups=groups.filter(function(group){return group.values.some(function(value){var candidate=Object.assign({},chosen);candidate[group.name]=value;return availableVariants.some(function(v){return variantMatchesSelection(v,candidate)})})});
  return '<div class="shopmore-variant-picker" data-variant-picker="'+esc(product.id)+'">'+
   '<div class="shopmore-variant-availability"><strong>'+availableVariants.length.toLocaleString('en-NG')+' available</strong><span>'+soldOutOptions.toLocaleString('en-NG')+' sold out</span><span>'+availableUnits.toLocaleString('en-NG')+' in stock</span></div>'+
-  groups.map(function(group){
+  visibleGroups.map(function(group){
    var colorGroup=/^(colou?r|shade|finish)$/i.test(group.name);
    return '<section class="shopmore-variant-group" aria-label="Choose '+esc(group.name)+'"><div class="shopmore-variant-heading"><strong>'+esc(group.name)+'</strong><span>'+esc(chosen[group.name]||'Choose '+group.name.toLowerCase())+'</span></div><div class="'+(colorGroup?'shopmore-variant-swatches':'shopmore-variant-chips')+'">'+group.values.map(function(value){
     var candidate=Object.assign({},chosen);candidate[group.name]=value;
