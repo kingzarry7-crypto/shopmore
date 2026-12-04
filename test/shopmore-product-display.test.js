@@ -98,7 +98,7 @@ test('ShopMore moves description images into the product gallery and renders des
   const html = read('index.html');
   assert.match(html, /function productDescriptionImageUrls/);
   assert.match(html, /productDescriptionImageUrls\(p\.description\)/);
-  assert.match(html, /if\(tag==="IMG"\)[\\s\\S]*?url\\.protocol!==\\"https:\\"[\\s\\S]*?return ""/);
+  assert.match(html, /if\(tag==="IMG"\)[\s\S]*?url\.protocol!=="https:"[\s\S]*?return ""/);
   assert.match(html, /displayOldPrice/);
   assert.match(html, /Number\(v\.old_price\|\|0\)/);
 });
