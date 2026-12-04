@@ -319,3 +319,15 @@ test('CJ apparel variant keys preserve full colour and size when variantProperty
     assert.deepEqual(parseCjVariantAttributes({ variantKey, variantNameEn: 'Sweater ' + variantKey, variantProperty: '[]' }, description), expected);
   }
 });
+
+test('CJ bag variant keys preserve colour and dimensional size attributes', () => {
+  const { parseCjVariantAttributes } = require('../lib/suppliers/cjdropshipping-variants');
+  const cases = [
+    ['Taro Purple-23x5.5x17cm', { Color: 'Taro Purple', Size: '23x5.5x17cm' }],
+    ['Sand Color-30x10.5x20cm', { Color: 'Sand Color', Size: '30x10.5x20cm' }],
+    ['Army Green-23x5.5x17cm', { Color: 'Army Green', Size: '23x5.5x17cm' }]
+  ];
+  for (const [variantKey, expected] of cases) {
+    assert.deepEqual(parseCjVariantAttributes({ variantKey, variantNameEn: variantKey }, ''), expected);
+  }
+});
