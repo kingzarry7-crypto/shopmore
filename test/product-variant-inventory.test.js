@@ -83,7 +83,7 @@ test('customer and admin interfaces expose exact variants and sold-out states', 
   assert.match(storefront, /sold out/);
   assert.match(storefront, /in stock/);
   assert.match(storefront, /visibleGroups=groups\.filter/);
-  assert.match(storefront, /values\.sort\(collator\.compare\)/);
+  assert.match(storefront, /groups\[name\]\.sort\(collator\.compare\)/);
   assert.match(storefront, /shopmore-variant-selected-label/);
   assert.match(storefront, /SELECTED ✓/);
   assert.match(storefront, /variantId:x\.variantId/);
