@@ -95,13 +95,29 @@ test('CJ catalogue search does not present unverified search stock as available 
   const search = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin', 'cjdropshipping', 'search.js'), 'utf8');
   const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
   assert.doesNotMatch(search, /stock:\s*Number\(item\.(?:totalVerifiedInventory|warehouseInventoryNum)/);
-  assert.match(html, /Stock and warehouse availability are checked against verified real-time inventory after selecting a variant/);
+  assert.match(html, /Verified warehouse stock only\. Live stock and destination-compatible freight are rechecked after selecting a variant/);
   assert.match(search, /source_cost_usd/);
   assert.match(search, /verified_only:\s*true/);
   assert.match(search, /verified_warehouse_filter:\s*1/);
   assert.match(html, /Verified warehouse stock only/);
   assert.match(html, /verifiedWarehouse: 1/);
   assert.match(html, /Unverified factory\/supplier stock is excluded/);
+});
+
+test('CJ supplier quote automatically queues the cheapest valid freight option and shows server calculations', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  const importer = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin', 'cjdropshipping', 'import.js'), 'utf8');
+  assert.match(html, /Calculate &amp; add to private review queue/);
+  assert.match(html, /quotes\.sort\(\(a,b\)=>Number\(a\.cost_usd\)-Number\(b\.cost_usd\)\)/);
+  assert.match(html, /queueCJProductAutomatically/);
+  assert.match(html, /Automatically added to the private review queue/);
+  assert.match(html, /Pending your review/);
+  assert.match(importer, /landed_cost_ngn: normalized\.landed_cost/);
+  assert.match(importer, /markup_percent: normalized\.markup_percent/);
+  assert.match(importer, /suggested_price_ngn: normalized\.suggested_price/);
+  assert.match(importer, /published:false,order_created:false/);
 });
 
 test('CJ API client authenticates once and searches the official Product List V2 endpoint', async () => {
