@@ -9,7 +9,7 @@ const TARGET_SLUG = '14-pockets-summer-new-men-us-tactical-hiking-fishing-vest-m
 
 function uniqueImages(product) {
   const description = String(product.description || '');
-  const embedded = Array.from(description.matchAll(/<img\b[^>]*\bsrc\s*=\s*["'](https:\/\/[^"'\s>]+)["']/gi), match => match[1]);
+  const embedded = Array.from(description.matchAll(/<img\b[^>]*\bsrc\s*=\s*\\?["'](https:\/\/[^"'\\\s>]+)\\?["']/gi), match => match[1]);
   return Array.from(new Set([...(Array.isArray(product.productImageSet) ? product.productImageSet : []), product.bigImage, ...embedded]
     .filter(value => typeof value === 'string' && /^https:\/\//i.test(value)))).slice(0, 12);
 }
