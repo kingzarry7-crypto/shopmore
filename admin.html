@@ -212,6 +212,103 @@ html,body,#dashboard,#admin-view,.main,.wrap{
 .status.status-danger{background:#fee2e2!important;color:#991b1b!important}
 .status.status-info{background:#dbeafe!important;color:#1e40af!important}
 
+
+/* CJ supplier variant details: keep the detail panel full-width instead of
+   allowing the third product-card grid column to collapse to its min-content width. */
+.product-row[data-cj-product-card]{
+  grid-template-columns:48px minmax(0,1fr);
+  align-items:start;
+  min-width:0;
+}
+.product-row[data-cj-product-card] > [data-cj-product-detail]{
+  grid-column:1 / -1;
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  margin-top:10px;
+}
+.product-row[data-cj-product-card] [data-cj-quote-form]{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+}
+.product-row[data-cj-product-card] [data-cj-quote-form] .field{
+  min-width:0;
+  max-width:100%;
+  width:100%;
+}
+.product-row[data-cj-product-card] [data-cj-quote-form] .field.full{
+  grid-column:1 / -1;
+}
+.product-row[data-cj-product-card] [data-cj-quote-form] label{
+  display:block;
+  margin-bottom:6px;
+  line-height:1.4;
+  overflow-wrap:normal;
+  word-break:normal;
+}
+.product-row[data-cj-product-card] [data-cj-quote-form] select,
+.product-row[data-cj-product-card] [data-cj-quote-form] input{
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  min-height:46px;
+  box-sizing:border-box;
+  white-space:normal;
+  overflow-wrap:normal;
+  word-break:normal;
+}
+.product-row[data-cj-product-card] [data-cj-stock-status]{
+  width:100%;
+  min-width:0;
+  padding:12px 14px;
+  border:1px solid #e5e7eb;
+  border-radius:12px;
+  background:#f8fafc;
+  line-height:1.55;
+  overflow-wrap:break-word;
+  word-break:normal;
+}
+.product-row[data-cj-product-card] [data-cj-stock-status] p{
+  margin:0 0 9px;
+  line-height:1.55;
+  white-space:normal;
+  overflow-wrap:break-word;
+  word-break:normal;
+}
+.product-row[data-cj-product-card] [data-cj-stock-status] p:last-child{margin-bottom:0}
+.product-row[data-cj-product-card] [data-cj-quote-submit]{
+  width:100%;
+  min-height:48px;
+  white-space:normal;
+}
+@media(max-width:560px){
+  .product-row[data-cj-product-card]{
+    grid-template-columns:42px minmax(0,1fr);
+    gap:10px;
+    padding:12px;
+  }
+  .product-row[data-cj-product-card] > [data-cj-product-detail]{
+    grid-column:1 / -1;
+    margin-top:8px;
+  }
+  .product-row[data-cj-product-card] [data-cj-quote-form]{
+    grid-template-columns:minmax(0,1fr);
+    gap:11px;
+  }
+  .product-row[data-cj-product-card] [data-cj-quote-form] .field.full{
+    grid-column:1;
+  }
+  .product-row[data-cj-product-card] [data-cj-quote-form] [data-cj-stock-status]{
+    padding:12px;
+    font-size:14px;
+  }
+}
 </style>
 </head>
 <body>
