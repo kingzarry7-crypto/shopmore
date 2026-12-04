@@ -51,7 +51,7 @@ module.exports = async function(req,res) {
     const title=productTitle.slice(0,150);
     const record={
       id:String(pid+':'+vid).slice(0,180),title,
-      description:stripVariantOptionLines(String(product.description||title),Array.isArray(product.variants)&&product.variants.length>0).slice(0,1500),
+      description:stripVariantOptionLines(String(product.description||title),Array.isArray(product.variants)&&product.variants.length>0&&product.variants.every(item=>{const attrs=parseCjVariantAttributes(item,product.description);return Boolean(attrs.Color&&attrs.Size)})).slice(0,1500),
       category:String(product.categoryName||'General').slice(0,60),
       brand:String(product.brandName||product.brand||'').trim().slice(0,80),
       image_url:variant.variantImage||product.bigImage||'',
