@@ -62,9 +62,9 @@ async function revalidateSupplierDraft(draft, deps = {}) {
       const client = deps.cjClient || require('./cjdropshipping/_client').getCjClient();
       const { verifiedInventoryForVariant } = require('../../lib/suppliers/cjdropshipping-client');
       const { quoteTotalUsd } = require('./cjdropshipping/shipping-quote');
-      const quote = raw.shipping_quote;
-      const origin = String(quote.origin_country || '').toUpperCase();
-      const destination = String(quote.destination_country || 'NG').toUpperCase();
+      const quote = raw.shipping_quote || {};
+      const origin = String(quote.origin_country || raw.origin_country || 'CN').toUpperCase();
+      const destination = String(quote.destination_country || raw.destination_country || 'NG').toUpperCase();
       const details = await client.getProductDetails({ productId: String(raw.cj_product_id), countryCode: origin });
       const variant = (Array.isArray(details.product.variants) ? details.product.variants : [])
         .find(item => String(item.vid) === String(raw.variant_id));
@@ -99,8 +99,8 @@ async function revalidateSupplierDraft(draft, deps = {}) {
         shipping_quote: {
           ...quote,
           freight_usd: shippingCost,
-          delivery_estimate: String(option.logisticAging || option.arrivalTime || ''),
-          request_id: freight.request_id || null
+          delivery_estimate: option ? String(option.logisticAging || option.arrivalTime || '') : String(quote.delivery_estimate || ''),
+          request_id: freight ? freight.request_id || null : null
         }
       };
       const snapshot = makeSnapshot(draft, nextRaw, sourceCost, shippingCost, stock);
