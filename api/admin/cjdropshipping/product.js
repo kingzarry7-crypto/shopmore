@@ -25,7 +25,7 @@ function inventorySummaryForVariant(inventoryData, variantId) {
       else if (Array.isArray(entry.stock)) quantity = entry.stock.reduce((sum, warehouse) => sum + Number(warehouse.factoryInventory || 0), 0);
       else if (Number(entry.totalInventory) !== 0) continue;
     } else {
-      continue;
+      quantity = Number(entry.totalInventory);
     }
     if (!Number.isSafeInteger(quantity) || quantity < 0) continue;
     const key = countryCode + ':' + verificationStatus;
