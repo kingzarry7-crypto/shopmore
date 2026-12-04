@@ -9,7 +9,7 @@ const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 test('variant option taps keep the existing product view mounted while refreshing selected variant details', () => {
   const html = read('index.html');
   assert.match(html, /if\(isAsyncRoute&&\(route\.route!==\"product\"\|\|routeChanged\|\|!currentView\|\|!currentView\.querySelector\(\"\[data-variant-picker\]\"\)\)\)/);
-  assert.match(html, /picked\[id\]=Object\.assign\(\{\},picked\[id\]\|\|\{qty:1\},\{variantId:match\.id,attributes:Object\.assign\(\{\},match\.attributes\|\|\{\}\)\}\);render\(true\)/);
+  assert.match(html, /picked\[id\]=Object\.assign\(\{\},picked\[id\]\|\|\{qty:1\},\{variantId:match\.id,attributes:Object\.assign\(\{\},match\.attributes\|\|\{\}\)\}\);toast\([\s\S]*?render\(true\)/);
 });
 
 test('variant schema keeps prices and stock per exact product combination', () => {
@@ -78,7 +78,12 @@ test('customer and admin interfaces expose exact variants and sold-out states', 
   const storefront = read('index.html');
   const admin = read('admin.html');
   assert.match(storefront, /data-variant-select/);
-  assert.match(storefront, /SOLD OUT/);
+  assert.match(storefront, /CANCELLED/);
+  assert.match(storefront, /available options/);
+  assert.match(storefront, /in stock/);
+  assert.match(storefront, /is-unavailable/);
+  assert.match(storefront, /shopmore-variant-selected-label/);
+  assert.match(storefront, /SELECTED ✓/);
   assert.match(storefront, /variantId:x\.variantId/);
   assert.match(storefront, /That exact option is sold out/);
   assert.match(admin, /id="variant-editor-rows"/);
