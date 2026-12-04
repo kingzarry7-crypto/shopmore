@@ -190,10 +190,10 @@ function calculateImportedSellingPrices(sourceCostValue, originalSourceCostValue
       sourceCost <= 0 || shippingCost < 0 || exchangeRate <= 0) {
     throw new Error('Supplier sale price, shipping and exchange rate must be valid numbers.');
   }
-  const landedCost = Math.round((sourceCost + shippingCost) * exchangeRate * 100) / 100;
+  const landedCost = Math.round(sourceCost * exchangeRate * 100) / 100;
   const salePrice = Math.ceil(landedCost * 1.5);
   const originalLandedCost = originalSourceCost > sourceCost
-    ? Math.round((originalSourceCost + shippingCost) * exchangeRate * 100) / 100 : 0;
+    ? Math.round(originalSourceCost * exchangeRate * 100) / 100 : 0;
   const markedUpOriginal = originalLandedCost > landedCost ? Math.ceil(originalLandedCost * 1.5) : 0;
   const oldPrice = markedUpOriginal > salePrice ? markedUpOriginal : 0;
   if (!Number.isFinite(salePrice) || salePrice <= 0 || salePrice > MAX_DB_AMOUNT ||

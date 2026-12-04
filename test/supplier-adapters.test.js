@@ -131,7 +131,7 @@ test('CJ supplier quote automatically queues the cheapest valid freight option a
   assert.match(html, /Add product using item price only/);
   assert.match(html, /quotes\.sort\(\(a,b\)=>Number\(a\.cost_usd\)-Number\(b\.cost_usd\)\)/);
   assert.match(html, /queueCJProductAutomatically/);
-  assert.match(html, /Automatically added to the private review queue/);
+  assert.match(html, /Added to the private review queue/);
   assert.match(html, /Pending your review/);
   assert.match(importer, /landed_cost_ngn: normalized\.landed_cost/);
   assert.match(importer, /markup_percent: normalized\.markup_percent/);

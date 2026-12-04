@@ -1070,7 +1070,7 @@ async function requestCJShippingQuote(form){
  finally{button.disabled=false}
 }
 async function importCJProduct(button){
- button.disabled=true;const label=button.textContent;button.textContent='Rechecking stock and item price…';
+ button.disabled=true;const label=button.textContent;button.textContent='Rechecking verified stock and item price…';
  try{
   const result=await api('/api/admin/cjdropshipping/import',{
    product_id:button.dataset.productId,variant_id:button.dataset.variantId,origin_country:button.dataset.originCountry,
