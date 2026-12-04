@@ -1207,7 +1207,7 @@ document.addEventListener('click',async function(event){
  const original=button.textContent;button.disabled=true;button.textContent='Refreshing live CJ options…';
  try{
   const result=await api('/api/admin/cjdropshipping/sync-variants',{product_id:button.dataset.refreshCjVariants});
-  msg('Done — '+Number(result.variants||0)+' CJ variants refreshed. '+Number(result.active_variants||0)+' currently in stock.');
+  msg('Done — '+Number(result.variants||0)+' CJ variants refreshed. '+Number(result.in_stock_variants||0)+' currently in stock.');
   await loadDashboard();
  }catch(error){msg(error.message||'CJ variants could not be refreshed');button.disabled=false;button.textContent=original}
 });
