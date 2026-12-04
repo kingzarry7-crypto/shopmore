@@ -79,7 +79,7 @@ module.exports = async function(req, res) {
     if (req.method === 'PATCH') {
       const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
       const id = clean(body.id, 80), action = clean(body.action, 20);
-      if (!id || !['approve', 'reject'].includes(action)) return json(res, 400, { error: 'A draft ID and approve/reject action are required.' });
+      if (!id || !['publish', 'approve', 'reject'].includes(action)) return json(res, 400, { error: 'A draft ID and publish/reject action are required.' });
       const draft = await readDraft(id);
       if (!draft) return json(res, 404, { error: 'Import draft not found.' });
       if (draft.status !== 'pending') return json(res, 409, { error: 'This draft has already been reviewed.' });
@@ -110,7 +110,7 @@ module.exports = async function(req, res) {
           return json(res, 409, {
             error: Number(refreshedSnapshot.source_stock) < 1
               ? 'Supplier stock is now zero. The draft was refreshed but cannot be published until stock is available.'
-              : 'Supplier price, stock or freight changed. The draft has been refreshed; review the new values before approving it.',
+              : 'Supplier price, stock or freight changed. The draft has been refreshed; review the new values before publishing it.',
             refreshed: true,
             published: false
           });
@@ -167,7 +167,7 @@ module.exports = async function(req, res) {
           body: JSON.stringify({ status: 'approved', product_id: saved.id, reviewed_at: new Date().toISOString(), reviewed_by: admin.user.id })
         }, true);
         if (!done.ok) throw new Error('Product was created but the import record could not be updated. Check the product before retrying.');
-        return json(res, 200, { status: 'approved', product: saved });
+        return json(res, 200, { status: 'published', product: saved });
       } catch (error) {
         await supa('/rest/v1/product_import_drafts?id=eq.' + encodeURIComponent(id) + '&status=eq.publishing', {
           method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'pending' })
