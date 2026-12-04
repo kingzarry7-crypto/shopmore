@@ -86,7 +86,7 @@ module.exports = async function(req, res) {
       }
       payload.push({
         product_id: productId, sku, attributes, price, old_price: 0,
-        stock, active: stock > 0, sort_order: index
+        stock, active: true, sort_order: index
       });
     }
 
@@ -129,7 +129,7 @@ module.exports = async function(req, res) {
       success: true,
       product_id: productId,
       variants: payload.length,
-      active_variants: payload.filter(item => item.active).length,
+      in_stock_variants: payload.filter(item => item.stock > 0).length,
       brand: verifiedBrand || shopProduct.brand || '',
       message: 'Verified CJ colour and size options refreshed. Product price and base stock were not changed.'
     });
