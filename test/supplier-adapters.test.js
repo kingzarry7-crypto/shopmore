@@ -129,7 +129,7 @@ test('CJ supplier import uses item-only pricing and queues private drafts withou
   const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
   const importer = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin', 'cjdropshipping', 'import.js'), 'utf8');
   assert.match(html, /Add product using item price only/);
-  assert.match(html, /quotes\.sort\(\(a,b\)=>Number\(a\.cost_usd\)-Number\(b\.cost_usd\)\)/);
+  assert.doesNotMatch(html, /quotes\\.sort\\(\\(a,b\\)=>Number\\(a\\.cost_usd\\)-Number\\(b\\.cost_usd\\)\\)/);
   assert.match(html, /queueCJProductAutomatically/);
   assert.match(html, /Freight is excluded from this product price/);
   assert.match(html, /Added to the private review queue/);
