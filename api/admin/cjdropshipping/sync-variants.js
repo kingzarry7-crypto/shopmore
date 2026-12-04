@@ -85,7 +85,7 @@ module.exports = async function(req, res) {
         return json(res, 409, { error: 'A CJ variant price is outside ShopMore supported limits. No variants were written.' });
       }
       payload.push({
-        product_id: productId, sku, attributes, price,
+        product_id: productId, sku, attributes, price, old_price: 0,
         stock, active: true, sort_order: index
       });
     }
