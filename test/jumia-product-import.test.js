@@ -86,6 +86,25 @@ test('Jumia product with explicit In Stock but no exact quantity uses a one-unit
   assert.equal(result.availability_status, 'in_stock');
 });
 
+test('Jumia parser reads permitted product metadata when JSON-LD is not supplied', () => {
+  const html = [
+    '<meta property="og:title" content="Canvas Backpack">',
+    '<meta property="og:description" content="Everyday canvas backpack.">',
+    '<meta property="product:price:amount" content="14500">',
+    '<meta property="product:price:currency" content="NGN">',
+    '<meta property="product:availability" content="InStock">',
+    '<meta property="og:image" content="https://ng.jumia.is/unsafe/bag.jpg">'
+  ].join('');
+  const result = parseJumiaProductHtml(html, productUrl);
+  assert.equal(result.title, 'Canvas Backpack');
+  assert.equal(result.description, 'Everyday canvas backpack.');
+  assert.equal(result.price, 14500);
+  assert.equal(result.currency, 'NGN');
+  assert.equal(result.availability_status, 'in_stock');
+  assert.equal(result.stock, 1);
+  assert.equal(result.images[0], 'https://ng.jumia.is/unsafe/bag.jpg');
+});
+
 test('Jumia parser refuses to import products without a single clear price and currency', () => {
   const html = '<script type="application/ld+json">' + JSON.stringify({
     '@type': 'Product',
