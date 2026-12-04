@@ -331,3 +331,17 @@ test('CJ bag variant keys preserve colour and dimensional size attributes', () =
     assert.deepEqual(parseCjVariantAttributes({ variantKey, variantNameEn: variantKey }, ''), expected);
   }
 });
+
+
+test('CJ importer normalizes supplier property arrays and objects into separate attributes', () => {
+  const { parseCjVariantAttributes } = require('../lib/suppliers/cjdropshipping-variants');
+  assert.deepEqual(parseCjVariantAttributes({
+    variantProperty: '[{"propertyNameEn":"Color","propertyValueEn":"Army Green"},{"propertyNameEn":"Size","propertyValueEn":"30x10.5x20cm"}]'
+  }, ''), { Color: 'Army Green', Size: '30x10.5x20cm' });
+  assert.deepEqual(parseCjVariantAttributes({
+    variantProperty: { Colour: 'Taro Purple', Size: '23x5.5x17cm' }
+  }, ''), { Color: 'Taro Purple', Size: '23x5.5x17cm' });
+  assert.deepEqual(parseCjVariantAttributes({
+    variantNameEn: 'Soft Black-30x10.5x20cm'
+  }, ''), { Color: 'Soft Black', Size: '30x10.5x20cm' });
+});
