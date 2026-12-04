@@ -632,7 +632,9 @@ function variantAttributeGroups(product){
  var variants=Array.isArray(product&&product.variants)?product.variants:[];
  var groups={};
  variants.forEach(function(v){Object.keys(v.attributes||{}).forEach(function(key){var name=String(key||'').trim();if(!name)return;groups[name]=groups[name]||[];var value=String(v.attributes[key]||'').trim();if(value&&groups[name].indexOf(value)<0)groups[name].push(value)})});
- return Object.keys(groups).map(function(name){return {name:name,values:groups[name]}})
+ var collator=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
+ var priority=function(name){var n=String(name).toLowerCase();if(/model|phone|device|compatib/.test(n))return 0;if(/size|storage|capacity/.test(n))return 1;if(/colou?r|shade|finish/.test(n))return 2;if(/thickness|material/.test(n))return 3;return 4};
+ return Object.keys(groups).sort(function(a,b){return priority(a)-priority(b)||collator.compare(a,b)}).map(function(name){return {name:name,values:groups[name].sort(collator.compare)}})
 }
 function variantMatchesSelection(variant,attributes){
  var attrs=variant&&variant.attributes||{};
@@ -645,8 +647,10 @@ function variantAttributeControls(product,selectedVariant,selection){
  var availableVariants=variants.filter(function(v){return v&&v.active!==false&&Number(v.stock)>0});
  var availableUnits=availableVariants.reduce(function(total,v){return total+Math.max(0,Number(v.stock)||0)},0);
  var chosen=Object.assign({},selection&&selection.attributes||selectedVariant&&selectedVariant.attributes||{});
+ if(!availableVariants.some(function(v){return variantMatchesSelection(v,chosen)}))chosen=Object.assign({},selectedVariant&&selectedVariant.attributes||{});
+ var soldOutOptions=Math.max(0,variants.length-availableVariants.length);
  return '<div class="shopmore-variant-picker" data-variant-picker="'+esc(product.id)+'">'+
-  '<div class="shopmore-variant-availability"><strong>'+availableVariants.length.toLocaleString('en-NG')+' available options</strong><span>'+availableUnits.toLocaleString('en-NG')+' in stock</span></div>'+
+  '<div class="shopmore-variant-availability"><strong>'+availableVariants.length.toLocaleString('en-NG')+' available</strong><span>'+soldOutOptions.toLocaleString('en-NG')+' sold out</span><span>'+availableUnits.toLocaleString('en-NG')+' in stock</span></div>'+
   groups.map(function(group){
    var colorGroup=/^(colou?r|shade|finish)$/i.test(group.name);
    return '<section class="shopmore-variant-group" aria-label="Choose '+esc(group.name)+'"><div class="shopmore-variant-heading"><strong>'+esc(group.name)+'</strong><span>'+esc(chosen[group.name]||'Choose '+group.name.toLowerCase())+'</span></div><div class="'+(colorGroup?'shopmore-variant-swatches':'shopmore-variant-chips')+'">'+group.values.map(function(value){
@@ -655,7 +659,8 @@ function variantAttributeControls(product,selectedVariant,selection){
     var selected=String(chosen[group.name]||'')===value;
     var colorMap={'black':'#171717','white':'#ffffff','silver':'#c0c0c0','gray':'#808080','grey':'#808080','red':'#dc2626','blue':'#2563eb','navy':'#172554','green':'#16a34a','purple':'#9333ea','pink':'#ec4899','gold':'#d4af37','yellow':'#facc15','orange':'#f97316','brown':'#92400e','beige':'#d6c2a1','cream':'#fffdd0'};
     var swatch=colorMap[value.toLowerCase()]||'';
-    return '<button type="button" class="shopmore-variant-choice'+(selected?' is-selected':'')+(!hasStock?' is-unavailable':'')+'" data-variant-attribute="'+esc(group.name)+'" data-variant-value="'+esc(value)+'" aria-pressed="'+(selected?'true':'false')+'" '+(!hasStock?'disabled aria-disabled="true"':'')+'>'+(colorGroup?'<span class="shopmore-color-dot" style="--swatch-color:'+(swatch||'#d1d5db')+'"></span>':'')+'<span>'+esc(value)+'</span>'+(selected?'<small class="shopmore-variant-selected-label">SELECTED ✓</small>':'')+(!hasStock?'<small class="shopmore-variant-sold-out">CANCELLED</small>':'')+'</button>'
+    if(!hasStock)return '';
+    return '<button type="button" class="shopmore-variant-choice'+(selected?' is-selected':'')+'" data-variant-attribute="'+esc(group.name)+'" data-variant-value="'+esc(value)+'" aria-pressed="'+(selected?'true':'false')+'">'+(colorGroup?'<span class="shopmore-color-dot" style="--swatch-color:'+(swatch||'#d1d5db')+'"></span>':'')+'<span>'+esc(value)+'</span>'+(selected?'<small class="shopmore-variant-selected-label">SELECTED ✓</small>':'')+'</button>'
    }).join('')+'</div></section>'
   }).join('')+'</div>'
 }
