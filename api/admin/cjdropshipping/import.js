@@ -47,7 +47,7 @@ module.exports = async function(req,res) {
     if(!Number.isFinite(sourceCost)||sourceCost<=0)return json(res,502,{error:'CJ did not return a usable variant price.'});
     const productTitle=String(product.productNameEn||product.productSku||'CJ product').trim();
     const variantTitle=String(variant.variantNameEn||variant.variantKey||variant.variantSku||'').trim();
-    const title=(productTitle+(variantTitle?' - '+variantTitle:'')).slice(0,150);
+    const title=productTitle.slice(0,150);
     const record={
       id:String(pid+':'+vid).slice(0,180),title,
       description:String(product.description||title).slice(0,1500),
@@ -60,7 +60,22 @@ module.exports = async function(req,res) {
       inventory_request_id:liveInventory.request_id,
       shipping_quote:{origin_country:origin,destination_country:destination,destination_postcode:String(body.destination_postcode||'').trim().slice(0,32),quantity,method:logisticName,
         freight_usd:shippingUsd,delivery_estimate:option?String(option.logisticAging||option.arrivalTime||''):'',request_id:freight?freight.request_id||null:null},
-      procurement_shipping_policy:'consolidated_batch'
+      procurement_shipping_policy:'consolidated_batch',
+      variants:(Array.isArray(product.variants)?product.variants:[]).slice(0,100).map((item,index)=>{
+        const label=String(item.variantNameEn||item.variantKey||item.variantSku||('Option '+(index+1))).trim();
+        const attributes={};
+        if(item.variantKey&&typeof item.variantKey==='object'&&!Array.isArray(item.variantKey))Object.assign(attributes,item.variantKey);
+        if(!Object.keys(attributes).length)label.split(/[;,|/]+/).forEach(part=>{
+          const match=part.match(/^\\s*([^:=]+)\\s*[:=]\\s*(.+)\\s*$/);
+          if(match)attributes[match[1].trim()]=match[2].trim();
+        });
+        if(!Object.keys(attributes).length)attributes.Option=label;
+        const available=verifiedInventoryForVariant(liveInventory.inventory,item.vid,origin);
+        const cost=Number(item.variantSellPrice||product.sellPrice);
+        return {id:String(item.vid||''),sku:String(item.variantSku||item.vid||''),title:label,attributes,
+          source_cost:Number.isFinite(cost)&&cost>0?cost:null,currency:'USD',stock:available===null?0:available,
+          image_url:item.variantImage||product.bigImage||''};
+      }).filter(item=>item.id&&Number.isFinite(item.source_cost)&&item.source_cost>0)
     };
     const normalized=normalizeSupplierProduct('cjdropshipping',record,{exchangeRate,currency:'USD'});
     const rawJson=JSON.stringify(record);
