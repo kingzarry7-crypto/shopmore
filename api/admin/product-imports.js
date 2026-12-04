@@ -129,10 +129,10 @@ module.exports = async function(req, res) {
           .filter((value, index, all) => all.indexOf(value) === index).slice(0, 12);
         const variantRows = normalizeImportedVariants(draft, productId);
         const originalSourcePrice = Number(rawData.source_original_price || 0);
-        const originalLandedCost = originalSourcePrice > Number(draft.source_cost || 0)
-          ? Math.round((originalSourcePrice + Number(draft.shipping_cost || 0)) * Number(draft.exchange_rate) * 100) / 100 : 0;
-        const originalSellingPrice = originalLandedCost > Number(draft.landed_cost || 0) ? Math.ceil(originalLandedCost * 1.5) : 0;
-        const productOldPrice = originalSellingPrice > Number(draft.suggested_price) ? originalSellingPrice : 0;
+        const productPrices = originalSourcePrice > Number(draft.source_cost || 0)
+          ? calculateImportedSellingPrices(draft.source_cost, originalSourcePrice, draft.shipping_cost, draft.exchange_rate)
+          : { old_price: 0 };
+        const productOldPrice = productPrices.old_price;
         const product = {
           id: productId, slug: slugify(draft.title) + '-' + productId.slice(-6).toLowerCase(),
           title: draft.title, category: draft.category, brand: draft.brand || '', description: draft.description,
@@ -181,6 +181,28 @@ module.exports = async function(req, res) {
   }
 };
 
+function calculateImportedSellingPrices(sourceCostValue, originalSourceCostValue, shippingCostValue, exchangeRateValue) {
+  const sourceCost = Number(sourceCostValue);
+  const originalSourceCost = Number(originalSourceCostValue || 0);
+  const shippingCost = Number(shippingCostValue || 0);
+  const exchangeRate = Number(exchangeRateValue);
+  if (![sourceCost, shippingCost, exchangeRate].every(Number.isFinite) ||
+      sourceCost <= 0 || shippingCost < 0 || exchangeRate <= 0) {
+    throw new Error('Supplier sale price, shipping and exchange rate must be valid numbers.');
+  }
+  const landedCost = Math.round((sourceCost + shippingCost) * exchangeRate * 100) / 100;
+  const salePrice = Math.ceil(landedCost * 1.5);
+  const originalLandedCost = originalSourceCost > sourceCost
+    ? Math.round((originalSourceCost + shippingCost) * exchangeRate * 100) / 100 : 0;
+  const markedUpOriginal = originalLandedCost > landedCost ? Math.ceil(originalLandedCost * 1.5) : 0;
+  const oldPrice = markedUpOriginal > salePrice ? markedUpOriginal : 0;
+  if (!Number.isFinite(salePrice) || salePrice <= 0 || salePrice > MAX_DB_AMOUNT ||
+      !Number.isFinite(oldPrice) || oldPrice > MAX_DB_AMOUNT) {
+    throw new Error('Calculated product sale or original price exceeds the supported database amount range.');
+  }
+  return { landed_cost: landedCost, price: salePrice, old_price: oldPrice };
+}
+
 function normalizeImportedVariants(draft, productId) {
   const raw = draft && draft.raw_data && typeof draft.raw_data === 'object' ? draft.raw_data : {};
   const source = Array.isArray(raw.variants) ? raw.variants.slice(0, 100) : [];
@@ -204,12 +226,13 @@ function normalizeImportedVariants(draft, productId) {
     if (!Object.keys(attributes).length) throw new Error('A Jumia variant is missing its option values.');
     const stock = Number(variant.stock == null ? 0 : variant.stock);
     if (!Number.isInteger(stock) || stock < 0 || stock > 1000000) throw new Error('A Jumia variant has an invalid stock quantity.');
-    const landedCost = Math.round((sourceCost + shippingCost) * exchangeRate * 100) / 100;
-    const price = Math.ceil(landedCost * 1.5);
     const originalSourceCost = Number(variant && variant.original_source_cost || 0);
-    const originalLandedCost = originalSourceCost > sourceCost
-      ? Math.round((originalSourceCost + shippingCost) * exchangeRate * 100) / 100 : 0;
-    const oldPrice = originalLandedCost > landedCost ? Math.ceil(originalLandedCost * 1.5) : 0;
+    const prices = calculateImportedSellingPrices(sourceCost, originalSourceCost, shippingCost, exchangeRate);
+    const price = prices.price;
+    const oldPrice = prices.old_price;
+    if (price > 9999999999.99 || oldPrice > 9999999999.99) {
+      throw new Error('A Jumia variant sale or original price exceeds the variant database amount range.');
+    }
     if (!Number.isFinite(price) || price <= 0 || price > MAX_DB_AMOUNT) throw new Error('A Jumia variant price exceeds the supported amount range.');
     const sku = clean(variant.sku, 100) || ('JM-' + String(productId).slice(-24) + '-' + (index + 1));
     return { product_id: productId, sku, attributes, price, old_price: oldPrice > price ? oldPrice : 0, stock, active: stock > 0, sort_order: index };
@@ -218,3 +241,4 @@ function normalizeImportedVariants(draft, productId) {
 
 module.exports.normalizeDraft = normalizeDraft;
 module.exports.normalizeImportedVariants = normalizeImportedVariants;
+module.exports.calculateImportedSellingPrices = calculateImportedSellingPrices;
