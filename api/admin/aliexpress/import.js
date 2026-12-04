@@ -27,11 +27,17 @@ module.exports=async function(req,res){
   const options=await client.calculateFreight({productId,quantity:1,originCountry:origin,destinationCountry:destination,price:sourceCost,priceCurrency:variant.currency});
   const freight=options.find(o=>o.service_name===serviceName&&o.currency==='USD');
   if(!freight)return json(res,409,{error:'The selected shipping option or USD price is no longer available. Request a fresh quote.'});
-  const skuId=variant.id,title=(product.title+(variant.title&&variant.title!==skuId?' - '+variant.title:'')).slice(0,150);
+  const skuId=variant.id,title=String(product.title||'').slice(0,150);
   const sourceUrl=product.product_url||'https://www.aliexpress.com/item/'+productId+'.html';
   const record={id:String(productId+':'+skuId).slice(0,180),product_id:String(productId+':'+skuId).slice(0,180),aliexpress_product_id:productId,
    sku_id:skuId,sku_code:variant.sku,title,description:product.description||title,category:product.category||'General',image_url:product.image_url||'',
-   product_url:sourceUrl,source_cost:sourceCost,shipping_cost:freight.cost,currency:'USD',stock,
+   product_url:sourceUrl,source_cost:sourceCost,shipping_cost:0,currency:'USD',stock,
+   variants:details.variants.slice(0,100).filter(item=>item&&item.id&&item.stock_verified&&Number(item.minimum_order_quantity)===1&&Number.isFinite(Number(item.source_cost))&&Number(item.source_cost)>0).map(item=>({
+    id:String(item.id),sku:String(item.sku||item.id),title:String(item.title||item.sku||item.id),
+    attributes:item.attributes&&typeof item.attributes==='object'?item.attributes:{Option:String(item.title||item.sku||item.id)},
+    source_cost:Number(item.source_cost),currency:String(item.currency||'USD'),
+    stock:Number.isInteger(Number(item.available_stock))?Number(item.available_stock):0
+   })),
    freight_quote:{service_name:freight.service_name,cost:freight.cost,currency:freight.currency,delivery_estimate:freight.delivery_estimate,
     origin_country:origin,destination_country:destination,quantity:1}};
   const normalized=normalizeSupplierProduct('aliexpress',{product_id:record.product_id,title:record.title,description:record.description,category:record.category,
