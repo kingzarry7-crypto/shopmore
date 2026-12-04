@@ -176,6 +176,9 @@ async function revalidateSupplierDraft(draft, deps = {}) {
       if (String(live.currency || '').toUpperCase() !== String(draft.currency || '').toUpperCase()) {
         fail(409, 'Jumia changed the product currency. Reject and re-import the listing with the correct exchange rate.');
       }
+      if (live.stock_quantity_verified && Number(live.stock) < 1) {
+        fail(409, 'Jumia reports zero available units. The draft remains pending.');
+      }
       const sourceCost = Number(live.price);
       if (!Number.isFinite(sourceCost) || sourceCost <= 0) fail(409, 'Jumia did not return a valid current product price.');
       const stock = Number.isInteger(live.stock) && live.stock > 0 ? live.stock : 1;

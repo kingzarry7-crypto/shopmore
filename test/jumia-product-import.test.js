@@ -161,6 +161,16 @@ test('Jumia approval revalidation requires current stock and refreshes changed p
     }),
     error => error.status === 409 && /did not confirm/.test(error.message)
   );
+
+  await assert.rejects(
+    () => revalidateSupplierDraft(draft, {
+      jumiaProduct: async () => ({
+        price: 120, currency: 'NGN', availability_status: 'in_stock',
+        stock: 0, stock_quantity_verified: true
+      })
+    }),
+    error => error.status === 409 && /zero available units/.test(error.message)
+  );
 });
 
 test('Jumia variant publish pricing keeps the 50 percent markup and rejects mixed currencies', () => {
