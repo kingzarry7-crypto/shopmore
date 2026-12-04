@@ -78,7 +78,10 @@ test('customer and admin interfaces expose exact variants and sold-out states', 
   const storefront = read('index.html');
   const admin = read('admin.html');
   assert.match(storefront, /data-variant-select/);
-  assert.match(storefront, /SOLD OUT/);
+  assert.match(storefront, /CANCELLED/);
+  assert.match(storefront, /available options/);
+  assert.match(storefront, /in stock/);
+  assert.match(storefront, /is-unavailable/);
   assert.match(storefront, /variantId:x\.variantId/);
   assert.match(storefront, /That exact option is sold out/);
   assert.match(admin, /id="variant-editor-rows"/);
