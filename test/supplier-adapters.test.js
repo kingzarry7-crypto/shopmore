@@ -644,3 +644,14 @@ test('CJ variant UI displays every variant but disables shipping quotes without 
   assert.match(html, /data-cj-quote-submit/);
   assert.match(html, /quote\.disabled=!available\.length/);
 });
+
+
+test('CJ variant details span the product card and stay readable on narrow mobile screens', () => {
+  const html = require('node:fs').readFileSync(require.resolve('../admin.html'), 'utf8');
+  assert.match(html, /\.product-row\[data-cj-product-card\]\s*\{[\s\S]*?grid-template-columns:48px minmax\(0,1fr\)/);
+  assert.match(html, /\[data-cj-product-detail\]\s*\{[\s\S]*?grid-column:1 \/ -1/);
+  assert.match(html, /\[data-cj-quote-form\]\s*\{[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(html, /@media\(max-width:560px\)[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(html, /\[data-cj-stock-status\] p[\s\S]*?word-break:normal/);
+  assert.match(html, /\[data-cj-quote-submit\][\s\S]*?min-height:48px/);
+});
