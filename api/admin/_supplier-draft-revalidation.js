@@ -82,7 +82,13 @@ function makeSnapshot(draft, raw, sourceCost, shippingCost, stock) {
 async function revalidateSupplierDraft(draft, deps = {}) {
   const raw = draft && draft.raw_data && typeof draft.raw_data === 'object' ? draft.raw_data : {};
 
-  if (draft.supplier === 'cjdropshipping' && raw.cj_product_id && raw.variant_id) {
+  const compositeSupplierProductId = String(raw.product_id || draft.supplier_product_id || '').trim();
+  const inferredCjProductId = String(raw.cj_product_id || compositeSupplierProductId.split(':')[0] || '').trim();
+  const inferredCjVariantId = String(raw.variant_id || compositeSupplierProductId.split(':')[1] || '').trim();
+
+  if (draft.supplier === 'cjdropshipping' && inferredCjProductId && inferredCjVariantId) {
+    raw.cj_product_id = inferredCjProductId;
+    raw.variant_id = inferredCjVariantId;
     try {
       const client = deps.cjClient || require('./cjdropshipping/_client').getCjClient();
       const { verifiedInventoryForVariant } = require('../../lib/suppliers/cjdropshipping-client');
