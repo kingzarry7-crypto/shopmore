@@ -305,3 +305,43 @@ test('supplier revalidation ignores variant ordering, display labels and object-
   changedOption.raw_data.variants[1].attributes.Colour = 'Blue';
   assert.equal(snapshotChanged(draft, changedOption), true, 'a real option change must require review');
 });
+
+test('CJ apparel variant keys preserve full colour and size when variantProperty is empty', () => {
+  const { parseCjVariantAttributes } = require('../lib/suppliers/cjdropshipping-variants');
+  const description = '<p>Product information:<br/>Color: gray, black, blue<br/> Size: S,M,L</p>';
+  const cases = [
+    ['Flower Gray-S', { Color: 'Flower Gray', Size: 'S' }],
+    ['Flower Gray-M', { Color: 'Flower Gray', Size: 'M' }],
+    ['Black-L', { Color: 'Black', Size: 'L' }],
+    ['Blue-M', { Color: 'Blue', Size: 'M' }]
+  ];
+  for (const [variantKey, expected] of cases) {
+    assert.deepEqual(parseCjVariantAttributes({ variantKey, variantNameEn: 'Sweater ' + variantKey, variantProperty: '[]' }, description), expected);
+  }
+});
+
+test('CJ bag variant keys preserve colour and dimensional size attributes', () => {
+  const { parseCjVariantAttributes } = require('../lib/suppliers/cjdropshipping-variants');
+  const cases = [
+    ['Taro Purple-23x5.5x17cm', { Color: 'Taro Purple', Size: '23x5.5x17cm' }],
+    ['Sand Color-30x10.5x20cm', { Color: 'Sand Color', Size: '30x10.5x20cm' }],
+    ['Army Green-23x5.5x17cm', { Color: 'Army Green', Size: '23x5.5x17cm' }]
+  ];
+  for (const [variantKey, expected] of cases) {
+    assert.deepEqual(parseCjVariantAttributes({ variantKey, variantNameEn: variantKey }, ''), expected);
+  }
+});
+
+
+test('CJ importer normalizes supplier property arrays and objects into separate attributes', () => {
+  const { parseCjVariantAttributes } = require('../lib/suppliers/cjdropshipping-variants');
+  assert.deepEqual(parseCjVariantAttributes({
+    variantProperty: '[{"propertyNameEn":"Color","propertyValueEn":"Army Green"},{"propertyNameEn":"Size","propertyValueEn":"30x10.5x20cm"}]'
+  }, ''), { Color: 'Army Green', Size: '30x10.5x20cm' });
+  assert.deepEqual(parseCjVariantAttributes({
+    variantProperty: { Colour: 'Taro Purple', Size: '23x5.5x17cm' }
+  }, ''), { Color: 'Taro Purple', Size: '23x5.5x17cm' });
+  assert.deepEqual(parseCjVariantAttributes({
+    variantNameEn: 'Soft Black-30x10.5x20cm'
+  }, ''), { Color: 'Soft Black', Size: '30x10.5x20cm' });
+});
