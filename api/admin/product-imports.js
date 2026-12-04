@@ -121,13 +121,18 @@ module.exports = async function(req, res) {
       if (!(await claim.json()).length) return json(res, 409, { error: 'This draft is already being reviewed.' });
       try {
         const productId = 'imp_' + String(draft.id).replace(/[^a-zA-Z0-9]/g, '').slice(0, 48);
+        const rawData = draft.raw_data && typeof draft.raw_data === 'object' ? draft.raw_data : {};
+        const images = (Array.isArray(rawData.images) ? rawData.images : [draft.image_url])
+          .filter(value => typeof value === 'string' && /^https:\/\/[^\s]+$/i.test(value))
+          .filter((value, index, all) => all.indexOf(value) === index).slice(0, 12);
+        const variantRows = normalizeImportedVariants(draft, productId);
         const product = {
           id: productId, slug: slugify(draft.title) + '-' + productId.slice(-6).toLowerCase(),
           title: draft.title, category: draft.category, brand: draft.brand || '', description: draft.description,
           price: Number(draft.suggested_price), old_price: 0, manual_sales_count: 0,
           rating: 0, reviews: 0, badge: 'New', options: [], colors: [],
-          image_url: draft.image_url || '', images: draft.image_url ? [draft.image_url] : [],
-          stock: Number(draft.source_stock || 0), active: true
+          image_url: images[0] || draft.image_url || '', images: images.length ? images : (draft.image_url ? [draft.image_url] : []),
+          stock: variantRows.length ? variantRows.reduce((sum, item) => sum + item.stock, 0) : Number(draft.source_stock || 0), active: true
         };
         const existingProduct = await supa('/rest/v1/products?id=eq.' + encodeURIComponent(productId) + '&select=*', {}, true);
         if (!existingProduct.ok) throw new Error('Could not check whether this draft was already published.');
@@ -138,6 +143,17 @@ module.exports = async function(req, res) {
           }, true);
           if (!created.ok) throw new Error('Product publishing failed: ' + (await created.text()).slice(0, 220));
           saved = (await created.json())[0];
+        }
+        if (variantRows.length) {
+          const existingVariants = await supa('/rest/v1/product_variants?product_id=eq.' + encodeURIComponent(productId) + '&select=id&limit=1', {}, true);
+          if (!existingVariants.ok) throw new Error('Could not check existing product options before publishing.');
+          if (!(await existingVariants.json()).length) {
+            const createdVariants = await supa('/rest/v1/product_variants', {
+              method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(variantRows)
+            }, true);
+            if (!createdVariants.ok) throw new Error('Product saved but its Jumia variants could not be created: ' + (await createdVariants.text()).slice(0, 220));
+            saved.variants = await createdVariants.json();
+          }
         }
         const done = await supa('/rest/v1/product_import_drafts?id=eq.' + encodeURIComponent(id), {
           method: 'PATCH', headers: { Prefer: 'return=minimal' },
@@ -158,4 +174,36 @@ module.exports = async function(req, res) {
   }
 };
 
+function normalizeImportedVariants(draft, productId) {
+  const raw = draft && draft.raw_data && typeof draft.raw_data === 'object' ? draft.raw_data : {};
+  const source = Array.isArray(raw.variants) ? raw.variants.slice(0, 100) : [];
+  const exchangeRate = Number(draft.exchange_rate);
+  const shippingCost = Number(draft.shipping_cost || 0);
+  const draftCurrency = String(draft.currency || '').toUpperCase();
+  if (!source.length) return [];
+  if (!Number.isFinite(exchangeRate) || exchangeRate <= 0) throw new Error('This draft has an invalid currency conversion rate.');
+  return source.map((variant, index) => {
+    const sourceCost = Number(variant && variant.source_cost);
+    const variantCurrency = String(variant && variant.currency || draftCurrency).toUpperCase();
+    if (!Number.isFinite(sourceCost) || sourceCost <= 0) throw new Error('A Jumia variant is missing a valid source price.');
+    if (variantCurrency !== draftCurrency) throw new Error('Jumia returned variants in different currencies. Review the source prices before publishing.');
+    const attributes = {};
+    const supplied = variant && variant.attributes && typeof variant.attributes === 'object' && !Array.isArray(variant.attributes)
+      ? variant.attributes : {};
+    for (const [key, value] of Object.entries(supplied).slice(0, 12)) {
+      const name = clean(key, 50), text = clean(value, 100);
+      if (name && text) attributes[name] = text;
+    }
+    if (!Object.keys(attributes).length) throw new Error('A Jumia variant is missing its option values.');
+    const stock = Number(variant.stock == null ? 0 : variant.stock);
+    if (!Number.isInteger(stock) || stock < 0 || stock > 1000000) throw new Error('A Jumia variant has an invalid stock quantity.');
+    const landedCost = Math.round((sourceCost + shippingCost) * exchangeRate * 100) / 100;
+    const price = Math.ceil(landedCost * 1.5);
+    if (!Number.isFinite(price) || price <= 0 || price > MAX_DB_AMOUNT) throw new Error('A Jumia variant price exceeds the supported amount range.');
+    const sku = clean(variant.sku, 100) || ('JM-' + String(productId).slice(-24) + '-' + (index + 1));
+    return { product_id: productId, sku, attributes, price, stock, active: stock > 0, sort_order: index };
+  });
+}
+
 module.exports.normalizeDraft = normalizeDraft;
+module.exports.normalizeImportedVariants = normalizeImportedVariants;
