@@ -111,6 +111,9 @@ test('CJ product details expose all HTTPS product photos and admin renders a sel
   const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
   assert.match(product, /productImageSet/);
   assert.match(product, /images:\s*\(Array\.isArray\(product\.productImageSet\)/);
+  assert.match(html, /cj-product-details/);
+  assert.match(html, /cj-product-description/);
+  assert.match(html, /product\.description/);
   assert.match(html, /cj-photo-gallery/);
   assert.match(html, /cj-photo-main/);
   assert.match(html, /data-cj-image/);
