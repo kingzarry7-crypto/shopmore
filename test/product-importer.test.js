@@ -229,3 +229,8 @@ test('supplier publish feedback uses a compact storefront toast and distinguishe
   assert.match(html, /changed\?'warning':'error'/);
   assert.doesNotMatch(html, /top:50%;left:50%;right:auto;bottom:auto/);
 });
+
+test('admin API errors retain HTTP status for supplier revalidation handling', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  assert.match(html, /error\.status=r\.status/);
+});
