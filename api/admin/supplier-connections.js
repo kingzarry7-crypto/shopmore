@@ -2,6 +2,15 @@ const { json, requireAdmin } = require('../_supabase');
 
 const PROVIDERS = [
   {
+    id: 'jumia',
+    name: 'Jumia',
+    adapter_status: 'Permitted Jumia product-link capture with structured product data, product photos, specifications and variants',
+    connection_status: 'Product-link capture is available. Use only catalogue content covered by your written permission.',
+    setup_url: 'https://www.jumia.com.ng/',
+    api_docs_url: 'https://vendorcenter.jumia.com/api-docs/',
+    link_capture_enabled: true
+  },
+  {
     id: 'aliexpress',
     name: 'AliExpress',
     adapter_status: 'Affiliate search and dropshipper SKU/freight adapters prepared',
@@ -44,8 +53,8 @@ module.exports = async function(req, res) {
         ...provider,
         credentials_exposed: false,
         live_api_enabled: cjEnabled || aliExpressSearchEnabled || aliExpressImportEnabled || alibabaBuyerEnabled,
-        catalogue_search_enabled: cjEnabled || aliExpressSearchEnabled,
-        import_enabled: cjEnabled || aliExpressImportEnabled,
+        catalogue_search_enabled: cjEnabled || aliExpressSearchEnabled || provider.id === 'jumia',
+        import_enabled: cjEnabled || aliExpressImportEnabled || provider.id === 'jumia',
         supplier_history_enabled: alibabaBuyerEnabled
       };
     }),

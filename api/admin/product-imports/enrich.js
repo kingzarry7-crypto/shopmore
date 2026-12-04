@@ -38,7 +38,7 @@ module.exports = async function(req, res) {
 
     const existing = await supa(
       '/rest/v1/product_import_drafts?id=eq.' + encodeURIComponent(id) +
-      '&status=eq.pending&select=id,status,title,description,category,brand,supplier&limit=1',
+      '&status=eq.pending&select=id,status,title,description,category,brand,supplier,raw_data&limit=1',
       {},
       true
     );
@@ -74,7 +74,7 @@ module.exports = async function(req, res) {
             {
               role: 'user',
               content: JSON.stringify({
-                supplier: String(draft.supplier || ''),
+                supplier: String((draft.raw_data && draft.raw_data.source_provider) || draft.supplier || ''),
                 category: String(draft.category || ''),
                 brand: String(draft.brand || ''),
                 original_title: String(draft.title || ''),

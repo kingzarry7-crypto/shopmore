@@ -5,11 +5,12 @@ function normalizeVariants(variants,productId,title){
  return variants.map((raw,index)=>{
   const attributes=raw&&raw.attributes&&typeof raw.attributes==='object'&&!Array.isArray(raw.attributes)?raw.attributes:{};
   if(!Object.keys(attributes).length)throw new Error('Each variant needs at least one option');
-  const price=Number(raw.price),stock=Number(raw.stock);
+  const price=Number(raw.price),oldPrice=Number(raw.old_price||0),stock=Number(raw.stock);
   if(!Number.isFinite(price)||price<=0)throw new Error('Every variant needs a valid price greater than zero');
+  if(!Number.isFinite(oldPrice)||oldPrice<0||(oldPrice>0&&oldPrice<=price))throw new Error('Variant original price must be zero or greater than the sale price');
   if(!Number.isInteger(stock)||stock<0||stock>1000000)throw new Error('Variant stock must be a whole number from 0 to 1,000,000');
   const sku=String(raw.sku||('VAR-'+slugify(title)+'-'+Object.values(attributes).map(slugify).join('-')+'-'+index)).slice(0,100);
-  return {product_id:productId,sku,attributes,price,stock,active:raw.active!==false,sort_order:index};
+  return {product_id:productId,sku,attributes,price,old_price:oldPrice,stock,active:raw.active!==false,sort_order:index};
  });
 }
 function validateManualSalesCount(value){const count=Number(value??0);if(!Number.isInteger(count)||count<0||count>1000000)throw new Error('Manual sold count must be a whole number from 0 to 1,000,000');return count}
@@ -64,15 +65,16 @@ module.exports=async function(req,res){
      const raw=incomingVariants[index]||{};
      const attributes=raw.attributes&&typeof raw.attributes==='object'&&!Array.isArray(raw.attributes)?raw.attributes:{};
      if(!Object.keys(attributes).length)throw new Error('Each variant needs at least one option, such as Storage=128GB or Colour=Black');
-     const price=Number(raw.price),stock=Number(raw.stock);
+     const price=Number(raw.price),oldPrice=Number(raw.old_price||0),stock=Number(raw.stock);
      if(!Number.isFinite(price)||price<=0)throw new Error('Every variant needs a valid price greater than zero');
+     if(!Number.isFinite(oldPrice)||oldPrice<0||(oldPrice>0&&oldPrice<=price))throw new Error('Variant original price must be zero or greater than the sale price');
      if(!Number.isInteger(stock)||stock<0||stock>1000000)throw new Error('Variant stock must be a whole number from 0 to 1,000,000');
      const sku=String(raw.sku||('VAR-'+slugify(product.title)+'-'+Object.values(attributes).map(slugify).join('-')+'-'+index)).slice(0,100);
      const active=raw.active!==false;
      if(raw.id){
       const existing=currentById.get(String(raw.id));
       if(!existing)throw new Error('A selected option does not belong to this product');
-      const update={sku,attributes,price,active,sort_order:index};
+      const update={sku,attributes,price,old_price:oldPrice,active,sort_order:index};
       const ur=await supa('/rest/v1/product_variants?id=eq.'+encodeURIComponent(existing.id)+'&product_id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(update)},true);
       if(!ur.ok)throw new Error('Could not update variant '+sku+': '+(await ur.text()).slice(0,180));
       const delta=stock-Number(existing.stock||0);
@@ -82,7 +84,7 @@ module.exports=async function(req,res){
        if(!ar.ok)throw new Error('Could not adjust stock for '+sku+': '+(await ar.text()).slice(0,180));
       }
      }else{
-      const insert={product_id:id,sku,attributes,price,stock,active,sort_order:index};
+      const insert={product_id:id,sku,attributes,price,old_price:oldPrice,stock,active,sort_order:index};
       const ir=await supa('/rest/v1/product_variants',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(insert)},true);
       if(!ir.ok)throw new Error('Could not create variant '+sku+': '+(await ir.text()).slice(0,180));
      }

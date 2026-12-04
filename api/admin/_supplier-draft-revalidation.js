@@ -22,6 +22,14 @@ function snapshotChanged(draft, snapshot) {
   for (const key of ['method', 'service_name', 'origin_country', 'destination_country', 'delivery_estimate', 'quantity']) {
     if (String(oldQuote[key] == null ? '' : oldQuote[key]) !== String(newQuote[key] == null ? '' : newQuote[key])) return true;
   }
+  if (before.source_provider === 'jumia' || after.source_provider === 'jumia') {
+    for (const key of ['availability_status', 'stock_quantity_verified', 'stock_estimated']) {
+      if (String(before[key] == null ? '' : before[key]) !== String(after[key] == null ? '' : after[key])) return true;
+    }
+    for (const key of ['images', 'variants']) {
+      if (JSON.stringify(before[key] || []) !== JSON.stringify(after[key] || [])) return true;
+    }
+  }
   return false;
 }
 
@@ -152,6 +160,44 @@ async function revalidateSupplierDraft(draft, deps = {}) {
     } catch (error) {
       if (error && Number.isInteger(error.status)) throw error;
       fail(503, 'Could not recheck AliExpress supplier data before publishing. The draft remains pending; try again when AliExpress is available.');
+    }
+  }
+
+  if (draft && draft.supplier === 'other' && raw.source_provider === 'jumia' && raw.source_url) {
+    try {
+      const live = deps.jumiaProduct
+        ? await deps.jumiaProduct(raw.source_url)
+        : await require('./jumia/_client').fetchJumiaProduct(raw.source_url);
+      if (live.availability_status !== 'in_stock') {
+        fail(409, live.availability_status === 'out_of_stock'
+          ? 'Jumia currently marks this product as out of stock. The draft remains pending.'
+          : 'Jumia did not confirm that this product is currently in stock. The draft remains pending.');
+      }
+      if (String(live.currency || '').toUpperCase() !== String(draft.currency || '').toUpperCase()) {
+        fail(409, 'Jumia changed the product currency. Reject and re-import the listing with the correct exchange rate.');
+      }
+      if (live.stock_quantity_verified && Number(live.stock) < 1) {
+        fail(409, 'Jumia reports zero available units. The draft remains pending.');
+      }
+      const sourceCost = Number(live.price);
+      if (!Number.isFinite(sourceCost) || sourceCost <= 0) fail(409, 'Jumia did not return a valid current product price.');
+      const stock = Number.isInteger(live.stock) && live.stock > 0 ? live.stock : 1;
+      const nextRaw = {
+        ...raw,
+        source_title: live.title,
+        availability_status: live.availability_status,
+        stock_quantity_verified: Boolean(live.stock_quantity_verified),
+        stock_estimated: !live.stock_quantity_verified,
+        images: Array.isArray(live.images) ? live.images.slice(0, 12) : [],
+        variants: Array.isArray(live.variants) ? live.variants.slice(0, 100) : [],
+        specifications: Array.isArray(live.specifications) ? live.specifications.slice(0, 40) : [],
+        stock,
+        rechecked_at: new Date().toISOString()
+      };
+      return makeSnapshot(draft, nextRaw, sourceCost, Number(draft.shipping_cost || 0), stock);
+    } catch (error) {
+      if (error && Number.isInteger(error.status)) throw error;
+      fail(503, 'Could not recheck the Jumia listing before publishing. The draft remains pending; try again when Jumia is available.');
     }
   }
 
