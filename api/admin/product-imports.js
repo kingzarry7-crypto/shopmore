@@ -197,7 +197,7 @@ module.exports = async function(req, res) {
             if (!createdVariants.ok) throw new Error('Product saved but its supplier options could not be created: ' + (await createdVariants.text()).slice(0, 220));
           }
           for (const existing of existingVariants) {
-            if (!incomingSkus.has(String(existing.sku || ''))) {
+            if (!incomingSkus.has(String(existing.sku || '')) && !matchedExisting.has(String(existing.id))) {
               const retired = await supa('/rest/v1/product_variants?id=eq.' + encodeURIComponent(existing.id), {
                 method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ active: false })
               }, true);
