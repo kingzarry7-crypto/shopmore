@@ -234,3 +234,33 @@ test('admin API errors retain HTTP status for supplier revalidation handling', (
   const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
   assert.match(html, /error\.status=r\.status/);
 });
+
+
+test('supplier revalidation ignores variant ordering, display labels and object-key order but detects price, stock and option changes', () => {
+  const { snapshotChanged } = require('../api/admin/_supplier-draft-revalidation');
+  const draft = {
+    source_cost: 4, shipping_cost: 2, source_stock: 5, landed_cost: 6000, suggested_price: 9000,
+    supplier: 'cjdropshipping',
+    raw_data: { variants: [
+      { id: 'v1', sku: 'SKU-1', title: 'Black / M', currency: 'USD', source_cost: 4, stock: 5, attributes: { Colour: 'Black', Size: 'M' }, image_url: 'https://old.example/a.jpg' },
+      { id: 'v2', sku: 'SKU-2', title: 'White / L', currency: 'USD', source_cost: 5, stock: 3, attributes: { Colour: 'White', Size: 'L' } }
+    ] }
+  };
+  const refreshed = {
+    ...draft,
+    raw_data: { variants: [
+      { id: 'v2', sku: 'SKU-2', title: 'White L', currency: 'usd', source_cost: 5, stock: 3, attributes: { Size: 'L', Colour: 'White' } },
+      { id: 'v1', sku: 'SKU-1', title: 'Black M', currency: 'usd', source_cost: 4, stock: 5, attributes: { Size: 'M', Colour: 'Black' }, image_url: 'https://new.example/a.jpg' }
+    ] }
+  };
+  assert.equal(snapshotChanged(draft, refreshed), false, 'non-material supplier response differences must not force another review');
+  const changedPrice = structuredClone(refreshed);
+  changedPrice.raw_data.variants[1].source_cost = 4.25;
+  assert.equal(snapshotChanged(draft, changedPrice), true, 'a real variant price change must require review');
+  const changedStock = structuredClone(refreshed);
+  changedStock.raw_data.variants[1].stock = 2;
+  assert.equal(snapshotChanged(draft, changedStock), true, 'a real variant stock change must require review');
+  const changedOption = structuredClone(refreshed);
+  changedOption.raw_data.variants[1].attributes.Colour = 'Blue';
+  assert.equal(snapshotChanged(draft, changedOption), true, 'a real option change must require review');
+});
