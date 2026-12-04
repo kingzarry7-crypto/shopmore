@@ -669,6 +669,29 @@ function sortShopProducts(list,sort){
   }).map(function(entry){return entry.product;});
 }
 function shop(){var q=route.query.toLowerCase(),list=products.filter(function(p){return(route.category==="All"||p.category===route.category||(route.category==="Deals"&&(Number(p.oldPrice||0)>Number(p.price||0)||(Array.isArray(p.promotions)&&p.promotions.length>0))))&&(!q||(p.title+" "+p.category+" "+(p.brand||"")+" "+(p.description||"")).toLowerCase().includes(q))});list=sortShopProducts(list,route.sort||"featured");return '<div class="container page"><div class="page-head"><h1>'+esc(route.category==="All"?"Shop all products":route.category)+'</h1><p>'+esc(route.query?'Results for "'+route.query+'"':String(list.length)+" products ready to shop.")+'</p></div><div class="toolbar"><div class="filters">'+["All"].concat(CATS.map(function(x){return x[0]}),["Deals"]).map(function(c){return '<button class="filter '+(route.category===c?"active":"")+'" data-filter="'+c+'">'+c+"</button>"}).join("")+'</div><select id="sort"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="rating">Customer rating</option></select></div>'+(list.length?'<div class="products">'+list.map(card).join("")+'</div>':productsLoadError?'<div class="empty" role="status"><h2>Products couldn’t load</h2><p>'+esc(productsLoadError)+'</p><button class="btn primary" type="button" data-retry-products>Try again</button></div>':'<div class="empty"><div class="emoji">🔎</div><h2>No products found</h2><p>Try another search or category.</p><a class="btn primary" href="/shop">View all products</a></div>')+'</div>'}
+function sanitizeProductDescriptionHtml(input){
+  var parser=new DOMParser(),doc=parser.parseFromString(String(input||""),"text/html");
+  var allowed={P:1,DIV:1,BR:1,B:1,STRONG:1,I:1,EM:1,U:1,UL:1,OL:1,LI:1,H2:1,H3:1,H4:1,BLOCKQUOTE:1};
+  function clean(node){
+    if(node.nodeType===3)return esc(node.nodeValue||"");
+    if(node.nodeType!==1)return "";
+    var tag=node.tagName;
+    if(tag==="IMG"){
+      var src=String(node.getAttribute("src")||"").trim();
+      try{var url=new URL(src,window.location.href);if(url.protocol!=="https:")return "";return '<img src="'+esc(url.href)+'" alt="'+esc(node.getAttribute("alt")||"Product detail image")+'" loading="lazy" decoding="async">'}catch(_){return ""}
+    }
+    if(tag==="SCRIPT"||tag==="STYLE"||tag==="IFRAME"||tag==="OBJECT"||tag==="SVG"||tag==="FORM")return "";
+    var children=Array.from(node.childNodes).map(clean).join("");
+    if(!allowed[tag])return children;
+    if(tag==="BR")return "<br>";
+    return "<"+tag.toLowerCase()+">"+children+"</"+tag.toLowerCase()+">";
+  }
+  return Array.from(doc.body.childNodes).map(clean).join("");
+}
+function productDescriptionPlainText(input){
+  var parser=new DOMParser(),doc=parser.parseFromString(String(input||""),"text/html");
+  return String(doc.body.textContent||"").replace(/\\s+/g," ").trim();
+}
 function thumbsForCurrentProduct(n){var wantedSlug=String(route.slug||"").trim().toLowerCase();var p=products.find(function(x){return String(x&&x.slug||"").trim().toLowerCase()===wantedSlug});var a=p&&Array.isArray(p.images)?p.images:[];return a[Number(n)]||""}
 function recentlyViewedProducts(currentId) {
   var key = "shopmore_recently_viewed";
@@ -717,13 +740,15 @@ var thumbs=(p.images&&p.images.length?p.images:[p.image_url].filter(Boolean)).sl
 var thumbHtml=thumbs.map(function(src,i){return src?'<button type="button" class="'+(i===0?'active':'')+'" data-thumb="'+i+'" aria-label="View product photo '+(i+1)+'" aria-pressed="'+(i===0?'true':'false')+'"><img src="'+esc(src)+'" alt="'+esc(p.title)+' photo '+(i+1)+'" loading="lazy"></button>':''}).join("");
 var mainImg=(thumbs[0]||p.image_url)?'<img id="main-product-img" class="detail-main-image" data-gallery-open="true" data-zoom-image="'+esc(thumbs[0]||p.image_url)+'" src="'+esc(thumbs[0]||p.image_url)+'" alt="'+esc(p.title)+' — tap to enlarge" loading="eager" decoding="auto" style="width:100%;height:100%;object-fit:cover;border-radius:16px">':'<div style="display:grid;place-items:center;height:100%;font-size:64px">'+(p.emoji||"🛍")+'</div>';
 var fullDescription=String(p.description||"").trim();
+var descriptionText=productDescriptionPlainText(fullDescription);
+var descriptionRichHtml=sanitizeProductDescriptionHtml(fullDescription);
 var descriptionLimit=155;
-var descriptionCut=fullDescription.length>descriptionLimit?fullDescription.lastIndexOf(" ",descriptionLimit):fullDescription.length;
-if(descriptionCut<90)descriptionCut=descriptionLimit;
-var shortDescription=fullDescription.slice(0,descriptionCut).trim();
-var descriptionHtml=fullDescription.length>descriptionLimit
-?'<div class="product-description"><p class="desc product-description-preview">'+esc(shortDescription)+'…</p><details class="product-description-more"><summary><span class="show-more-label">Show more</span><span class="show-less-label">Show less</span></summary><div class="product-description-full">'+esc(fullDescription)+'</div></details></div>'
-:'<p class="desc product-description-preview">'+esc(fullDescription)+'</p>';
+var descriptionCut=descriptionText.length>descriptionLimit?descriptionText.lastIndexOf(" ",descriptionLimit):descriptionText.length;
+if(descriptionCut<90)descriptionCut=Math.min(descriptionLimit,descriptionText.length);
+var shortDescription=descriptionText.slice(0,descriptionCut).trim();
+var descriptionHtml=descriptionText.length>descriptionLimit
+?'<div class="product-description"><p class="desc product-description-preview">'+esc(shortDescription)+'…</p><details class="product-description-more"><summary><span class="show-more-label">Show more</span><span class="show-less-label">Show less</span></summary><div class="product-description-full">'+descriptionRichHtml+'</div></details></div>'
+:'<div class="product-description product-description-full">'+descriptionRichHtml+'</div>';
 return '<div class="container page shopmore-product-page" style="max-width:1180px">'
 +'<div class="shopmore-product-breadcrumb" style="font-size:12px;color:var(--muted);margin-bottom:14px"><a href="#/" style="color:var(--muted)">Home</a> / <a href="/shop" style="color:var(--muted)">'+esc(p.category||"Shop")+'</a> / <span style="color:var(--ink)">'+esc(p.title)+'</span></div>'
 +'<div class="detail shopmore-product-layout" style="grid-template-columns:1.05fr 1fr;gap:32px;align-items:start">'
