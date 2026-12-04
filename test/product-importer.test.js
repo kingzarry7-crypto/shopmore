@@ -208,3 +208,29 @@ test('supplier import queue offers Publish, Reject and Ask AI for help without a
   assert.match(endpoint, /status: 'published'/);
   assert.doesNotMatch(html, /Approve &amp; publish|Approve & publish/);
 });
+
+
+test('CJ product details render sanitized description text and reuse embedded photos in the gallery', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  assert.match(html, /function extractCJDescriptionAndImages\(description\)/);
+  assert.match(html, /const descriptionContent=extractCJDescriptionAndImages\(product\.description\)/);
+  assert.match(html, /descriptionContent\.images/);
+  assert.match(html, /escapeHtml\(descriptionContent\.text\)/);
+  assert.doesNotMatch(html, /escapeHtml\(product\.description\)/);
+});
+
+test('supplier publish feedback uses a compact storefront toast and distinguishes refreshed drafts from published products', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  assert.match(html, /#toast-root\{position:static/);
+  assert.match(html, /\.shopmore-toast-notice\.is-visible/);
+  assert.match(html, /bottom:calc\(76px \+ env\(safe-area-inset-bottom/);
+  assert.match(html, /Done — product published to your storefront\./);
+  assert.match(html, /The draft was refreshed, not published/);
+  assert.match(html, /changed\?'warning':'error'/);
+  assert.doesNotMatch(html, /top:50%;left:50%;right:auto;bottom:auto/);
+});
+
+test('admin API errors retain HTTP status for supplier revalidation handling', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  assert.match(html, /error\.status=r\.status/);
+});
