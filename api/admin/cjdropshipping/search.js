@@ -56,6 +56,8 @@ module.exports = async function(req, res) {
       total_records: totalRecords,
       has_more: currentPage * pageSize < totalRecords,
       live_api: true,
+      verified_only: true,
+      verified_warehouse_filter: 1,
       imported: false
     });
   } catch (error) {

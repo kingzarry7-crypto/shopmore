@@ -97,6 +97,11 @@ test('CJ catalogue search does not present unverified search stock as available 
   assert.doesNotMatch(search, /stock:\s*Number\(item\.(?:totalVerifiedInventory|warehouseInventoryNum)/);
   assert.match(html, /Stock and warehouse availability are checked against verified real-time inventory after selecting a variant/);
   assert.match(search, /source_cost_usd/);
+  assert.match(search, /verified_only:\s*true/);
+  assert.match(search, /verified_warehouse_filter:\s*1/);
+  assert.match(html, /Verified warehouse stock only/);
+  assert.match(html, /verifiedWarehouse: 1/);
+  assert.match(html, /Unverified factory\/supplier stock is excluded/);
 });
 
 test('CJ API client authenticates once and searches the official Product List V2 endpoint', async () => {
@@ -114,6 +119,7 @@ test('CJ API client authenticates once and searches the official Product List V2
   assert.equal(result.products.length, 1);
   assert.equal(result.products[0].id, 'cj-1');
   assert.equal(calls.length, 2);
+  assert.equal(new URL(calls[1].url).searchParams.get('verifiedWarehouse'), '1', 'catalogue search must request verified warehouse stock only');
   assert.ok(calls[1].url.includes('/product/listV2'));
   assert.equal(calls[1].options.headers['CJ-Access-Token'], 'test-access');
   assert.doesNotMatch(JSON.stringify(result), /private-api-key|test-access/);
