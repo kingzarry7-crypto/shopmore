@@ -581,3 +581,66 @@ test('AliExpress admin variant options disclose the supplier minimum quantity', 
   assert.match(html, /v\.minimum_order_quantity===1/);
   assert.match(html, /MOQ '\+\(Number\.isInteger\(v\.minimum_order_quantity\)\?Number\(v\.minimum_order_quantity\):'unknown'\)/);
 });
+
+
+test('CJ catalogue search keeps price ranges visible and exposes exact price only for scalar values', () => {
+  const { exactCataloguePrice } = require('../api/admin/cjdropshipping/search');
+  assert.equal(exactCataloguePrice('8.70'), 8.7);
+  assert.equal(exactCataloguePrice('USD 8.70'), 8.7);
+  assert.equal(exactCataloguePrice('8.7 -- 10.19'), null);
+  assert.equal(exactCataloguePrice(null), null);
+  const source = require('node:fs').readFileSync(require.resolve('../api/admin/cjdropshipping/search'), 'utf8');
+  assert.match(source, /source_price_label/);
+  assert.match(source, /filter\(item => item\.id && item\.title\)/);
+  assert.match(source, /size > 100/);
+});
+
+test('CJ admin search is paginated and does not require FX conversion before catalogue discovery', () => {
+  const html = require('node:fs').readFileSync(require.resolve('../admin.html'), 'utf8');
+  assert.match(html, /id="cj-load-more"/);
+  assert.match(html, /async function loadCJSearchPage\(page,append\)/);
+  assert.match(html, /optional for search/);
+  assert.match(html, /placeholder="Needed when quoting shipping"/);
+});
+
+test('CJ live connection diagnostic is protected and performs read-only catalogue search', () => {
+  const source = require('node:fs').readFileSync(require.resolve('../api/admin/cjdropshipping/test'), 'utf8');
+  const server = require('node:fs').readFileSync(require.resolve('../server.js'), 'utf8');
+  assert.ok(source.indexOf('requireAdmin(req, res)') < source.indexOf("if (req.method !== 'POST')"));
+  assert.match(source, /process\.env\.CJ_API_KEY/);
+  assert.match(source, /searchProducts/);
+  assert.match(source, /total_records/);
+  assert.doesNotMatch(source, /product_import_drafts|createSourcing|createOrder/i);
+  assert.match(server, /\/api\/admin\/cjdropshipping\/test/);
+});
+
+
+test('CJ product details expose unverified factory stock without treating it as importable stock', () => {
+  const { inventorySummaryForVariant } = require('../api/admin/cjdropshipping/product');
+  const summary = inventorySummaryForVariant({
+    variantInventories: [{
+      vid: 'variant-1',
+      inventory: [
+        { countryCode: 'CN', totalInventory: 12000, verifiedWarehouse: 2 },
+        { countryCode: 'US', totalInventory: 7, verifiedWarehouse: 1 },
+        { countryCode: 'GB', totalInventory: 4, verifiedWarehouse: 0 },
+        { countryCode: '1Z', totalInventory: 99, verifiedWarehouse: 1 },
+        { countryCode: 'DE', totalInventory: -1, verifiedWarehouse: 1 }
+      ]
+    }]
+  }, 'variant-1');
+  assert.deepEqual(summary, [
+    { country_code: 'CN', available: 12000, verification_status: 'unverified' },
+    { country_code: 'GB', available: 4, verification_status: 'unknown' },
+    { country_code: 'US', available: 7, verification_status: 'verified' }
+  ]);
+});
+
+test('CJ variant UI displays every variant but disables shipping quotes without verified stock', () => {
+  const html = require('node:fs').readFileSync(require.resolve('../admin.html'), 'utf8');
+  assert.match(html, /All supplier variants/);
+  assert.match(html, /Unverified supplier\/factory stock/);
+  assert.match(html, /requires verified warehouse stock/);
+  assert.match(html, /data-cj-quote-submit/);
+  assert.match(html, /quote\.disabled=!available\.length/);
+});

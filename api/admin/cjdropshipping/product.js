@@ -2,7 +2,29 @@
 
 const { json, requireAdmin } = require('../../_supabase');
 const { getCjClient } = require('./_client');
-const { verifiedInventoryForVariant } = require('../../../lib/suppliers/cjdropshipping-client');
+
+function inventorySummaryForVariant(inventoryData, variantId) {
+  const variants = inventoryData && Array.isArray(inventoryData.variantInventories)
+    ? inventoryData.variantInventories : [];
+  const variant = variants.find(item => String(item.vid || '') === String(variantId || ''));
+  const entries = variant && Array.isArray(variant.inventory) ? variant.inventory : [];
+  const totals = new Map();
+  for (const entry of entries) {
+    const countryCode = String(entry.countryCode || '').trim().toUpperCase();
+    const quantity = Number(entry.totalInventory);
+    if (!/^[A-Z]{2}$/.test(countryCode) || !Number.isSafeInteger(quantity) || quantity < 0) continue;
+    const rawStatus = Number(entry.verifiedWarehouse);
+    const verificationStatus = rawStatus === 1 ? 'verified' : rawStatus === 2 ? 'unverified' : 'unknown';
+    const key = countryCode + ':' + verificationStatus;
+    const current = totals.get(key) || { country_code: countryCode, available: 0, verification_status: verificationStatus };
+    current.available += quantity;
+    if (!Number.isSafeInteger(current.available)) continue;
+    totals.set(key, current);
+  }
+  return Array.from(totals.values()).sort((a, b) =>
+    a.country_code.localeCompare(b.country_code) || a.verification_status.localeCompare(b.verification_status)
+  );
+}
 
 module.exports = async function(req, res) {
   const admin = await requireAdmin(req, res);
@@ -19,22 +41,12 @@ module.exports = async function(req, res) {
     });
     const product = result.product;
     const liveInventory = await getCjClient().getInventoryByProductId({ productId: product.pid || body.product_id });
-    const inventoryRows = liveInventory.inventory.variantInventories || [];
     const variants = (Array.isArray(product.variants) ? product.variants : []).map(variant => {
       const variantId = String(variant.vid || '');
-      const countries = [];
-      for (const row of inventoryRows) {
-        const entries = Array.isArray(row.inventory) ? row.inventory : [];
-        for (const entry of entries) {
-          const countryCode = String(entry.countryCode || '').trim().toUpperCase();
-          if (!/^[A-Z]{2}$/.test(countryCode) || Number(entry.verifiedWarehouse) !== 1) continue;
-          const available = verifiedInventoryForVariant(liveInventory.inventory, variantId, countryCode);
-          if (available === null) continue;
-          if (!countries.some(item => item.country_code === countryCode)) {
-            countries.push({ country_code: countryCode, available, verified_warehouse: 1 });
-          }
-        }
-      }
+      const inventorySummary = inventorySummaryForVariant(liveInventory.inventory, variantId);
+      const countries = inventorySummary
+        .filter(item => item.verification_status === 'verified' && item.available > 0)
+        .map(item => ({ country_code: item.country_code, available: item.available, verified_warehouse: 1 }));
       return {
         id: variantId,
         sku: String(variant.variantSku || ''),
@@ -42,7 +54,8 @@ module.exports = async function(req, res) {
         image_url: /^https:\/\//i.test(String(variant.variantImage || '')) ? variant.variantImage : '',
         price_usd: Number(variant.variantSellPrice),
         weight_g: Number(variant.variantWeight || 0),
-        inventories: countries
+        inventories: countries,
+        inventory_summary: inventorySummary
       };
     }).filter(variant => variant.id && Number.isFinite(variant.price_usd) && variant.price_usd > 0);
     return json(res, 200, {
@@ -65,3 +78,5 @@ module.exports = async function(req, res) {
     return json(res, 502, { error: error.message || 'CJdropshipping product details failed.' });
   }
 };
+
+module.exports.inventorySummaryForVariant = inventorySummaryForVariant;
