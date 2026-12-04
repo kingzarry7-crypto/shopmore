@@ -128,7 +128,7 @@ test('CJ supplier quote automatically queues the cheapest valid freight option a
   const path = require('node:path');
   const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
   const importer = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin', 'cjdropshipping', 'import.js'), 'utf8');
-  assert.match(html, /Calculate &amp; add to private review queue/);
+  assert.match(html, /Add product using item price only/);
   assert.match(html, /quotes\.sort\(\(a,b\)=>Number\(a\.cost_usd\)-Number\(b\.cost_usd\)\)/);
   assert.match(html, /queueCJProductAutomatically/);
   assert.match(html, /Automatically added to the private review queue/);

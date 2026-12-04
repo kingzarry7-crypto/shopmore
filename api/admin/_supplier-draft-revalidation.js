@@ -36,7 +36,7 @@ function snapshotChanged(draft, snapshot) {
 function makeSnapshot(draft, raw, sourceCost, shippingCost, stock) {
   const exchangeRate = Number(draft.exchange_rate);
   if (!Number.isFinite(exchangeRate) || exchangeRate <= 0) fail(409, 'This supplier draft has an invalid saved exchange rate. Reject and re-import it with a valid rate.');
-  const landedCost = money((sourceCost + shippingCost) * exchangeRate);
+  const landedCost = money(sourceCost * exchangeRate);
   const suggestedPrice = Math.ceil(landedCost * 1.5);
   if (!Number.isFinite(landedCost) || !Number.isFinite(suggestedPrice) ||
       landedCost < 0 || suggestedPrice <= 0 ||

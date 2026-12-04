@@ -19,7 +19,7 @@ module.exports = async function(req,res) {
     const destination=String(body.destination_country||'NG').trim().toUpperCase();
     const logisticName=String(body.logistic_name||'').trim();
     const quantity=Number(body.quantity==null?1:body.quantity), exchangeRate=Number(body.exchange_rate);
-    if(!pid||!vid||!logisticName)return json(res,400,{error:'Choose a CJ product, variant and shipping method.'});
+    if(!pid||!vid)return json(res,400,{error:'Choose a CJ product and variant.'});
     if(!/^[A-Z]{2}$/.test(origin)||!/^[A-Z]{2}$/.test(destination))return json(res,400,{error:'Shipping origin and destination must be valid two-letter country codes.'});
     if(quantity!==1)return json(res,400,{error:'ShopMore currently imports one supplier unit per product draft. Use quantity 1 so the landed cost and suggested selling price match one unit.'});
     if(!Number.isFinite(exchangeRate)||exchangeRate<=0||exchangeRate>100000000)return json(res,400,{error:'Enter a valid USD-to-NGN exchange rate.'});
@@ -31,10 +31,17 @@ module.exports = async function(req,res) {
     const liveInventory=await client.getInventoryByProductId({productId:pid});
     const stock=availableInventory(liveInventory.inventory,vid,origin);
     if(stock===null||stock<quantity)return json(res,409,{error:'The selected variant no longer has enough verified real-time stock in that origin country.'});
-    const freight=await client.calculateFreight({startCountryCode:origin,endCountryCode:destination,variantId:vid,quantity,zip:body.destination_postcode});
-    const option=freight.options.find(item=>String(item.logisticName||'').trim()===logisticName);
-    if(!option)return json(res,409,{error:'The selected shipping method is no longer available. Request a fresh shipping quote.'});
-    const shippingUsd=quoteTotalUsd(option);
+    // Product pricing is item-cost-only. Freight is handled separately at consolidated procurement time.
+    // An optional quote may be retained for planning, but it never increases the product's retail price.
+    let freight=null,option=null,shippingUsd=0;
+    if(logisticName){
+      freight=await client.calculateFreight({startCountryCode:origin,endCountryCode:destination,variantId:vid,quantity,zip:body.destination_postcode});
+      option=freight.options.find(item=>String(item.logisticName||'').trim()===logisticName);
+      if(!option)return json(res,409,{error:'The selected shipping method is no longer available. Request a fresh shipping quote.'});
+      const quoted=quoteTotalUsd(option);
+      if(quoted===null)return json(res,502,{error:'CJ did not return a usable price for the selected shipping method.'});
+      shippingUsd=quoted;
+    }
     if(shippingUsd===null)return json(res,502,{error:'CJ did not return a usable price for the selected shipping method.'});
     const sourceCost=Number(variant.variantSellPrice||product.sellPrice);
     if(!Number.isFinite(sourceCost)||sourceCost<=0)return json(res,502,{error:'CJ did not return a usable variant price.'});
@@ -47,7 +54,7 @@ module.exports = async function(req,res) {
       category:String(product.categoryName||'General').slice(0,60),
       brand:String(product.supplierName||'').slice(0,80),
       image_url:variant.variantImage||product.bigImage||'',
-      source_cost:sourceCost,shipping_cost:shippingUsd,stock,currency:'USD',
+      source_cost:sourceCost,shipping_cost:0,quoted_shipping_cost:shippingUsd,stock,currency:'USD',
       product_id:String(pid+':'+vid).slice(0,180),cj_product_id:pid,variant_id:vid,product_sku:String(product.productSku||''),variant_sku:String(variant.variantSku||''),
       inventory_request_id:liveInventory.request_id,
       shipping_quote:{origin_country:origin,destination_country:destination,destination_postcode:String(body.destination_postcode||'').trim().slice(0,32),quantity,method:logisticName,
