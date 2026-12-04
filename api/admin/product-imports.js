@@ -235,7 +235,7 @@ function normalizeImportedVariants(draft, productId) {
       throw new Error('A supplier variant sale or original price exceeds the supported amount range.');
     }
     const sku = clean(variant.sku || variant.variant_sku || variant.id, 100) || ('SM-' + String(productId).slice(-24) + '-' + (index + 1));
-    return { product_id: productId, sku, attributes, price, old_price: oldPrice > price ? oldPrice : 0, stock, active: stock > 0, sort_order: index };
+    return { product_id: productId, sku, attributes, price, old_price: oldPrice > price ? oldPrice : 0, stock, active: true, sort_order: index };
   });
 }
 
