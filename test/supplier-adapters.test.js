@@ -190,6 +190,25 @@ test('CJ API client reads dedicated real-time product inventory and counts only 
   assert.doesNotMatch(JSON.stringify(result), /inventory-token|private-api-key/);
 });
 
+test('CJ verified inventory excludes factory inventory even when totalInventory includes both', () => {
+  const { verifiedInventoryForVariant } = require('../lib/suppliers/cjdropshipping-client');
+  const data = { variantInventories: [{
+    vid: 'vest-gray-5xl',
+    inventory: [{
+      countryCode: 'CN',
+      totalInventory: 11754,
+      cjInventory: 1,
+      factoryInventory: 11753,
+      verifiedWarehouse: 1,
+      stock: [
+        { inventory: 0, factoryInventory: 11753 },
+        { inventory: 1, factoryInventory: 0 }
+      ]
+    }]
+  }] };
+  assert.equal(verifiedInventoryForVariant(data, 'vest-gray-5xl', 'CN'), 1);
+});
+
 test('CJ API client validates product and shipping inputs and refreshes an expired token', async () => {
   const { createCjClient } = require('../lib/suppliers/cjdropshipping-client');
   let time = Date.now();
