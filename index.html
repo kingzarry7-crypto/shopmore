@@ -631,10 +631,12 @@ function variantLabel(variant){return variant?Object.keys(variant.attributes||{}
 function variantAttributeGroups(product){
  var variants=Array.isArray(product&&product.variants)?product.variants:[];
  var groups={};
- variants.forEach(function(v){Object.keys(v.attributes||{}).forEach(function(key){var name=String(key||'').trim();if(!name)return;groups[name]=groups[name]||[];var value=String(v.attributes[key]||'').trim();if(value&&groups[name].indexOf(value)<0)groups[name].push(value)})});
+ var productTitle=String(product&&product.title||'').trim();
+ variants.forEach(function(v){Object.keys(v.attributes||{}).forEach(function(key){var name=String(key||'').trim();if(!name)return;groups[name]=groups[name]||[];var value=String(v.attributes[key]||'').trim();if(/^option$/i.test(name)&&productTitle&&value.toLowerCase().indexOf(productTitle.toLowerCase())===0)value=value.slice(productTitle.length).replace(/^[\\s\\-–—:|]+/,'').trim();if(value&&groups[name].indexOf(value)<0)groups[name].push(value)})});
  var collator=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
- var priority=function(name){var n=String(name).toLowerCase();if(/model|phone|device|compatib/.test(n))return 0;if(/size|storage|capacity/.test(n))return 1;if(/colou?r|shade|finish/.test(n))return 2;if(/thickness|material/.test(n))return 3;return 4};
- return Object.keys(groups).sort(function(a,b){return priority(a)-priority(b)||collator.compare(a,b)}).map(function(name){return {name:name,values:groups[name].sort(collator.compare)}})
+ var priority=function(name,values){var n=String(name).toLowerCase();if(/model|phone|device|compatib/.test(n)||(/^option$/.test(n)&&values.some(function(v){return /iphone|samsung|galaxy|pixel|redmi|xiaomi|oppo|vivo|oneplus|huawei/i.test(v)})))return 0;if(/size|storage|capacity/.test(n))return 1;if(/colou?r|shade|finish/.test(n))return 2;if(/thickness|material/.test(n))return 3;return 4};
+ var valueSort=function(name,a,b){if(/size/i.test(name)){var sizes=['xxs','xs','s','m','l','xl','xxl','xxxl','xxxxl','xxxxxl'];var ai=sizes.indexOf(String(a).toLowerCase()),bi=sizes.indexOf(String(b).toLowerCase());if(ai>=0&&bi>=0)return ai-bi;if(ai>=0)return -1;if(bi>=0)return 1}return collator.compare(a,b)};
+ return Object.keys(groups).sort(function(a,b){return priority(a,groups[a])-priority(b,groups[b])||collator.compare(a,b)}).map(function(name){return {name:name,values:groups[name].sort(function(a,b){return valueSort(name,a,b)})}})
 }
 function variantMatchesSelection(variant,attributes){
  var attrs=variant&&variant.attributes||{};
@@ -654,7 +656,8 @@ function variantAttributeControls(product,selectedVariant,selection){
   '<div class="shopmore-variant-availability"><strong>'+availableVariants.length.toLocaleString('en-NG')+' available</strong><span>'+soldOutOptions.toLocaleString('en-NG')+' sold out</span><span>'+availableUnits.toLocaleString('en-NG')+' in stock</span></div>'+
   visibleGroups.map(function(group){
    var colorGroup=/^(colou?r|shade|finish)$/i.test(group.name);
-   return '<section class="shopmore-variant-group" aria-label="Choose '+esc(group.name)+'"><div class="shopmore-variant-heading"><strong>'+esc(group.name)+'</strong><span>'+esc(chosen[group.name]||'Choose '+group.name.toLowerCase())+'</span></div><div class="'+(colorGroup?'shopmore-variant-swatches':'shopmore-variant-chips')+'">'+group.values.map(function(value){
+   var groupLabel=/^option$/i.test(group.name)&&group.values.some(function(v){return /iphone|samsung|galaxy|pixel|redmi|xiaomi|oppo|vivo|oneplus|huawei/i.test(v)})?'Phone model':group.name;
+   return '<section class="shopmore-variant-group" aria-label="Choose '+esc(groupLabel)+'"><div class="shopmore-variant-heading"><strong>'+esc(groupLabel)+'</strong><span>'+esc(chosen[group.name]||'Choose '+groupLabel.toLowerCase())+'</span></div><div class="'+(colorGroup?'shopmore-variant-swatches':'shopmore-variant-chips')+'">'+group.values.map(function(value){
     var candidate=Object.assign({},chosen);candidate[group.name]=value;
     var hasStock=variants.some(function(v){return v&&v.active!==false&&Number(v.stock)>0&&variantMatchesSelection(v,candidate)});
     var selected=String(chosen[group.name]||'')===value;
