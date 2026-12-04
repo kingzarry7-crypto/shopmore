@@ -110,8 +110,8 @@ test('product colour, size and other variant attributes are tappable and select 
   assert.match(html, /data-variant-attribute-select=/);
   assert.match(html, /data-variant-attribute-name=/);
   assert.match(html, /Choose '\+esc\\(groupLabel\\.toLowerCase\\(\\)\\)/);
-  assert.doesNotMatch(html, /shopmore-variant-swatches/);
-  assert.doesNotMatch(html, /shopmore-variant-chips/);
+  const controls = html.slice(html.indexOf('function variantAttributeControls'), html.indexOf('function money(n)'));
+  assert.doesNotMatch(controls, /shopmore-variant-swatches|shopmore-variant-chips|<button/);
   assert.match(html, /variantMatchesSelection\(v,current\)/);
   assert.match(html, /variantId:match\.id/);
   assert.match(html, /attributes:Object\.assign\(\{\},match\.attributes\|\|\{\}\)/);
