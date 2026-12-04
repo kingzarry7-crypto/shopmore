@@ -77,6 +77,9 @@ test('published vest has an admin-only live CJ variant refresh with verified sto
   assert.match(endpoint, /verifiedInventoryForVariant/);
   assert.match(endpoint, /sourceCost \* exchangeRate \* 1\.5/);
   assert.match(endpoint, /TARGET_SLUG/);
+  assert.match(endpoint, /stock, active: true, sort_order: index/);
+  assert.match(endpoint, /in_stock_variants/);
+  assert.match(admin, /result\.in_stock_variants/);
   assert.match(admin, /data-refresh-cj-variants/);
   assert.match(admin, /sync-variants/);
 });
