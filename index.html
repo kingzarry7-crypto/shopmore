@@ -230,7 +230,7 @@ footer .footer-grid h4{font-size:11px}
 .shopmore-variant-chips,.shopmore-variant-swatches{display:flex;flex-wrap:wrap;gap:9px}
 .shopmore-variant-choice{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;min-width:48px;padding:8px 13px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink,#171717);font:inherit;font-size:13px;font-weight:650;cursor:pointer;touch-action:manipulation;transition:border-color .15s,background .15s,box-shadow .15s}
 .shopmore-variant-choice.is-selected{border:2px solid var(--brand,#15803d);background:rgba(21,128,61,.07);box-shadow:0 0 0 2px rgba(21,128,61,.08)}
-.shopmore-variant-choice:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.shopmore-variant-choice:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}.shopmore-variant-sold-out{font-size:9px;font-weight:800;color:#b91c1c;white-space:nowrap}
 .shopmore-color-dot{display:inline-block;width:23px;height:23px;flex:0 0 23px;border-radius:50%;background:var(--swatch-color);border:1px solid rgba(0,0,0,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
 .shopmore-variant-choice:focus-visible{outline:3px solid rgba(21,128,61,.28);outline-offset:2px}
 @media(max-width:600px){.shopmore-variant-picker{padding:12px}.shopmore-variant-choice{min-height:44px;padding:8px 11px}}
@@ -648,7 +648,7 @@ function variantAttributeControls(product,selectedVariant,selection){
    var selected=String(chosen[group.name]||'')===value;
    var colorMap={'black':'#171717','white':'#ffffff','silver':'#c0c0c0','gray':'#808080','grey':'#808080','red':'#dc2626','blue':'#2563eb','navy':'#172554','green':'#16a34a','purple':'#9333ea','pink':'#ec4899','gold':'#d4af37','yellow':'#facc15','orange':'#f97316','brown':'#92400e','beige':'#d6c2a1','cream':'#fffdd0'};
    var swatch=colorMap[value.toLowerCase()]||'';
-   return '<button type="button" class="shopmore-variant-choice'+(selected?' is-selected':'')+'" data-variant-attribute="'+esc(group.name)+'" data-variant-value="'+esc(value)+'" aria-pressed="'+(selected?'true':'false')+'" '+(!available?'disabled':'')+'>'+(colorGroup?'<span class="shopmore-color-dot" style="--swatch-color:'+(swatch||'#d1d5db')+'"></span>':'')+'<span>'+esc(value)+'</span></button>'
+   return '<button type="button" class="shopmore-variant-choice'+(selected?' is-selected':'')+'" data-variant-attribute="'+esc(group.name)+'" data-variant-value="'+esc(value)+'" aria-pressed="'+(selected?'true':'false')+'" '+(!available?'disabled':'')+'>'+(colorGroup?'<span class="shopmore-color-dot" style="--swatch-color:'+(swatch||'#d1d5db')+'"></span>':'')+'<span>'+esc(value)+'</span>'+(available?'':'<small class="shopmore-variant-sold-out">SOLD OUT</small>')+'</button>'
   }).join('')+'</div></section>'
  }).join('')+'</div>'
 }
