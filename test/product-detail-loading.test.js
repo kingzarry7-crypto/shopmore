@@ -95,3 +95,17 @@ test('assistant launcher supports touch dragging without pointer capture', () =>
   assert.doesNotMatch(js, /setPointerCapture/);
   assert.match(css, /touch-action:none!important/);
 });
+
+
+test('supplier product descriptions render sanitized rich text instead of escaped HTML source', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'assets', 'product-detail.css'), 'utf8');
+  assert.match(html, /function sanitizeProductDescriptionHtml\(input\)/);
+  assert.match(html, /function productDescriptionPlainText\(input\)/);
+  assert.match(html, /var descriptionText=productDescriptionPlainText\(fullDescription\)/);
+  assert.match(html, /var descriptionRichHtml=sanitizeProductDescriptionHtml\(fullDescription\)/);
+  assert.doesNotMatch(html, /esc\(fullDescription\)/);
+  assert.match(html, /product-description-full/);
+  assert.match(css, /\.product-description-full img[\s\S]*?max-width:100%[\s\S]*?height:auto/);
+  assert.match(html, /url\.protocol!==\"https:\"/);
+});
