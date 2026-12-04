@@ -820,13 +820,36 @@ document.addEventListener('submit',function(event){
 });
 let cjSearchDefaults={exchangeRate:0,destinationCountry:'NG',stockCountry:''};
 let cjSearchState={keyword:'',stockCountry:'',page:0,size:20,total:0,loaded:0};
+function renderCJVariantStockStatus(option){
+ let summary=[];try{summary=JSON.parse(option.dataset.inventorySummary||'[]')}catch{}
+ const verified=summary.filter(item=>item.verification_status==='verified'&&Number(item.available)>0);
+ const unverified=summary.filter(item=>item.verification_status==='unverified'&&Number(item.available)>0);
+ const unknown=summary.filter(item=>item.verification_status==='unknown'&&Number(item.available)>0);
+ const line=items=>items.map(item=>escapeHtml(item.country_code)+' ('+Number(item.available).toLocaleString('en-NG')+')').join(', ');
+ let html='';
+ if(verified.length)html+='<p class="small"><strong>Verified warehouse stock:</strong> '+line(verified)+'</p>';
+ if(unverified.length)html+='<p class="small muted"><strong>Unverified supplier/factory stock:</strong> '+line(unverified)+'. This is informational only and cannot be used for a shipping quote or import.</p>';
+ if(unknown.length)html+='<p class="small muted"><strong>Stock verification not supplied by CJ:</strong> '+line(unknown)+'. This cannot be used for a shipping quote or import.</p>';
+ if(!verified.length&&!unverified.length&&!unknown.length)html='<p class="small muted">CJ returned no warehouse stock records for this variant.</p>';
+ if(!verified.length)html+='<p class="small muted">ShopMore requires verified warehouse stock before it can calculate freight or create an import draft.</p>';
+ return html;
+}
 function renderCJQuoteForm(product,variants){
- const available=variants.filter(v=>Array.isArray(v.inventories)&&v.inventories.some(x=>x.available>0));
- if(!available.length)return '<p class="small muted">CJ returned no variants with verified warehouse stock for this product. Try another product or stock country. Nothing was imported.</p>';
- const options=available.map(v=>'<option value="'+escapeHtml(v.id)+'" data-inventories="'+escapeHtml(JSON.stringify(v.inventories.filter(x=>x.available>0)))+'">'+escapeHtml(v.name||v.sku)+' · '+escapeHtml(v.sku)+' · USD '+Number(v.price_usd).toFixed(2)+'</option>').join('');
- const first=available[0];
- const origins=first.inventories.filter(x=>x.available>0).map(x=>'<option value="'+escapeHtml(x.country_code)+'">'+escapeHtml(x.country_code)+' · '+Number(x.available).toLocaleString('en-NG')+' available</option>').join('');
- return '<form class="product-form" data-cj-quote-form><input type="hidden" name="product_id" value="'+escapeHtml(product.id)+'"><input type="hidden" name="destination_country" value="'+escapeHtml(cjSearchDefaults.destinationCountry)+'"><div class="field full"><label>Variant</label><select name="variant_id" data-cj-variant-select required>'+options+'</select></div><div class="field"><label>Shipping origin</label><select name="origin_country" data-cj-origin-select required>'+origins+'</select></div><div class="field"><label>Quantity</label><input type="number" name="quantity" min="1" max="1" step="1" value="1" readonly required></div><div class="field"><label>USD to NGN exchange rate</label><input type="number" name="exchange_rate" min="0.000001" step="0.000001" value="'+(cjSearchDefaults.exchangeRate>0?cjSearchDefaults.exchangeRate:'')+'" placeholder="Enter current rate" required></div><div class="field"><label>Destination postcode (optional)</label><input name="destination_postcode" maxlength="32"></div><div class="field full"><button class="btn primary" type="submit">Calculate shipping to '+escapeHtml(cjSearchDefaults.destinationCountry)+'</button></div><div class="field full" data-cj-quote-results aria-live="polite"></div></form>';
+ if(!Array.isArray(variants)||!variants.length)return '<p class="small muted">CJ did not return selectable variants for this product.</p>';
+ const options=variants.map(v=>{
+  const inventories=Array.isArray(v.inventories)?v.inventories.filter(x=>x.available>0):[];
+  const summary=Array.isArray(v.inventory_summary)?v.inventory_summary:[];
+  const hasVerified=inventories.length>0;
+  const hasUnverified=summary.some(x=>x.verification_status==='unverified'&&Number(x.available)>0);
+  const stockLabel=hasVerified?' · verified stock':hasUnverified?' · unverified stock only':' · no verified stock';
+  return '<option value="'+escapeHtml(v.id)+'" data-inventories="'+escapeHtml(JSON.stringify(inventories))+'" data-inventory-summary="'+escapeHtml(JSON.stringify(summary))+'">'+escapeHtml(v.name||v.sku)+' · '+escapeHtml(v.sku)+' · USD '+Number(v.price_usd).toFixed(2)+stockLabel+'</option>';
+ }).join('');
+ const first=variants[0];
+ const firstInventories=Array.isArray(first.inventories)?first.inventories.filter(x=>x.available>0):[];
+ const origins=firstInventories.map(x=>'<option value="'+escapeHtml(x.country_code)+'">'+escapeHtml(x.country_code)+' · '+Number(x.available).toLocaleString('en-NG')+' verified</option>').join('');
+ const originOptions=origins||'<option value="" selected disabled>No verified shipping origin for this variant</option>';
+ const canQuote=firstInventories.length>0;
+ return '<form class="product-form" data-cj-quote-form><input type="hidden" name="product_id" value="'+escapeHtml(product.id)+'"><input type="hidden" name="destination_country" value="'+escapeHtml(cjSearchDefaults.destinationCountry)+'"><div class="field full"><label>All supplier variants ('+variants.length+')</label><select name="variant_id" data-cj-variant-select required>'+options+'</select></div><div class="field full" data-cj-stock-status aria-live="polite">'+renderCJVariantStockStatus({dataset:{inventorySummary:JSON.stringify(first.inventory_summary||[])}})+'</div><div class="field"><label>Shipping origin</label><select name="origin_country" data-cj-origin-select required>'+originOptions+'</select></div><div class="field"><label>Quantity</label><input type="number" name="quantity" min="1" max="1" step="1" value="1" readonly required></div><div class="field"><label>USD to NGN exchange rate</label><input type="number" name="exchange_rate" min="0.000001" step="0.000001" value="'+(cjSearchDefaults.exchangeRate>0?cjSearchDefaults.exchangeRate:'')+'" placeholder="Enter current rate" required></div><div class="field"><label>Destination postcode (optional)</label><input name="destination_postcode" maxlength="32"></div><div class="field full"><button class="btn primary" type="submit" data-cj-quote-submit '+(canQuote?'':'disabled')+'>Calculate shipping to '+escapeHtml(cjSearchDefaults.destinationCountry)+'</button></div><div class="field full" data-cj-quote-results aria-live="polite"></div></form>';
 }
 async function submitCJSearch(form){
  const button=form.querySelector('[type=submit]'),data=new FormData(form);
@@ -923,7 +946,10 @@ document.addEventListener('change',function(event){
   const form=event.target.closest('[data-cj-quote-form]'),origin=form&&form.querySelector('[data-cj-origin-select]'),selected=event.target.selectedOptions[0];
   if(origin&&selected){
    let inventory=[];try{inventory=JSON.parse(selected.dataset.inventories||'[]')}catch{}
-   origin.innerHTML=inventory.filter(x=>x.available>0).map(x=>'<option value="'+escapeHtml(x.country_code)+'">'+escapeHtml(x.country_code)+' · '+Number(x.available).toLocaleString('en-NG')+' available</option>').join('');
+   const available=inventory.filter(x=>x.available>0);
+   origin.innerHTML=available.length?available.map(x=>'<option value="'+escapeHtml(x.country_code)+'">'+escapeHtml(x.country_code)+' · '+Number(x.available).toLocaleString('en-NG')+' verified</option>').join(''):'<option value="" selected disabled>No verified shipping origin for this variant</option>';
+   const status=form.querySelector('[data-cj-stock-status]');if(status)status.innerHTML=renderCJVariantStockStatus(selected);
+   const quote=form.querySelector('[data-cj-quote-submit]');if(quote)quote.disabled=!available.length;
   }
  }
 });

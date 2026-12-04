@@ -613,3 +613,34 @@ test('CJ live connection diagnostic is protected and performs read-only catalogu
   assert.doesNotMatch(source, /product_import_drafts|createSourcing|createOrder/i);
   assert.match(server, /\/api\/admin\/cjdropshipping\/test/);
 });
+
+
+test('CJ product details expose unverified factory stock without treating it as importable stock', () => {
+  const { inventorySummaryForVariant } = require('../api/admin/cjdropshipping/product');
+  const summary = inventorySummaryForVariant({
+    variantInventories: [{
+      vid: 'variant-1',
+      inventory: [
+        { countryCode: 'CN', totalInventory: 12000, verifiedWarehouse: 2 },
+        { countryCode: 'US', totalInventory: 7, verifiedWarehouse: 1 },
+        { countryCode: 'GB', totalInventory: 4, verifiedWarehouse: 0 },
+        { countryCode: 'ZZ', totalInventory: 99, verifiedWarehouse: 1 },
+        { countryCode: 'DE', totalInventory: -1, verifiedWarehouse: 1 }
+      ]
+    }]
+  }, 'variant-1');
+  assert.deepEqual(summary, [
+    { country_code: 'CN', available: 12000, verification_status: 'unverified' },
+    { country_code: 'GB', available: 4, verification_status: 'unknown' },
+    { country_code: 'US', available: 7, verification_status: 'verified' }
+  ]);
+});
+
+test('CJ variant UI displays every variant but disables shipping quotes without verified stock', () => {
+  const html = require('node:fs').readFileSync(require.resolve('../admin.html'), 'utf8');
+  assert.match(html, /All supplier variants/);
+  assert.match(html, /Unverified supplier\/factory stock/);
+  assert.match(html, /requires verified warehouse stock/);
+  assert.match(html, /data-cj-quote-submit/);
+  assert.match(html, /quote\.disabled=!available\.length/);
+});
