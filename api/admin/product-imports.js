@@ -1,5 +1,6 @@
 const { json, requireAdmin, supa } = require('../_supabase');
 const SUPPLIERS = new Set(['aliexpress', 'cjdropshipping', 'alibaba', 'other']);
+const { mapShopMoreCategory } = require('../../lib/suppliers/shopmore-categories');
 const MAX_BATCH = 100;
 const MAX_DB_AMOUNT = 999999999999.99;
 function clean(value, max = 1500) { return String(value == null ? '' : value).trim().slice(0, max); }
@@ -20,7 +21,8 @@ function money(value, label) {
 function normalizeDraft(raw) {
   const supplier = clean(raw.supplier, 40).toLowerCase();
   if (!SUPPLIERS.has(supplier)) throw new Error('Choose a supported supplier.');
-  const title = clean(raw.title, 150), description = clean(raw.description, 1500), category = clean(raw.category, 60);
+  const title = clean(raw.title, 150), description = clean(raw.description, 1500), sourceCategory = clean(raw.category, 120);
+  const category = mapShopMoreCategory(sourceCategory, title, description);
   if (!title || !description || !category) throw new Error('Every imported product needs a title, description and category.');
   const sourceCost = money(raw.source_cost, 'Supplier cost'), shippingCost = money(raw.shipping_cost || 0, 'Shipping cost');
   if (sourceCost <= 0) throw new Error('Supplier cost must be greater than zero.');
