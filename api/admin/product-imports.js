@@ -128,10 +128,15 @@ module.exports = async function(req, res) {
           .filter(value => typeof value === 'string' && /^https:\/\/[^\s]+$/i.test(value))
           .filter((value, index, all) => all.indexOf(value) === index).slice(0, 12);
         const variantRows = normalizeImportedVariants(draft, productId);
+        const originalSourcePrice = Number(rawData.source_original_price || 0);
+        const originalLandedCost = originalSourcePrice > Number(draft.source_cost || 0)
+          ? Math.round((originalSourcePrice + Number(draft.shipping_cost || 0)) * Number(draft.exchange_rate) * 100) / 100 : 0;
+        const originalSellingPrice = originalLandedCost > Number(draft.landed_cost || 0) ? Math.ceil(originalLandedCost * 1.5) : 0;
+        const productOldPrice = originalSellingPrice > Number(draft.suggested_price) ? originalSellingPrice : 0;
         const product = {
           id: productId, slug: slugify(draft.title) + '-' + productId.slice(-6).toLowerCase(),
           title: draft.title, category: draft.category, brand: draft.brand || '', description: draft.description,
-          price: Number(draft.suggested_price), old_price: 0, manual_sales_count: 0,
+          price: Number(draft.suggested_price), old_price: productOldPrice, manual_sales_count: 0,
           rating: 0, reviews: 0, badge: 'New', options: [], colors: [],
           image_url: images[0] || draft.image_url || '', images: images.length ? images : (draft.image_url ? [draft.image_url] : []),
           stock: variantRows.length ? variantRows.reduce((sum, item) => sum + item.stock, 0) : Number(draft.source_stock || 0), active: true
@@ -201,9 +206,13 @@ function normalizeImportedVariants(draft, productId) {
     if (!Number.isInteger(stock) || stock < 0 || stock > 1000000) throw new Error('A Jumia variant has an invalid stock quantity.');
     const landedCost = Math.round((sourceCost + shippingCost) * exchangeRate * 100) / 100;
     const price = Math.ceil(landedCost * 1.5);
+    const originalSourceCost = Number(variant && variant.original_source_cost || 0);
+    const originalLandedCost = originalSourceCost > sourceCost
+      ? Math.round((originalSourceCost + shippingCost) * exchangeRate * 100) / 100 : 0;
+    const oldPrice = originalLandedCost > landedCost ? Math.ceil(originalLandedCost * 1.5) : 0;
     if (!Number.isFinite(price) || price <= 0 || price > MAX_DB_AMOUNT) throw new Error('A Jumia variant price exceeds the supported amount range.');
     const sku = clean(variant.sku, 100) || ('JM-' + String(productId).slice(-24) + '-' + (index + 1));
-    return { product_id: productId, sku, attributes, price, stock, active: stock > 0, sort_order: index };
+    return { product_id: productId, sku, attributes, price, old_price: oldPrice > price ? oldPrice : 0, stock, active: stock > 0, sort_order: index };
   });
 }
 
