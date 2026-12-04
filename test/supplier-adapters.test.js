@@ -719,3 +719,19 @@ test('CJ variant details span the product card and stay readable on narrow mobil
   assert.match(html, /\[data-cj-stock-status\] p[\s\S]*?word-break:normal/);
   assert.match(html, /\[data-cj-quote-submit\][\s\S]*?min-height:48px/);
 });
+
+test('import draft publish updates the current card without re-rendering or reloading the admin dashboard', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  const start = html.indexOf("const approve=event.target.closest('[data-import-approve]')");
+  const end = html.indexOf("\n});", start);
+  assert.ok(start >= 0 && end > start, 'import publish click handler should exist');
+  const handler = html.slice(start, end);
+  assert.match(handler, /await api\('\/api\/admin\/product-imports'/);
+  assert.match(handler, /button\.closest\('\.product-row'\)/);
+  assert.match(handler, /status\.textContent='Published'/);
+  assert.match(handler, /actions\.remove\(\)/);
+  assert.match(handler, /Product published successfully/);
+  assert.doesNotMatch(handler, /loadProductImports\(\)|loadDashboard\(\)/);
+});
