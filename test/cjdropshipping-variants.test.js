@@ -20,7 +20,7 @@ test('CJ parser separates compound variant labels into selectable colour and siz
     Color: 'Army Green', Size: 'XXL'
   });
   assert.deepEqual(parseCjVariantAttributes({ variantNameEn: 'Dark Blue / 5XL' }, description), {
-    Color: 'dark blue', Size: '5XL'
+    Color: 'Dark Blue', Size: '5XL'
   });
   assert.deepEqual(parseCjVariantAttributes({ variantKey: { Colour: 'Red', Size: 'M' } }, description), {
     Color: 'Red', Size: 'M'
@@ -32,10 +32,10 @@ test('CJ parser separates compound variant labels into selectable colour and siz
 
 test('CJ parser recognizes a standard size only when the supplier variant label contains it', () => {
   assert.deepEqual(parseCjVariantAttributes({ variantNameEn: 'Khaki-XS' }, description), {
-    Color: 'khaki', Size: 'XS'
+    Color: 'Khaki', Size: 'XS'
   });
   assert.deepEqual(parseCjVariantAttributes({ variantNameEn: 'Red-XXXL' }, description), {
-    Color: 'red', Size: 'XXXL'
+    Color: 'Red', Size: 'XXXL'
   });
 });
 
