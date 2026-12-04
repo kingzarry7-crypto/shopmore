@@ -1,0 +1,22 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+test('admin HTML ends at its single closing html tag with no leaked JavaScript after the document', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  const closingTag = '</html>';
+  const closingTagCount = html.split(closingTag).length - 1;
+
+  assert.equal(closingTagCount, 1, 'admin.html must contain exactly one closing </html> tag');
+  const closingIndex = html.indexOf(closingTag);
+  assert.equal(html.slice(closingIndex + closingTag.length).trim(), '', 'no source or visible text may follow </html>');
+
+  const openingScriptCount = html.split('<script').length - 1;
+  const closingScriptCount = html.split('</script>').length - 1;
+  assert.equal(closingScriptCount, openingScriptCount, 'all admin script tags must close inside the document');
+
+  assert.match(html, /async function submitCJSearch\(form\)/);
+  assert.match(html, /async function loadCJProductDetails\(button\)/);
+  assert.match(html, /async function requestCJShippingQuote\(form\)/);
+});
