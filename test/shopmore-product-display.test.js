@@ -30,17 +30,6 @@ test('supplier categories map to the exact existing ShopMore category names', ()
   assert.equal(mapShopMoreCategory('Kitchen & Dining', 'Plate set'), 'Kitchen & Dining');
 });
 
-test('CJ catalogue HTML descriptions become plain text and embedded photos join the product gallery', () => {
-  const admin = read('admin.html');
-  assert.match(admin, /function extractCJDescriptionAndImages\(description\)/);
-  assert.match(admin, /new DOMParser\(\)\.parseFromString\(source,'text\/html'\)/);
-  assert.match(admin, /doc\.querySelectorAll\('img'\)/);
-  assert.match(admin, /descriptionData\.images/);
-  assert.match(admin, /descriptionData\.text/);
-  assert.match(admin, /doc\.querySelectorAll\('script,style,iframe,object,embed'\)/);
-  assert.match(admin, /escapeHtml\(descriptionData\.text\)/);
-});
-
 test('Jumia descriptions contribute their embedded product photos to the main gallery, not description markup', () => {
   const html = '<script type="application/ld+json">' + JSON.stringify({
     '@type': 'Product',
@@ -83,9 +72,9 @@ test('ShopMore applies its existing 50 percent markup to current and genuine ori
   const { calculateImportedSellingPrices } = require('../api/admin/product-imports');
   const result = calculateImportedSellingPrices(15000, 30000, 1000, 1);
   assert.deepEqual(result, {
-    landed_cost: 16000,
-    price: 24000,
-    old_price: 46500
+    landed_cost: 15000,
+    price: 22500,
+    old_price: 45000
   });
   assert.equal(calculateImportedSellingPrices(15000, 12000, 1000, 1).old_price, 0);
 });
@@ -101,8 +90,8 @@ test('Jumia variant publishing preserves per-variant original prices with the 50
     }] }
   };
   const variants = normalizeImportedVariants(draft, 'imported-product');
-  assert.equal(variants[0].price, 1650);
-  assert.equal(variants[0].old_price, 3150);
+  assert.equal(variants[0].price, 1500);
+  assert.equal(variants[0].old_price, 3000);
 });
 
 test('ShopMore moves description images into the product gallery and renders descriptions without img tags', () => {

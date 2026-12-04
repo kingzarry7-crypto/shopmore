@@ -203,7 +203,7 @@ test('Jumia variant publish pricing keeps the 50 percent markup and rejects mixe
   };
   const rows = normalizeImportedVariants(draft, 'imported-product');
   assert.equal(rows.length, 1);
-  assert.equal(rows[0].price, 1650);
+  assert.equal(rows[0].price, 1500);
   assert.equal(rows[0].stock, 4);
   assert.equal(rows[0].active, true);
   assert.throws(() => normalizeImportedVariants({

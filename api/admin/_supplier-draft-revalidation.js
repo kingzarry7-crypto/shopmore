@@ -36,7 +36,7 @@ function snapshotChanged(draft, snapshot) {
 function makeSnapshot(draft, raw, sourceCost, shippingCost, stock) {
   const exchangeRate = Number(draft.exchange_rate);
   if (!Number.isFinite(exchangeRate) || exchangeRate <= 0) fail(409, 'This supplier draft has an invalid saved exchange rate. Reject and re-import it with a valid rate.');
-  const landedCost = money((sourceCost + shippingCost) * exchangeRate);
+  const landedCost = money(sourceCost * exchangeRate);
   const suggestedPrice = Math.ceil(landedCost * 1.5);
   if (!Number.isFinite(landedCost) || !Number.isFinite(suggestedPrice) ||
       landedCost < 0 || suggestedPrice <= 0 ||
@@ -57,14 +57,14 @@ function makeSnapshot(draft, raw, sourceCost, shippingCost, stock) {
 async function revalidateSupplierDraft(draft, deps = {}) {
   const raw = draft && draft.raw_data && typeof draft.raw_data === 'object' ? draft.raw_data : {};
 
-  if (draft.supplier === 'cjdropshipping' && raw.cj_product_id && raw.variant_id && raw.shipping_quote) {
+  if (draft.supplier === 'cjdropshipping' && raw.cj_product_id && raw.variant_id) {
     try {
       const client = deps.cjClient || require('./cjdropshipping/_client').getCjClient();
       const { verifiedInventoryForVariant } = require('../../lib/suppliers/cjdropshipping-client');
       const { quoteTotalUsd } = require('./cjdropshipping/shipping-quote');
-      const quote = raw.shipping_quote;
-      const origin = String(quote.origin_country || '').toUpperCase();
-      const destination = String(quote.destination_country || 'NG').toUpperCase();
+      const quote = raw.shipping_quote || {};
+      const origin = String(quote.origin_country || raw.origin_country || 'CN').toUpperCase();
+      const destination = String(quote.destination_country || raw.destination_country || 'NG').toUpperCase();
       const details = await client.getProductDetails({ productId: String(raw.cj_product_id), countryCode: origin });
       const variant = (Array.isArray(details.product.variants) ? details.product.variants : [])
         .find(item => String(item.vid) === String(raw.variant_id));
@@ -72,17 +72,20 @@ async function revalidateSupplierDraft(draft, deps = {}) {
       const live = await client.getInventoryByProductId({ productId: String(raw.cj_product_id) });
       const stock = verifiedInventoryForVariant(live.inventory, raw.variant_id, origin);
       if (stock === null) fail(409, 'CJ could not verify stock in the selected origin warehouse. This draft cannot be published.');
-      const freight = await client.calculateFreight({
-        startCountryCode: origin,
-        endCountryCode: destination,
-        variantId: String(raw.variant_id),
-        quantity: 1,
-        zip: quote.destination_postcode || undefined
-      });
-      const method = String(quote.method || '').trim();
-      const option = freight.options.find(item => String(item.logisticName || '').trim() === method);
-      if (!option) fail(409, 'The saved CJ shipping service is no longer available. Reject this draft and request a new shipping quote.');
-      const shippingCost = quoteTotalUsd(option);
+      let freight = null, option = null, shippingCost = 0;
+      if (quote.method) {
+        freight = await client.calculateFreight({
+          startCountryCode: origin,
+          endCountryCode: destination,
+          variantId: String(raw.variant_id),
+          quantity: 1,
+          zip: quote.destination_postcode || undefined
+        });
+        const method = String(quote.method || '').trim();
+        option = freight.options.find(item => String(item.logisticName || '').trim() === method);
+        if (!option) fail(409, 'The saved CJ shipping service is no longer available. Reject this draft and request a fresh freight quote.');
+        shippingCost = quoteTotalUsd(option);
+      }
       const sourceCost = Number(variant.variantSellPrice || details.product.sellPrice);
       if (!Number.isFinite(sourceCost) || sourceCost <= 0 || shippingCost === null) {
         fail(409, 'CJ did not return a valid current item or freight price. This draft cannot be published.');
@@ -95,9 +98,12 @@ async function revalidateSupplierDraft(draft, deps = {}) {
         inventory_request_id: live.request_id || null,
         shipping_quote: {
           ...quote,
+          origin_country: origin,
+          destination_country: destination,
+          method: String(quote.method || ''),
           freight_usd: shippingCost,
-          delivery_estimate: String(option.logisticAging || option.arrivalTime || ''),
-          request_id: freight.request_id || null
+          delivery_estimate: option ? String(option.logisticAging || option.arrivalTime || '') : String(quote.delivery_estimate || ''),
+          request_id: freight ? freight.request_id || null : null
         }
       };
       const snapshot = makeSnapshot(draft, nextRaw, sourceCost, shippingCost, stock);
