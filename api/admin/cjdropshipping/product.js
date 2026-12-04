@@ -2,7 +2,6 @@
 
 const { json, requireAdmin } = require('../../_supabase');
 const { getCjClient } = require('./_client');
-const { verifiedInventoryForVariant } = require('../../../lib/suppliers/cjdropshipping-client');
 
 function inventorySummaryForVariant(inventoryData, variantId) {
   const variants = inventoryData && Array.isArray(inventoryData.variantInventories)
@@ -42,7 +41,6 @@ module.exports = async function(req, res) {
     });
     const product = result.product;
     const liveInventory = await getCjClient().getInventoryByProductId({ productId: product.pid || body.product_id });
-    const inventoryRows = liveInventory.inventory.variantInventories || [];
     const variants = (Array.isArray(product.variants) ? product.variants : []).map(variant => {
       const variantId = String(variant.vid || '');
       const inventorySummary = inventorySummaryForVariant(liveInventory.inventory, variantId);

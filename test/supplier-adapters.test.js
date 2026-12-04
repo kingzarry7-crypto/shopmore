@@ -624,7 +624,7 @@ test('CJ product details expose unverified factory stock without treating it as 
         { countryCode: 'CN', totalInventory: 12000, verifiedWarehouse: 2 },
         { countryCode: 'US', totalInventory: 7, verifiedWarehouse: 1 },
         { countryCode: 'GB', totalInventory: 4, verifiedWarehouse: 0 },
-        { countryCode: 'ZZ', totalInventory: 99, verifiedWarehouse: 1 },
+        { countryCode: '1Z', totalInventory: 99, verifiedWarehouse: 1 },
         { countryCode: 'DE', totalInventory: -1, verifiedWarehouse: 1 }
       ]
     }]
