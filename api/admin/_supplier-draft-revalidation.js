@@ -98,6 +98,9 @@ async function revalidateSupplierDraft(draft, deps = {}) {
         inventory_request_id: live.request_id || null,
         shipping_quote: {
           ...quote,
+          origin_country: origin,
+          destination_country: destination,
+          method: String(quote.method || ''),
           freight_usd: shippingCost,
           delivery_estimate: option ? String(option.logisticAging || option.arrivalTime || '') : String(quote.delivery_estimate || ''),
           request_id: freight ? freight.request_id || null : null
