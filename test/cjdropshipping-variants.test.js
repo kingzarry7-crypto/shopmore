@@ -60,6 +60,14 @@ test('CJ import stores real brand metadata only and uses structured attributes',
   assert.match(importer, /parseCjVariantAttributes\(item,product\.description\)/);
 });
 
+test('AliExpress imports preserve an explicit product brand when the supplier provides one', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const importer = fs.readFileSync(path.join(__dirname, '..', 'api/admin/aliexpress/import.js'), 'utf8');
+  assert.match(importer, /brand:String\(product\.brand\|\|product\.brandName\|\|''\)/);
+  assert.match(importer, /brand:record\.brand/);
+});
+
 test('published vest has an admin-only live CJ variant refresh with verified stock and 50 percent item markup', () => {
   const fs = require('node:fs');
   const path = require('node:path');
