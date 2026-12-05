@@ -6,18 +6,22 @@ const path = require('node:path');
 const storefront = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
 const supportCss = fs.readFileSync(path.join(__dirname, '../support-chat.css'), 'utf8');
 
-test('homepage shell places the hero after the shared header and menu layers, with promotion beneath the hero', () => {
+test('homepage shell places the hero after the shared header and keeps campaign panels below the category navigation', () => {
   assert.ok(storefront.includes('</header><div id="shopmore-dynamic-header-clearance" aria-hidden="true"></div><div class="lux-menu-backdrop"'));
   assert.ok(storefront.includes('<aside class="lux-menu-drawer"'));
   assert.ok(storefront.includes('<main id="view">'));
   const homeStart = storefront.indexOf('function home()');
-  const homeEnd = storefront.indexOf('\nfunction ', homeStart + 10);
+  const homeEnd = storefront.indexOf('\\nfunction ', homeStart + 10);
   const home = storefront.slice(homeStart, homeEnd);
   const heroEnd = home.indexOf('</section>');
-  const promoAt = home.indexOf('<div class="promo"');
+  const categoriesAt = home.indexOf('<section class="lux-categories"');
+  const promoAt = home.indexOf('<section class="shopmore-promo-section" id="shopmore-promotions"');
+  const flashAt = home.indexOf("flashDealShelfMarkup(products,'home')");
   const trustAt = home.indexOf('<section class="lux-trust');
-  assert.ok(heroEnd >= 0 && promoAt > heroEnd && promoAt < trustAt, 'promotion follows the hero before the trust strip');
-  assert.ok(home.slice(heroEnd + '</section>'.length).startsWith('<div class="promo"'), 'published promotion ticker must render immediately after the hero, before other homepage sections');
+  assert.ok(heroEnd >= 0 && categoriesAt > heroEnd, 'categories follow the homepage hero');
+  assert.ok(promoAt > categoriesAt && promoAt < flashAt, 'configured promotions follow categories and precede the Flash Sale panel');
+  assert.ok(flashAt > promoAt && flashAt < trustAt, 'Flash Sale remains in normal homepage flow before the trust strip');
+  assert.match(home.slice(promoAt, promoAt + 130), /id="shopmore-promotions" hidden/);
 });
 
 test('final homepage layout rule removes every top offset from the first hero section', () => {
