@@ -11,7 +11,7 @@ async function notifyAllCustomers({ title, body, url = '/#/shop', tag, createdBy
 
   for (let offset = 0; offset < 100000; offset += pageSize) {
     const response = await supa(
-      '/rest/v1/profiles?select=id&marketing_opt_in=eq.true&order=id.asc&limit=' + pageSize + '&offset=' + offset,
+      '/rest/v1/profiles?select=id&role=eq.customer&marketing_opt_in=eq.true&order=id.asc&limit=' + pageSize + '&offset=' + offset,
       {},
       true
     );
