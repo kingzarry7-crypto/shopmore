@@ -124,6 +124,10 @@ test('homepage sends a Nigeria-focused title, description, canonical and social 
     assert.match(html, /<link rel="canonical" href="https:\/\/shopmore\.best\/">/);
     assert.match(html, /property="og:locale" content="en_NG"/);
     assert.match(html, /name="twitter:card" content="summary"/);
+    const shopResponse = await worker.fetch(new Request('https://shopmore.best/shop'), env);
+    const shopHtml = await shopResponse.text();
+    assert.match(shopHtml, /<title>Shop Products in Nigeria \| ShopMore<\/title>/);
+    assert.match(shopHtml, /<link rel="canonical" href="https:\/\/shopmore\.best\/shop">/);
   } finally {
     if (previousRewriter === undefined) delete global.HTMLRewriter;
     else global.HTMLRewriter = previousRewriter;
