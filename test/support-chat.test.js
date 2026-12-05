@@ -131,6 +131,18 @@ test('support chat is available across the storefront and can be opened from the
  assert.match(widget,/dataset\.messageId/);
 });
 
+test('assistant composer uses a pulse photo picker instead of the old attachment text label',()=>{
+ const widget=fs.readFileSync(path.join(root,'support-chat.js'),'utf8');
+ const css=fs.readFileSync(path.join(root,'support-chat.css'),'utf8');
+ assert.match(widget,/id="sm-chat-photo"[^>]*aria-label="Upload a photo"/);
+ assert.match(widget,/<svg viewBox="0 0 24 24"[^>]*>[\\s\\S]*?M3 12h3l2-6/);
+ assert.match(widget,/sm-chat-photo.*addEventListener\('click',\(\)=>fileInput\.click\(\)\)/);
+ assert.match(widget,/id="sm-chat-file" class="sm-chat-file-input" type="file"/);
+ assert.doesNotMatch(widget,/class="sm-chat-attachment"/);
+ assert.match(css,/\.sm-chat-photo svg/);
+ assert.match(css,/\.sm-chat-file-input/);
+});
+
 test('human support handoff keeps customer replies in the admin queue instead of auto-answering',()=>{
  const chat=fs.readFileSync(path.join(root,'api/support/chat.js'),'utf8');
  assert.match(chat,/conversation\.status==='pending_support'\|\|conversation\.assigned_admin_id/);
