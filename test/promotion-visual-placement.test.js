@@ -8,20 +8,14 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const ticker = fs.readFileSync(path.join(root, 'assets', 'promotion-countdown.js'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'assets', 'december-slap-sale.css'), 'utf8');
 
-test('homepage places the promotion directly after the hero, not in the shared header', () => {
-  const shellStart = html.indexOf('function shell(view)');
-  const shellEnd = html.indexOf('\nfunction ', shellStart + 10);
-  const shell = html.slice(shellStart, shellEnd);
-  const homeStart = html.indexOf('function home()');
-  const homeEnd = html.indexOf('\nfunction ', homeStart + 10);
-  const home = html.slice(homeStart, homeEnd);
-  assert.ok(!shell.includes('class="promo"'), 'shared header must not place the promotion above the hero');
-  const heroEnd = home.indexOf('</section>');
-  const promoAt = home.indexOf('<div class="promo"');
-  const trustAt = home.indexOf('<section class="lux-trust');
-  assert.ok(heroEnd >= 0 && promoAt > heroEnd && promoAt < trustAt, 'promotion must be immediately below hero and before trust strip');
+test('December slap-and-money-drop banner is removed while product Flash Deals remain', () => {
+  assert.match(html, /shopmore-remove-december-money-drop-promo/);
+  assert.match(html, /#app \\.promo,#app \\.promo\\.has-promotion\\{display:none!important\\}/);
+  assert.doesNotMatch(html, /promotion-countdown\\.js/);
+  assert.doesNotMatch(html, /floating-promo\\.js|floating-promo\\.css/);
+  assert.doesNotMatch(html, /december-slap-sale\\.css/);
+  assert.match(html, /flashDealShelfMarkup\\(products,'home'\\)/);
 });
-
 test('slap-sale scene uses a transparent cushion, striking hand, bounce and falling money', () => {
   assert.ok(ticker.includes('promo-slap-art'), 'scene must use inline transparent vector artwork');
   assert.ok(ticker.includes('slap-cushion'), 'scene must include the cushion character');
