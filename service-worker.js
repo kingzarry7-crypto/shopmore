@@ -78,6 +78,7 @@ self.addEventListener("push", event => {
     badge: "/assets/shop-more-icon-512.png",
     tag: data.tag || "shopmore-message",
     renotify: true,
+    vibrate: [180, 90, 180],
     data: { url: data.url || "/#/account" }
   };
   event.waitUntil(self.registration.showNotification(title, options));
