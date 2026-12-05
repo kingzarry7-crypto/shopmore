@@ -14,8 +14,9 @@ test('email signup code field and verification require eight digits', () => {
   assert.ok(html.includes('if(!/^\\d{8}$/.test(code))return authError("Enter the 8-digit email code.")'));
 });
 
-test('email password reset code field and verification require eight digits', () => {
-  assert.ok(html.includes('8-digit password reset code'));
-  assert.ok(html.includes('pattern="[0-9]{8}" maxlength="8"'));
-  assert.ok(html.includes('if(!/^\\d{8}$/.test(code))return authError("Enter the 8-digit password reset code.")'));
+test('password recovery requests a reset link instead of an email OTP', () => {
+  assert.ok(html.includes('Send password reset link'));
+  assert.ok(html.includes('requestPasswordResetLink(email)'));
+  assert.ok(html.includes('PASSWORD_RECOVERY'));
+  assert.ok(!html.includes('forgot-code'));
 });
