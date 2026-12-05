@@ -41,3 +41,13 @@ test('password reset and login remain gated by the server-side admin check', () 
   assert.ok(html.includes("if(!r.ok||!j.isAdmin){err(j.error||'This account is not an admin.');return false}"));
   assert.ok(html.includes("if(!allowed)await sb.auth.signOut()"));
 });
+
+
+test('admin login loads the Supabase SDK with a CDN fallback before initializing auth', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  assert.match(html, /async function loadSupabaseSdk\(\)/);
+  assert.match(html, /cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2/);
+  assert.match(html, /unpkg\.com\/@supabase\/supabase-js@2/);
+  assert.match(html, /await loadSupabaseSdk\(\)/);
+  assert.doesNotMatch(html, /<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2"><\/script>/);
+});
