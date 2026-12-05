@@ -14,6 +14,14 @@
 .shopmore-flash-feature-kicker{font-size:9px;font-weight:900;letter-spacing:.16em;color:rgba(255,255,255,.86)}
 .shopmore-flash-featured>strong{font-size:clamp(27px,3vw,39px);line-height:.98;font-weight:1000;letter-spacing:-.06em}
 .shopmore-flash-featured>strong i{font-style:normal;color:#ffe66b}
+/* Make the lightning mark sparkle without changing the tile's layout. */
+.shopmore-flash-featured>strong i{position:relative;display:inline-block;transform-origin:50% 55%;animation:shopmoreFlashIconPulse 1.35s ease-in-out infinite;text-shadow:0 0 5px rgba(255,245,150,.9),0 0 13px rgba(255,255,255,.65)}
+.shopmore-flash-featured>strong i:before,.shopmore-flash-featured>strong i:after{position:absolute;z-index:1;color:#fff9c2;font-size:.42em;line-height:1;pointer-events:none;text-shadow:0 0 7px #fff,0 0 12px #ffe66b;opacity:0;content:"✦"}
+.shopmore-flash-featured>strong i:before{top:-.12em;right:-.42em;animation:shopmoreFlashSparkle 1.35s ease-in-out infinite}
+.shopmore-flash-featured>strong i:after{left:-.34em;bottom:.02em;font-size:.32em;content:"✧";animation:shopmoreFlashSparkle 1.35s ease-in-out .55s infinite}
+@keyframes shopmoreFlashIconPulse{0%,100%{transform:scale(1) rotate(0);filter:brightness(1)}45%{transform:scale(1.13) rotate(-5deg);filter:brightness(1.3)}65%{transform:scale(1.04) rotate(3deg);filter:brightness(1.12)}}
+@keyframes shopmoreFlashSparkle{0%,18%,100%{opacity:0;transform:scale(.35) rotate(0)}35%,58%{opacity:1;transform:scale(1.2) rotate(35deg)}78%{opacity:0;transform:scale(.6) rotate(70deg)}}
+
 .shopmore-flash-feature-copy{max-width:230px;font-size:12px;line-height:1.5;color:rgba(255,255,255,.93)}
 .shopmore-flash-feature-link{display:inline-flex;align-items:center;gap:8px;margin-top:3px;padding:9px 12px;border-radius:999px;background:#fff;color:#a52e0a;font-size:10px;font-weight:950;text-decoration:none}
 .shopmore-flash-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-content:start}
