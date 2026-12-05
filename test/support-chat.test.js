@@ -134,7 +134,7 @@ test('King Zarry Messenger offers direct human chat, live presence, and rich med
  assert.match(widget,/root\.style\.setProperty\('display','block','important'\)/);
  assert.match(css,/sm-chat-msg\.admin/);
  assert.match(css,/sm-chat-attachment-preview/);
- assert.match(css,/sm-chat-online-indicator\\.is-offline/);
+ assert.ok(css.includes('.sm-chat-online-indicator.is-offline'));
  assert.match(html,/support-chat\.js\?v=20261206-kingzarry-messenger2/);
 });
 
