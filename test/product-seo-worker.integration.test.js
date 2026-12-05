@@ -79,6 +79,8 @@ test('live product fixture produces one canonical URL across HTML, JSON-LD, and 
     assert.equal(jsonLd.url, canonical, 'canonical URL must equal JSON-LD url');
     assert.equal(jsonLd.offers.url, canonical, 'Offer URL must equal canonical URL');
     assert.equal(jsonLd.name, "Men'S Plush Slippers", 'the real API product must be matched');
+    assert.deepEqual(jsonLd.brand, { '@type': 'Brand', name: 'ShopMore' });
+    assert.equal(jsonLd.category, 'Fashion');
     assert.equal(jsonLd.offers.priceCurrency, 'NGN');
     assert.ok(html.includes('"priceCurrency":"NGN"'));
 
@@ -99,6 +101,30 @@ test('live product fixture produces one canonical URL across HTML, JSON-LD, and 
     }
   } finally {
     global.fetch = previousFetch;
+    if (previousRewriter === undefined) delete global.HTMLRewriter;
+    else global.HTMLRewriter = previousRewriter;
+  }
+});
+
+
+test('homepage sends a Nigeria-focused title, description, canonical and social metadata before hydration', async () => {
+  const { default: worker } = await import('file://' + workerPath);
+  const previousRewriter = global.HTMLRewriter;
+  global.HTMLRewriter = TestHTMLRewriter;
+  const shell = '<!doctype html><html><head><title>Old title</title><meta name="description" content="Old description"></head><body><main id="app"></main></body></html>';
+  try {
+    const env = {
+      ASSETS: { async fetch() { return new Response(shell, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }); } }
+    };
+    const response = await worker.fetch(new Request('https://shopmore.best/'), env);
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.match(html, /<title>ShopMore Nigeria \| Shop Quality Products & Great Deals Online<\/title>/);
+    assert.match(html, /name="description" content="Shop quality products online in Nigeria/);
+    assert.match(html, /<link rel="canonical" href="https:\/\/shopmore\.best\/">/);
+    assert.match(html, /property="og:locale" content="en_NG"/);
+    assert.match(html, /name="twitter:card" content="summary"/);
+  } finally {
     if (previousRewriter === undefined) delete global.HTMLRewriter;
     else global.HTMLRewriter = previousRewriter;
   }
