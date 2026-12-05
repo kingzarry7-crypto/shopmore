@@ -110,7 +110,23 @@ async function orderForm(issueLabel){state.pendingOrder=true;const accessToken=a
 async function submitMessage(){let value=input.value.trim();if(!value)return;if(state.pendingOrder){input.value='';await send(value);state.pendingOrder=false;input.placeholder='Type your message…';return}await send(value)}
 form.addEventListener('submit',e=>{e.preventDefault();submitMessage()});
 input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submitMessage()}});
-fileInput.addEventListener('change',async()=>{const file=fileInput.files?.[0];if(!file)return;if(file.size>3*1024*1024){addMessage('Please choose a file smaller than 3 MB.','assistant');fileInput.value='';return}if(!state.id){try{await start(false)}catch(e){addMessage(e.message,'assistant');return}}const reader=new FileReader();reader.onload=async()=>{typing(true);try{const t=await token(),headers={'Content-Type':'application/json'};if(t)headers.Authorization='Bearer '+t;const r=await fetch('/api/support/attachment',{method:'POST',headers,body:JSON.stringify({conversationId:state.id,guestToken:state.guestToken,name:file.name,type:file.type,data:reader.result})});const j=await r.json();if(!r.ok)throw new Error(j.error||'Upload failed');typing(false);await send('I attached '+file.name,{attachments:[j.attachment]})}catch(e){typing(false);addMessage(e.message,'assistant')}finally{fileInput.value=''}};reader.readAsDataURL(file)});
+fileInput.addEventListener('change',async()=>{
+ const files=Array.from(fileInput.files||[]);if(!files.length)return;
+ if(files.length>4){addMessage('Attach up to 4 files per message.','assistant');fileInput.value='';return}
+ if(files.some(file=>file.size>3*1024*1024)){addMessage('Each attachment must be smaller than 3 MB.','assistant');fileInput.value='';return}
+ try{
+  if(!state.id)await start(false);
+  const attachments=[];
+  for(const file of files){
+   const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Could not read '+file.name));reader.readAsDataURL(file)});
+   const t=await token(),headers={'Content-Type':'application/json'};if(t)headers.Authorization='Bearer '+t;
+   const r=await fetch('/api/support/attachment',{method:'POST',headers,body:JSON.stringify({conversationId:state.id,guestToken:state.guestToken,name:file.name,type:file.type,data})});
+   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Could not upload '+file.name);attachments.push(j.attachment);
+  }
+  await send('I attached '+files.map(file=>file.name).join(', '),{attachments});
+ }catch(e){typing(false);addMessage(e.message,'assistant')}
+ finally{fileInput.value=''}
+});
 launch.addEventListener('click',async()=>{panel.classList.add('is-open');launch.hidden=true;input.focus();if(!state.id){try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');state.id=saved.id||'';state.guestToken=saved.guestToken||'';await start(false);if(state.humanMode)startHumanPolling()}catch(e){addMessage(e.message,'assistant')}}});
 function closeAssistant(){panel.classList.remove('is-open');launch.hidden=false;launch.focus()}
 root.querySelector('#sm-chat-close').addEventListener('click',closeAssistant);
