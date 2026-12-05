@@ -5094,3 +5094,21 @@ html,body,#app,#app>#view{
 </style>
 
 <style id="shopmore-footer-copyright-logo-v1">#app .lux-footer .footer-bottom .footer-copyright-brand{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;text-align:center}#app .lux-footer .footer-bottom .footer-copyright-brand img{display:block;width:28px;height:28px;object-fit:contain;flex:0 0 28px}#app .lux-footer .footer-bottom{align-items:center;gap:10px;flex-wrap:wrap}</style>
+
+
+<style id="shopmore-hero-edge-seam-fix-v1">
+/* Slightly overscan the hero photo so sub-pixel rounding cannot expose a
+   white hairline at the left edge. The slider clips the overscan, so the
+   hero's measured width and the surrounding page layout do not change. */
+html body #app #view .hero-banner .hero-slider{
+  overflow:hidden!important;
+  border:0!important;
+  background:#18251f!important;
+}
+html body #app #view .hero-banner .hero-slider .hero-slide .hero-photo{
+  inset:-2px!important;
+  width:auto!important;
+  height:auto!important;
+  max-width:none!important;
+}
+</style>
