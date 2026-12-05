@@ -70,6 +70,16 @@ module.exports=async function(req,res){
    const rows=await r.json();if(!rows.length)return json(res,404,{error:'Promotion not found'});
    return json(res,200,{promotion:rows[0]});
   }
+  if(req.method==='DELETE'){
+   const b=typeof req.body==='string'?JSON.parse(req.body):(req.body||{}),id=String(b.id||'');if(!UUID.test(id))throw new Error('A valid promotion identifier is required');
+   const usage=await supa('/rest/v1/promotion_redemptions?select=id&promotion_id=eq.'+encodeURIComponent(id)+'&limit=1',{},true);
+   if(!usage.ok)throw new Error('Could not verify promotion usage before deletion');
+   if((await usage.json()).length)return json(res,409,{error:'This promotion has already been redeemed and cannot be deleted because it is part of order history. Pause it instead.'});
+   const removed=await supa('/rest/v1/promotions?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{Prefer:'return=representation'}},true);
+   if(!removed.ok)throw new Error('Could not delete promotion: '+(await removed.text()).slice(0,200));
+   const rows=await removed.json();if(!rows.length)return json(res,404,{error:'Promotion not found'});
+   return json(res,200,{deleted:true,id});
+  }
   return json(res,405,{error:'Method not allowed'});
  }catch(e){return json(res,400,{error:e.message||'Promotion action failed'});}
 };
