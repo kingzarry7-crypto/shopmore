@@ -151,10 +151,21 @@ test('Messenger backend supports admin presence, direct replies, and private ric
  assert.match(admin,/b\.kind==='presence'/);
  assert.match(admin,/attachments\}\)/);
  assert.match(config,/admin_online/);
- assert.match(config,/Date\\.now\\(\\)-lastSeen/);
- assert.match(adminHtml,/setInterval\\(pollSupportConversation,4500\\)/);
+ assert.ok(config.includes('Date.now()-lastSeen'));
+ assert.ok(adminHtml.includes('setInterval(pollSupportConversation,4500)'));
  assert.match(migration,/admin_online boolean not null default false/);
  assert.match(migration,/video\/mp4/);
  assert.match(adminHtml,/name="files" type="file"/);
  assert.match(adminHtml,/uploadSupportAttachment|api\/support\/attachment/);
+});
+
+
+test('Messenger mode persists after refresh and admin sees new customer messages without manual refresh',()=>{
+ const widget=fs.readFileSync(path.join(root,'support-chat.js'),'utf8');
+ const config=fs.readFileSync(path.join(root,'api/support/config.js'),'utf8');
+ const adminHtml=fs.readFileSync(path.join(root,'admin.html'),'utf8');
+ assert.ok(widget.includes('humanMode:state.humanMode'));
+ assert.ok(widget.includes('state.humanMode=!!saved.humanMode'));
+ assert.ok(config.includes('Date.now()-lastSeen'));
+ assert.ok(adminHtml.includes('setInterval(pollSupportConversation,4500)'));
 });
