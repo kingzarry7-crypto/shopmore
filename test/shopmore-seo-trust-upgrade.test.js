@@ -72,7 +72,7 @@ test('analytics are opt-in through validated server environment IDs', () => {
 });
 
 
-test('clean public shop links preserve query filters and trust pages stay noindex', () => {
+test('clean public shop links preserve query filters and public trust pages are indexable', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const privacy = fs.readFileSync(path.join(root, 'privacy.html'), 'utf8');
   const terms = fs.readFileSync(path.join(root, 'terms.html'), 'utf8');
@@ -82,25 +82,28 @@ test('clean public shop links preserve query filters and trust pages stay noinde
   assert.equal(html.includes("href='#/shop"), false);
   assert.equal(html.includes('href="#/product/'), false);
   assert.ok(html.includes('cleanQuery=new URLSearchParams(location.search||"")'));
-  assert.ok(privacy.includes('name="robots" content="noindex,nofollow"'));
-  assert.ok(terms.includes('name="robots" content="noindex,nofollow"'));
-  assert.ok(shipping.includes('name="robots" content="noindex,nofollow"'));
-  assert.ok(worker.includes("const isNoindexTrustPage = isTrustPage || url.pathname === '/returns' || url.pathname === '/contact'"));
-  assert.ok(worker.includes('async function injectTrustPageNoindex(response)'));
+  assert.doesNotMatch(privacy, /name="robots" content="noindex,nofollow"/);
+  assert.doesNotMatch(terms, /name="robots" content="noindex,nofollow"/);
+  assert.doesNotMatch(shipping, /name="robots" content="noindex,nofollow"/);
+  assert.ok(worker.includes('const isNoindexTrustPage = false;'));
+  for (const route of ['about', 'why', 'returns', 'contact']) assert.ok(html.includes('href="/' + route + '"'));
   assert.ok(privacy.includes('href="https://shopmore.best/privacy"'));
   assert.ok(terms.includes('href="https://shopmore.best/terms"'));
   assert.ok(worker.includes("headers.set('X-Robots-Tag', 'noindex, nofollow')"));
 });
 
 
-test('sitemap excludes noindex trust pages and private application routes', () => {
+test('sitemap includes public trust pages and excludes private application routes', () => {
   const worker = fs.readFileSync(path.join(root, 'cloudflare/worker.mjs'), 'utf8');
   const sitemapStart = worker.indexOf('const urls = [');
   const sitemapEnd = worker.indexOf('];', sitemapStart);
   const staticUrls = worker.slice(sitemapStart, sitemapEnd);
   assert.ok(staticUrls.includes('https://shopmore.best/'));
   assert.ok(staticUrls.includes('https://shopmore.best/shop'));
-  for (const forbidden of ['/privacy', '/terms', '/cart', '/checkout', '/admin']) {
+  for (const route of ['/about', '/why', '/returns', '/contact', '/privacy', '/terms', '/shipping']) {
+    assert.ok(staticUrls.includes('https://shopmore.best' + route));
+  }
+  for (const forbidden of ['/cart', '/checkout', '/admin', '/account']) {
     assert.equal(staticUrls.includes(forbidden), false);
   }
   assert.match(worker, /\/product\/.*encodeURIComponent/);
