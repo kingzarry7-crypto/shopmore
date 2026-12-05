@@ -1947,3 +1947,35 @@ body.shopmore-checkout-route #app .checkout-load-error{display:block;margin:10px
   .shopmore-toast-notice .shopmore-toast-text{font-size:14px!important}
 }
 @media(prefers-reduced-motion:reduce){.shopmore-toast-notice{transition:none!important}}
+
+
+/* Referral welcome celebration */
+.shopmore-referral-celebration{
+  display:block;
+  width:max-content;
+  margin:0 auto 8px;
+  font-size:42px;
+  line-height:1.2;
+  transform-origin:50% 85%;
+}
+@media (prefers-reduced-motion:no-preference){
+  .shopmore-referral-celebration{
+    animation:shopmoreReferralPop 1.35s cubic-bezier(.2,.85,.25,1.25) both,
+      shopmoreReferralWiggle 2.8s ease-in-out 1.35s infinite;
+  }
+}
+@keyframes shopmoreReferralPop{
+  0%{opacity:0;transform:translateY(12px) scale(.35) rotate(-24deg)}
+  65%{opacity:1;transform:translateY(-5px) scale(1.22) rotate(10deg)}
+  82%{transform:translateY(2px) scale(.94) rotate(-5deg)}
+  100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}
+}
+@keyframes shopmoreReferralWiggle{
+  0%,78%,100%{transform:rotate(0) scale(1)}
+  82%{transform:rotate(-12deg) scale(1.08)}
+  88%{transform:rotate(12deg) scale(1.08)}
+  94%{transform:rotate(-5deg) scale(1.03)}
+}
+@media(prefers-reduced-motion:reduce){
+  .shopmore-referral-celebration{animation:none;transform:none}
+}
