@@ -294,7 +294,6 @@ export default {
     // directly to their .html files. Do not rewrite to .html here: that redirects back
     // to the clean URL and creates a Worker redirect loop.
     const isTrustPage = url.pathname === '/privacy' || url.pathname === '/terms' || url.pathname === '/shipping';
-    const isNoindexTrustPage = false;
     const adminPath = String(env.ADMIN_PATH || '');
     const isApi = url.pathname === '/api' || url.pathname.startsWith('/api/');
     const isPrivateAdmin = isValidAdminPath(adminPath) && url.pathname === adminPath;
@@ -403,15 +402,13 @@ export default {
         ? await injectProductDetailStyles(await env.ASSETS.fetch(assetRequest))
         : await injectProductDetailStyles(await env.ASSETS.fetch(request));
       const transformedResponse = await injectProductDetailMetadata(styledResponse, request, env);
-      const trustResponse = isNoindexTrustPage ? await injectTrustPageNoindex(transformedResponse) : transformedResponse;
-      const headers = new Headers(trustResponse.headers);
+      const headers = new Headers(transformedResponse.headers);
       if (isReleaseCritical) headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
       else if (url.pathname.startsWith('/assets/')) headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
-      if (isNoindexTrustPage) headers.set('X-Robots-Tag', 'noindex, nofollow');
       // Preserve the transformed response body while applying the storefront cache policy.
-      return new Response(trustResponse.body, {
-        status: trustResponse.status,
-        statusText: trustResponse.statusText,
+      return new Response(transformedResponse.body, {
+        status: transformedResponse.status,
+        statusText: transformedResponse.statusText,
         headers
       });
     }
@@ -433,14 +430,9 @@ export default {
       const headers = new Headers(response.headers);
       headers.set('Cache-Control', isReleaseCritical ? 'no-store, no-cache, must-revalidate, max-age=0' : (url.pathname.startsWith('/assets/') ? 'public, max-age=0, must-revalidate' : 'no-store'));
       headers.set('X-Content-Type-Options', 'nosniff');
-      if (isNoindexTrustPage) headers.set('X-Robots-Tag', 'noindex, nofollow');
       const styledResponse = await injectProductDetailStyles(new Response(response.body, { status: 200, headers }));
       // Keep product metadata consistent when the Worker serves the repository fallback.
       // Search engines receive Product JSON-LD in the initial HTML response, not after SPA hydration.
-      if (isNoindexTrustPage) {
-        const metadataResponse = await injectProductDetailMetadata(styledResponse, request, env);
-        return injectTrustPageNoindex(metadataResponse);
-      }
       return injectProductDetailMetadata(styledResponse, request, env);
     } catch {
       return new Response('Storefront temporarily unavailable', { status: 502 });
