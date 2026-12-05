@@ -15,11 +15,14 @@ module.exports = async function (req, res) {
     const title = String(b.title || '').trim();
     const body = String(b.body || '').trim();
     const target = String(b.target || 'all').trim();
+    const category = String(b.category || 'announcement').trim().toLowerCase();
+    if (!['announcement', 'promotion', 'warning'].includes(category)) throw new Error('Choose a valid message type');
     if (!title || !body) throw new Error('Title and message are required');
     let ids = [];
     if (target === 'all') {
       for (let offset = 0; offset < 100000; offset += 1000) {
-        const r = await supa(`/rest/v1/profiles?select=id&order=id.asc&limit=1000&offset=${offset}`, {}, true);
+        const promotionFilter = category === 'promotion' ? '&marketing_opt_in=eq.true' : '';
+        const r = await supa(`/rest/v1/profiles?select=id${promotionFilter}&order=id.asc&limit=1000&offset=${offset}`, {}, true);
         if (!r.ok) throw new Error('Could not load users');
         const page = await r.json();
         ids.push(...page.map(x => x.id));
@@ -29,10 +32,15 @@ module.exports = async function (req, res) {
       const emailTarget = target.toLowerCase(), phoneTarget = normalizePhone(target);
       const r = await supa(`/rest/v1/profiles?or=(email.ilike.${encodeURIComponent(emailTarget)},phone.eq.${encodeURIComponent(phoneTarget)})&select=id&limit=2`, {}, true);
       if (!r.ok) throw new Error('Could not find user');
-      ids = (await r.json()).map(x => x.id);
+      const matched = await r.json();
+      if (category === 'promotion' && matched.length && matched[0].marketing_opt_in !== true) {
+        const optedIn = await supa('/rest/v1/profiles?id=eq.' + encodeURIComponent(matched[0].id) + '&marketing_opt_in=eq.true&select=id', {}, true);
+        if (!optedIn.ok || !(await optedIn.json()).length) throw new Error('This customer has not opted in to promotional messages');
+      }
+      ids = matched.map(x => x.id);
       if (!ids.length) throw new Error('No user matched that email or phone');
     }
-    const rows = ids.map(user_id => ({ user_id, title, body, created_by: admin.user.id }));
+    const rows = ids.map(user_id => ({ user_id, title, body, category, created_by: admin.user.id }));
     if (!rows.length) return json(res, 200, { sent: 0, notifications: 0 });
     const saved = await supa('/rest/v1/messages', {
       method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(rows)
@@ -43,13 +51,13 @@ module.exports = async function (req, res) {
       push = await notifyUsers(ids, {
         title: 'ShopMore · ' + title,
         body: body.slice(0, 180),
-        url: '/#/account',
+        url: '/#/account/inbox',
         tag: 'shopmore-message-' + Date.now()
       });
     } catch (pushError) {
       console.warn('Inbox message was saved but push delivery failed:', pushError.message);
     }
-    return json(res, 200, { sent: rows.length, notifications: push.sent || 0, pushConfigured: push.configured });
+    return json(res, 200, { sent: rows.length, notifications: push.sent || 0, pushConfigured: push.configured, category });
   } catch (e) {
     return json(res, 400, { error: e.message || 'Message failed' });
   }
