@@ -74,9 +74,10 @@ test('synchronous route-render failures produce a visible recovery page', () => 
 });
 
 
-test('homepage renders before authentication initialization finishes', () => {
-  assert.match(html, /render\(true\);config\(\)\.then\(function\(\)\{if\(route\.route==="account"\)render\(false\);/);
+test('homepage renders before authentication initialization finishes and referral signup waits for startup rendering', () => {
+  assert.match(html, /render\(true\);Promise\.all\(\[config\(\),loadProducts\(\)\]\)\.then\(function\(\)\{render\(false\);if\(route\.route==="account"\)render\(false\);/);
   assert.match(html, /var referralParams=new URLSearchParams\(location\.search\|\|""\)/);
-  assert.match(html, /loadProducts\(\)\.then\(function\(\)\{render\(false\)/);
-  assert.doesNotMatch(html, /Promise\.all\(\[config\(\),loadProducts\(\)\]\)\.then/);
+  assert.match(html, /requestAnimationFrame\(function\(\)\{loginModal\(\)\}\)/);
+  assert.match(html, /loadProducts\(\)\.then\(function\(\)\{var params=new URLSearchParams\(location\.search\)/);
+
 });
