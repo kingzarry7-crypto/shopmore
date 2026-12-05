@@ -1,7 +1,7 @@
 const { supa } = require('./_supabase');
 const { notifyUsers } = require('./_push');
 
-// Save a durable inbox announcement for every registered customer, then send
+// Save a durable inbox announcement for every marketing-opted-in customer, then send
 // Web Push only to devices whose owners previously granted notification permission.
 async function notifyAllCustomers({ title, body, url = '/#/shop', tag, createdBy }) {
   let notified = 0;
