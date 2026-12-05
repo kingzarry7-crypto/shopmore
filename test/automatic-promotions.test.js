@@ -8,7 +8,7 @@ Module._load=function(request,parent,isMain){
  if(request==='../_supabase'&&parent&&parent.filename===routePath)return{
   json(res,status,payload){res.statusCode=status;res.payload=payload;return payload;},
   async requireAdmin(){return{user:{id:'11111111-1111-4111-8111-111111111111'}};},
-  async supa(path,options={}){calls.push({path,options});if(path==='/rest/v1/promotions'&&options.method==='POST'){stored=JSON.parse(options.body);return{ok:true,async json(){return[{id:'22222222-2222-4222-8222-222222222222',...stored}]}};}if(path.startsWith('/rest/v1/promotions?id=')&&options.method==='PATCH')return{ok:true,async json(){return[{id:'22222222-2222-4222-8222-222222222222',...JSON.parse(options.body)}]}};throw new Error('Unexpected Supabase request: '+path);}
+  async supa(path,options={}){calls.push({path,options});if(path==='/rest/v1/promotions'&&options.method==='POST'){stored=JSON.parse(options.body);return{ok:true,async json(){return[{id:'22222222-2222-4222-8222-222222222222',...stored}]}};}if(path.startsWith('/rest/v1/promotions?id=')&&options.method==='PATCH')return{ok:true,async json(){return[{id:'22222222-2222-4222-8222-222222222222',...JSON.parse(options.body)}]}};if(path.startsWith('/rest/v1/promotion_redemptions?'))return{ok:true,async json(){return[]}};if(path.startsWith('/rest/v1/promotions?id=')&&options.method==='DELETE')return{ok:true,async json(){return[{id:'22222222-2222-4222-8222-222222222222'}]}};throw new Error('Unexpected Supabase request: '+path);}
  };
  return originalLoad.call(this,request,parent,isMain);
 };
@@ -27,4 +27,17 @@ test('promotion API rejects invalid percentage and empty category scope before w
 test('promotion pause updates only the selected campaign active flag',async()=>{
  const result=await call('PATCH',{id:'22222222-2222-4222-8222-222222222222',active:false});
  assert.equal(result.statusCode,200);assert.deepEqual(JSON.parse(result.calls[0].options.body).active,false);
+});
+
+test('promotion edits persist campaign fields including a changed end time',async()=>{
+ const result=await call('PATCH',{id:'22222222-2222-4222-8222-222222222222',name:'Extended weekend',discountValue:20,endsAt:'2026-11-08T00:00:00.000Z'});
+ assert.equal(result.statusCode,200);
+ const write=result.calls.find(x=>x.options.method==='PATCH');
+ assert.deepEqual(JSON.parse(write.options.body),{name:'Extended weekend',discount_value:20,ends_at:'2026-11-08T00:00:00.000Z',updated_at:JSON.parse(write.options.body).updated_at});
+});
+test('promotion deletion checks redemption history before deleting',async()=>{
+ const result=await call('DELETE',{id:'22222222-2222-4222-8222-222222222222'});
+ assert.equal(result.statusCode,200);
+ assert.ok(result.calls.find(x=>x.path.startsWith('/rest/v1/promotion_redemptions?')));
+ assert.ok(result.calls.find(x=>x.options.method==='DELETE'));
 });
