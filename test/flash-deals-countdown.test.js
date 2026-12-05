@@ -35,3 +35,15 @@ test('admin promotion guidance explains how to create a timed Flash Deal', () =>
   assert.match(admin, /Selected product IDs/);
   assert.match(admin, /future end time/);
 });
+
+test('Flash Deal panel stays in the product information area and never covers product photos', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const fn = html.slice(html.indexOf('function flashDealCardMarkup'), html.indexOf('function flashDealShelfMarkup'));
+  assert.match(fn, /replace\('<div class="info">','<div class="info">'\+overlay\)/);
+  assert.doesNotMatch(fn, /replace\('</div><div class="info">',overlay/);
+  const css = fs.readFileSync(path.join(__dirname, '..', 'assets', 'flash-deals.css'), 'utf8');
+  const panel = css.match(/\.shopmore-flash-overlay\{([^}]*)\}/);
+  assert.ok(panel, 'Flash Deal panel styles should exist');
+  assert.match(panel[1], /position:relative/);
+  assert.doesNotMatch(panel[1], /position:absolute|bottom:/);
+});
