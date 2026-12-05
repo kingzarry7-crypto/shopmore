@@ -82,7 +82,7 @@ function options(items){const wrap=document.createElement('div');wrap.className=
 function typing(on){let el=feed.querySelector('.sm-chat-typing');if(on&&!el){el=document.createElement('div');el.className='sm-chat-typing';el.innerHTML='SHOPMORE is typing <span>•</span><span>•</span><span>•</span>';feed.appendChild(el)}if(!on&&el)el.remove();feed.scrollTop=feed.scrollHeight}
 async function token(){try{if(window.sb&&window.sb.auth){const x=await window.sb.auth.getSession();return x.data.session?.access_token||''}}catch(e){}return ''}
 async function request(action,data){const t=await token();const headers={'Content-Type':'application/json'};if(t)headers.Authorization='Bearer '+t;const r=await fetch('/api/support/chat',{method:'POST',headers,body:JSON.stringify({...data,action,conversationId:state.id,guestToken:state.guestToken,mode:state.humanMode?'human':'assistant'})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Support chat is temporarily unavailable');return j}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify({id:state.id,guestToken:state.guestToken}))}catch(e){}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({id:state.id,guestToken:state.guestToken,humanMode:state.humanMode}))}catch(e){}}
 async function start(fresh){if(fresh){state.id='';state.guestToken='';state.orderNumber='';state.phone='';state.pendingOrder=false;try{localStorage.removeItem(KEY)}catch(e){}feed.replaceChildren()}
  if(!state.id){
   if(!fresh){const resumed=await request('resume',{});if(resumed.conversationId){state.id=resumed.conversationId;state.humanMode=!!resumed.humanMode;persist();(resumed.messages||[]).forEach(m=>addMessage(m.body,m.sender_type==='customer'?'user':m.sender_type==='admin'?'admin':'bot',m.created_at,m.attachments,m.id));if(!(resumed.messages||[]).length)addMessage('Hello! 👋 Welcome to SHOPMORE. What can I help you with today?','assistant');return}}
@@ -127,7 +127,7 @@ fileInput.addEventListener('change',async()=>{
  }catch(e){typing(false);addMessage(e.message,'assistant')}
  finally{fileInput.value=''}
 });
-launch.addEventListener('click',async()=>{panel.classList.add('is-open');launch.hidden=true;input.focus();if(!state.id){try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');state.id=saved.id||'';state.guestToken=saved.guestToken||'';await start(false);if(state.humanMode)startHumanPolling()}catch(e){addMessage(e.message,'assistant')}}});
+launch.addEventListener('click',async()=>{panel.classList.add('is-open');launch.hidden=true;input.focus();if(!state.id){try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');state.id=saved.id||'';state.guestToken=saved.guestToken||'';state.humanMode=!!saved.humanMode;await start(false);if(state.humanMode)startHumanPolling()}catch(e){addMessage(e.message,'assistant')}}});
 function closeAssistant(){panel.classList.remove('is-open');launch.hidden=false;launch.focus()}
 root.querySelector('#sm-chat-close').addEventListener('click',closeAssistant);
 root.querySelector('#sm-chat-avatar-toggle').addEventListener('click',closeAssistant);
