@@ -13,6 +13,7 @@ const DEFAULT_STORE_SETTINGS = Object.freeze({
   social_tiktok_url: '',
   social_instagram_url: '',
   social_x_url: '',
+  social_linkedin_url: '',
   popup_enabled: false,
   popup_image_url: '',
   popup_eyebrow: 'SHOPMORE EXCLUSIVE',
@@ -31,7 +32,7 @@ const PUBLIC_FIELDS = [
   'shipping_fee', 'free_shipping_from', 'delivery_areas',
   'opay_account_name', 'opay_account_number',
   'palmpay_account_name', 'palmpay_account_number',
-  'social_tiktok_url', 'social_instagram_url', 'social_x_url',
+  'social_tiktok_url', 'social_instagram_url', 'social_x_url', 'social_linkedin_url',
   'popup_enabled', 'popup_image_url', 'popup_eyebrow', 'popup_title',
   'popup_description', 'popup_button_label', 'popup_button_url',
   'popup_starts_at', 'popup_ends_at', 'popup_delay_seconds', 'popup_repeat_days'
