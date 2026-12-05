@@ -347,6 +347,7 @@ function err(t){const e=$('#auth-error');if(e){e.textContent=String(t||'Admin si
 function normalize(v){let s=String(v||'').replace(/[\s\-()]/g,'');if(/^0\d{10}$/.test(s))return '+234'+s.slice(1);if(/^234\d{10}$/.test(s))return '+'+s;return s}
 function readAuthCallbackError(){const params=new URLSearchParams(window.location.hash.slice(1));const code=params.get('error_code');if(!code&&!params.get('error'))return '';window.history.replaceState(null,'',window.location.pathname+window.location.search);if(code==='otp_expired'||code==='access_denied')return 'That password reset link has expired or was already used. Request a new password reset email.';return 'The previous sign-in attempt could not be completed. Please try again.'}
 let passwordRecoveryMode=new URLSearchParams(window.location.hash.slice(1)).get('type')==='recovery';
+let authCallbackError=readAuthCallbackError();
 function showPasswordReset(){passwordRecoveryMode=true;$('#admin-login-wrap').hidden=true;$('#admin-new-password-wrap').hidden=false;$('#auth').classList.remove('hidden');$('#dashboard').classList.add('hidden');$('#admin-new-password').focus()}
 async function loadSupabaseSdk(){
  if(window.supabase&&typeof window.supabase.createClient==='function')return window.supabase;
