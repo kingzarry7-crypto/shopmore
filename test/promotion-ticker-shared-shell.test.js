@@ -37,7 +37,7 @@ test('the promotion showcase handles SPA mounting and fetches only active offers
 
 test('promotion and product-offer countdowns use the real campaign end timestamp', () => {
   assert.ok(showcase.includes('function updateCountdowns()'));
-  assert.ok(showcase.includes("Date.parse(current.ends_at)-Date.now()"));
+  assert.ok(showcase.includes("Date.parse(end)-Date.now()"));
   assert.ok(showcase.includes('function renderProductPromotions()'));
   assert.ok(showcase.includes('data-promo-end='));
   assert.ok(showcase.includes('setInterval(updateCountdowns,1000)'));
