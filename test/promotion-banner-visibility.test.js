@@ -1,3 +1,4 @@
+'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -5,34 +6,33 @@ const path = require('node:path');
 
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const script = fs.readFileSync(path.join(root, 'assets', 'promotion-countdown.js'), 'utf8');
-const styles = fs.readFileSync(path.join(root, 'assets', 'december-slap-sale.css'), 'utf8');
+const showcase = fs.readFileSync(path.join(root, 'assets', 'promotions-showcase.js'), 'utf8');
 
-test('active automatic promotions reveal a high-contrast photographic animated storefront banner', () => {
-  assert.ok(styles.includes('#app .promo{display:none!important'), 'empty promotion placeholder must not occupy homepage space');
-  assert.match(styles, /#app \.promo\.has-promotion\{[^}]*display:flex!important/, 'only an active promotion may reveal the banner');
-  assert.ok(styles.includes('.promo-photo'));
-  assert.ok(styles.includes('shopmorePhotoSlap'));
-  assert.ok(styles.includes('shopmoreImpactFlash'));
-  assert.ok(styles.includes('shopmoreMoneyFall'));
-  assert.ok(script.includes("bar.classList.add('has-promotion')"));
-  assert.ok(script.includes("bar.setAttribute('aria-label'"));
-  assert.ok(html.includes('promotion-countdown.js'));
+test('the December slap-and-money-drop popup is fully removed from the storefront', () => {
+  assert.doesNotMatch(html, /class="promo"\s+role="region"/);
+  assert.doesNotMatch(html, /promotion-countdown\.js|floating-promo\.(?:js|css)|december-slap-sale\.css/);
+  assert.doesNotMatch(html, /sm-promo-toolbar|sm-promo-drag|promo-slap-scene|promo-cash|promo-note/);
+  assert.doesNotMatch(html, /shopmore-remove-december-money-drop-promo/);
 });
 
-test('storefront announcement clears and collapses when no active promotions are returned', () => {
-  assert.ok(script.includes("current=null;bar.classList.remove('has-promotion')"));
-  assert.ok(styles.includes('#app .promo{display:none!important'), 'cleared banner must collapse instead of leaving a blank gap');
+test('regular configured promotion cards remain available without the removed popup', () => {
+  assert.ok(html.includes('/assets/promotions-showcase.js'));
+  assert.ok(html.includes('id="shopmore-promotions"'));
+  assert.ok(html.includes('id="shopmore-promotion-grid"'));
+  assert.ok(showcase.includes("fetch('/api/promotions'"));
+  assert.ok(showcase.includes('function activeRows(rows)'));
+  assert.ok(showcase.includes('shopmore-promo-card'));
 });
 
-test('promotion placeholder stays collapsed while the API request is pending or unavailable', () => {
-  assert.ok(styles.includes('#app .promo{display:none!important'), 'default state must be hidden before an active offer is confirmed');
-  assert.ok(script.includes("bar.classList.add('has-promotion')"), 'successful active-offer response is the only reveal state');
+test('promotion cards use active campaign dates and product eligibility', () => {
+  assert.ok(showcase.includes('Number(p.discount_value)>0'));
+  assert.ok(showcase.includes('Date.parse(p.ends_at)'));
+  assert.ok(showcase.includes('function productEligible'));
+  assert.ok(showcase.includes('function renderProductPromotions'));
+  assert.ok(showcase.includes('data-promo-end='));
 });
 
-test('ticker remains visible on small screens and reduced-motion devices retain the photographic campaign visual', () => {
-  assert.ok(styles.includes('@media(prefers-reduced-motion:reduce)'));
-  assert.ok(styles.includes('@media(max-width:620px)'));
-  assert.ok(styles.includes('#app .promo-photo{transform:none!important}'));
-  assert.ok(styles.includes('#app .promo-note,#app .promo-coin{display:none!important}'));
+test('the regular promotion shelf collapses when no active offers are returned', () => {
+  assert.ok(showcase.includes('if(!rows.length){section.hidden=true;return;}'));
+  assert.ok(showcase.includes("catch(error){section.hidden=true;section.dataset.loaded='false'}"));
 });
