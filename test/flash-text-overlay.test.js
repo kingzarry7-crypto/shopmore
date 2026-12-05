@@ -22,7 +22,7 @@ test('flash text overlay is opt-in and its settings are public store settings', 
   assert.match(adminApi, /flash_text_lines/);
   assert.match(adminApi, /flash_text_enabled.*=== true/s);
   assert.match(migration, /add column if not exists flash_text_enabled boolean not null default false/i);
-  assert.match(migration, /add column if not exists flash_text_lines text not null default ''/i);
+  assert.match(migration, /add column if not exists flash_text_lines text not null default E'Flash Sale\\n30% Off\\nToday Only\\nShop Now\\nshopmore.best'/i);
 });
 
 test('admin store settings provide a separate flash overlay activation control', () => {
