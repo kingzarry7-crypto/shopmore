@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-test('owner admin page uses email and password sign-in instead of one-time codes', () => {
+test('owner admin page uses email and password sign-in with a separate recovery-code step', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
   assert.match(html, /Sign in with your owner email and password/i);
   assert.match(html, /id="admin-identifier" type="email"/);
