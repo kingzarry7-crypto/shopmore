@@ -3,7 +3,6 @@
   "appName": "ShopMore",
   "webDir": "dist",
   "server": {
-    "url": "https://shopmore.best",
     "cleartext": false,
     "allowNavigation": [
       "shopmore.best"

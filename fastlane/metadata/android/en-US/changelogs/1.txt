@@ -1,0 +1,1 @@
+Initial F-Droid preparation build. Android packaging and F-Droid policy review are still in progress.

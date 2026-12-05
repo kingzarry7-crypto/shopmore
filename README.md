@@ -140,3 +140,37 @@ python3 -m http.server 4173
 
 Customer profile writes are server-managed so customers cannot change their own role. Order totals are recalculated on the server from the current product catalog. OPay payment state is only changed after the payment reference and amount are verified.
 
+
+
+## Android / F-Droid preparation
+
+The Android package uses Capacitor and embeds the locally built storefront bundle.
+It must not load the production website as its application shell: the native app
+loads its packaged web assets and connects to ShopMore APIs over HTTPS.
+
+To generate the Android project locally:
+
+```sh
+npm ci
+npm run android:prepare:fdroid
+cd android
+./gradlew assembleDebug
+```
+
+The generated `android/` project must be committed after review. Do not commit
+`local.properties`, Gradle caches, build outputs, signing keys, keystores,
+environment files, or production credentials. Release signing must happen
+outside the public source repository.
+
+F-Droid submission is not complete. Before submission, maintainers must commit
+and test the generated Android project and Gradle wrapper; verify a reproducible
+F-Droid build recipe; audit bundled and transitive dependencies for free-software
+licenses; confirm redistribution rights for all artwork, fonts, icons and product
+assets; add native value beyond a thin website wrapper; review network-dependent
+features against current F-Droid inclusion rules; provide a privacy policy and
+accurate data-safety disclosures; and satisfy F-Droid's source, maintenance-history
+and metadata requirements.
+
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the outstanding asset
+and dependency license audit. This preparation branch does not change the live
+ShopMore website or production backend.
