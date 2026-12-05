@@ -38,6 +38,6 @@ test('Home and Account bottom navigation links are explicitly wired to the in-ap
   const bindSource = html.slice(bindStart, bindEnd > bindStart ? bindEnd : bindStart + 30000);
   assert.match(bindSource, /\.lux-mobile-nav a\[href\]/);
   assert.match(bindSource, /link\.onclick=function\(e\)/);
-  assert.match(bindSource, /href==="#\/"\|\|href==="#\/account"/);
+  assert.match(bindSource, /href!=="#\/"&&href!=="#\/account"/);
   assert.match(bindSource, /navigateHash\(href\)/);
 });
