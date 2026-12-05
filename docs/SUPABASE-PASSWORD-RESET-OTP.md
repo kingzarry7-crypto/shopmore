@@ -30,7 +30,7 @@ The Supabase `{{ .Token }}` value uses the project's configured email OTP length
 1. Customer selects **Forgot password?** and enters their account email.
 2. ShopMore calls `resetPasswordForEmail(email)`.
 3. Supabase sends the Reset Password email template containing the code.
-4. Customer enters the six-digit code and a new password (twice).
+4. Customer enters the code (6–8 digits, matching the Supabase project setting) and a new password (twice).
 5. ShopMore verifies the code with `type: "recovery"`, then updates the password.
 6. The customer returns to login.
 
