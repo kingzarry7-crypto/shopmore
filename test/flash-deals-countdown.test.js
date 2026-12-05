@@ -35,3 +35,24 @@ test('admin promotion guidance explains how to create a timed Flash Deal', () =>
   assert.match(admin, /Selected product IDs/);
   assert.match(admin, /future end time/);
 });
+
+test('Flash Deal panel stays in the product information area and never covers product photos', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const fn = html.slice(html.indexOf('function flashDealCardMarkup'), html.indexOf('function flashDealShelfMarkup'));
+  assert.match(fn, /replace\('<div class="info">','<div class="info">'\+overlay\)/);
+  assert.equal(fn.includes("replace('</div><div class=\"info\">',overlay"), false);
+  const css = fs.readFileSync(path.join(__dirname, '..', 'assets', 'flash-deals.css'), 'utf8');
+  const panel = css.match(/\.shopmore-flash-overlay\{([^}]*)\}/);
+  assert.ok(panel, 'Flash Deal panel styles should exist');
+  assert.match(panel[1], /position:relative/);
+  assert.doesNotMatch(panel[1], /position:absolute|bottom:/);
+});
+
+test('Flash Deal countdown uses red text without a bright green countdown panel', () => {
+  const css = fs.readFileSync(path.join(__dirname, '..', 'assets', 'flash-deals.css'), 'utf8');
+  const countdown = css.match(/\.shopmore-flash-countdown\{([^}]*)\}/);
+  assert.ok(countdown, 'countdown styling should exist');
+  assert.match(countdown[1], /color:#ff4d5a/);
+  assert.match(countdown[1], /background:rgba\(255,255,255,\.08\)/);
+  assert.doesNotMatch(countdown[1], /background:#8be06d/);
+});
