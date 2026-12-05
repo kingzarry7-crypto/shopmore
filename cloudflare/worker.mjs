@@ -70,7 +70,7 @@ async function injectProductDetailStyles(response) {
     .transform(response);
 }
 
-async function injectHomepageMetadata(response, request) {
+async function injectHomepageMetadata(response, request, env) {
   const url = new URL(request.url);
   const isShopRoute = url.pathname === '/shop';
   if (url.pathname !== '/' && url.pathname !== '/index.html' && !isShopRoute) return response;
@@ -84,7 +84,51 @@ async function injectHomepageMetadata(response, request) {
   const escapeAttribute = value => String(value)
     .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
     .replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  let shopFallbackHtml = '';
+  if (isShopRoute) {
+    try {
+      const origin = getBackendOrigin(env && env.API_ORIGIN);
+      const feed = await fetch(new URL('/api/products', origin).toString(), {
+        headers: { Accept: 'application/json' }, cf: { cacheTtl: 60, cacheEverything: true }
+      });
+      if (feed.ok) {
+        const payload = await feed.json();
+        const allProducts = payload && Array.isArray(payload.products) ? payload.products : [];
+        const requestedCategory = String(url.searchParams.get('category') || 'All').trim();
+        const query = String(url.searchParams.get('q') || url.searchParams.get('search') || '').trim().toLowerCase();
+        const filtered = allProducts.filter(product => {
+          if (!product || !product.slug || !product.title) return false;
+          if (requestedCategory !== 'All' && String(product.category || '').toLowerCase() !== requestedCategory.toLowerCase()) return false;
+          if (query && !(String(product.title) + ' ' + String(product.description || '') + ' ' + String(product.category || '') + ' ' + String(product.brand || '')).toLowerCase().includes(query)) return false;
+          return true;
+        }).slice(0, 24);
+        const cards = filtered.map(product => {
+          const slug = String(product.slug || '');
+          const name = String(product.title || 'Shop product');
+          const images = Array.isArray(product.images) ? product.images : [];
+          const image = String(product.image_url || images[0] || product.image || '');
+          const price = Number(product.price);
+          const priceText = Number.isFinite(price) && price >= 0 ? '₦' + price.toLocaleString('en-NG', { maximumFractionDigits: 2 }) : 'View price';
+          const category = String(product.category || 'ShopMore product');
+          return '<article class="shopmore-seo-shop-card"><a href="/product/' + encodeURIComponent(slug) + '" aria-label="View ' + escapeAttribute(name) + '">' +
+            (image ? '<img src="' + escapeAttribute(image) + '" alt="' + escapeAttribute(name) + '" loading="lazy" decoding="async">' : '<span aria-hidden="true">🛍</span>') +
+            '<h2>' + escapeAttribute(name) + '</h2><p>' + escapeAttribute(category) + '</p><strong>' + priceText + '</strong></a></article>';
+        }).join('');
+        const categoryLinks = ['Fashion', 'Electronics', 'Home', 'Beauty', 'Accessories'].map(category => '<a href="/shop?category=' + encodeURIComponent(category) + '">' + escapeAttribute(category) + '</a>').join('');
+        const summary = query ? 'Search results for ' + query : requestedCategory === 'All' ? 'Browse quality products available from ShopMore Nigeria.' : 'Browse ' + requestedCategory + ' products available from ShopMore Nigeria.';
+        shopFallbackHtml = '<section class="shopmore-seo-shop-fallback" data-shopmore-shop-fallback="true" aria-label="Shop products">' +
+          '<header><p>ShopMore Nigeria</p><h1>Shop products in Nigeria</h1><p>' + escapeAttribute(summary) + '</p></header>' +
+          '<nav aria-label="Shop categories">' + categoryLinks + '</nav>' +
+          (cards ? '<div class="shopmore-seo-shop-grid">' + cards + '</div>' : '<p>No matching products are available right now. Browse all categories or return to the full shop.</p>') +
+          '<p>Showing ' + filtered.length + ' of ' + allProducts.length + ' available products.</p></section>';
+      }
+    } catch (error) {
+      console.log(JSON.stringify({ event: 'shop_seo_fallback_unavailable', message: String(error && error.message || error).slice(0, 180) }));
+    }
+    if (!shopFallbackHtml) shopFallbackHtml = '<section class="shopmore-seo-shop-fallback" data-shopmore-shop-fallback="true"><h1>Shop products in Nigeria</h1><p>Browse quality products, compare clear naira prices and explore our product categories.</p><nav aria-label="Shop categories"><a href="/shop?category=Fashion">Fashion</a><a href="/shop?category=Electronics">Electronics</a><a href="/shop?category=Home">Home</a></nav><p>Our product catalogue is loading. Please refresh shortly.</p></section>';
+  }
   return new HTMLRewriter()
+    .on('#app', { element(element) { if (isShopRoute && shopFallbackHtml) element.setInnerContent(shopFallbackHtml, { html: true }); } })
     .on('title', { element(element) { element.setInnerContent(title); } })
     .on('meta[name="description"]', { element(element) { element.setAttribute('content', description); } })
     .on('head', {
@@ -492,7 +536,7 @@ export default {
       const styledResponse = isAppRoute
         ? await injectProductDetailStyles(await env.ASSETS.fetch(assetRequest))
         : await injectProductDetailStyles(await env.ASSETS.fetch(request));
-      const routeMetadataResponse = await injectHomepageMetadata(styledResponse, request);
+      const routeMetadataResponse = await injectHomepageMetadata(styledResponse, request, env);
       const transformedResponse = await injectProductDetailMetadata(routeMetadataResponse, request, env);
       const trustResponse = isNoindexTrustPage ? await injectTrustPageNoindex(transformedResponse) : transformedResponse;
       const headers = new Headers(trustResponse.headers);
@@ -526,7 +570,7 @@ export default {
       headers.set('X-Content-Type-Options', 'nosniff');
       if (isNoindexTrustPage) headers.set('X-Robots-Tag', 'noindex, nofollow');
       const styledResponse = await injectProductDetailStyles(new Response(response.body, { status: 200, headers }));
-      const routeMetadataResponse = await injectHomepageMetadata(styledResponse, request);
+      const routeMetadataResponse = await injectHomepageMetadata(styledResponse, request, env);
       // Keep product metadata consistent when the Worker serves the repository fallback.
       // Search engines receive Product JSON-LD in the initial HTML response, not after SPA hydration.
       if (isNoindexTrustPage) {
