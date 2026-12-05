@@ -7,12 +7,14 @@ const originalLoad = Module._load;
 let recipientQuery = '';
 let recipientReads = 0;
 let broadcastCalls = 0;
+let lastEmailPayload = '';
 const admin = { user: { id: '11111111-1111-4111-8111-111111111111', email: 'owner@example.com' } };
 
 Module._load = function (request, parent, isMain) {
   if (request === '../_supabase' && parent && parent.filename === routePath) {
     return {
       json(res, status, payload) { res.statusCode = status; res.payload = payload; return payload; },
+      SERVICE_KEY: 'test-signing-key',
       async requireAdmin() { return admin; },
       async supa(path) {
         if (path.startsWith('/rest/v1/profiles?')) {
@@ -37,15 +39,16 @@ async function call(body) {
   recipientQuery = ''; recipientReads = 0; broadcastCalls = 0;
   const originalFetch = global.fetch;
   let emailRequests = 0;
-  global.fetch = async () => {
+  global.fetch = async (_url, options = {}) => {
     emailRequests += 1;
+    lastEmailPayload = String(options.body || '');
     return { ok: true, async text() { return ''; } };
   };
   const req = { method: 'POST', body };
   const res = { status(code) { this.statusCode = code; return this; }, json(payload) { this.payload = payload; return payload; } };
   try { await handler(req, res); }
   finally { global.fetch = originalFetch; }
-  return { statusCode: res.statusCode, payload: res.payload, recipientQuery, recipientReads, broadcastCalls, emailRequests };
+  return { statusCode: res.statusCode, payload: res.payload, recipientQuery, recipientReads, broadcastCalls, emailRequests, lastEmailPayload };
 }
 
 test('marketing broadcasts reject an all-customer audience before reading recipients or sending email', async () => {
@@ -61,11 +64,26 @@ test('marketing broadcasts reject an all-customer audience before reading recipi
 test('marketing broadcasts target only customers with recorded marketing opt-in', async () => {
   process.env.RESEND_API_KEY = 'test-key';
   process.env.EMAIL_FROM = 'Shop More <shop@example.com>';
-  const result = await call({ audience: 'subscribers', subject: 'Sale', message: 'A promotion' });
+  const result = await call({ audience: 'subscribers', subject: 'Sale', message: 'A promotion', confirmSend: true, products: [{ title: 'Shoes', slug: 'shoes', price: 10000, image: 'https://shopmore.best/shoes.jpg' }] });
   assert.equal(result.statusCode, 200);
   assert.match(result.recipientQuery, /marketing_opt_in=eq\.true/);
   assert.equal(result.emailRequests, 1);
   assert.equal(result.payload.sent, 1);
+  assert.match(result.lastEmailPayload, /Unsubscribe from marketing emails/);
+  assert.match(result.lastEmailPayload, /List-Unsubscribe/);
+  assert.match(result.lastEmailPayload, /Shop now/);
+});
+
+test('test campaigns send only to the authenticated admin and never query customer recipients', async () => {
+  process.env.RESEND_API_KEY = 'test-key';
+  process.env.EMAIL_FROM = 'Shop More <shop@example.com>';
+  const result = await call({ mode: 'test', subject: 'Preview', message: 'Test only' });
+  assert.equal(result.statusCode, 200);
+  assert.equal(result.payload.test, true);
+  assert.equal(result.payload.recipient, 'owner@example.com');
+  assert.equal(result.recipientReads, 0);
+  assert.equal(result.broadcastCalls, 0);
+  assert.equal(result.emailRequests, 1);
 });
 
 test('email broadcast readiness endpoint reports missing provider configuration without exposing secrets', async () => {
