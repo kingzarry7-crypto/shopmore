@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="/support-chat.css?v=20261205-inbox-chat1">
 <link rel="stylesheet" href="/assets/visual-product-scan.css?v=20261205-white-search-camera1">
-<link rel="stylesheet" href="/assets/flash-deals.css?v=20261205-flash1">
+<link rel="stylesheet" href="/assets/flash-deals.css?v=20261206-showcase1">
 <link rel="stylesheet" href="/assets/floating-promo.css?v=20261205-left-floating1">
 
 <meta name="theme-color" content="#ffffff">
@@ -852,28 +852,25 @@ function flashDealCampaign(product){
 }
 function flashDealCardMarkup(product){
   var campaign=flashDealCampaign(product);if(!campaign)return card(product);
-  var variants=Array.isArray(product.variants)?product.variants:[],prices=variants.filter(function(v){return v&&v.active!==false&&Number(v.stock)>0}).map(function(v){return Number(v.price)}).filter(function(v){return Number.isFinite(v)&&v>0;});
-  var currentPrice=prices.length?Math.min.apply(null,prices):Number(product.price)||0,regularPrice=Number(product.oldPrice||product.old_price)||0,saving=regularPrice>currentPrice?regularPrice-currentPrice:0;
-  var savingsMarkup=saving>0?'<strong class="shopmore-flash-saving">'+money(saving)+' OFF</strong>':'<strong class="shopmore-flash-saving">FLASH DEAL</strong>';
-  var overlay='<div class="shopmore-flash-overlay">'+
-    '<div class="shopmore-flash-offer-line">'+savingsMarkup+'<span class="shopmore-flash-offer-copy">'+(saving>0?'this item!':'Limited-time offer')+'</span></div>'+
-    '<div class="shopmore-flash-expiry">Expires in <span class="shopmore-flash-countdown" data-flash-end="'+esc(campaign.ends_at)+'" role="timer" aria-label="Flash deal countdown">--:--:--</span></div>'+
-    '<button class="shopmore-flash-add" type="button" data-add="'+esc(product.id)+'" aria-label="Add '+esc(product.title)+' to cart">Add to cart</button>'+
-    '</div>';
-  return card(product).replace('<article class="card">','<article class="card shopmore-flash-card">').replace('<div class="info">','<div class="info">'+overlay);
+  return card(product)
+    .replace('<article class="card">','<article class="card shopmore-flash-card">')
+    .replace('<div class="media">','<div class="media"><span class="shopmore-flash-product-tag">FLASH ⚡ SALE</span>');
 }
 function flashDealShelfMarkup(source,location){
-  var now=Date.now(),seen=new Set(),deals=(Array.isArray(source)?source:[]).filter(function(product){
+  var seen=new Set(),deals=(Array.isArray(source)?source:[]).filter(function(product){
     var campaign=flashDealCampaign(product),variants=Array.isArray(product.variants)?product.variants:[],hasVariants=variants.length>0;
-    var inStock=hasVariants?variants.some(function(v){return v&&v.active!==false&&Number(v.stock)>0}):Number(product.stock||0)>0;
+    var inStock=hasVariants?variants.some(function(v){return v&&v.active!==false&&Number(v.stock)>0):Number(product.stock||0)>0;
     if(!campaign||seen.has(String(product.id))||!inStock)return false;
     seen.add(String(product.id));return true;
   }).sort(function(a,b){
     var ac=flashDealCampaign(a),bc=flashDealCampaign(b);
-    return Number(b.sales_count||0)-Number(a.sales_count||0)||Number(bc&&bc.priority||0)-Number(ac&&ac.priority||0);
+    return Number(bc&&bc.priority||0)-Number(ac&&ac.priority||0)||Date.parse(ac.ends_at)-Date.parse(bc.ends_at)||Number(b.sales_count||0)-Number(a.sales_count||0);
   }).slice(0,8);
   if(!deals.length)return '';
-  return '<section class="shopmore-flash-section" data-flash-location="'+esc(location)+'"><div class="container"><div class="shopmore-flash-heading"><div><span class="shopmore-flash-eyebrow">LIMITED-TIME OFFERS</span><h2>ShopMore Flash Deals</h2><p>Real offers, with time left to shop.</p></div><a href="/shop?category=Deals" class="shopmore-flash-all">See all deals →</a></div><div class="products shopmore-flash-grid">'+deals.map(flashDealCardMarkup).join('')+'</div></div></section>';
+  var nextEnd=deals.map(function(product){return flashDealCampaign(product).ends_at;}).filter(Boolean).sort(function(a,b){return Date.parse(a)-Date.parse(b);})[0]||'';
+  var featured='<div class="shopmore-flash-featured"><span class="shopmore-flash-feature-kicker">LIMITED-TIME PICKS</span><strong>FLASH <i aria-hidden="true">⚡</i> SALE</strong><span class="shopmore-flash-feature-copy">Selected products. Special prices. While the timer lasts.</span><a href="/shop?category=Deals" class="shopmore-flash-feature-link">Shop all flash deals <span aria-hidden="true">→</span></a></div>';
+  var timer='<div class="shopmore-flash-panel-timer"><span>ENDS IN</span><strong class="shopmore-flash-countdown" data-flash-end="'+esc(nextEnd)+'" role="timer" aria-label="Flash sale countdown">--:--:--</strong></div>';
+  return '<section class="shopmore-flash-section" data-flash-location="'+esc(location)+'"><div class="container"><div class="shopmore-flash-panel"><div class="shopmore-flash-heading"><div><span class="shopmore-flash-eyebrow">SHOP THE LIMITED DROP</span><h2>Flash Sale</h2><p>Hand-picked products currently on active flash deals.</p></div>'+timer+'</div><div class="shopmore-flash-showcase">'+featured+'<div class="products shopmore-flash-grid" aria-label="Selected flash sale products">'+deals.map(flashDealCardMarkup).join('')+'</div></div></div></div></section>';
 }
 var shopMoreFlashTimerStarted=false;
 function updateShopMoreFlashCountdowns(){
