@@ -36,7 +36,7 @@ test('shared referral links open the signup form for new visitors and keep refer
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.match(html, /new URLSearchParams\(location\.search\|\|""\)/);
   assert.match(html, /referralParams\.has\("ref"\)&&getShopMoreReferralCode\(\)/);
-  assert.match(html, /if\(!result\.data\.session\)\{authMode="signup";authMethod="email";loginModal\(\)\}/);
+  assert.match(html, /if\(!result\.data\.session\)\{authMode="signup";authMethod="email";requestAnimationFrame\(function\(\)\{loginModal\(\)\}\)\}/);
   assert.match(html, /shopmore_referral_code:getShopMoreReferralCode\(\)/);
   const referralsApi = fs.readFileSync(path.join(__dirname, '..', 'api', 'referrals.js'), 'utf8');
   assert.match(referralsApi, /referralUrl: 'https:\/\/shopmore\.best\/\?ref='/);
