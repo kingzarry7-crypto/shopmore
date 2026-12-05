@@ -9,8 +9,8 @@ test('ShopMore exposes shipping, privacy, terms, returns and contact information
   assert.match(html, /href="\/shipping"/);
   assert.match(html, /href="\/privacy"/);
   assert.match(html, /href="\/terms"/);
-  assert.match(html, /href="#\/returns"/);
-  assert.match(html, /href="#\/contact"/);
+  assert.match(html, /href="\/returns"/);
+  assert.match(html, /href="\/contact"/);
   assert.match(html, /https:\/\/wa\.me\/2349121392118/);
   assert.doesNotMatch(html, /href="tel:\+2349121392118"/);
   assert.doesNotMatch(html, /09121392118/);
