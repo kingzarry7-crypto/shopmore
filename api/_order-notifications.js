@@ -13,6 +13,7 @@ async function notifyOrderUpdate({ userId, adminId, orderId, title, body, eventK
         user_id: userId,
         title,
         body,
+        category: 'order',
         created_by: adminId || null
       }])
     }, true);

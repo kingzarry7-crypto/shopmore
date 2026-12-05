@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME = "shopmore-pwa-v26-nav-reconciliation";
+const CACHE_NAME = "shopmore-pwa-v27-notification-bell";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -79,7 +79,7 @@ self.addEventListener("push", event => {
     tag: data.tag || "shopmore-message",
     renotify: true,
     vibrate: [180, 90, 180],
-    data: { url: data.url || "/#/account" }
+    data: { url: data.url || "/#/account/inbox" }
   };
   event.waitUntil(self.registration.showNotification(title, options));
 });
