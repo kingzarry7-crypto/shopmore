@@ -128,7 +128,7 @@ test('support chat is available across the storefront and can be opened from the
  assert.match(widget,/root\.style\.setProperty\('display','block','important'\)/);
  assert.match(widget,/closest\('\[data-open-support-chat\]'\)/);
  assert.match(widget,/setInterval\(pollHistory,4000\)/);
- assert.match(widget,/data-message-id/);
+ assert.match(widget,/dataset\.messageId/);
 });
 
 test('human support handoff keeps customer replies in the admin queue instead of auto-answering',()=>{
