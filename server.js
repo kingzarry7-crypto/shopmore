@@ -17,7 +17,8 @@ function isPrivateAdminPath(pathname) {
   return pathname === ADMIN_PATH;
 }
 
-const API_ROUTES = {\n  '/api/auth/password-reset': './api/auth/password-reset.js',
+const API_ROUTES = {
+  '/api/auth/password-reset': './api/auth/password-reset.js',
   '/api/config': './api/config.js',
   '/api/health': './api/health.js',
   '/api/me': './api/me.js',
