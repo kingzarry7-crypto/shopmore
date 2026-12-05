@@ -42,6 +42,13 @@ test('product pages publish canonical metadata and Product structured data', () 
   assert.match(worker, /injectProductDetailMetadata\(routeMetadataResponse, request, env\)/);
   assert.match(worker, /Keep product metadata consistent when the Worker serves the repository fallback/);
   assert.match(worker, /return injectProductDetailMetadata\(routeMetadataResponse, request, env\);/);
+  assert.ok(worker.includes(".on('div#app'"));
+  assert.ok(worker.includes('data-shopmore-seo-fallback="true"'));
+  // Keep server-rendered product content and metadata until the matching
+  // product has loaded in the browser catalogue.
+  assert.ok(html.includes('var serverProductFallback=route.route==="product"'));
+  assert.ok(html.includes('if(!keepServerProductFallback)currentView.innerHTML=view'));
+  assert.ok(html.includes('function syncShopMoreSEO(){if(route.route==="product"&&(!productsLoaded||!products.some'));
 });
 
 test('Cloudflare injects the cache-busted product stylesheet into storefront HTML', () => {
