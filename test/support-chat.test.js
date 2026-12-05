@@ -79,8 +79,8 @@ test('support assistant launcher restores the human avatar, opens on tap, and sh
  assert.match(css,/#shopmore-support-launch \.sm-chat-launch-avatar\{display:block!important/);
  assert.match(css,/sm-chat-launch-fallback\{display:none!important/);
  assert.match(css,/sm-chat-greeting/);
- assert.match(html,/support-chat\.js\?v=20261205-whatsapp-icon1/);
- assert.match(html,/support-chat\.css\?v=20261205-whatsapp-icon1/);
+ assert.match(html,/support-chat\.js\?v=20261205-inbox-chat1/);
+ assert.match(html,/support-chat\.css\?v=20261205-inbox-chat1/);
 });
 
 test('assistant profile avatar toggles the dashboard closed and supports Escape',()=>{
@@ -108,7 +108,7 @@ test('mobile assistant greeting stays beside the bottom-right launcher avatar', 
   assert.match(css, /\.sm-chat-greeting\{position:absolute;right:70px;bottom:8px;/);
   assert.match(css, /@media\(max-width:767px\)\{\.sm-chat-greeting\{right:58px;bottom:5px;/);
   assert.doesNotMatch(css, /position:fixed!important;top:calc\(env\(safe-area-inset-top,0px\) \+ 162px\)!important/);
-  assert.ok(html.includes('support-chat.css?v=20261205-whatsapp-icon1'));
+  assert.ok(html.includes('support-chat.css?v=20261205-inbox-chat1'));
 });
 
 
@@ -117,4 +117,23 @@ test('iOS assistant panel remains viewport-fixed instead of being trapped by a t
  const finalOverride=css.slice(css.lastIndexOf('/* iOS Safari: do not transform the fixed widget root.'));
  assert.match(finalOverride,/#shopmore-support-root\{[\s\S]*?-webkit-transform:none!important;[\s\S]*?transform:none!important;/);
  assert.match(css,/#shopmore-support-panel,#shopmore-support-panel\.is-open\{[\s\S]*?position:fixed!important/);
+});
+
+
+test('support chat is available across the storefront and can be opened from the customer inbox',()=>{
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ const widget=fs.readFileSync(path.join(root,'support-chat.js'),'utf8');
+ assert.match(html,/data-open-support-chat/);
+ assert.match(html,/Chat with support/);
+ assert.match(widget,/root\.style\.setProperty\('display','block','important'\)/);
+ assert.match(widget,/closest\('\[data-open-support-chat\]'\)/);
+ assert.match(widget,/setInterval\(pollHistory,4000\)/);
+ assert.match(widget,/dataset\.messageId/);
+});
+
+test('human support handoff keeps customer replies in the admin queue instead of auto-answering',()=>{
+ const chat=fs.readFileSync(path.join(root,'api/support/chat.js'),'utf8');
+ assert.match(chat,/conversation\.status==='pending_support'\|\|conversation\.assigned_admin_id/);
+ assert.match(chat,/waitingForHuman:true/);
+ assert.match(chat,/status:'pending_support'/);
 });
