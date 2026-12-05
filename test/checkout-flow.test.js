@@ -330,7 +330,8 @@ test("order creation and transfer-reference submission use the shared zigzag loa
 
 function productNavigationClickHandler() {
   const source = html();
-  const start = source.indexOf('document.addEventListener("click",function(e){var productLink=');
+  const start = source.indexOf('document.addEventListener("click",function(e){
+var productLink=');
   const end = source.indexOf('\ndocument.addEventListener("touchstart"', start);
   assert.ok(start >= 0 && end > start, 'delegated product navigation handler should exist');
   return source.slice(start, end);
@@ -398,5 +399,5 @@ test('product URLs support direct paths, hash routes, and browser history naviga
   assert.match(source, /if\(clean\[0\]==="product"\)return\{route:"product",slug:/);
   assert.match(source, /if\(parts\[0\]==="product"\)return\{route:"product",slug:/);
   assert.match(source, /window\.addEventListener\("popstate",function\(\)\{galleryHistoryOpen=false;closeModal\(\);render\(false\)\}/);
-  assert.ok(source.includes('href="/product/'+encodeURIComponent(p.slug)+'"'), 'product cards should retain their direct product URL');
+  assert.match(source, /href="\/product\/'\+encodeURIComponent\(p\.slug\)\+'/);
 });
