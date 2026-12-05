@@ -12,12 +12,12 @@ test('signup email OTP resend uses Supabase signup resend and requires eight dig
   assert.match(html, /startAuthResendCooldown\(document\.getElementById\("auth-email-resend"\),"signup"\)/);
 });
 
-test('forgot password sends, resends, verifies an eight-digit recovery OTP, then updates password', () => {
+test('forgot password sends, resends, verifies a six-digit recovery OTP, then updates password', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-  assert.ok(html.includes('id="forgot-code" inputmode="numeric" pattern="[0-9]{8}" maxlength="8"'));
+  assert.ok(html.includes('id="forgot-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6"'));
   assert.match(html, /resetPasswordForEmail\(pendingPasswordResetEmail\)/);
   assert.match(html, /verifyOtp\(\{email:pendingPasswordResetEmail,token:code,type:"recovery"\}\)/);
-  assert.match(html, /if\(!\/\^\\d\{8\}\$\/\.test\(code\)\).*8-digit password reset code/);
+  assert.match(html, /if\(!\/\^\\d\{6\}\$\/\.test\(code\)\).*6-digit password reset code/);
   assert.match(html, /updateUser\(\{password:p1\}\)/);
   assert.match(html, /startAuthResendCooldown\(document\.getElementById\("forgot-resend"\),"recovery"\)/);
 });
