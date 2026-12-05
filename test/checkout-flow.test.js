@@ -330,8 +330,7 @@ test("order creation and transfer-reference submission use the shared zigzag loa
 
 function productNavigationClickHandler() {
   const source = html();
-  const start = source.indexOf('document.addEventListener("click",function(e){
-var productLink=');
+  const start = source.indexOf('document.addEventListener("click",function(e){\nvar productLink=');
   const end = source.indexOf('\ndocument.addEventListener("touchstart"', start);
   assert.ok(start >= 0 && end > start, 'delegated product navigation handler should exist');
   return source.slice(start, end);
