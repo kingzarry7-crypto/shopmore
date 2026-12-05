@@ -28,6 +28,10 @@ class TestHTMLRewriter {
         let appended = '';
         handlers.element({ append(value) { appended += value; } });
         html = html.replace(/<\/head>/i, appended + '</head>');
+      } else if (selector === 'div#app') {
+        let content = '';
+        handlers.element({ setInnerContent(value) { content = value; } });
+        html = html.replace('<div id="app"></div>', '<div id="app">' + content + '</div>');
       }
     }
     return new Response(html, { status: response.status, headers: response.headers });
@@ -39,7 +43,7 @@ test('live product fixture produces one canonical URL across HTML, JSON-LD, and 
   const previousFetch = global.fetch;
   const previousRewriter = global.HTMLRewriter;
   global.HTMLRewriter = TestHTMLRewriter;
-  const shell = '<!doctype html><html><head><title>ShopMore</title><meta name="description" content="ShopMore"></head><body><main id="app"></main></body></html>';
+  const shell = '<!doctype html><html><head><title>ShopMore</title><meta name="description" content="ShopMore"></head><body><div id="app"></div></body></html>';
   global.fetch = async input => {
     const target = String(input);
     assert.equal(new URL(target).pathname, '/api/products');
@@ -62,6 +66,13 @@ test('live product fixture produces one canonical URL across HTML, JSON-LD, and 
     assert.equal(productResponse.status, 200);
     assert.equal(productResponse.headers.get('X-Seo-Skip'), null);
     const html = await productResponse.text();
+
+    // Search engines and HTML-only fetchers must see real product content before SPA hydration.
+    assert.match(html, /data-shopmore-seo-fallback="true"/);
+    assert.ok(html.includes('<h1>Men&#39;S Plush Slippers</h1>'));
+    assert.ok(html.includes('₦15,555'));
+    assert.ok(html.includes('Availability:</strong> In stock'));
+    assert.ok(html.includes('plush-slippers.jpg'));
 
     const canonicalMatch = html.match(/<link rel="canonical" href="([^"]+)">/);
     assert.ok(canonicalMatch, 'HTML canonical link must be injected');
