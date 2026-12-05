@@ -636,6 +636,14 @@ html[data-shopmore-theme="dark"] #app .checkout-support{color:var(--sm-muted)!im
 .account-address-form{border-color:#35312b}
 .account-avatar-editor{background:#211f1c;border-color:#49402f}
 .account-avatar-controls label{color:#f4f1e9}
+/* Keep the avatar upload controls readable in the dark account panel, including mobile Safari. */
+#app .account-page .account-avatar-editor .account-avatar-controls>label{color:#fff!important;font-weight:800;text-shadow:0 1px 1px rgba(0,0,0,.35)}
+#app .account-page .account-avatar-editor .account-avatar-controls input[type=file]{color:#f4f1e9!important;max-width:100%;min-width:0}
+#app .account-page .account-avatar-editor .account-avatar-controls small,
+#app .account-page .account-avatar-editor .account-avatar-controls #account-avatar-status{color:#c8c1b5!important}
+#app .account-page .account-avatar-editor .account-avatar-controls input[type=file]::file-selector-button{color:#fff!important;background:#29251f;border-color:#b88b43}
+@media(max-width:420px){#app .account-page .account-avatar-editor{gap:10px;padding:11px}#app .account-page .account-avatar-editor .account-avatar-controls>label{font-size:13px}#app .account-page .account-avatar-editor .account-avatar-controls input[type=file]{font-size:11px}}
+
 .account-avatar-controls input[type=file]{color:#d1cbc0}
 .account-avatar-controls small,.account-avatar-controls #account-avatar-status{color:#aaa59b}
 .account-avatar-controls input[type=file]::file-selector-button{background:#29251f;border-color:#665334;color:#f4e4c3}
