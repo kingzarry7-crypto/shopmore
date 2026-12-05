@@ -154,7 +154,7 @@ test('admin broadcast product picker renders catalogue photos with a safe fallba
   assert.match(adminHtml, /function broadcastProductImage\(p\)/);
   assert.match(adminHtml, /p\?\.image_url\|\|p\?\.image\|\|''/);
   assert.match(adminHtml, /class="broadcast-product-image"/);
-  assert.match(adminHtml, /<img src="\+escapeAttr\(image\)\+" alt="/);
+  assert.ok(adminHtml.includes("'<img src=\"'+escapeAttr(image)+'\" alt=\"'"));
   assert.match(adminHtml, /loading="lazy"/);
   assert.match(adminHtml, /addEventListener\('error'/);
   assert.match(adminHtml, /fallback\.style\.display='flex'/);
