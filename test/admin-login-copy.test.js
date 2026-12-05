@@ -27,7 +27,7 @@ test('owner can request and verify an 8-digit password reset code before setting
   assert.ok(html.includes('sb.auth.resetPasswordForEmail(email)'));
   assert.ok(html.includes('id="admin-password-reset-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" maxlength="8" minlength="8"'));
   assert.ok(html.includes("sb.auth.verifyOtp({email:pendingPasswordResetEmail,token:code,type:'recovery'})"));
-  assert.ok(html.includes("if(!/^\\\\d{8}$/.test(code))"));
+  assert.ok(html.includes("Enter the complete 8-digit code from your email."));
   assert.ok(html.includes("$('#admin-password-reset-email').textContent=email"));
   assert.ok(html.includes("$('#admin-password-verify-code').onclick=verifyAdminPasswordResetCode"));
   assert.ok(html.includes("type:'recovery'"));
