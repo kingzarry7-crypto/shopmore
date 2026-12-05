@@ -14,6 +14,11 @@ test('storefront header has a notification bell with an unread count that opens 
   assert.match(html, /lux-notification-bell/);
   assert.match(html, /grid-template-columns:32px minmax\(0,1fr\) 34px 34px 34px/);
   assert.match(html, /grid-template-columns:36px minmax\(0,1fr\) 36px 36px 36px minmax\(0,1\.5fr\) auto/);
+  assert.match(html, /shopmore-notification-bell-header-inbox-fix/);
+  assert.match(html, /lux-notification-bell/);
+  assert.match(html, /lux-profile-link/);
+  assert.match(html, /tap any message to read it/);
+  assert.match(html, /data-inbox-back/);
 });
 
 test('customer inbox labels promotions, important warnings, order updates and support messages', () => {
