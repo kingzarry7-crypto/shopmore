@@ -84,7 +84,7 @@ async function sendBatch(emails,campaign,from,key){
 }
 module.exports=async function(req,res){
  const admin=await requireAdmin(req,res);if(!admin)return;
- if(req.method==='GET')return json(res,200,{configured:Boolean(process.env.RESEND_API_KEY&&process.env.EMAIL_FROM&&SERVICE_KEY),providerConfigured:Boolean(process.env.RESEND_API_KEY),senderConfigured:Boolean(process.env.EMAIL_FROM),unsubscribeConfigured:Boolean(SERVICE_KEY),message:process.env.RESEND_API_KEY&&process.env.EMAIL_FROM&&SERVICE_KEY?'Email campaigns and unsubscribe handling are configured.':'Set RESEND_API_KEY, EMAIL_FROM and SUPABASE_SERVICE_ROLE_KEY to enable email campaigns.'});
+ if(req.method==='GET'){const from=String(process.env.EMAIL_FROM||''),senderDomain=(from.match(/@([a-z0-9.-]+)/i)||[])[1]||'';return json(res,200,{configured:Boolean(process.env.RESEND_API_KEY&&process.env.EMAIL_FROM&&SERVICE_KEY),providerConfigured:Boolean(process.env.RESEND_API_KEY),senderConfigured:Boolean(process.env.EMAIL_FROM),senderDomain,unsubscribeConfigured:Boolean(SERVICE_KEY),message:process.env.RESEND_API_KEY&&process.env.EMAIL_FROM&&SERVICE_KEY?'Email campaigns and unsubscribe handling are configured.':'Set RESEND_API_KEY, EMAIL_FROM and SUPABASE_SERVICE_ROLE_KEY to enable email campaigns.'});}
  if(req.method!=='POST')return json(res,405,{error:'Method not allowed'});
  try{
   const key=process.env.RESEND_API_KEY;if(!key)return json(res,503,{error:'Email broadcasts require RESEND_API_KEY'});
