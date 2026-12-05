@@ -8,11 +8,13 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
 
 test('every non-navigation settings item has a real action target', () => {
-  for (const action of ['security', 'payments', 'country', 'language', 'currency', 'privacy', 'permissions', 'safety', 'messages', 'policies']) {
+  for (const action of ['security', 'country', 'language', 'currency', 'privacy', 'permissions', 'safety', 'messages', 'policies']) {
     assert.match(html, new RegExp('data-settings-action="' + action + '"'), action + ' settings action is wired');
   }
   assert.match(html, /function openSettingsPanel\(action\)/);
-  assert.match(html, /data-settings-action/);
+  assert.match(html, /href="#\/payment-info"/);
+  assert.doesNotMatch(html, /href="#\/payment-info" data-settings-action="payments"/);
+  assert.match(html, /data-enable-customer-push/);
 });
 
 test('customer preferences are served by an authenticated API route', () => {
@@ -34,6 +36,6 @@ test('notification preferences persist through the account API, not browser-only
 });
 
 test('the App permissions panel explains that browser permission alone does not deliver push alerts', () => {
-  assert.match(html, /Browser permission alone does not deliver notifications/i);
-  assert.match(html, /ShopMore web push delivery is not configured yet/i);
+  assert.match(html, /ShopMore supports phone push notifications/i);
+  assert.match(html, /SMS and customer email alerts are not connected yet/i);
 });
