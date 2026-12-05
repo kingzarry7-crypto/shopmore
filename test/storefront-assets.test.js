@@ -45,6 +45,8 @@ test('homepage includes six rotating shopping-photo hero promotions with matchin
   assert.match(home, /category=Kitchen%20%26%20Dining/);
   assert.match(home, /category=Baby%20%26%20Kids/);
   assert.doesNotMatch(home, /class="lux-hero"/);
+  assert.doesNotMatch(home, /class="lux-categories"/, "category chips must not repeat below the hero");
+  assert.match(html, /class="container cats lux-cats"/, "the primary category navigation remains in the header");
 });
 
 test('product details use a concise description preview with native show more control', () => {
