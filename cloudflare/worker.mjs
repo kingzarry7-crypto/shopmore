@@ -294,7 +294,7 @@ export default {
     // directly to their .html files. Do not rewrite to .html here: that redirects back
     // to the clean URL and creates a Worker redirect loop.
     const isTrustPage = url.pathname === '/privacy' || url.pathname === '/terms' || url.pathname === '/shipping';
-    const isNoindexTrustPage = isTrustPage || url.pathname === '/returns' || url.pathname === '/contact';
+    const isNoindexTrustPage = false;
     const adminPath = String(env.ADMIN_PATH || '');
     const isApi = url.pathname === '/api' || url.pathname.startsWith('/api/');
     const isPrivateAdmin = isValidAdminPath(adminPath) && url.pathname === adminPath;
@@ -364,7 +364,7 @@ export default {
           return new Response('Sitemap product feed is invalid', { status: 502, headers: { 'Cache-Control': 'no-store' } });
         }
         const products = payload.products;
-        const urls = ['https://shopmore.best/', 'https://shopmore.best/shop'];
+        const urls = ['https://shopmore.best/', 'https://shopmore.best/shop', 'https://shopmore.best/about', 'https://shopmore.best/why', 'https://shopmore.best/returns', 'https://shopmore.best/contact', 'https://shopmore.best/privacy', 'https://shopmore.best/terms', 'https://shopmore.best/shipping'];
         for (const product of products) {
           const slug = String(product && product.slug || '').trim();
           if (isCanonicalProductSlug(slug)) urls.push('https://shopmore.best/product/' + encodeURIComponent(slug));
