@@ -49,6 +49,7 @@ module.exports=async function(req,res){
   }
   const b=bodyOf(req),id=String(b.conversationId||'');
   if(req.method==='POST'){
+   if(b.kind==='presence'){const now=new Date().toISOString();const r=await supa('/rest/v1/support_settings?id=eq.1',{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({admin_online:b.online!==false,admin_last_seen_at:now,updated_at:now})},true);if(!r.ok)throw new Error('Could not update chat availability');return json(res,200,{ok:true,online:b.online!==false,lastSeen:now});}
    if(b.kind==='faq'){
     const question=String(b.question||'').trim(),answer=String(b.answer||'').trim();
     if(!question||!answer||question.length>500||answer.length>5000)return json(res,400,{error:'Enter a question and answer within the length limits'});
