@@ -21,7 +21,7 @@ test("drawer exposes key storefront destinations and closes accessibly", () => {
     'href="#/orders"',
     'href="#/cart"',
     'href="#/settings"',
-    'href="#/contact"',
+    'href="/contact"',
   ]) assert.ok(html.includes(destination), `missing menu destination: ${destination}`);
 
   assert.match(html, /function closeMobileMenu\(\)/);
