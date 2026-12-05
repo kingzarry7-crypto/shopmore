@@ -192,3 +192,18 @@ test('mobile hero pagination clears the fixed bottom navigation', () => {
 test('tablet carousel arrows stay above hero copy', () => {
   assert.ok(css.includes('html body #app #view .hero-arrow{top:38%!important}'));
 });
+
+test('customer account dashboard uses the professional responsive navigation and premium panel styling', () => {
+  assert.match(storefront, /id="shopmore-account-professional-redesign"/);
+  assert.match(storefront, /\.account-dashboard\{grid-template-columns:minmax\(205px,245px\) minmax\(0,1fr\)/);
+  assert.match(storefront, /\.account-sidebar\{position:static;display:flex;gap:7px;overflow-x:auto/);
+  assert.match(storefront, /\.account-panel\{padding:clamp\(17px,2\.5vw,25px\);border:1px solid #35312b/);
+  assert.match(storefront, /\.account-page\{padding-top:clamp\(22px,4vw,42px\)/);
+  assert.match(storefront, /\.account-nav:focus-visible/);
+});
+
+test('storefront location indicators use a real accessible map marker SVG instead of the pin emoji', () => {
+  assert.match(storefront, /class="shopmore-location-icon" viewBox="0 0 24 24"/);
+  assert.match(storefront, /<circle cx="12" cy="10" r="2\.5"\/>/);
+  assert.doesNotMatch(storefront, /📍/);
+});
