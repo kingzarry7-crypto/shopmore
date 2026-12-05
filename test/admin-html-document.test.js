@@ -20,3 +20,17 @@ test('admin HTML ends at its single closing html tag with no leaked JavaScript a
   assert.match(html, /async function loadCJProductDetails\(button\)/);
   assert.match(html, /async function requestCJShippingQuote\(form\)/);
 });
+
+
+test('promotion create and edit product pickers display catalogue images with safe fallbacks', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  assert.match(html, /function promotionProductOption\(p,selected,attribute\)/);
+  assert.match(html, /function renderPromotionProductPicker\(\)/);
+  assert.match(html, /function renderPromotionEditProductPicker\(\)/);
+  assert.match(html, /data-promotion-edit-product/);
+  assert.match(html, /promotionEditProductSelection\.clear\(\)/);
+  assert.match(html, /productIds:scope==='products'?\[\.\.\.promotionEditProductSelection\]:\[\]/);
+  assert.match(html, /function bindPromotionProductImageFallbacks\(root\)/);
+  assert.match(html, /bindPromotionProductImageFallbacks\(root\);\$\$\('\[data-edit-promotion\]'\)/);
+  assert.match(html, /selectedProducts\.slice\(0,4\)/);
+});
