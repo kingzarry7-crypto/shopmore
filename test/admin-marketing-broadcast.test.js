@@ -8,6 +8,8 @@ let recipientQuery = '';
 let recipientReads = 0;
 let broadcastCalls = 0;
 let lastEmailPayload = '';
+let trackingPatchBody = '';
+let trackingPatchUrl = '';
 const admin = { user: { id: '11111111-1111-4111-8111-111111111111', email: 'owner@example.com' } };
 
 Module._load = function (request, parent, isMain) {
@@ -36,19 +38,21 @@ const handler = require(routePath);
 Module._load = originalLoad;
 
 async function call(body) {
-  recipientQuery = ''; recipientReads = 0; broadcastCalls = 0;
+  recipientQuery = ''; recipientReads = 0; broadcastCalls = 0; trackingPatchBody = ''; trackingPatchUrl = '';
   const originalFetch = global.fetch;
   let emailRequests = 0;
-  global.fetch = async (_url, options = {}) => {
+  global.fetch = async (url, options = {}) => {
+    if (String(url).includes('/domains?')) return { ok: true, async text() { return ''; }, async json() { return { data: [{ id: 'domain_shopmore', name: 'shopmore.best', click_tracking: true }] }; } };
+    if (String(url).includes('/domains/domain_shopmore')) { trackingPatchUrl = String(url); trackingPatchBody = String(options.body || ''); return { ok: true, async text() { return ''; }, async json() { return { data: { id: 'domain_shopmore', tracking_subdomain: 'rsend', click_tracking: true } }; } }; }
     emailRequests += 1;
     lastEmailPayload = String(options.body || '');
-    return { ok: true, async text() { return ''; } };
+    return { ok: true, async text() { return ''; }, async json() { return { data: [{ id: 're_test_123' }] }; } };
   };
   const req = { method: 'POST', body };
   const res = { status(code) { this.statusCode = code; return this; }, json(payload) { this.payload = payload; return payload; } };
   try { await handler(req, res); }
   finally { global.fetch = originalFetch; }
-  return { statusCode: res.statusCode, payload: res.payload, recipientQuery, recipientReads, broadcastCalls, emailRequests, lastEmailPayload };
+  return { statusCode: res.statusCode, payload: res.payload, recipientQuery, recipientReads, broadcastCalls, emailRequests, lastEmailPayload, trackingPatchBody, trackingPatchUrl };
 }
 
 test('marketing broadcasts reject an all-customer audience before reading recipients or sending email', async () => {
@@ -102,4 +106,43 @@ test('email broadcast readiness endpoint reports missing provider configuration 
     if (oldKey === undefined) delete process.env.RESEND_API_KEY; else process.env.RESEND_API_KEY = oldKey;
     if (oldFrom === undefined) delete process.env.EMAIL_FROM; else process.env.EMAIL_FROM = oldFrom;
   }
+});
+
+test('campaign HTML renders safe pasted image and link markup, branding, and strips unsafe scripts', async () => {
+  process.env.RESEND_API_KEY = 'test-key';
+  process.env.EMAIL_FROM = 'ShopMore <no-reply@shopmore.best>';
+  const result = await call({
+    mode: 'test',
+    subject: 'ShopMore campaign',
+    message: '<h2>Welcome</h2><img src="https://shopmore.best/assets/shop-more-icon-192.png" alt="ShopMore"><p><a href="https://shopmore.best/">Shop now</a></p><script>alert(1)</script>'
+  });
+  assert.equal(result.statusCode, 200);
+  const html = JSON.parse(result.lastEmailPayload)[0].html;
+  assert.match(html, /<h2>Welcome<\/h2>/);
+  assert.match(html, /<img src="https:\/\/shopmore\.best\/assets\/shop-more-icon-192\.png"/);
+  assert.match(html, /href="https:\/\/shopmore\.best\/"/);
+  assert.match(html, /ShopMore/);
+  assert.doesNotMatch(html, /<script|alert\(1\)/i);
+});
+test('campaign message supports Markdown headings, bold text, lists and safe links', async () => {
+  process.env.RESEND_API_KEY = 'test-key';
+  process.env.EMAIL_FROM = 'ShopMore <no-reply@shopmore.best>';
+  const result = await call({ mode: 'test', subject: 'Markdown', message: '# New arrivals\n\n**Shop today**\n- Great products\n[Browse](https://shopmore.best/)' });
+  const html = JSON.parse(result.lastEmailPayload)[0].html;
+  assert.match(html, /<h2/);
+  assert.match(html, /<strong>Shop today<\/strong>/);
+  assert.match(html, /<li/);
+  assert.match(html, /href="https:\/\/shopmore\.best\/"/);
+});
+
+test('admin can configure Resend tracking links to use the ShopMore subdomain', async () => {
+  process.env.RESEND_API_KEY = 'test-key';
+  process.env.EMAIL_FROM = 'ShopMore <support@shopmore.best>';
+  const result = await call({ mode: 'configure-tracking' });
+  assert.equal(result.statusCode, 200);
+  assert.equal(result.payload.trackingDomain, 'rsend.shopmore.best');
+  assert.equal(result.payload.trackingSubdomain, 'rsend');
+  assert.equal(result.emailRequests, 0);
+  assert.match(result.trackingPatchUrl, /domain_shopmore$/);
+  assert.deepEqual(JSON.parse(result.trackingPatchBody), { tracking_subdomain: 'rsend' });
 });
