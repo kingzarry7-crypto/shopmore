@@ -15,7 +15,8 @@
     [{ transform: 'rotate(-540deg) scale(.1)', opacity: 0 }, { transform: 'rotate(8deg) scale(1.1)', opacity: 1, offset: .75 }, { transform: 'rotate(0) scale(1)', opacity: 1 }]
   ];
   var dailyLimit = Math.max(1, Math.min(10, Number(settings.flash_text_max_per_day) || 1));
-  var dayKey = new Date().toISOString().slice(0, 10);
+  var today = new Date();
+  var dayKey = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
   var storageKey = 'shopmore_flash_text_daily_' + dayKey;
   function shownToday() {
     try { return Math.max(0, Number(window.localStorage.getItem(storageKey)) || 0); } catch (_) { return 0; }
