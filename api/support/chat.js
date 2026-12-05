@@ -152,6 +152,13 @@ module.exports=async function(req,res){
   const historyR=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(id)+'&is_internal=eq.false&select=sender_type,body&order=created_at.asc&limit=12',{},true);
   const history=historyR.ok?await historyR.json():[];
   const customerMessage=await saveMessage(id,'customer',auth?.user.id,message,attachments);
+  // Once a customer requests a human agent, keep the thread in the admin queue.
+  // Do not let the automated assistant answer over a human support conversation.
+  if(conversation.status==='pending_support'||conversation.assigned_admin_id){
+   const waiting=await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:'pending_support',last_message_at:new Date().toISOString(),updated_at:new Date().toISOString()})},true);
+   if(!waiting.ok)throw new Error('Could not update your support conversation');
+   return json(res,200,{messages:[customerMessage],humanAvailable:true,waitingForHuman:true});
+  }
   let verifiedOrder=null;
   const code=String(body.orderNumber||'').trim();
   if(code && auth){
