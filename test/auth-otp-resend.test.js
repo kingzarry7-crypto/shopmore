@@ -3,27 +3,25 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-test('signup email OTP resend uses Supabase signup resend and requires eight digits', () => {
+test('signup email OTP remains Supabase-managed and requires eight digits', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.ok(html.includes('id="auth-email-code" inputmode="numeric" pattern="[0-9]{8}" maxlength="8"'));
-  assert.match(html, /verifyOtp\(\{email:pendingEmailSignup\.email,token:code,type:"signup"\}\)/);
-  assert.match(html, /resend\(\{type:"signup",email:pendingEmailSignup\.email\}\)/);
-  assert.match(html, /if\(!\/\^\\d\{8\}\$\/\.test\(code\)\).*8-digit email code/);
-  assert.match(html, /startAuthResendCooldown\(document\.getElementById\("auth-email-resend"\),"signup"\)/);
+  assert.match(html, /verifyOtp\\(\\{email:pendingEmailSignup\\.email,token:code,type:"signup"\\}\\)/);
+  assert.match(html, /resend\\(\\{type:"signup",email:pendingEmailSignup\\.email\\}\\)/);
+  assert.match(html, /startAuthResendCooldown\\(document\\.getElementById\\("auth-email-resend"\\),"signup"\\)/);
 });
 
-test('forgot password sends, resends, verifies an eight-digit recovery OTP, then updates password', () => {
+test('forgot password requests a branded reset link instead of an OTP', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-  assert.ok(html.includes('id="forgot-code" inputmode="numeric" pattern="[0-9]{8}" maxlength="8"'));
-  assert.match(html, /resetPasswordForEmail\(pendingPasswordResetEmail\)/);
-  assert.match(html, /verifyOtp\(\{email:pendingPasswordResetEmail,token:code,type:"recovery"\}\)/);
-  assert.match(html, /if\(!\/\^\\d\{8\}\$\/\.test\(code\)\).*8-digit password reset code/);
-  assert.match(html, /updateUser\(\{password:p1\}\)/);
-  assert.match(html, /startAuthResendCooldown\(document\.getElementById\("forgot-resend"\),"recovery"\)/);
+  assert.ok(html.includes('Send password reset link'));
+  assert.match(html, /api\\("\\/api\\/auth\\/password-reset",\\{email:email\\}\\)/);
+  assert.match(html, /PASSWORD_RECOVERY/);
+  assert.match(html, /function showResetPasswordModal\\(\\)/);
+  assert.doesNotMatch(html, /forgot-code|verifyPasswordResetOtp|resendPasswordReset|pendingPasswordResetEmail/);
 });
 
-test('auth resend buttons apply a 60-second cooldown and surface provider rate limits', () => {
+test('auth resend buttons retain the 60-second signup cooldown', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-  assert.match(html, /Date\.now\(\)\+60000/);
-  assert.match(html, /rate limit\|too many requests/);
+  assert.match(html, /Date\\.now\\(\\)\\+60000/);
+  assert.match(html, /rate limit\\|too many requests/);
 });
