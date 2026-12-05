@@ -70,6 +70,38 @@ async function injectProductDetailStyles(response) {
     .transform(response);
 }
 
+async function injectHomepageMetadata(response, request) {
+  const url = new URL(request.url);
+  if (url.pathname !== '/' && url.pathname !== '/index.html') return response;
+  const contentType = response.headers.get('content-type') || '';
+  if (!contentType.includes('text/html')) return response;
+  const title = 'ShopMore Nigeria | Shop Quality Products & Great Deals Online';
+  const description = 'Shop quality products online in Nigeria with clear naira prices, product details, available deals and convenient shopping from ShopMore.';
+  const canonical = 'https://shopmore.best/';
+  const escapeAttribute = value => String(value)
+    .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+    .replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return new HTMLRewriter()
+    .on('title', { element(element) { element.setInnerContent(title); } })
+    .on('meta[name="description"]', { element(element) { element.setAttribute('content', description); } })
+    .on('head', {
+      element(element) {
+        element.append(
+          '<link rel="canonical" href="' + canonical + '">' +
+          '<meta property="og:type" content="website">' +
+          '<meta property="og:site_name" content="ShopMore Nigeria">' +
+          '<meta property="og:title" content="' + escapeAttribute(title) + '">' +
+          '<meta property="og:description" content="' + escapeAttribute(description) + '">' +
+          '<meta property="og:url" content="' + canonical + '">' +
+          '<meta property="og:locale" content="en_NG">' +
+          '<meta name="twitter:card" content="summary">',
+          { html: true }
+        );
+      }
+    })
+    .transform(response);
+}
+
 function normalizeProductSlug(value) {
   return String(value == null ? '' : value).trim().toLowerCase();
 }
@@ -172,7 +204,7 @@ async function injectProductDetailMetadata(response, request, env) {
       .replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 500);
     const title = cleanText(product.title) || 'Product';
     const description = cleanText(product.description) ||
-      ('Shop ' + title + ' on ShopMore. View product details and price.');
+      ('Buy ' + title + ' in Nigeria on ShopMore. Check the current NGN price, stock availability and product details.');
     const images = (Array.isArray(product.images) ? product.images : [])
       .concat(product.image_url ? [product.image_url] : [])
       .filter(value => typeof value === 'string' && value.trim())
@@ -183,12 +215,12 @@ async function injectProductDetailMetadata(response, request, env) {
     const socialImage = images[0] || '';
     const socialMetadata = [
       '<meta property="og:type" content="product">',
-      '<meta property="og:site_name" content="ShopMore">',
-      '<meta property="og:title" content="' + escapeAttribute(title) + ' | ShopMore">',
+      '<meta property="og:site_name" content="ShopMore Nigeria">',
+      '<meta property="og:title" content="' + escapeAttribute(title) + ' | ShopMore Nigeria">',
       '<meta property="og:description" content="' + escapeAttribute(description) + '">',
       '<meta property="og:url" content="' + escapeAttribute(canonical) + '">',
       '<meta name="twitter:card" content="' + (socialImage ? 'summary_large_image' : 'summary') + '">',
-      '<meta name="twitter:title" content="' + escapeAttribute(title) + ' | ShopMore">',
+      '<meta name="twitter:title" content="' + escapeAttribute(title) + ' | ShopMore Nigeria">',
       '<meta name="twitter:description" content="' + escapeAttribute(description) + '">'
     ];
     if (socialImage) {
@@ -210,6 +242,8 @@ async function injectProductDetailMetadata(response, request, env) {
       description,
       image: images,
       sku: String(product.id || feedSlug),
+      ...(product.brand ? { brand: { '@type': 'Brand', name: cleanText(product.brand) } } : {}),
+      ...(product.category ? { category: cleanText(product.category) } : {}),
       url: canonical,
       offers: {
         '@type': 'Offer',
@@ -226,7 +260,7 @@ async function injectProductDetailMetadata(response, request, env) {
 
     const transformed = new HTMLRewriter()
       .on('title', {
-        element(element) { element.setInnerContent(title + ' | ShopMore'); }
+        element(element) { element.setInnerContent(title + ' | ShopMore Nigeria'); }
       })
       .on('meta[name="description"]', {
         element(element) { element.setAttribute('content', description); }
@@ -402,7 +436,8 @@ export default {
       const styledResponse = isAppRoute
         ? await injectProductDetailStyles(await env.ASSETS.fetch(assetRequest))
         : await injectProductDetailStyles(await env.ASSETS.fetch(request));
-      const transformedResponse = await injectProductDetailMetadata(styledResponse, request, env);
+      const routeMetadataResponse = await injectHomepageMetadata(styledResponse, request);
+      const transformedResponse = await injectProductDetailMetadata(routeMetadataResponse, request, env);
       const trustResponse = isNoindexTrustPage ? await injectTrustPageNoindex(transformedResponse) : transformedResponse;
       const headers = new Headers(trustResponse.headers);
       if (isReleaseCritical) headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
@@ -435,13 +470,14 @@ export default {
       headers.set('X-Content-Type-Options', 'nosniff');
       if (isNoindexTrustPage) headers.set('X-Robots-Tag', 'noindex, nofollow');
       const styledResponse = await injectProductDetailStyles(new Response(response.body, { status: 200, headers }));
+      const routeMetadataResponse = await injectHomepageMetadata(styledResponse, request);
       // Keep product metadata consistent when the Worker serves the repository fallback.
       // Search engines receive Product JSON-LD in the initial HTML response, not after SPA hydration.
       if (isNoindexTrustPage) {
-        const metadataResponse = await injectProductDetailMetadata(styledResponse, request, env);
+        const metadataResponse = await injectProductDetailMetadata(routeMetadataResponse, request, env);
         return injectTrustPageNoindex(metadataResponse);
       }
-      return injectProductDetailMetadata(styledResponse, request, env);
+      return injectProductDetailMetadata(routeMetadataResponse, request, env);
     } catch {
       return new Response('Storefront temporarily unavailable', { status: 502 });
     }
