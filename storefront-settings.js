@@ -24,6 +24,13 @@
       const payload = await response.json();
       if (!payload || !payload.settings) return;
       window.__shopMoreSettings = payload.settings;
+      if (payload.settings.flash_text_enabled === true && !document.querySelector('script[data-shopmore-flash-text]')) {
+        var flashScript = document.createElement('script');
+        flashScript.src = '/assets/flash-text-overlay.js?v=20261205-admin-controlled1';
+        flashScript.defer = true;
+        flashScript.dataset.shopmoreFlashText = 'true';
+        document.head.appendChild(flashScript);
+      }
       const announcement = document.querySelector('.promo');
       if (announcement && payload.settings.announcement) announcement.textContent = payload.settings.announcement;
       window.dispatchEvent(new Event('hashchange'));
