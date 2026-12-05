@@ -3,7 +3,7 @@
 #app .lux-scan-button{
   flex:0 0 42px!important;width:42px!important;min-width:42px!important;height:42px!important;
   display:inline-grid!important;place-items:center!important;padding:0!important;
-  border:0!important;border-radius:50%!important;background:#d4af6a!important;color:#111!important;
+  border:0!important;border-radius:50%!important;background:#fff!important;color:#111!important;border:1px solid #d9d9d9!important;
   box-shadow:0 2px 8px rgba(0,0,0,.16)!important;cursor:pointer!important;
 }
 #app .lux-scan-button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
