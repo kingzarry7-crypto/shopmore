@@ -31,12 +31,18 @@ function campaignHtml({subject,preheader,message,bannerUrl,products,unsubscribe}
  const intro=String(message||'').split(/\r?\n/).map(line=>'<p style="margin:0 0 12px;line-height:1.65">'+esc(line||' ')+'</p>').join('');
  return '<!doctype html><html><body style="margin:0;padding:0;background:#f4f6f5"><div style="display:none!important;max-height:0;overflow:hidden;opacity:0;color:transparent">'+esc(preheader||subject)+'</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f6f5"><tr><td align="center" style="padding:22px 10px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:620px;background:#fff;border-radius:14px;overflow:hidden"><tr><td style="padding:22px 24px;background:#111;color:#fff;font:800 23px Arial,sans-serif">shop<span style="color:#fff">more</span></td></tr><tr><td style="padding:24px;font-family:Arial,sans-serif;color:#17211d"><h1 style="font-size:23px;line-height:1.25;margin:0 0 16px">'+esc(subject)+'</h1>'+(banner?'<img src="'+esc(banner)+'" alt="'+esc(subject)+'" width="572" style="display:block;width:100%;height:auto;max-width:572px;border-radius:10px;margin:0 0 20px">':'')+intro+productTable+'<p style="margin:22px 0 0"><a href="https://shopmore.best/shop" style="display:inline-block;padding:12px 18px;background:#147a5a;color:#fff;text-decoration:none;border-radius:8px;font:700 14px Arial,sans-serif">Visit ShopMore</a></p></td></tr><tr><td style="padding:18px 24px;background:#f8fafc;color:#667085;font:12px/1.6 Arial,sans-serif">You are receiving this because you opted in to ShopMore marketing emails.<br><a href="'+esc(unsubscribe)+'" style="color:#147a5a;text-decoration:underline">Unsubscribe from marketing emails</a><br>ShopMore · <a href="https://shopmore.best" style="color:#667085">shopmore.best</a></td></tr></table></td></tr></table></body></html>';
 }
+function campaignText({subject,preheader,message,products,unsubscribe}){
+ const lines=[subject,preheader||'',String(message||'')];
+ if(products.length){lines.push('Featured products:');for(const p of products)lines.push(p.title+' — '+money(p.price)+' — '+p.url);}
+ lines.push('Visit ShopMore: https://shopmore.best/shop','Unsubscribe: '+unsubscribe);
+ return lines.filter(Boolean).join('\n\n');
+}
 async function sendBatch(emails,campaign,from,key){
  let sent=0;
  for(let i=0;i<emails.length;i+=100){
   const batch=emails.slice(i,i+100).map(to=>{
    const unsubscribe=unsubscribeUrl(to);
-   return {from,to,subject:campaign.subject,html:campaignHtml({...campaign,unsubscribe}),headers:{'List-Unsubscribe':'<'+unsubscribe+'>','List-Unsubscribe-Post':'List-Unsubscribe=One-Click'}};
+   return {from,to,subject:campaign.subject,html:campaignHtml({...campaign,unsubscribe}),text:campaignText({...campaign,unsubscribe}),headers:{'List-Unsubscribe':'<'+unsubscribe+'>','List-Unsubscribe-Post':'List-Unsubscribe=One-Click'}};
   });
   const r=await fetch('https://api.resend.com/emails/batch',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json','Idempotency-Key':'shopmore-'+Date.now()+'-'+i},body:JSON.stringify(batch)});
   if(!r.ok)throw new Error('Email provider error: '+(await r.text()).slice(0,300));
