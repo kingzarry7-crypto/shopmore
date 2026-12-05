@@ -25,6 +25,10 @@ test('Flash Sale uses responsive product tiles and a dedicated mobile panel', ()
   assert.match(css, /@media\(max-width:760px\)/);
   assert.match(css, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   assert.match(css, /prefers-reduced-motion:reduce/);
+  assert.match(css, /shopmoreFlashIconPulse/);
+  assert.match(css, /shopmoreFlashSparkle/);
+  assert.match(css, /\.shopmore-flash-featured>strong i:before/);
+
   assert.doesNotMatch(css, /width:\s*100vw|position:\s*fixed/);
 });
 
