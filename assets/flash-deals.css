@@ -14,7 +14,7 @@
 .shopmore-flash-saving{color:#8be06d;font-size:clamp(11px,1.15vw,15px);font-weight:900;letter-spacing:-.025em}
 .shopmore-flash-offer-copy{min-width:0;overflow:hidden;text-overflow:ellipsis;color:#fff;font-size:clamp(10px,1vw,13px);font-weight:750}
 .shopmore-flash-expiry{display:flex;align-items:center;gap:6px;margin:7px 0 9px;color:#fff;font-size:clamp(11px,1.1vw,14px);font-weight:750}
-.shopmore-flash-countdown{display:inline-flex;align-items:center;justify-content:center;padding:3px 6px;border-radius:5px;background:#8be06d;color:#10251b;font-size:clamp(11px,1.15vw,15px);font-weight:950;line-height:1.25;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.shopmore-flash-countdown{display:inline-flex;align-items:center;justify-content:center;padding:3px 6px;border-radius:5px;background:rgba(255,255,255,.08);color:#ff4d5a;font-size:clamp(11px,1.15vw,15px);font-weight:950;line-height:1.25;letter-spacing:.02em;font-variant-numeric:tabular-nums}
 .shopmore-flash-countdown.is-expired{background:#6b7280;color:#fff}
 .shopmore-flash-add{display:block;width:100%;min-height:37px;padding:8px 12px;border-radius:999px;background:#0f6e56;color:#fff;font-size:12px;font-weight:850;box-shadow:0 4px 12px rgba(15,110,86,.24);transition:background .18s ease,transform .18s ease}
 .shopmore-flash-add:hover{background:#0b5946;transform:translateY(-1px)}
