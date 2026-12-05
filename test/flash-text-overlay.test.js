@@ -17,9 +17,13 @@ test('flash text overlay is opt-in and its settings are public store settings', 
 
   assert.match(settings, /flash_text_enabled:\s*false/);
   assert.match(settings, /flash_text_lines/);
+  assert.match(settings, /popup_max_per_day:\s*1/);
+  assert.match(settings, /flash_text_max_per_day:\s*1/);
   assert.match(settings, /'flash_text_enabled'.*'flash_text_lines'/s);
   assert.match(adminApi, /flash_text_enabled/);
   assert.match(adminApi, /flash_text_lines/);
+  assert.match(adminApi, /popup_max_per_day/);
+  assert.match(adminApi, /flash_text_max_per_day/);
   assert.match(adminApi, /flash_text_enabled.*=== true/s);
   assert.match(migration, /add column if not exists flash_text_enabled boolean not null default false/i);
   assert.match(migration, /add column if not exists flash_text_lines text not null default E'Flash Sale\\n30% Off\\nToday Only\\nShop Now\\nshopmore.best'/i);
@@ -30,6 +34,8 @@ test('admin store settings provide a separate flash overlay activation control',
   assert.match(admin, /Enable flash text overlay/);
   assert.match(admin, /flash_text_enabled/);
   assert.match(admin, /flash_text_lines/);
+  assert.match(admin, /Popup appearances per visitor per day/);
+  assert.match(admin, /Flash overlay appearances per visitor per day/);
   assert.match(admin, /Save store settings/);
 });
 
@@ -40,7 +46,8 @@ test('storefront loads the flash overlay only when an administrator enables it',
   assert.match(settings, /flash-text-overlay\.js/);
   assert.match(overlay, /prefers-reduced-motion/);
   assert.match(overlay, /smFlashClose/);
-  assert.match(overlay, /sessionStorage/);
+  assert.match(overlay, /localStorage/);
+  assert.match(overlay, /flash_text_max_per_day/);
   assert.match(overlay, /clearInterval/);
   assert.match(overlay, /textContent/);
 });
