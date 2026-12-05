@@ -89,18 +89,6 @@ function markPreviewSeoSkip(response, env, reason) {
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
-async function injectTrustPageNoindex(response) {
-  const contentType = response.headers.get('content-type') || '';
-  if (!contentType.includes('text/html')) return response;
-  const html = await response.text();
-  if (/name=["']robots["']/i.test(html)) return new Response(html, response);
-  const meta = '<meta name="robots" content="noindex,nofollow">';
-  const updated = /<head(?:\s[^>]*)?>/i.test(html) ? html.replace(/<head(?:\s[^>]*)?>/i, match => match + meta) : html;
-  const headers = new Headers(response.headers);
-  headers.delete('Content-Length');
-  return new Response(updated, { status: response.status, statusText: response.statusText, headers });
-}
-
 async function injectProductDetailMetadata(response, request, env) {
   const url = new URL(request.url);
   const match = url.pathname.match(/^\/product\/([^/]+)\/?$/);
