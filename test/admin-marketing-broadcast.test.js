@@ -146,3 +146,16 @@ test('admin can configure Resend tracking links to use the ShopMore subdomain', 
   assert.match(result.trackingPatchUrl, /domain_shopmore$/);
   assert.deepEqual(JSON.parse(result.trackingPatchBody), { tracking_subdomain: 'rsend' });
 });
+
+
+test('admin broadcast product picker renders catalogue photos with a safe fallback', () => {
+  const fs = require('node:fs');
+  const adminHtml = fs.readFileSync(require.resolve('../admin.html'), 'utf8');
+  assert.match(adminHtml, /function broadcastProductImage\(p\)/);
+  assert.match(adminHtml, /p\?\.image_url\|\|p\?\.image\|\|''/);
+  assert.match(adminHtml, /class="broadcast-product-image"/);
+  assert.match(adminHtml, /<img src="\+escapeAttr\(image\)\+" alt="/);
+  assert.match(adminHtml, /loading="lazy"/);
+  assert.match(adminHtml, /addEventListener\('error'/);
+  assert.match(adminHtml, /fallback\.style\.display='flex'/);
+});
