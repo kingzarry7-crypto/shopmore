@@ -52,7 +52,7 @@ async function call(body) {
   const res = { status(code) { this.statusCode = code; return this; }, json(payload) { this.payload = payload; return payload; } };
   try { await handler(req, res); }
   finally { global.fetch = originalFetch; }
-  return { statusCode: res.statusCode, payload: res.payload, recipientQuery, recipientReads, broadcastCalls, emailRequests, lastEmailPayload };
+  return { statusCode: res.statusCode, payload: res.payload, recipientQuery, recipientReads, broadcastCalls, emailRequests, lastEmailPayload, trackingPatchBody, trackingPatchUrl };
 }
 
 test('marketing broadcasts reject an all-customer audience before reading recipients or sending email', async () => {
