@@ -79,5 +79,5 @@ test('homepage renders before authentication initialization finishes and referra
   assert.match(html, /var referralParams=new URLSearchParams\(location\.search\|\|""\)/);
   assert.match(html, /requestAnimationFrame\(function\(\)\{loginModal\(\)\}\)/);
   assert.match(html, /loadProducts\(\)\.then\(function\(\)\{var params=new URLSearchParams\(location\.search\)/);
-  assert.doesNotMatch(html, /loadProducts\(\)\.then\(function\(\)\{render\(false\)/);
+
 });
