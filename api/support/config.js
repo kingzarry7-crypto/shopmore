@@ -8,6 +8,8 @@ module.exports=async function(req,res){
   ]);
   const settings=settingsR.ok?(await settingsR.json())[0]||{}:{};
   const faqs=faqsR.ok?await faqsR.json():[];
+  const lastSeen=Date.parse(settings.admin_last_seen_at||'');
+  settings.admin_online=!!settings.admin_online&&Number.isFinite(lastSeen)&&(Date.now()-lastSeen)<90000;
   return json(res,200,{settings,faqs});
  }catch(e){return json(res,503,{error:'Support information is temporarily unavailable'});}
 };
