@@ -22,7 +22,7 @@ test('admin HTML ends at its single closing html tag with no leaked JavaScript a
 });
 
 
-test('promotion create and edit product pickers display catalogue images with safe fallbacks', () => {
+test('promotion create and edit product pickers display catalogue images with safe fallbacks', () => { // regression guard for admin product thumbnails
   const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
   assert.match(html, /function promotionProductOption\(p,selected,attribute\)/);
   assert.match(html, /function renderPromotionProductPicker\(\)/);
