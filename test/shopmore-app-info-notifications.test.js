@@ -28,7 +28,12 @@ test('ShopMore has branded app information, payment information and notification
   // attribute is assembled at runtime rather than appearing as a literal.
   assert.ok(html.includes('["avatarSharing","Profile photo and username"'), 'missing avatar-sharing notification row');
   assert.ok(html.includes('prefs.avatarSharing===true'), 'avatar sharing must default to off');
-  assert.match(html, /Push, SMS and email notification delivery preferences are not yet available/);
+  assert.match(html, /data-enable-customer-push/);
+  assert.match(html, /Email and SMS alerts/);
+  assert.match(html, /Not connected/);
+  assert.match(html, /window\.shopMoreEnablePush\(enableCustomerPush\)/);
+  assert.match(html, /sm-safe-check/);
+  assert.match(html, /background:#16a34a/);
 });
 
 test('preference API validates and persists the supported customer preference switches', () => {
@@ -66,8 +71,8 @@ test('signed-in settings page exposes a working payments destination and chat me
   const end = html.indexOf('\nfunction ', start + 10);
   assert.ok(start >= 0 && end > start, 'settingsPage function must exist');
   const settings = html.slice(start, end);
-  assert.match(settings, /data-settings-action="payments"/);
-  assert.ok(settings.includes('href="#/payment-info"'), "payments action must open payment information");
+  assert.match(settings, /<a class="settings-row" href="#\/payment-info">/);
+  assert.doesNotMatch(settings, /href="#\/payment-info" data-settings-action="payments"/, "payment information must not open a second modal before navigation");
   assert.match(settings, /data-setting-pref="chatMessages"/);
   assert.match(settings, /data-setting-pref="activitySharing"/);
 });
