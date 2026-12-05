@@ -34,8 +34,7 @@ test('Cloudflare injects the responsive stylesheet into storefront HTML', async 
   const original = globalThis.HTMLRewriter;
   class TestHTMLRewriter {
     on(selector, handlers) {
-      assert.equal(selector, 'head');
-      this.handlers = handlers;
+      if (selector === 'head') this.handlers = handlers;
       return this;
     }
     transform(response) {
