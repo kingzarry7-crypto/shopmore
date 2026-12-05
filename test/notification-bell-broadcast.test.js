@@ -8,7 +8,7 @@ test('storefront header has a notification bell with an unread count that opens 
   const html = read('index.html');
   assert.match(html, /id="notification-bell"[^>]+href="#\/account\/inbox"/);
   assert.match(html, /id="notification-count"/);
-  assert.match(html, /function refreshNotificationBadge\(\)/);
+  assert.match(html, /function refreshNotificationBadge\(force\)/);
   assert.match(html, /setInterval\(function\(\)\{if\(profile\)refreshNotificationBadge\(true\)\},60000\)/);
   assert.match(html, /filter\(function\(message\)\{return !message\.read_at\}\)/);
   assert.match(html, /lux-notification-bell/);
