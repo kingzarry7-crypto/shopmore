@@ -91,6 +91,18 @@ module.exports=async function(req,res){
   if(!process.env.EMAIL_FROM)return json(res,503,{error:'EMAIL_FROM is not configured'});
   if(!SERVICE_KEY)return json(res,503,{error:'Unsubscribe signing is not configured'});
   const b=typeof req.body==='string'?JSON.parse(req.body):(req.body||{});
+  if(b.mode==='configure-tracking'){
+   const domainsResponse=await fetch('https://api.resend.com/domains?limit=100',{headers:{Authorization:'Bearer '+key}});
+   if(!domainsResponse.ok)throw new Error('Could not read Resend domain settings: '+(await domainsResponse.text()).slice(0,240));
+   const domainsPayload=await domainsResponse.json();
+   const domain=(Array.isArray(domainsPayload.data)?domainsPayload.data:[]).find(item=>String(item.name||'').toLowerCase()==='shopmore.best');
+   if(!domain||!domain.id)throw new Error('The shopmore.best sending domain was not found in this Resend account.');
+   const updateResponse=await fetch('https://api.resend.com/domains/'+encodeURIComponent(domain.id),{method:'PATCH',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({tracking_subdomain:'rsend'})});
+   if(!updateResponse.ok)throw new Error('Resend could not activate the ShopMore tracking hostname: '+(await updateResponse.text()).slice(0,240));
+   const updated=await updateResponse.json().catch(()=>({}));
+   const data=updated.data||updated;
+   return json(res,200,{configured:true,trackingDomain:'rsend.shopmore.best',trackingSubdomain:data.tracking_subdomain||data.trackingSubdomain||'rsend',clickTracking:data.click_tracking??data.clickTracking??domain.click_tracking??domain.clickTracking??null,openTracking:data.open_tracking??data.openTracking??domain.open_tracking??domain.openTracking??null,message:'Resend tracking links are configured to use rsend.shopmore.best.'});
+  }
   const subject=String(b.subject||'').trim().slice(0,180),message=String(b.message||'').trim().slice(0,8000);
   if(!subject||!message)throw new Error('Subject and message are required');
   const products=campaignProducts(b.products);
