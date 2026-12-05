@@ -31,11 +31,12 @@ test('flash text overlay is opt-in and its settings are public store settings', 
 
 test('admin store settings provide a separate flash overlay activation control', () => {
   const admin = read('assets/admin-store-settings.js');
-  assert.match(admin, /Enable flash text overlay/);
+  assert.match(admin, /Enable Flash Sale rotating text/);
   assert.match(admin, /flash_text_enabled/);
   assert.match(admin, /flash_text_lines/);
   assert.match(admin, /Popup appearances per visitor per day/);
-  assert.match(admin, /Flash overlay appearances per visitor per day/);
+  assert.match(admin, /rotate inside the orange Flash Sale panel/);
+  assert.doesNotMatch(admin, /animated full-screen messages|Flash overlay appearances per visitor per day/);
   assert.match(admin, /Save store settings/);
 });
 
