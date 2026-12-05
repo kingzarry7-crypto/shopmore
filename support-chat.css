@@ -329,3 +329,11 @@
 
 /* Clearly identify replies written by a ShopMore support agent. */
 #shopmore-support-root .sm-chat-msg.admin::before{content:"SHOPMORE SUPPORT";display:block;margin-bottom:4px;font-size:9px;font-weight:900;letter-spacing:.06em;color:#167447}
+
+/* Pulse-style photo picker button in the ShopMore assistant composer. */
+.sm-chat-compose-row{display:flex;align-items:flex-end;gap:8px}
+.sm-chat-photo{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border:1px solid var(--sm-chat-line);border-radius:50%;background:#fff;color:var(--sm-chat-orange);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.sm-chat-photo svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sm-chat-photo:focus-visible{outline:2px solid var(--sm-chat-orange);outline-offset:2px}
+.sm-chat-photo:active{transform:scale(.96)}
+.sm-chat-file-input{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
