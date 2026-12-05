@@ -208,3 +208,15 @@ test('ATM checkout displays supported card-network badges without changing payme
   assert.match(html, /checkout-card-network-discover/);
   assert.match(html, /paymentProvider:provider==="flutterwave"\?"flutterwave"/);
 });
+
+ 
+test('homepage hero photo covers its clipped edges without exposing a white hairline', () => {
+  const fix = styleBody('shopmore-hero-edge-seam-fix-v1');
+  assert.ok(fix, 'hero edge seam override should exist');
+  assert.match(fix, /hero-slider\s*\{[^}]*overflow:hidden!important/s);
+  assert.match(fix, /hero-slider\s*\{[^}]*border:0!important/s);
+  assert.match(fix, /hero-slider\s*\{[^}]*background:#18251f!important/s);
+  assert.match(fix, /hero-slider \.hero-slide \.hero-photo\s*\{[^}]*inset:-2px!important/s);
+  assert.match(fix, /hero-slider \.hero-slide \.hero-photo\s*\{[^}]*width:auto!important/s);
+  assert.match(fix, /hero-slider \.hero-slide \.hero-photo\s*\{[^}]*height:auto!important/s);
+});
