@@ -11,7 +11,7 @@ test('homepage shell places the hero after the shared header and keeps campaign 
   assert.ok(storefront.includes('<aside class="lux-menu-drawer"'));
   assert.ok(storefront.includes('<main id="view">'));
   const homeStart = storefront.indexOf('function home()');
-  const homeEnd = storefront.indexOf('\\nfunction ', homeStart + 10);
+  const homeEnd = storefront.indexOf('\nfunction ', homeStart + 10);
   const home = storefront.slice(homeStart, homeEnd);
   const heroEnd = home.indexOf('</section>');
   const categoriesAt = home.indexOf('<section class="lux-categories"');
