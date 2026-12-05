@@ -30,3 +30,14 @@ test("checkout is covered by the shared zigzag route loader before delivery sett
   assert.match(html, /isAsyncRoute=[^;]*route\.route==="checkout"/);
   assert.match(html, /route.route==="checkout"\?checkout\(\):track\(\)/);
 });
+
+
+test('Home and Account bottom navigation links are explicitly wired to the in-app router', () => {
+  const bindStart = html.indexOf('function bind(){');
+  const bindEnd = html.indexOf('function ', bindStart + 1);
+  const bindSource = html.slice(bindStart, bindEnd > bindStart ? bindEnd : bindStart + 30000);
+  assert.match(bindSource, /\.lux-mobile-nav a\[href\]/);
+  assert.match(bindSource, /link\.onclick=function\(e\)/);
+  assert.match(bindSource, /href!=="#\/"&&href!=="#\/account"/);
+  assert.match(bindSource, /navigateHash\(href\)/);
+});
