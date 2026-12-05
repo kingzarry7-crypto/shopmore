@@ -31,14 +31,11 @@ module.exports = async function (req, res) {
       }
     } else {
       const emailTarget = target.toLowerCase(), phoneTarget = normalizePhone(target);
-      const r = await supa(`/rest/v1/profiles?or=(email.ilike.${encodeURIComponent(emailTarget)},phone.eq.${encodeURIComponent(phoneTarget)})&select=id,marketing_opt_in&limit=2`, {}, true);
+      const promotionFilter = category === 'promotion' ? '&marketing_opt_in=eq.true' : '';
+      const r = await supa(`/rest/v1/profiles?or=(email.ilike.${encodeURIComponent(emailTarget)},phone.eq.${encodeURIComponent(phoneTarget)})${promotionFilter}&select=id&limit=2`, {}, true);
       if (!r.ok) throw new Error('Could not find user');
-      const matched = await r.json();
-      if (category === 'promotion' && matched.length && matched[0].marketing_opt_in !== true) {
-        throw new Error('This customer has not opted in to promotional messages');
-      }
-      ids = matched.map(x => x.id);
-      if (!ids.length) throw new Error('No user matched that email or phone');
+      ids = (await r.json()).map(x => x.id);
+      if (!ids.length) throw new Error(category === 'promotion' ? 'No opted-in customer matched that email or phone' : 'No user matched that email or phone');
     }
     const rows = ids.map(user_id => ({ user_id, title, body, category, created_by: admin.user.id }));
     if (!rows.length) return json(res, 200, { sent: 0, notifications: 0, pushConfigured: Boolean(process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY), category });
