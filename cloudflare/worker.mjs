@@ -243,7 +243,7 @@ async function injectProductDetailMetadata(response, request, env) {
       '@type': 'Product',
       name: title,
       description,
-      image: images,
+      ...(images.length ? { image: images } : {}),
       sku: String(product.id || feedSlug),
       ...(product.brand ? { brand: { '@type': 'Brand', name: cleanText(product.brand) } } : {}),
       ...(product.category ? { category: cleanText(product.category) } : {}),
@@ -261,6 +261,55 @@ async function injectProductDetailMetadata(response, request, env) {
     const jsonLd = JSON.stringify(structuredData)
       .replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
 
+    // A crawler must receive meaningful product content in the first HTML
+    // response. The SPA replaces this lightweight fallback after its product
+    // catalogue loads; it prevents a blank app mount from becoming a Soft 404.
+    const priceLabel = '₦' + price.toLocaleString('en-NG', { maximumFractionDigits: 2 });
+    const stockLabel = Number(product.stock) > 0 ? 'In stock' : 'Out of stock';
+    const fallbackImage = socialImage
+      ? '<img src="' + escapeAttribute(socialImage) + '" alt="' + escapeAttribute(title) +
+        '" loading="eager" decoding="async" style="display:block;width:100%;height:100%;min-height:260px;object-fit:contain">'
+      : '<div aria-hidden="true" style="display:grid;place-items:center;min-height:260px;font-size:64px">🛍</div>';
+    const fallbackBrand = product.brand
+      ? '<p class="shopmore-seo-product-brand">Brand: <strong>' + escapeAttribute(cleanText(product.brand)) + '</strong></p>'
+      : '';
+    const fallbackCategory = product.category
+      ? '<p class="shopmore-seo-product-category">Category: ' + escapeAttribute(cleanText(product.category)) + '</p>'
+      : '';
+    const fallbackHtml =
+      '<article class="shopmore-seo-product-fallback" data-shopmore-seo-fallback="true" aria-label="Product details">' +
+        '<nav class="shopmore-seo-product-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/shop">Shop</a> / <span>' +
+          escapeAttribute(title) + '</span></nav>' +
+        '<div class="shopmore-seo-product-layout">' +
+          '<div class="shopmore-seo-product-image">' + fallbackImage + '</div>' +
+          '<div class="shopmore-seo-product-copy">' +
+            '<p class="shopmore-seo-product-kicker">ShopMore Nigeria</p>' +
+            '<h1>' + escapeAttribute(title) + '</h1>' +
+            '<p class="shopmore-seo-product-description">' + escapeAttribute(description) + '</p>' +
+            '<p class="shopmore-seo-product-price"><strong>Price:</strong> ' + priceLabel + '</p>' +
+            '<p class="shopmore-seo-product-stock"><strong>Availability:</strong> ' + stockLabel + '</p>' +
+            fallbackBrand + fallbackCategory +
+            '<a class="shopmore-seo-product-link" href="/shop">Browse more products</a>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+
+    const fallbackStyles = '<style id="shopmore-seo-product-fallback-styles">' +
+      '.shopmore-seo-product-fallback{width:min(1180px,calc(100% - 32px));margin:28px auto 56px;color:#17202b}' +
+      '.shopmore-seo-product-breadcrumb{font-size:13px;color:#667085;margin:0 0 18px}' +
+      '.shopmore-seo-product-breadcrumb a{color:#15803d;text-decoration:none}' +
+      '.shopmore-seo-product-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}' +
+      '.shopmore-seo-product-image{min-height:300px;display:grid;place-items:center;overflow:hidden;border-radius:18px;background:#f8f6f1}' +
+      '.shopmore-seo-product-copy{min-width:0;padding:12px 0}' +
+      '.shopmore-seo-product-kicker{margin:0 0 8px;color:#15803d;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}' +
+      '.shopmore-seo-product-copy h1{margin:0 0 14px;font-size:clamp(28px,4vw,42px);line-height:1.12;letter-spacing:-.04em}' +
+      '.shopmore-seo-product-description{color:#475467;line-height:1.7}' +
+      '.shopmore-seo-product-price{font-size:20px;font-weight:800}' +
+      '.shopmore-seo-product-stock,.shopmore-seo-product-brand,.shopmore-seo-product-category{color:#475467}' +
+      '.shopmore-seo-product-link{display:inline-flex;margin-top:10px;padding:11px 16px;border-radius:10px;background:#123a28;color:#fff;text-decoration:none;font-weight:800}' +
+      '@media(max-width:680px){.shopmore-seo-product-layout{grid-template-columns:1fr;gap:18px}.shopmore-seo-product-image{min-height:220px}.shopmore-seo-product-copy{padding:0 2px}.shopmore-seo-product-fallback{margin-top:18px}}' +
+      '</style>';
+
     const transformed = new HTMLRewriter()
       .on('title', {
         element(element) { element.setInnerContent(title + ' | ShopMore Nigeria'); }
@@ -270,11 +319,15 @@ async function injectProductDetailMetadata(response, request, env) {
       })
       .on('head', {
         element(element) {
+          element.append(fallbackStyles, { html: true });
           element.append('<link rel="canonical" href="' + canonical + '">', { html: true });
           element.append(socialMetadata.join(''), { html: true });
           element.append('<script id="shopmore-product-jsonld" type="application/ld+json">' +
             jsonLd + '</script>', { html: true });
         }
+      })
+      .on('div#app', {
+        element(element) { element.setInnerContent(fallbackHtml, { html: true }); }
       })
       .transform(response);
     logProductSeo('seo_injected', { reason: 'success', slug: incomingSlug, feedSlug, feedCount, canonical });
