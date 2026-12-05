@@ -89,7 +89,8 @@ test('clean public shop links preserve query filters and public trust pages are 
   for (const route of ['about', 'why', 'returns', 'contact']) assert.ok(html.includes('href="/' + route + '"'));
   assert.ok(privacy.includes('href="https://shopmore.best/privacy"'));
   assert.ok(terms.includes('href="https://shopmore.best/terms"'));
-  assert.ok(worker.includes("headers.set('X-Robots-Tag', 'noindex, nofollow')"));
+  assert.doesNotMatch(worker, /injectTrustPageNoindex|isNoindexTrustPage/);
+  assert.match(worker, /X-Robots-Tag': 'noindex, nofollow'/); // invalid products and private admin responses remain noindex
 });
 
 
