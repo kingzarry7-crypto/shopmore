@@ -151,6 +151,8 @@ test('Messenger backend supports admin presence, direct replies, and private ric
  assert.match(admin,/b\.kind==='presence'/);
  assert.match(admin,/attachments\}\)/);
  assert.match(config,/admin_online/);
+ assert.match(config,/Date\\.now\\(\\)-lastSeen/);
+ assert.match(adminHtml,/setInterval\\(pollSupportConversation,4500\\)/);
  assert.match(migration,/admin_online boolean not null default false/);
  assert.match(migration,/video\/mp4/);
  assert.match(adminHtml,/name="files" type="file"/);
