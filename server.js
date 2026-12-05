@@ -18,6 +18,7 @@ function isPrivateAdminPath(pathname) {
 }
 
 const API_ROUTES = {
+  '/api/auth/password-reset': './api/auth/password-reset.js',
   '/api/config': './api/config.js',
   '/api/health': './api/health.js',
   '/api/me': './api/me.js',
