@@ -94,14 +94,17 @@ module.exports=async function(req,res){
   const auth=await currentUser(req);
   const action=String(body.action||'send');
   if(action==='resume'){
-   if(!auth)return json(res,200,{conversationId:null,messages:[],authenticated:false});
-   const latest=await supa('/rest/v1/support_conversations?user_id=eq.'+encodeURIComponent(auth.user.id)+'&status=neq.resolved&select=id,status,subject&order=last_message_at.desc&limit=1',{},true);
+   const guestToken=String(body.guestToken||'');
+   const latest=auth
+    ?await supa('/rest/v1/support_conversations?user_id=eq.'+encodeURIComponent(auth.user.id)+'&status=neq.resolved&select=id,status,subject&order=last_message_at.desc&limit=1',{},true)
+    :guestToken?await supa('/rest/v1/support_conversations?guest_access_hash=eq.'+encodeURIComponent(hash(guestToken))+'&status=neq.resolved&select=id,status,subject&order=last_message_at.desc&limit=1',{},true):null;
+   if(!latest)return json(res,200,{conversationId:null,messages:[],authenticated:false});
    if(!latest.ok)throw new Error('Could not resume your support conversation');
    const conversation=(await latest.json())[0];
    if(!conversation)return json(res,200,{conversationId:null,messages:[]});
    const history=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(conversation.id)+'&is_internal=eq.false&select=id,sender_type,body,attachments,created_at&order=created_at.asc&limit=100',{},true);
    if(!history.ok)throw new Error('Could not load your support history');
-   const messages=await signedMessages(await history.json(),conversation.id);return json(res,200,{conversationId:conversation.id,status:conversation.status,subject:conversation.subject,humanMode:String(conversation.subject||'').toLowerCase().includes('king zarry'),messages,authenticated:true});
+   const messages=await signedMessages(await history.json(),conversation.id);return json(res,200,{conversationId:conversation.id,status:conversation.status,subject:conversation.subject,humanMode:String(conversation.subject||'').toLowerCase().includes('king zarry'),messages,authenticated:!!auth});
   }
   if(action==='start'){
    const guestToken=auth?null:crypto.randomBytes(32).toString('hex');
