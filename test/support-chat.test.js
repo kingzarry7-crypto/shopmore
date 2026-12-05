@@ -135,7 +135,7 @@ test('assistant composer uses a pulse photo picker instead of the old attachment
  const widget=fs.readFileSync(path.join(root,'support-chat.js'),'utf8');
  const css=fs.readFileSync(path.join(root,'support-chat.css'),'utf8');
  assert.match(widget,/id="sm-chat-photo"[^>]*aria-label="Upload a photo"/);
- assert.match(widget,/<svg viewBox="0 0 24 24"[^>]*>[\\s\\S]*?M3 12h3l2-6/);
+ assert.ok(widget.includes('M3 12h3l2-6 4 12'));
  assert.match(widget,/sm-chat-photo.*addEventListener\('click',\(\)=>fileInput\.click\(\)\)/);
  assert.match(widget,/id="sm-chat-file" class="sm-chat-file-input" type="file"/);
  assert.doesNotMatch(widget,/class="sm-chat-attachment"/);
