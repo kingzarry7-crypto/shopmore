@@ -151,7 +151,7 @@ module.exports=async function(req,res){
   const message=String(body.message||'').trim();
   if(!message&&!Array.isArray(body.attachments))return json(res,400,{error:'Enter a message'});
   if(message.length>8000)return json(res,400,{error:'Message is too long'});
-  const attachments=Array.isArray(body.attachments)?body.attachments.slice(0,4).filter(a=>a&&String(a.path||'').startsWith(id+'/')&&String(a.url||'').startsWith(SUPABASE_URL+'/storage/v1/object/sign/support-attachments/'+id+'/')&&/^(image\\/|video\\/|audio\\/|application\\/pdf)/i.test(String(a.type||''))).map(a=>({name:String(a.name||'Attachment').slice(0,120),path:String(a.path||'').slice(0,500),url:String(a.url||'').slice(0,2000),type:String(a.type||'').slice(0,80)})):[];
+  const attachments=Array.isArray(body.attachments)?body.attachments.slice(0,4).filter(a=>a&&String(a.path||'').startsWith(id+'/')&&String(a.url||'').startsWith(SUPABASE_URL+'/storage/v1/object/sign/support-attachments/'+id+'/')&&/^(image\/|video\/|audio\/|application\/pdf)/i.test(String(a.type||''))).map(a=>({name:String(a.name||'Attachment').slice(0,120),path:String(a.path||'').slice(0,500),url:String(a.url||'').slice(0,2000),type:String(a.type||'').slice(0,80)})):[];
   const historyR=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(id)+'&is_internal=eq.false&select=sender_type,body&order=created_at.asc&limit=12',{},true);
   const history=historyR.ok?await historyR.json():[];
   const customerMessage=await saveMessage(id,'customer',auth?.user.id,message,attachments);
