@@ -23,7 +23,7 @@ module.exports = async function (req, res) {
     if (target === 'all') {
       for (let offset = 0; offset < 100000; offset += 1000) {
         const promotionFilter = category === 'promotion' ? '&marketing_opt_in=eq.true' : '';
-        const r = await supa(`/rest/v1/profiles?select=id${promotionFilter}&order=id.asc&limit=1000&offset=${offset}`, {}, true);
+        const r = await supa(`/rest/v1/profiles?select=id&role=eq.customer${promotionFilter}&order=id.asc&limit=1000&offset=${offset}`, {}, true);
         if (!r.ok) throw new Error('Could not load users');
         const page = await r.json();
         ids.push(...page.map(x => x.id));
@@ -32,7 +32,7 @@ module.exports = async function (req, res) {
     } else {
       const emailTarget = target.toLowerCase(), phoneTarget = normalizePhone(target);
       const promotionFilter = category === 'promotion' ? '&marketing_opt_in=eq.true' : '';
-      const r = await supa(`/rest/v1/profiles?or=(email.ilike.${encodeURIComponent(emailTarget)},phone.eq.${encodeURIComponent(phoneTarget)})${promotionFilter}&select=id&limit=2`, {}, true);
+      const r = await supa(`/rest/v1/profiles?or=(email.ilike.${encodeURIComponent(emailTarget)},phone.eq.${encodeURIComponent(phoneTarget)})&role=eq.customer${promotionFilter}&select=id&limit=2`, {}, true);
       if (!r.ok) throw new Error('Could not find user');
       ids = (await r.json()).map(x => x.id);
       if (!ids.length) throw new Error(category === 'promotion' ? 'No opted-in customer matched that email or phone' : 'No user matched that email or phone');
