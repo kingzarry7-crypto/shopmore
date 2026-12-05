@@ -72,12 +72,15 @@ async function injectProductDetailStyles(response) {
 
 async function injectHomepageMetadata(response, request) {
   const url = new URL(request.url);
-  if (url.pathname !== '/' && url.pathname !== '/index.html') return response;
+  const isShopRoute = url.pathname === '/shop';
+  if (url.pathname !== '/' && url.pathname !== '/index.html' && !isShopRoute) return response;
   const contentType = response.headers.get('content-type') || '';
   if (!contentType.includes('text/html')) return response;
-  const title = 'ShopMore Nigeria | Shop Quality Products & Great Deals Online';
-  const description = 'Shop quality products online in Nigeria with clear naira prices, product details, available deals and convenient shopping from ShopMore.';
-  const canonical = 'https://shopmore.best/';
+  const title = isShopRoute ? 'Shop Products in Nigeria | ShopMore' : 'ShopMore Nigeria | Shop Quality Products & Great Deals Online';
+  const description = isShopRoute
+    ? 'Browse products on ShopMore Nigeria. Compare clear naira prices, explore categories and find current deals across the store.'
+    : 'Shop quality products online in Nigeria with clear naira prices, product details, available deals and convenient shopping from ShopMore.';
+  const canonical = isShopRoute ? 'https://shopmore.best/shop' : 'https://shopmore.best/';
   const escapeAttribute = value => String(value)
     .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
     .replace(/</g, '&lt;').replace(/>/g, '&gt;');
