@@ -47,8 +47,6 @@ test('storefront loads the in-panel flash text only when an administrator enable
   assert.match(overlay, /prefers-reduced-motion/);
   assert.match(overlay, /shopmore-flash-featured/);
   assert.match(overlay, /panel\.appendChild\(overlay\)/);
-  assert.match(overlay, /localStorage/);
-  assert.match(overlay, /flash_text_max_per_day/);
   assert.match(overlay, /clearInterval/);
   assert.match(overlay, /textContent/);
   assert.doesNotMatch(overlay, /smFlashClose|position:fixed|document\.body\.appendChild/);
@@ -61,6 +59,8 @@ test('flash text rotates inside the lower-right of the orange Flash Sale panel w
   assert.match(overlay, /document\.querySelector\('\.shopmore-flash-featured'\)/);
   assert.match(overlay, /panel\.appendChild\(overlay\)/);
   assert.match(overlay, /setInterval\(show, 3200\)/);
+  assert.match(overlay, /observer\.observe\(document\.documentElement, \{ childList: true, subtree: true \}\)/);
+  assert.doesNotMatch(overlay, /dailyLimit|shownToday|localStorage/);
   assert.match(overlay, /shopmore-flash-rotating-text/);
   assert.doesNotMatch(overlay, /position:fixed|document\.body\.appendChild|smFlashClose/);
   assert.match(styles, /\.shopmore-flash-rotating-text\{[^}]*position:absolute/);
