@@ -7,12 +7,11 @@
     .split(/\r?\n/).map(function (line) { return line.trim(); }).filter(Boolean).slice(0, 10);
   if (!lines.length) return;
 
-  var colors = ['#ff2d6f', '#ffe14d', '#35e0ff', '#7dff6b', '#ff9f1c', '#c77dff'];
+  // Keep the promotion within the ShopMore visual system rather than using full-screen neon text.
+  var colors = ['#f2d99c', '#f2d99c', '#f2d99c', '#f2d99c'];
   var animations = [
-    [{ transform: 'scale(5) rotate(-8deg)', opacity: 0 }, { transform: 'scale(.9) rotate(2deg)', opacity: 1, offset: .6 }, { transform: 'scale(1.08)', offset: .8 }, { transform: 'scale(1)', opacity: 1 }],
-    [{ transform: 'translateX(-120%) skewX(25deg)', opacity: 0 }, { transform: 'translateX(6%) skewX(-6deg)', opacity: 1, offset: .7 }, { transform: 'translateX(0)', opacity: 1 }],
-    [{ transform: 'translateY(120%) scale(.4)', opacity: 0 }, { transform: 'translateY(-6%) scale(1.15)', opacity: 1, offset: .7 }, { transform: 'translateY(0) scale(1)', opacity: 1 }],
-    [{ transform: 'rotate(-540deg) scale(.1)', opacity: 0 }, { transform: 'rotate(8deg) scale(1.1)', opacity: 1, offset: .75 }, { transform: 'rotate(0) scale(1)', opacity: 1 }]
+    [{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }],
+    [{ transform: 'translateX(-8px)', opacity: 0 }, { transform: 'translateX(0)', opacity: 1 }]
   ];
   var dailyLimit = Math.max(1, Math.min(10, Number(settings.flash_text_max_per_day) || 1));
   var today = new Date();
@@ -27,13 +26,12 @@
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var activeIndex = 0;
   var timer = null;
-  var audioContext = null;
-  var soundOn = false;
   var overlay = document.createElement('div');
   overlay.id = 'smFlash';
   overlay.setAttribute('aria-live', 'polite');
   overlay.setAttribute('aria-atomic', 'true');
   overlay.setAttribute('role', 'status');
+
   var close = document.createElement('button');
   close.id = 'smFlashClose';
   close.type = 'button';
@@ -42,54 +40,24 @@
 
   var style = document.createElement('style');
   style.id = 'smFlashStyles';
-  style.textContent = '#smFlash{position:fixed;inset:0;z-index:99998;display:flex;align-items:center;justify-content:center;text-align:center;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-weight:900;line-height:.95;letter-spacing:1px;white-space:pre-line;text-transform:uppercase;padding:0 4vw;pointer-events:none;background:transparent;color:var(--c,#ff2d6f);-webkit-text-stroke:2px rgba(0,0,0,.55);paint-order:stroke fill;text-shadow:0 0 14px var(--c,#ff2d6f),0 0 34px var(--c,#ff2d6f),0 6px 0 rgba(0,0,0,.35)}#smFlashClose{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:99999;width:40px;height:40px;border:0;border-radius:50%;background:rgba(0,0,0,.72);color:#fff;font-size:18px;cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 12px rgba(0,0,0,.3)}#smFlashClose:focus-visible{outline:3px solid #fff;outline-offset:3px}@media(prefers-reduced-motion:reduce){#smFlash{-webkit-text-stroke:1px rgba(0,0,0,.45);text-shadow:0 0 8px var(--c,#ff2d6f)}}';
+  style.textContent = '#smFlash{position:fixed;left:12px;right:12px;bottom:calc(var(--nav-h,54px) + env(safe-area-inset-bottom,0px) + 12px);width:min(460px,calc(100vw - 24px));max-height:64px;min-height:48px;margin:0 auto;box-sizing:border-box;z-index:124;display:flex;align-items:center;justify-content:center;padding:9px 52px 9px 15px;border:1px solid rgba(212,175,106,.46);border-radius:15px;background:linear-gradient(135deg,#14251d 0%,#0d1712 100%);color:var(--c,#f2d99c);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:16px;font-weight:900;line-height:1.2;letter-spacing:.055em;text-align:center;text-transform:uppercase;white-space:normal;overflow-wrap:anywhere;box-shadow:0 8px 24px rgba(0,0,0,.22);pointer-events:none;-webkit-text-stroke:0;paint-order:normal;text-shadow:none}#smFlashClose{position:fixed;right:max(20px,calc((100vw - 460px)/2 + 20px));bottom:calc(var(--nav-h,54px) + env(safe-area-inset-bottom,0px) + 22px);z-index:125;width:28px;height:28px;padding:0;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:14px;line-height:1;cursor:pointer;display:grid;place-items:center;box-shadow:none;pointer-events:auto}#smFlashClose:focus-visible{outline:2px solid #f2d99c;outline-offset:2px}@media(max-width:480px){#smFlash{left:8px;right:8px;width:calc(100vw - 16px);min-height:46px;max-height:62px;padding:8px 48px 8px 12px;border-radius:13px;font-size:14px}#smFlashClose{right:16px;width:26px;height:26px}}@media(prefers-reduced-motion:reduce){#smFlash{-webkit-text-stroke:0;text-shadow:none}}';
   document.head.appendChild(style);
   document.body.appendChild(overlay);
   document.body.appendChild(close);
 
-  function getAudioContext() {
-    if (!audioContext) {
-      var AudioCtor = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtor) return null;
-      audioContext = new AudioCtor();
-    }
-    if (audioContext.state === 'suspended') audioContext.resume();
-    return audioContext;
-  }
-  function boom() {
-    if (!soundOn) return;
-    try {
-      var context = getAudioContext();
-      if (!context) return;
-      var now = context.currentTime;
-      var oscillator = context.createOscillator();
-      var gain = context.createGain();
-      oscillator.frequency.setValueAtTime(220, now);
-      oscillator.frequency.exponentialRampToValueAtTime(40, now + .25);
-      gain.gain.setValueAtTime(.22, now);
-      gain.gain.exponentialRampToValueAtTime(.001, now + .3);
-      oscillator.connect(gain);
-      gain.connect(context.destination);
-      oscillator.start(now);
-      oscillator.stop(now + .32);
-    } catch (_) {}
-  }
   function fit(text) {
-    var words = text.split(/\s+/);
-    var longest = Math.max.apply(null, words.map(function (word) { return word.length; }));
-    var rows = text.split('\n').length;
-    return Math.max(24, Math.min(190, window.innerWidth * .9 / (longest * .7), window.innerHeight * .8 / rows));
+    var available = Math.max(150, Math.min(420, window.innerWidth - 92));
+    return Math.max(12, Math.min(18, available / (String(text).length * .58)));
   }
   function show() {
     if (!overlay.isConnected) return;
     var message = lines[activeIndex % lines.length].toUpperCase();
     overlay.style.setProperty('--c', colors[activeIndex % colors.length]);
-    overlay.textContent = message.split(' ').length <= 3 ? message.replace(/ /g, '\n') : message;
+    overlay.textContent = message;
     overlay.style.fontSize = fit(message) + 'px';
     if (!reduceMotion && typeof overlay.animate === 'function') {
-      overlay.animate(animations[activeIndex % animations.length], { duration: 650, easing: 'cubic-bezier(.2,.9,.3,1)' });
+      overlay.animate(animations[activeIndex % animations.length], { duration: 360, easing: 'ease-out' });
     }
-    boom();
     activeIndex += 1;
   }
   function closeOverlay() {
@@ -99,19 +67,12 @@
     overlay.remove();
     close.remove();
     style.remove();
-    if (audioContext && audioContext.state !== 'closed') {
-      try { audioContext.close(); } catch (_) {}
-    }
   }
 
-  window.addEventListener('pointerdown', function enableSound() {
-    soundOn = true;
-    getAudioContext();
-  }, { once: true, passive: true });
   close.addEventListener('click', closeOverlay);
   window.addEventListener('resize', function () {
-    if (overlay.isConnected) overlay.style.fontSize = fit(overlay.textContent.replace(/\n/g, ' ')) + 'px';
+    if (overlay.isConnected) overlay.style.fontSize = fit(overlay.textContent) + 'px';
   }, { passive: true });
   show();
-  timer = window.setInterval(show, 1900);
+  timer = window.setInterval(show, 3200);
 })();
