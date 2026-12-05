@@ -12,5 +12,7 @@ test('customer account overview has a compact profile header with the saved avat
   assert.match(html, /🇳🇬<\/span> NG/);
   assert.match(html, /href="#\/account\/details" aria-label="Edit account details"/);
   assert.match(html, /shopmore-customer-profile-header-v1/);
+  assert.match(html, /shopmore-profile-edit[^>]*aria-hidden="true"><svg/);
+  assert.match(html, /shopmore-profile-edit svg\{width:17px;height:17px;fill:none;stroke:currentColor/);
   assert.match(html, /@media\(max-width:767px\)[\s\S]*?shopmore-profile-avatar-link/);
 });
