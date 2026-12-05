@@ -12,15 +12,21 @@ test('Flash Deals use real promotion expiry timestamps and render on homepage an
   assert.match(html, /flashDealShelfMarkup\(products,'home'\)/);
   assert.match(html, /flashDealShelfMarkup\(list,"search"\)/);
   assert.match(html, /updateShopMoreFlashCountdowns\(\)/);
-  assert.match(html, /flash-deals\.css/);
+  assert.match(html, /shopmore-flash-overlay/);
+  assert.match(html, /shopmore-flash-saving/);
+  assert.match(html, /shopmore-flash-add/);
+  assert.match(html, /data-add=/);
 });
 
-test('Flash Deals styling stays responsive and does not force horizontal overflow', () => {
+test('Flash Deals styling is ShopMore teal/green, responsive, and avoids horizontal overflow', () => {
   const css = fs.readFileSync(path.join(__dirname, '..', 'assets', 'flash-deals.css'), 'utf8');
+  assert.match(css, /background:#0f6e56/);
+  assert.match(css, /color:#8be06d/);
   assert.match(css, /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
   assert.match(css, /@media\(max-width:760px\)/);
   assert.match(css, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   assert.match(css, /prefers-reduced-motion:reduce/);
+  assert.doesNotMatch(css, /background:\s*#ff[0-9a-f]{4,6}/i);
 });
 
 test('admin promotion guidance explains how to create a timed Flash Deal', () => {
