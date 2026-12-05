@@ -1422,13 +1422,14 @@ function render(scroll){
   document.body.classList.toggle("shopmore-checkout-route",route.route==="checkout");
   document.documentElement.dataset.shopmoreRoute=route.route;document.body.dataset.shopmoreRoute=route.route;
   var renderId=++navigationRenderId,isAsyncRoute=route.route==="product"||route.route==="orders"||route.route==="order-detail"||route.route==="account"||route.route==="account-section"||route.route==="track"||route.route==="checkout";
+  var productDataReady=route.route==="product"&&productsLoaded;
   var appRoot=document.getElementById("app"),currentView=appRoot&&appRoot.querySelector("#view");
   if(route.route==="home"&&currentView){try{currentView.innerHTML=home();}catch(homeRenderError){console.error("ShopMore homepage immediate render failed:",homeRenderError);}}
-  if(isAsyncRoute&&(route.route!=="product"||routeChanged||!currentView||!currentView.querySelector("[data-variant-picker]"))){var loadingView=routeLoadingView(route.route);if(currentView)currentView.innerHTML=loadingView;else if(appRoot)appRoot.innerHTML=shell(loadingView);}
+  if(isAsyncRoute&&!productDataReady&&(route.route!=="product"||routeChanged||!currentView||!currentView.querySelector("[data-variant-picker]"))){var loadingView=routeLoadingView(route.route);if(currentView)currentView.innerHTML=loadingView;else if(appRoot)appRoot.innerHTML=shell(loadingView);}
   var promise;
-  try{promise=isAsyncRoute?(route.route==="product"?new Promise(function(resolve){requestAnimationFrame(function(){resolve(detail())})}):route.route==="orders"?orders():route.route==="order-detail"?orderDetails():route.route==="account"?account():route.route==="account-section"?renderAccountSectionPage(route.section):route.route==="checkout"?checkout():track()):Promise.resolve(route.route==="home"?home():route.route==="shop"?shop():route.route==="brand"?brand():route.route==="cart"?cartPage():route.route==="checkout"?checkout():route.route==="about"?about():route.route==="app-info"?appInfoPage():route.route==="payment-info"?paymentInfoPage():route.route==="notifications"?notificationsPage():route.route==="returns"?returns():route.route==="contact"?contact():route.route==="why"?why():route.route==="settings"?settingsPage():route.route==="success"?success():notFound());}
+  try{promise=isAsyncRoute?(route.route==="product"?(productDataReady?Promise.resolve(detail()):new Promise(function(resolve){requestAnimationFrame(function(){resolve(detail())})})):route.route==="orders"?orders():route.route==="order-detail"?orderDetails():route.route==="account"?account():route.route==="account-section"?renderAccountSectionPage(route.section):route.route==="checkout"?checkout():track()):Promise.resolve(route.route==="home"?home():route.route==="shop"?shop():route.route==="brand"?brand():route.route==="cart"?cartPage():route.route==="checkout"?checkout():route.route==="about"?about():route.route==="app-info"?appInfoPage():route.route==="payment-info"?paymentInfoPage():route.route==="notifications"?notificationsPage():route.route==="returns"?returns():route.route==="contact"?contact():route.route==="why"?why():route.route==="settings"?settingsPage():route.route==="success"?success():notFound());}
   catch(error){console.error("Shop More route rendering failed:",error);promise=Promise.resolve('<div class="container empty"><h2>This page could not be loaded</h2><p>Please try again or return home.</p><button class="btn primary" onclick="render(true)">Retry</button> <a class="btn light" href="#/">Return home</a></div>');}
-  setNavigationLoading(isAsyncRoute);
+  setNavigationLoading(isAsyncRoute&&!productDataReady);
   Promise.resolve(promise).then(function(view){
     if(navigationRenderId!==renderId)return;
     appRoot=document.getElementById("app");currentView=appRoot&&appRoot.querySelector("#view");
@@ -1588,7 +1589,24 @@ async function startOpay(id){try{var j=await api("/api/opay/create",{orderId:id}
 function showOpay(id,j){var r=document.getElementById("modal-root");r.hidden=false;var qr=j.action&&j.action.qrCode?'<img src="'+esc(j.action.qrCode)+'" alt="OPay QR" style="display:block;width:240px;height:240px;object-fit:contain;margin:15px auto">':"";r.innerHTML='<div class="modal"><h2>Pay with OPay</h2><p>Complete your OPay payment. The store will check it automatically.</p>'+qr+'<div id="opay-box" class="status-box">Waiting for payment…</div><div class="modal-actions"><button class="outline" data-close>Close</button><a class="btn primary" href="#/orders" data-close>My orders</a></div></div>';document.querySelectorAll("[data-close]").forEach(function(b){b.onclick=closeModal});clearInterval(opayPoll);opayPoll=setInterval(function(){api("/api/opay/status?orderId="+encodeURIComponent(id),undefined,"GET").then(function(x){var box=document.getElementById("opay-box");if(x.paid){clearInterval(opayPoll);if(box)box.textContent="Payment confirmed ✓";cart=[];save();setTimeout(function(){closeModal();navigateHash("#/success?order="+encodeURIComponent(id))},700)}else if(box&&x.status)box.textContent="OPay status: "+x.status}).catch(function(){})},5000)}
 var opayPoll=null;
 
-document.addEventListener("click",function(e){var routeLink=e.target.closest('a[href^="#"]');if(routeLink){var href=routeLink.getAttribute("href")||"";if(href==="#"||href==="#!"){e.preventDefault();return}if(href.indexOf("#/")===0){e.preventDefault();if(route.route==="shop"&&href.indexOf("#/shop")===0)updateShopInPlace(href);else navigateHash(href);return}}var open=e.target.closest("[data-gallery-open]");if(open){var images=productGalleryImages();var current=open.getAttribute("data-zoom-image")||open.src;var start=images.indexOf(current);openProductGallery(start<0?0:start);return}if(e.target.closest("[data-gallery-prev]")){moveProductGallery(-1);return}if(e.target.closest("[data-gallery-next]")){moveProductGallery(1);return}var target=e.target.closest("[data-gallery-to]");if(target){galleryIndex=Math.max(0,Math.min(galleryImages.length-1,Number(target.dataset.galleryTo)||0));renderProductGallery();return}if(e.target.closest("[data-close]"))closeModal()});
+document.addEventListener("click",function(e){
+var productLink=e.target&&e.target.closest?e.target.closest("a[href]"):null;
+if(productLink&&!e.defaultPrevented&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){
+ var productTarget=(productLink.getAttribute("target")||"").toLowerCase();
+ if(!productLink.hasAttribute("download")&&(!productTarget||productTarget==="_self")){
+  var productUrl=null;
+  try{productUrl=new URL(productLink.href,location.href)}catch(productUrlError){productUrl=null}
+  if(productUrl&&productUrl.origin===location.origin){
+   var productMatch=productUrl.pathname.match(/^\/product\/(.+?)\/?$/);
+   if(productMatch){
+    var productSlug="";
+    try{productSlug=decodeURIComponent(productMatch[1])}catch(productSlugError){productSlug=""}
+    if(productSlug.trim()){e.preventDefault();navigateHash("#/product/"+encodeURIComponent(productSlug));return}
+   }
+  }
+ }
+}
+var routeLink=e.target.closest('a[href^="#"]');if(routeLink){var href=routeLink.getAttribute("href")||"";if(href==="#"||href==="#!"){e.preventDefault();return}if(href.indexOf("#/")===0){e.preventDefault();if(route.route==="shop"&&href.indexOf("#/shop")===0)updateShopInPlace(href);else navigateHash(href);return}}var open=e.target.closest("[data-gallery-open]");if(open){var images=productGalleryImages();var current=open.getAttribute("data-zoom-image")||open.src;var start=images.indexOf(current);openProductGallery(start<0?0:start);return}if(e.target.closest("[data-gallery-prev]")){moveProductGallery(-1);return}if(e.target.closest("[data-gallery-next]")){moveProductGallery(1);return}var target=e.target.closest("[data-gallery-to]");if(target){galleryIndex=Math.max(0,Math.min(galleryImages.length-1,Number(target.dataset.galleryTo)||0));renderProductGallery();return}if(e.target.closest("[data-close]"))closeModal()});
 document.addEventListener("touchstart",function(e){if(e.target.closest(".product-gallery-viewer")&&e.changedTouches&&e.changedTouches.length)galleryTouchX=e.changedTouches[0].clientX},{passive:true});
 document.addEventListener("touchend",function(e){if(galleryTouchX===null||!e.changedTouches||!e.changedTouches.length)return;var delta=e.changedTouches[0].clientX-galleryTouchX;galleryTouchX=null;if(Math.abs(delta)>45)moveProductGallery(delta<0?1:-1)},{passive:true});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeMobileMenu();closeModal()}var root=document.getElementById("modal-root");if(root&&!root.hidden&&galleryImages.length){if(e.key==="ArrowLeft")moveProductGallery(-1);if(e.key==="ArrowRight")moveProductGallery(1)}});

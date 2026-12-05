@@ -8,7 +8,7 @@ const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
 test('variant option taps keep the existing product view mounted while refreshing selected variant details', () => {
   const html = read('index.html');
-  assert.match(html, /if\(isAsyncRoute&&\(route\.route!==\"product\"\|\|routeChanged\|\|!currentView\|\|!currentView\.querySelector\(\"\[data-variant-picker\]\"\)\)\)/);
+  assert.match(html, /if\(isAsyncRoute&&!productDataReady&&\(route\.route!==\"product\"\|\|routeChanged\|\|!currentView\|\|!currentView\.querySelector\(\"\[data-variant-picker\]\"\)\)\)/);
   assert.match(html, /picked\[id\]=Object\.assign\(\{\},picked\[id\]\|\|\{qty:1\},\{variantId:match\.id,attributes:Object\.assign\(\{\},match\.attributes\|\|\{\}\)\}\);toast\([\s\S]*?render\(true\)/);
 });
 
