@@ -10,5 +10,9 @@ test('search and product camera controls use white panels and black-and-white ic
   assert.ok(html.includes('#shopmore-visual-scan svg{fill:#fff!important}'));
   assert.ok(html.includes('background:#fff!important;color:#111!important'));
   assert.ok(css.includes('background:#fff!important;color:#111!important;border:1px solid #d9d9d9!important'));
+  assert.match(css, /#shopmore-visual-scan\.lux-scan-button\{[\s\S]*?background:#fff!important/);
+  assert.match(css, /#shopmore-visual-scan\.lux-scan-button svg\{[\s\S]*?stroke:#111!important/);
+  assert.doesNotMatch(css, /#shopmore-visual-scan\.lux-scan-button\{[\s\S]*?background:#171719!important/);
+  assert.match(css, /flex:0 0 34px!important/);
   assert.ok(html.includes('visual-product-scan.css?v=20261205-white-search-camera1'));
 });
