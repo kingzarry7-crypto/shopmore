@@ -26,7 +26,7 @@
       window.__shopMoreSettings = payload.settings;
       if (payload.settings.flash_text_enabled === true && !document.querySelector('script[data-shopmore-flash-text]')) {
         var flashScript = document.createElement('script');
-        flashScript.src = '/assets/flash-text-overlay.js?v=20261205-compact-banner1';
+        flashScript.src = '/assets/flash-text-overlay.js?v=20261206-inline-text1';
         flashScript.defer = true;
         flashScript.dataset.shopmoreFlashText = 'true';
         document.head.appendChild(flashScript);

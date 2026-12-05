@@ -39,29 +39,31 @@ test('admin store settings provide a separate flash overlay activation control',
   assert.match(admin, /Save store settings/);
 });
 
-test('storefront loads the flash overlay only when an administrator enables it', () => {
+test('storefront loads the in-panel flash text only when an administrator enables it', () => {
   const settings = read('storefront-settings.js');
   const overlay = read('assets/flash-text-overlay.js');
   assert.match(settings, /payload\.settings\.flash_text_enabled/);
   assert.match(settings, /flash-text-overlay\.js/);
   assert.match(overlay, /prefers-reduced-motion/);
-  assert.match(overlay, /smFlashClose/);
+  assert.match(overlay, /shopmore-flash-featured/);
+  assert.match(overlay, /panel\.appendChild\(overlay\)/);
   assert.match(overlay, /localStorage/);
   assert.match(overlay, /flash_text_max_per_day/);
   assert.match(overlay, /clearInterval/);
   assert.match(overlay, /textContent/);
+  assert.doesNotMatch(overlay, /smFlashClose|position:fixed|document\.body\.appendChild/);
 });
 
 
-test('flash text overlay is a compact, non-blocking banner above the mobile navigation', () => {
+test('flash text rotates inside the lower-right of the orange Flash Sale panel without a separate banner', () => {
   const overlay = read('assets/flash-text-overlay.js');
-  assert.ok(
-    overlay.includes('bottom:calc(var(--nav-h,54px) + env(safe-area-inset-bottom,0px) + 12px)'),
-    'banner must sit above the mobile navigation and safe area'
-  );
-  assert.ok(!overlay.includes('position:fixed;inset:0'), 'flash message must not cover the full screen');
-  assert.ok(overlay.includes('pointer-events:none'), 'banner must not block taps on store content');
-  assert.ok(overlay.includes('overlay.textContent = message') || overlay.includes('overlay.textContent=message'));
-  assert.ok(!overlay.includes('scale(5)'), 'flash message must not use oversized full-screen animation');
-  assert.ok(overlay.includes('duration: 360'), 'entry animation should remain subtle');
+  const styles = read('assets/flash-deals.css');
+  assert.match(overlay, /document\.querySelector\('\.shopmore-flash-featured'\)/);
+  assert.match(overlay, /panel\.appendChild\(overlay\)/);
+  assert.match(overlay, /setInterval\(show, 3200\)/);
+  assert.match(overlay, /shopmore-flash-rotating-text/);
+  assert.doesNotMatch(overlay, /position:fixed|document\.body\.appendChild|smFlashClose/);
+  assert.match(styles, /\.shopmore-flash-rotating-text\{[^}]*position:absolute/);
+  assert.match(styles, /\.shopmore-flash-rotating-text\{[^}]*right:14px[^}]*bottom:12px/);
+  assert.match(styles, /max-width:48%;font-size:9px/);
 });
