@@ -48,6 +48,7 @@ const API_ROUTES = {
   '/api/flutterwave/webhook': './api/flutterwave/webhook.js',
   '/api/opay/callback': './api/opay/callback.js',
   '/api/admin/dashboard': './api/admin/dashboard.js',
+  '/api/admin/visitor-analytics': './api/admin/visitor-analytics.js',
   '/api/admin/products': './api/admin/products.js',
   '/api/admin/product-imports': './api/admin/product-imports.js',
   '/api/admin/product-imports/enrich': './api/admin/product-imports/enrich.js',
