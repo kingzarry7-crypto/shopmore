@@ -42,7 +42,7 @@ async function call(body) {
   global.fetch = async (_url, options = {}) => {
     emailRequests += 1;
     lastEmailPayload = String(options.body || '');
-    return { ok: true, async text() { return ''; } };
+    return { ok: true, async text() { return ''; }, async json() { return { data: [{ id: 're_test_123' }] }; } };
   };
   const req = { method: 'POST', body };
   const res = { status(code) { this.statusCode = code; return this; }, json(payload) { this.payload = payload; return payload; } };
@@ -102,4 +102,31 @@ test('email broadcast readiness endpoint reports missing provider configuration 
     if (oldKey === undefined) delete process.env.RESEND_API_KEY; else process.env.RESEND_API_KEY = oldKey;
     if (oldFrom === undefined) delete process.env.EMAIL_FROM; else process.env.EMAIL_FROM = oldFrom;
   }
+});
+
+test('campaign HTML renders safe pasted image and link markup, branding, and strips unsafe scripts', async () => {
+  process.env.RESEND_API_KEY = 'test-key';
+  process.env.EMAIL_FROM = 'ShopMore <no-reply@shopmore.best>';
+  const result = await call({
+    mode: 'test',
+    subject: 'ShopMore campaign',
+    message: '<h2>Welcome</h2><img src="https://shopmore.best/assets/shop-more-icon-192.png" alt="ShopMore"><p><a href="https://shopmore.best/">Shop now</a></p><script>alert(1)</script>'
+  });
+  assert.equal(result.statusCode, 200);
+  const html = JSON.parse(result.lastEmailPayload)[0].html;
+  assert.match(html, /<h2>Welcome<\/h2>/);
+  assert.match(html, /<img src="https:\/\/shopmore\.best\/assets\/shop-more-icon-192\.png"/);
+  assert.match(html, /href="https:\/\/shopmore\.best\/"/);
+  assert.match(html, /ShopMore/);
+  assert.doesNotMatch(html, /<script|alert\(1\)/i);
+});
+test('campaign message supports Markdown headings, bold text, lists and safe links', async () => {
+  process.env.RESEND_API_KEY = 'test-key';
+  process.env.EMAIL_FROM = 'ShopMore <no-reply@shopmore.best>';
+  const result = await call({ mode: 'test', subject: 'Markdown', message: '# New arrivals\n\n**Shop today**\n- Great products\n[Browse](https://shopmore.best/)' });
+  const html = JSON.parse(result.lastEmailPayload)[0].html;
+  assert.match(html, /<h2/);
+  assert.match(html, /<strong>Shop today<\/strong>/);
+  assert.match(html, /<li/);
+  assert.match(html, /href="https:\/\/shopmore\.best\/"/);
 });
