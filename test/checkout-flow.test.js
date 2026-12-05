@@ -385,7 +385,7 @@ test('product routes keep the zigzag while products are pending and retain retry
   const detailView = source.slice(detailStart, detailEnd);
 
   assert.match(renderer, /routeLoadingView\(route\.route\)/);
-  assert.match(renderer, /productsLoaded\?Promise\.resolve\(detail\(\)\):new Promise/);
+  assert.match(renderer, /productDataReady\?Promise\.resolve\(detail\(\)\):new Promise/);
   assert.match(source, /product:"Loading product details…"/);
   assert.match(detailView, /shopmore-product-loading/);
   assert.match(detailView, /productsLoadError/);
