@@ -12,6 +12,13 @@ function cleanSettings(body) {
   if ('support_phone' in result) result.support_phone = String(result.support_phone).trim().slice(0, 40);
   if ('announcement' in result) result.announcement = String(result.announcement).trim().slice(0, 240);
   if ('popup_enabled' in result) result.popup_enabled = result.popup_enabled === true || result.popup_enabled === 'true' || result.popup_enabled === 'on';
+  if ('flash_text_enabled' in result) result.flash_text_enabled = result.flash_text_enabled === true || result.flash_text_enabled === 'true' || result.flash_text_enabled === 'on';
+  if ('flash_text_lines' in result) {
+    const lines = String(result.flash_text_lines || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    if (lines.length > 10) throw new Error('Flash overlay supports up to 10 messages');
+    if (lines.some(line => line.length > 80)) throw new Error('Each flash overlay message must be 80 characters or fewer');
+    result.flash_text_lines = lines.join('\n');
+  }
   for (const [key, max] of [['popup_eyebrow', 70], ['popup_title', 120], ['popup_description', 700], ['popup_button_label', 40]]) {
     if (key in result) result[key] = String(result[key] || '').trim().slice(0, max);
   }

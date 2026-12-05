@@ -6,7 +6,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js && node --check cloudflare/worker.mjs && node --check service-worker.js && node --check scripts/build-cloudflare.js",
+    "check": "node --check server.js && node --check cloudflare/worker.mjs && node --check service-worker.js && node --check scripts/build-cloudflare.js && node --check storefront-settings.js && node --check assets/admin-store-settings.js && node --check assets/flash-text-overlay.js && node --check api/_store-settings.js && node --check api/admin/store-settings.js",
     "test": "node --test",
     "build:cloudflare": "node scripts/build-cloudflare.js",
     "deploy:cloudflare": "npm run build:cloudflare && npx wrangler@4.160.1 deploy --config wrangler.jsonc",
