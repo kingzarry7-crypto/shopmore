@@ -54,3 +54,9 @@
  .shopmore-flash-featured{min-height:116px}
 }
 @media(prefers-reduced-motion:reduce){.shopmore-flash-section *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* Rotating flash message belongs inside the orange Flash Sale feature tile. */
+.shopmore-flash-featured{padding-bottom:44px}
+.shopmore-flash-rotating-text{position:absolute;right:14px;bottom:12px;z-index:2;display:block;max-width:46%;overflow:hidden;color:#fff7df;font-size:11px;font-weight:900;line-height:1.2;letter-spacing:.08em;text-align:right;text-transform:uppercase;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 3px rgba(120,45,0,.24);pointer-events:none}
+@media(max-width:760px){.shopmore-flash-featured{padding-bottom:38px}.shopmore-flash-rotating-text{right:12px;bottom:10px;max-width:48%;font-size:9px;letter-spacing:.055em}}
+@media(prefers-reduced-motion:reduce){.shopmore-flash-rotating-text{animation:none!important;transition:none!important}}
