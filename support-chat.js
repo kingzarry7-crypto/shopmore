@@ -7,12 +7,7 @@ document.body.appendChild(root);
 // The assistant is a homepage feature only. The storefront is an SPA, so
 // re-check after route renders and browser back/forward navigation.
 root.style.setProperty('display','none','important');
-function syncAssistantHomepageVisibility(){
- const view=document.getElementById('view');
- const isHomepage=!!(view&&view.querySelector(':scope > .hero-banner'));
- root.style.setProperty('display',isHomepage?'block':'none','important');
- if(!isHomepage){const greetingNode=root.querySelector('.sm-chat-greeting');if(greetingNode)greetingNode.remove();}
-}
+function syncAssistantHomepageVisibility(){root.style.setProperty('display','block','important');}
 window.addEventListener('hashchange',syncAssistantHomepageVisibility);
 window.addEventListener('popstate',syncAssistantHomepageVisibility);
 const assistantRouteObserver=new MutationObserver(syncAssistantHomepageVisibility);
