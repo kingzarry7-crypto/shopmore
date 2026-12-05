@@ -3,12 +3,12 @@ const assert=require('node:assert/strict');
 const Module=require('node:module');
 const routePath=require.resolve('../api/admin/promotions');
 const originalLoad=Module._load;
-let calls=[],stored=null;
+let calls=[],stored=null,redemptions=[];
 Module._load=function(request,parent,isMain){
  if(request==='../_supabase'&&parent&&parent.filename===routePath)return{
   json(res,status,payload){res.statusCode=status;res.payload=payload;return payload;},
   async requireAdmin(){return{user:{id:'11111111-1111-4111-8111-111111111111'}};},
-  async supa(path,options={}){calls.push({path,options});if(path==='/rest/v1/promotions'&&options.method==='POST'){stored=JSON.parse(options.body);return{ok:true,async json(){return[{id:'22222222-2222-4222-8222-222222222222',...stored}]}};}if(path.startsWith('/rest/v1/promotions?id=')&&options.method==='PATCH')return{ok:true,async json(){return[{id:'22222222-2222-4222-8222-222222222222',...JSON.parse(options.body)}]}};if(path.startsWith('/rest/v1/promotion_redemptions?'))return{ok:true,async json(){return[]}};if(path.startsWith('/rest/v1/promotions?id=')&&options.method==='DELETE')return{ok:true,async json(){return[{id:'22222222-2222-4222-8222-222222222222'}]}};throw new Error('Unexpected Supabase request: '+path);}
+  async supa(path,options={}){calls.push({path,options});if(path==='/rest/v1/promotions'&&options.method==='POST'){stored=JSON.parse(options.body);return{ok:true,async json(){return[{id:'22222222-2222-4222-8222-222222222222',...stored}]}};}if(path.startsWith('/rest/v1/promotions?id=')&&options.method==='PATCH')return{ok:true,async json(){return[{id:'22222222-2222-4222-8222-222222222222',...JSON.parse(options.body)}]}};if(path.startsWith('/rest/v1/promotion_redemptions?'))return{ok:true,async json(){return redemptions}};if(path.startsWith('/rest/v1/promotions?id=')&&options.method==='DELETE')return{ok:true,async json(){return[{id:'22222222-2222-4222-8222-222222222222'}]}};throw new Error('Unexpected Supabase request: '+path);}
  };
  return originalLoad.call(this,request,parent,isMain);
 };
@@ -40,4 +40,13 @@ test('promotion deletion checks redemption history before deleting',async()=>{
  assert.equal(result.statusCode,200);
  assert.ok(result.calls.find(x=>x.path.startsWith('/rest/v1/promotion_redemptions?')));
  assert.ok(result.calls.find(x=>x.options.method==='DELETE'));
+});
+
+test('promotion deletion preserves campaigns that have redemption history',async()=>{
+ redemptions=[{id:'33333333-3333-4333-8333-333333333333'}];
+ const result=await call('DELETE',{id:'22222222-2222-4222-8222-222222222222'});
+ assert.equal(result.statusCode,409);
+ assert.match(result.payload.error,/already been redeemed/i);
+ assert.equal(result.calls.some(x=>x.options.method==='DELETE'),false);
+ redemptions=[];
 });
