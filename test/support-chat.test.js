@@ -79,8 +79,8 @@ test('support assistant launcher restores the human avatar, opens on tap, and sh
  assert.match(css,/#shopmore-support-launch \.sm-chat-launch-avatar\{display:block!important/);
  assert.match(css,/sm-chat-launch-fallback\{display:none!important/);
  assert.match(css,/sm-chat-greeting/);
- assert.match(html,/support-chat\.js\?v=20261205-whatsapp-icon1/);
- assert.match(html,/support-chat\.css\?v=20261205-whatsapp-icon1/);
+ assert.match(html,/support-chat\.js\?v=20261206-kingzarry-messenger1/);
+ assert.match(html,/support-chat\.css\?v=20261206-kingzarry-messenger1/);
 });
 
 test('assistant profile avatar toggles the dashboard closed and supports Escape',()=>{
@@ -108,7 +108,7 @@ test('mobile assistant greeting stays beside the bottom-right launcher avatar', 
   assert.match(css, /\.sm-chat-greeting\{position:absolute;right:70px;bottom:8px;/);
   assert.match(css, /@media\(max-width:767px\)\{\.sm-chat-greeting\{right:58px;bottom:5px;/);
   assert.doesNotMatch(css, /position:fixed!important;top:calc\(env\(safe-area-inset-top,0px\) \+ 162px\)!important/);
-  assert.ok(html.includes('support-chat.css?v=20261205-whatsapp-icon1'));
+  assert.ok(html.includes('support-chat.css?v=20261206-kingzarry-messenger1'));
 });
 
 
@@ -117,4 +117,42 @@ test('iOS assistant panel remains viewport-fixed instead of being trapped by a t
  const finalOverride=css.slice(css.lastIndexOf('/* iOS Safari: do not transform the fixed widget root.'));
  assert.match(finalOverride,/#shopmore-support-root\{[\s\S]*?-webkit-transform:none!important;[\s\S]*?transform:none!important;/);
  assert.match(css,/#shopmore-support-panel,#shopmore-support-panel\.is-open\{[\s\S]*?position:fixed!important/);
+});
+
+
+test('King Zarry Messenger offers direct human chat, live presence, and rich media across storefront routes',()=>{
+ const widget=fs.readFileSync(path.join(root,'support-chat.js'),'utf8');
+ const css=fs.readFileSync(path.join(root,'support-chat.css'),'utf8');
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ assert.match(widget,/KING ZARRY/);
+ assert.match(widget,/Chat with King Zarry/);
+ assert.match(widget,/function startHumanChat\(\)/);
+ assert.match(widget,/function syncHumanMessages\(\)/);
+ assert.match(widget,/setInterval\(loadConfig,30000\)/);
+ assert.match(widget,/video\/mp4/);
+ assert.match(widget,/audio\/mpeg/);
+ assert.match(widget,/root\.style\.setProperty\('display','block','important'\)/);
+ assert.match(css,/sm-chat-msg\.admin/);
+ assert.match(css,/sm-chat-attachment-preview/);
+ assert.match(html,/support-chat\.js\?v=20261206-kingzarry-messenger1/);
+});
+
+test('Messenger backend supports admin presence, direct replies, and private rich-media uploads',()=>{
+ const chat=fs.readFileSync(path.join(root,'api/support/chat.js'),'utf8');
+ const upload=fs.readFileSync(path.join(root,'api/support/attachment.js'),'utf8');
+ const admin=fs.readFileSync(path.join(root,'api/admin/support.js'),'utf8');
+ const config=fs.readFileSync(path.join(root,'api/support/config.js'),'utf8');
+ const migration=fs.readFileSync(path.join(root,'supabase/migrations/20261206110000_shopmore_messenger_presence_and_media.sql'),'utf8');
+ const adminHtml=fs.readFileSync(path.join(root,'admin.html'),'utf8');
+ assert.match(chat,/body\.mode==='human'/);
+ assert.match(chat,/status:'pending_support'/);
+ assert.match(upload,/requireAdmin\(req,res\)/);
+ assert.match(upload,/video\/mp4/);
+ assert.match(admin,/b\.kind==='presence'/);
+ assert.match(admin,/attachments\}\)/);
+ assert.match(config,/admin_online/);
+ assert.match(migration,/admin_online boolean not null default false/);
+ assert.match(migration,/video\/mp4/);
+ assert.match(adminHtml,/name="files" type="file"/);
+ assert.match(adminHtml,/uploadSupportAttachment|api\/support\/attachment/);
 });
