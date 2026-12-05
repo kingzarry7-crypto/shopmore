@@ -51,3 +51,10 @@ test('admin login loads the Supabase SDK with a CDN fallback before initializing
   assert.match(html, /await loadSupabaseSdk\(\)/);
   assert.doesNotMatch(html, /<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2"><\/script>/);
 });
+
+test('admin auth callback error is initialized before auth startup reads it', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  assert.match(html, /function readAuthCallbackError\(\)/);
+  assert.match(html, /let authCallbackError\s*=\s*readAuthCallbackError\(\)/);
+  assert.ok(html.indexOf('let authCallbackError=readAuthCallbackError()') < html.indexOf('async function init()'));
+});
