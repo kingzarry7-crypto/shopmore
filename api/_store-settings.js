@@ -26,7 +26,7 @@ const DEFAULT_STORE_SETTINGS = Object.freeze({
   popup_delay_seconds: 2,
   popup_repeat_days: 1,
   flash_text_enabled: false,
-  flash_text_lines: 'Flash Sale\\n30% Off\\nToday Only\\nShop Now\\nshopmore.best'
+  flash_text_lines: 'Flash Sale\n30% Off\nToday Only\nShop Now\nshopmore.best'
 });
 
 const PUBLIC_FIELDS = [
