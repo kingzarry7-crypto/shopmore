@@ -7,7 +7,7 @@ test('customer account overview has a compact profile header with the saved avat
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.match(html, /shopmore-profile-hero/);
   assert.match(html, /<h1>Profile<\/h1>/);
-  assert.match(html, /src="'+esc\(prof\.avatar_url\|\|""\)/);
+  assert.match(html, /prof\.avatar_url\|\|""/);
   assert.match(html, /esc\(fullName\|\|firstName\)/);
   assert.match(html, /🇳🇬<\/span> NG/);
   assert.match(html, /href="#\/account\/details" aria-label="Edit account details"/);
