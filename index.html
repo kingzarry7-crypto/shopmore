@@ -1607,7 +1607,7 @@ window.addEventListener("hashchange",function(){closeModal();render(false)});
 window.addEventListener("popstate",function(){galleryHistoryOpen=false;closeModal();render(false)});
 render(true);config().then(function(){if(route.route==="account")render(false)});loadProducts().then(function(){render(false);var params=new URLSearchParams(location.search);if(params.get('payment')==='return'&&params.get('transaction_id')&&params.get('tx_ref')){api('/api/flutterwave/verify?transaction_id='+encodeURIComponent(params.get('transaction_id'))+'&tx_ref='+encodeURIComponent(params.get('tx_ref')),undefined,'GET').then(function(result){if(result.paid){if(result.type==='customer_order'){cart=[];save();navigateHash("#/orders")}toast('Flutterwave payment confirmed ✓')}else toast('Payment is still processing. Check My orders shortly')}).catch(function(error){toast(error.message||'Payment verification failed')})}});
 </script>
-<script src="/storefront-settings.js"></script>
+<script src="/storefront-settings.js?v=20261205-flash-overlay1"></script>
 <style>
 #shopmore-install-button{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:70;background:#0f2e1f;color:#fff;border:1px solid #15803d;border-radius:999px;padding:12px 17px;font-weight:850;font-size:13px;box-shadow:0 8px 28px rgba(15,46,31,.24)}
 #shopmore-install-button[hidden]{display:none!important}
