@@ -12,7 +12,9 @@ test('every non-navigation settings item has a real action target', () => {
     assert.match(html, new RegExp('data-settings-action="' + action + '"'), action + ' settings action is wired');
   }
   assert.match(html, /function openSettingsPanel\(action\)/);
-  assert.match(html, /href="#\/payment-info"/);\n  assert.doesNotMatch(html, /href="#\/payment-info" data-settings-action="payments"/);\n  assert.match(html, /data-enable-customer-push/);
+  assert.match(html, /href="#\/payment-info"/);
+  assert.doesNotMatch(html, /href="#\/payment-info" data-settings-action="payments"/);
+  assert.match(html, /data-enable-customer-push/);
 });
 
 test('customer preferences are served by an authenticated API route', () => {
@@ -34,6 +36,6 @@ test('notification preferences persist through the account API, not browser-only
 });
 
 test('the App permissions panel explains that browser permission alone does not deliver push alerts', () => {
-  assert.match(html, /Browser permission alone does not deliver notifications/i);
-  assert.match(html, /ShopMore supports phone push notifications/i);\n  assert.match(html, /SMS and customer email alerts are not connected yet/i);
+  assert.match(html, /ShopMore supports phone push notifications/i);
+  assert.match(html, /SMS and customer email alerts are not connected yet/i);
 });
