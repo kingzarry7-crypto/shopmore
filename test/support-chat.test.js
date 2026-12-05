@@ -79,8 +79,8 @@ test('support assistant launcher restores the human avatar, opens on tap, and sh
  assert.match(css,/#shopmore-support-launch \.sm-chat-launch-avatar\{display:block!important/);
  assert.match(css,/sm-chat-launch-fallback\{display:none!important/);
  assert.match(css,/sm-chat-greeting/);
- assert.match(html,/support-chat\.js\?v=20261117-touch-drag1/);
- assert.match(html,/support-chat\.css\?v=20261117-touch-drag1/);
+ assert.match(html,/support-chat\.js\?v=20261205-whatsapp-icon1/);
+ assert.match(html,/support-chat\.css\?v=20261205-whatsapp-icon1/);
 });
 
 test('assistant profile avatar toggles the dashboard closed and supports Escape',()=>{
