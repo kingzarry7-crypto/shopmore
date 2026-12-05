@@ -47,3 +47,12 @@ test('Flash Deal panel stays in the product information area and never covers pr
   assert.match(panel[1], /position:relative/);
   assert.doesNotMatch(panel[1], /position:absolute|bottom:/);
 });
+
+test('Flash Deal countdown uses red text without a bright green countdown panel', () => {
+  const css = fs.readFileSync(path.join(__dirname, '..', 'assets', 'flash-deals.css'), 'utf8');
+  const countdown = css.match(/\.shopmore-flash-countdown\{([^}]*)\}/);
+  assert.ok(countdown, 'countdown styling should exist');
+  assert.match(countdown[1], /color:#ff4d5a/);
+  assert.match(countdown[1], /background:rgba\(255,255,255,\.08\)/);
+  assert.doesNotMatch(countdown[1], /background:#8be06d/);
+});
