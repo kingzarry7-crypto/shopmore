@@ -8,6 +8,8 @@ let recipientQuery = '';
 let recipientReads = 0;
 let broadcastCalls = 0;
 let lastEmailPayload = '';
+let trackingPatchBody = '';
+let trackingPatchUrl = '';
 const admin = { user: { id: '11111111-1111-4111-8111-111111111111', email: 'owner@example.com' } };
 
 Module._load = function (request, parent, isMain) {
@@ -36,10 +38,12 @@ const handler = require(routePath);
 Module._load = originalLoad;
 
 async function call(body) {
-  recipientQuery = ''; recipientReads = 0; broadcastCalls = 0;
+  recipientQuery = ''; recipientReads = 0; broadcastCalls = 0; trackingPatchBody = ''; trackingPatchUrl = '';
   const originalFetch = global.fetch;
   let emailRequests = 0;
-  global.fetch = async (_url, options = {}) => {
+  global.fetch = async (url, options = {}) => {
+    if (String(url).includes('/domains?')) return { ok: true, async text() { return ''; }, async json() { return { data: [{ id: 'domain_shopmore', name: 'shopmore.best', click_tracking: true }] }; } };
+    if (String(url).includes('/domains/domain_shopmore')) { trackingPatchUrl = String(url); trackingPatchBody = String(options.body || ''); return { ok: true, async text() { return ''; }, async json() { return { data: { id: 'domain_shopmore', tracking_subdomain: 'rsend', click_tracking: true } }; } }; }
     emailRequests += 1;
     lastEmailPayload = String(options.body || '');
     return { ok: true, async text() { return ''; }, async json() { return { data: [{ id: 're_test_123' }] }; } };
@@ -129,4 +133,16 @@ test('campaign message supports Markdown headings, bold text, lists and safe lin
   assert.match(html, /<strong>Shop today<\/strong>/);
   assert.match(html, /<li/);
   assert.match(html, /href="https:\/\/shopmore\.best\/"/);
+});
+
+test('admin can configure Resend tracking links to use the ShopMore subdomain', async () => {
+  process.env.RESEND_API_KEY = 'test-key';
+  process.env.EMAIL_FROM = 'ShopMore <support@shopmore.best>';
+  const result = await call({ mode: 'configure-tracking' });
+  assert.equal(result.statusCode, 200);
+  assert.equal(result.payload.trackingDomain, 'rsend.shopmore.best');
+  assert.equal(result.payload.trackingSubdomain, 'rsend');
+  assert.equal(result.emailRequests, 0);
+  assert.match(result.trackingPatchUrl, /domain_shopmore$/);
+  assert.deepEqual(JSON.parse(result.trackingPatchBody), { tracking_subdomain: 'rsend' });
 });
