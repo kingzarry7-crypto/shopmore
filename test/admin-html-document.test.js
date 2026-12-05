@@ -29,7 +29,7 @@ test('promotion create and edit product pickers display catalogue images with sa
   assert.match(html, /function renderPromotionEditProductPicker\(\)/);
   assert.match(html, /data-promotion-edit-product/);
   assert.match(html, /promotionEditProductSelection\.clear\(\)/);
-  assert.match(html, /productIds:scope==='products'\\?\\[\\.\\.\\.promotionEditProductSelection\\]:\\[\\]/);
+  assert.ok(html.includes("productIds:scope==='products'?[...promotionEditProductSelection]:[]"));
   assert.match(html, /function bindPromotionProductImageFallbacks\(root\)/);
   assert.match(html, /bindPromotionProductImageFallbacks\(root\);\$\$\('\[data-edit-promotion\]'\)/);
   assert.match(html, /selectedProducts\.slice\(0,4\)/);
