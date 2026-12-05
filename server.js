@@ -36,6 +36,7 @@ const API_ROUTES = {
   '/api/wishlist': './api/wishlist.js',
   '/api/contact': './api/contact.js',
   '/api/newsletter': './api/newsletter.js',
+  '/api/unsubscribe': './api/unsubscribe.js',
   '/api/orders': './api/orders.js',
   '/api/track-order': './api/track-order.js',
   '/api/products': './api/products.js',
