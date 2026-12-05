@@ -318,3 +318,10 @@
 #shopmore-support-launch:active{cursor:grabbing!important}
 
 .sm-chat-whatsapp-icon{display:inline-flex;width:18px;height:18px;align-items:center;justify-content:center;vertical-align:middle;margin-right:6px;flex:0 0 18px}.sm-chat-whatsapp-icon svg{width:100%;height:100%;display:block}
+
+/* WhatsApp support action: white panel with the official green WhatsApp icon. */
+#sm-chat-whatsapp{background:#fff!important;color:#15803d!important;border:1px solid #d1d5db!important;box-shadow:none!important;font-weight:750!important}
+#sm-chat-whatsapp .sm-chat-whatsapp-icon{color:#25D366!important}
+#sm-chat-whatsapp .sm-chat-whatsapp-icon svg{stroke:#25D366!important}
+#sm-chat-whatsapp:hover{background:#f0fdf4!important;color:#15803d!important}
+#sm-chat-whatsapp:focus-visible{outline:2px solid #25D366!important;outline-offset:2px!important}
