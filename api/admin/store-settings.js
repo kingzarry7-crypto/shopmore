@@ -15,7 +15,7 @@ function cleanSettings(body) {
   for (const [key, max] of [['popup_eyebrow', 70], ['popup_title', 120], ['popup_description', 700], ['popup_button_label', 40]]) {
     if (key in result) result[key] = String(result[key] || '').trim().slice(0, max);
   }
-  const socialHosts = { social_tiktok_url: ['tiktok.com'], social_instagram_url: ['instagram.com'], social_x_url: ['x.com', 'twitter.com'] };
+  const socialHosts = { social_tiktok_url: ['tiktok.com'], social_instagram_url: ['instagram.com'], social_x_url: ['x.com', 'twitter.com'], social_linkedin_url: ['linkedin.com'] };
   for (const [key, hosts] of Object.entries(socialHosts)) {
     if (!(key in result)) continue;
     const value = String(result[key] || '').trim();
