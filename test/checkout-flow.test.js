@@ -327,10 +327,11 @@ test("order creation and transfer-reference submission use the shared zigzag loa
 });
 
 
+
 function productNavigationClickHandler() {
   const source = html();
   const start = source.indexOf('document.addEventListener("click",function(e){var productLink=');
-  const end = source.indexOf('\\ndocument.addEventListener("touchstart"', start);
+  const end = source.indexOf('\ndocument.addEventListener("touchstart"', start);
   assert.ok(start >= 0 && end > start, 'delegated product navigation handler should exist');
   return source.slice(start, end);
 }
@@ -339,52 +340,52 @@ test('product links navigate in-app only for safe same-origin product clicks', (
   const source = html();
   const handler = productNavigationClickHandler();
 
-  assert.match(handler, /e\\.button===0/);
+  assert.match(handler, /e\.button===0/);
   for (const modifier of ['metaKey', 'ctrlKey', 'shiftKey', 'altKey']) {
     assert.ok(handler.includes('!e.' + modifier), 'modified clicks must remain native: ' + modifier);
   }
-  assert.match(handler, /!e\\.defaultPrevented/);
-  assert.match(handler, /hasAttribute\\("download"\\)/);
+  assert.match(handler, /!e\.defaultPrevented/);
+  assert.match(handler, /hasAttribute\("download"\)/);
   assert.match(handler, /productTarget==="_self"/);
-  assert.match(handler, /new URL\\(productLink\\.href,location\\.href\\)/);
-  assert.match(handler, /productUrl\\.origin===location\\.origin/);
-  assert.match(handler, /pathname\\.match/);
-  assert.match(handler, /decodeURIComponent\\(productMatch\\[1\\]\\)/);
-  assert.match(handler, /e\\.preventDefault\\(\\);navigateHash\\("#\\/product\\/"\\+encodeURIComponent\\(productSlug\\)\\)/);
-  assert.match(source, /var routeLink=e\\.target\\.closest\\('a\\[href\\^="#"]'\\)/);
+  assert.match(handler, /new URL\(productLink\.href,location\.href\)/);
+  assert.match(handler, /productUrl\.origin===location\.origin/);
+  assert.match(handler, /pathname\.match/);
+  assert.match(handler, /decodeURIComponent\(productMatch\[1\]\)/);
+  assert.match(handler, /e\.preventDefault\(\);navigateHash\("#\/product\/"\+encodeURIComponent\(productSlug\)\)/);
+  assert.match(source, /var routeLink=e\.target\.closest\('a\[href\^="#"\]'\)/);
 });
 
 test('malformed and empty product slugs are not converted into invalid hash routes', () => {
   const handler = productNavigationClickHandler();
-  assert.match(handler, /catch\\(productSlugError\\)\\{productSlug=""\\}/);
-  assert.match(handler, /if\\(productSlug\\.trim\\(\\)\\)/);
+  assert.match(handler, /catch\(productSlugError\)\{productSlug=""\}/);
+  assert.match(handler, /if\(productSlug\.trim\(\)\)/);
 });
 
 test('loaded product details render immediately without showing the zigzag navigation overlay', () => {
   const source = html();
   const start = source.indexOf('function render(scroll){');
-  const end = source.indexOf('\\nvar abandonedCartSyncKey=', start);
+  const end = source.indexOf('\nvar abandonedCartSyncKey=', start);
   assert.ok(start >= 0 && end > start, 'route renderer should exist');
   const renderer = source.slice(start, end);
 
-  assert.match(renderer, /var productDataReady=route\\.route==="product"&&productsLoaded/);
-  assert.match(renderer, /route\\.route==="product"\\?\\(productDataReady\\?Promise\\.resolve\\(detail\\(\\)\\):new Promise/);
-  assert.match(renderer, /setNavigationLoading\\(isAsyncRoute&&!productDataReady\\)/);
+  assert.match(renderer, /var productDataReady=route\.route==="product"&&productsLoaded/);
+  assert.match(renderer, /route\.route==="product"\?\(productDataReady\?Promise\.resolve\(detail\(\)\):new Promise/);
+  assert.match(renderer, /setNavigationLoading\(isAsyncRoute&&!productDataReady\)/);
   assert.match(renderer, /navigationRenderId!==renderId/);
 });
 
 test('product routes keep the zigzag while products are pending and retain retry recovery on failure', () => {
   const source = html();
   const start = source.indexOf('function render(scroll){');
-  const end = source.indexOf('\\nvar abandonedCartSyncKey=', start);
+  const end = source.indexOf('\nvar abandonedCartSyncKey=', start);
   const renderer = source.slice(start, end);
   const detailStart = source.indexOf('function detail(){');
-  const detailEnd = source.indexOf('\\nfunction cartPage()', detailStart);
+  const detailEnd = source.indexOf('\nfunction cartPage()', detailStart);
   assert.ok(detailStart >= 0 && detailEnd > detailStart, 'product detail renderer should exist');
   const detailView = source.slice(detailStart, detailEnd);
 
-  assert.match(renderer, /routeLoadingView\\(route\\.route\\)/);
-  assert.match(renderer, /productsLoaded\\?Promise\\.resolve\\(detail\\(\\)\\):new Promise/);
+  assert.match(renderer, /routeLoadingView\(route\.route\)/);
+  assert.match(renderer, /productsLoaded\?Promise\.resolve\(detail\(\)\):new Promise/);
   assert.match(source, /product:"Loading product details…"/);
   assert.match(detailView, /shopmore-product-loading/);
   assert.match(detailView, /productsLoadError/);
@@ -394,8 +395,8 @@ test('product routes keep the zigzag while products are pending and retain retry
 
 test('product URLs support direct paths, hash routes, and browser history navigation', () => {
   const source = html();
-  assert.match(source, /if\\(clean\\[0\\]==="product"\\)return\\{route:"product",slug:/);
-  assert.match(source, /if\\(parts\\[0\\]==="product"\\)return\\{route:"product",slug:/);
-  assert.match(source, /window\\.addEventListener\\("popstate",function\\(\\)\\{galleryHistoryOpen=false;closeModal\\(\\);render\\(false\\)\\}/);
-  assert.match(source, /href="\\/product\/'\\+encodeURIComponent\\(p\\.slug\\)\\+/);
+  assert.match(source, /if\(clean\[0\]==="product"\)return\{route:"product",slug:/);
+  assert.match(source, /if\(parts\[0\]==="product"\)return\{route:"product",slug:/);
+  assert.match(source, /window\.addEventListener\("popstate",function\(\)\{galleryHistoryOpen=false;closeModal\(\);render\(false\)\}/);
+  assert.ok(source.includes('href="/product/'+encodeURIComponent(p.slug)+'"'), 'product cards should retain their direct product URL');
 });
