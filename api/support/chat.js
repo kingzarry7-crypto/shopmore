@@ -19,6 +19,9 @@ async function loadConversation(id, auth, guestToken) {
   }
   return null;
 }
+async function signedMessages(messages, conversationId) {
+  return Promise.all((messages||[]).map(async message => ({...message,attachments:await Promise.all((message.attachments||[]).map(async attachment => {const path=String(attachment.path||'');if(!path.startsWith(conversationId+'/'))return {...attachment,url:''};try{const r=await supa('/storage/v1/object/sign/support-attachments/'+path.split('/').map(encodeURIComponent).join('/'),{method:'POST',body:JSON.stringify({expiresIn:3600})},true);if(!r.ok)return {...attachment,url:''};const p=await r.json();let u=String(p.signedURL||p.signedUrl||'');if(u.startsWith('/object/'))u='/storage/v1'+u;return {...attachment,url:/^https?:\/\//i.test(u)?u:SUPABASE_URL+u};}catch(_){return {...attachment,url:''};}}))}))); 
+}
 async function saveMessage(conversationId, senderType, senderId, body, attachments) {
   const r = await supa('/rest/v1/support_messages', { method:'POST', headers:{Prefer:'return=representation'}, body:JSON.stringify({
     conversation_id:conversationId, sender_type:senderType, sender_id:senderId || null,
@@ -91,14 +94,17 @@ module.exports=async function(req,res){
   const auth=await currentUser(req);
   const action=String(body.action||'send');
   if(action==='resume'){
-   if(!auth)return json(res,200,{conversationId:null,messages:[],authenticated:false});
-   const latest=await supa('/rest/v1/support_conversations?user_id=eq.'+encodeURIComponent(auth.user.id)+'&status=neq.resolved&select=id,status&order=last_message_at.desc&limit=1',{},true);
+   const guestToken=String(body.guestToken||'');
+   const latest=auth
+    ?await supa('/rest/v1/support_conversations?user_id=eq.'+encodeURIComponent(auth.user.id)+'&status=neq.resolved&select=id,status,subject&order=last_message_at.desc&limit=1',{},true)
+    :guestToken?await supa('/rest/v1/support_conversations?guest_access_hash=eq.'+encodeURIComponent(hash(guestToken))+'&status=neq.resolved&select=id,status,subject&order=last_message_at.desc&limit=1',{},true):null;
+   if(!latest)return json(res,200,{conversationId:null,messages:[],authenticated:false});
    if(!latest.ok)throw new Error('Could not resume your support conversation');
    const conversation=(await latest.json())[0];
    if(!conversation)return json(res,200,{conversationId:null,messages:[]});
    const history=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(conversation.id)+'&is_internal=eq.false&select=id,sender_type,body,attachments,created_at&order=created_at.asc&limit=100',{},true);
    if(!history.ok)throw new Error('Could not load your support history');
-   return json(res,200,{conversationId:conversation.id,status:conversation.status,messages:await history.json(),authenticated:true});
+   const messages=await signedMessages(await history.json(),conversation.id);return json(res,200,{conversationId:conversation.id,status:conversation.status,subject:conversation.subject,humanMode:String(conversation.subject||'').toLowerCase().includes('king zarry'),messages,authenticated:!!auth});
   }
   if(action==='start'){
    const guestToken=auth?null:crypto.randomBytes(32).toString('hex');
@@ -124,7 +130,7 @@ module.exports=async function(req,res){
   if(action==='history'){
    const r=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(id)+'&is_internal=eq.false&select=id,sender_type,body,attachments,created_at&order=created_at.asc&limit=100',{},true);
    if(!r.ok)throw new Error('Could not load conversation history');
-   return json(res,200,{messages:await r.json(),status:conversation.status});
+   return json(res,200,{messages:await signedMessages(await r.json(),id),status:conversation.status});
   }
   if(action==='clear'){
    try{
@@ -148,10 +154,14 @@ module.exports=async function(req,res){
   const message=String(body.message||'').trim();
   if(!message&&!Array.isArray(body.attachments))return json(res,400,{error:'Enter a message'});
   if(message.length>8000)return json(res,400,{error:'Message is too long'});
-  const attachments=Array.isArray(body.attachments)?body.attachments.slice(0,4).filter(a=>a&&String(a.path||'').startsWith(id+'/')&&String(a.url||'').startsWith(SUPABASE_URL+'/storage/v1/object/sign/support-attachments/'+id+'/')).map(a=>({name:String(a.name||'Attachment').slice(0,120),path:String(a.path||'').slice(0,500),url:String(a.url||'').slice(0,2000),type:String(a.type||'').slice(0,80)})):[];
+  const attachments=Array.isArray(body.attachments)?body.attachments.slice(0,4).filter(a=>a&&String(a.path||'').startsWith(id+'/')&&String(a.url||'').startsWith(SUPABASE_URL+'/storage/v1/object/sign/support-attachments/'+id+'/')&&/^(image\/|video\/|audio\/|application\/pdf)/i.test(String(a.type||''))).map(a=>({name:String(a.name||'Attachment').slice(0,120),path:String(a.path||'').slice(0,500),url:String(a.url||'').slice(0,2000),type:String(a.type||'').slice(0,80)})):[];
   const historyR=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(id)+'&is_internal=eq.false&select=sender_type,body&order=created_at.asc&limit=12',{},true);
   const history=historyR.ok?await historyR.json():[];
   const customerMessage=await saveMessage(id,'customer',auth?.user.id,message,attachments);
+  if(body.mode==='human'||String(conversation.subject||'').toLowerCase().includes('king zarry')){
+   const now=new Date().toISOString();const updated=await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:'pending_support',last_message_at:now,updated_at:now,subject:'Chat with King Zarry'})},true);if(!updated.ok)throw new Error('Message saved, but the conversation could not be updated');
+   return json(res,200,{messages:[customerMessage],humanAvailable:true,humanMode:true});
+  }
   let verifiedOrder=null;
   const code=String(body.orderNumber||'').trim();
   if(code && auth){

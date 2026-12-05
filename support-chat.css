@@ -325,3 +325,17 @@
 #sm-chat-whatsapp .sm-chat-whatsapp-icon svg{stroke:#25D366!important}
 #sm-chat-whatsapp:hover{background:#f0fdf4!important;color:#15803d!important}
 #sm-chat-whatsapp:focus-visible{outline:2px solid #25D366!important;outline-offset:2px!important}
+
+/* King Zarry Messenger identity and rich media */
+#shopmore-support-panel .sm-chat-head{align-items:center}
+#shopmore-support-panel .sm-chat-brand strong{letter-spacing:.04em}
+#sm-chat-presence.is-online{color:#15803d}
+#sm-chat-presence.is-offline{color:#6b7280}
+#shopmore-support-panel .sm-chat-msg.admin{justify-self:start;background:#fff;border:1px solid #dce8e2;border-radius:14px 14px 14px 4px;max-width:86%;padding:10px 12px}
+#shopmore-support-panel .sm-chat-msg.user{border-radius:14px 14px 4px 14px}
+#shopmore-support-panel .sm-chat-sender{display:block;font-size:11px;color:#147a5a;margin-bottom:4px}
+#shopmore-support-panel .sm-chat-attachment-preview{display:block;max-width:min(230px,100%);max-height:230px;object-fit:contain;border-radius:10px;margin-top:8px;background:#f3f4f6}
+#shopmore-support-panel .sm-chat-msg audio{width:min(230px,100%)}
+#shopmore-support-panel .sm-chat-attachment input{max-width:100%}
+
+#shopmore-support-root .sm-chat-online-indicator.is-offline{background:#9ca3af!important;box-shadow:0 0 0 2px #fff!important}
