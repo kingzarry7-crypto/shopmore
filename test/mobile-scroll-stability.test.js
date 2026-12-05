@@ -19,7 +19,9 @@ test('mobile pages use natural content height without viewport filler or forced 
 });
 
 test('route changes replace only the page view and preserve the existing header, footer, and navigation', () => {
-  assert.match(storefront, /if\(currentView\)currentView\.innerHTML=view;else if\(appRoot\)appRoot\.innerHTML=shell\(view\)/);
+  // Normal route changes continue to update only the inner view; product
+  // SEO fallback markup is retained until its matching catalogue item loads.
+  assert.match(storefront, /if\(currentView\)\{if\(!keepServerProductFallback\)currentView\.innerHTML=view;\}else if\(appRoot\)appRoot\.innerHTML=shell\(view\)/);
   assert.match(storefront, /if\(currentView\)currentView\.innerHTML=loadingView;else if\(appRoot\)appRoot\.innerHTML=shell\(loadingView\)/);
   assert.doesNotMatch(storefront, /document\.getElementById\("app"\)\.innerHTML=shell\(view\)/);
 });
