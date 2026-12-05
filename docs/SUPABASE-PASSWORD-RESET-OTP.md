@@ -23,7 +23,7 @@ Suggested HTML template:
 <p>If you did not request a password reset, you can ignore this email. Your password will not change unless the code is verified.</p>
 ```
 
-Keep the Supabase email OTP length set to **6 digits** so it matches the ShopMore recovery input. The ShopMore signup email OTP flow is separate and remains eight digits in the current interface.
+The Supabase `{{ .Token }}` value uses the project's configured email OTP length. ShopMore's recovery field accepts 6–8 digits so it remains compatible with the project's setting (including the existing eight-digit signup configuration). Do not change the project-wide OTP length just for password recovery.
 
 ## Expected customer flow
 
