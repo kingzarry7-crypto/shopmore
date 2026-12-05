@@ -9,6 +9,7 @@ test('storefront header has a notification bell with an unread count that opens 
   assert.match(html, /id="notification-bell"[^>]+href="#\/account\/inbox"/);
   assert.match(html, /id="notification-count"/);
   assert.match(html, /function refreshNotificationBadge\(\)/);
+  assert.match(html, /setInterval\(function\(\)\{if\(profile\)refreshNotificationBadge\(true\)\},60000\)/);
   assert.match(html, /filter\(function\(message\)\{return !message\.read_at\}\)/);
   assert.match(html, /lux-notification-bell/);
   assert.match(html, /grid-template-columns:32px minmax\(0,1fr\) 34px 34px 34px/);
@@ -32,6 +33,7 @@ test('admin can broadcast categorized notices and promotion broadcasts require m
   assert.match(adminHtml, /confirm\('Send this '/);
   assert.match(api, /\['announcement', 'promotion', 'warning'\]/);
   assert.match(api, /marketing_opt_in=eq\.true/);
+  assert.match(api, /role=eq\.customer/);
   assert.match(api, /category, created_by: admin\.user\.id/);
   assert.match(api, /url: '\/#\/account\/inbox'/);
 });
@@ -39,6 +41,7 @@ test('admin can broadcast categorized notices and promotion broadcasts require m
 test('automatic discount announcements are saved as promotions only for opted-in customers', () => {
   const helper = read('api/_promotion-notifications.js');
   assert.match(helper, /marketing_opt_in=eq\.true/);
+  assert.match(helper, /role=eq\.customer/);
   assert.match(helper, /category: 'promotion'/);
   assert.match(helper, /notifyUsers\(ids/);
 });
