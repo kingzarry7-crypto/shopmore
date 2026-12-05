@@ -39,17 +39,19 @@ test('admin store settings provide a separate flash overlay activation control',
   assert.match(admin, /Save store settings/);
 });
 
-test('storefront loads the flash overlay only when an administrator enables it', () => {
+test('storefront loads the in-panel flash text only when an administrator enables it', () => {
   const settings = read('storefront-settings.js');
   const overlay = read('assets/flash-text-overlay.js');
   assert.match(settings, /payload\.settings\.flash_text_enabled/);
   assert.match(settings, /flash-text-overlay\.js/);
   assert.match(overlay, /prefers-reduced-motion/);
-  assert.match(overlay, /smFlashClose/);
+  assert.match(overlay, /shopmore-flash-featured/);
+  assert.match(overlay, /panel\.appendChild\(overlay\)/);
   assert.match(overlay, /localStorage/);
   assert.match(overlay, /flash_text_max_per_day/);
   assert.match(overlay, /clearInterval/);
   assert.match(overlay, /textContent/);
+  assert.doesNotMatch(overlay, /smFlashClose|position:fixed|document\.body\.appendChild/);
 });
 
 
