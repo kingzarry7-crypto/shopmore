@@ -26,12 +26,15 @@ test('popup counts displays per local calendar day and enforces the configured c
   assert.ok(popup.includes('canShow(limit))createPopup'));
 });
 
-test('flash overlay counts displays per local calendar day and enforces its configured cap', () => {
+test('in-panel flash text remains available on every visit and is not suppressed by a daily cap', () => {
   const flash = read('assets/flash-text-overlay.js');
-  assert.ok(flash.includes('flash_text_max_per_day'));
-  assert.ok(flash.includes('shopmore_flash_text_daily_'));
-  assert.ok(flash.includes('shownToday() >= dailyLimit'));
-  assert.ok(!flash.includes('shopmore_flash_text_dismissed'));
+  assert.ok(flash.includes('shopmore-flash-featured'));
+  assert.ok(flash.includes('panel.appendChild(overlay)'));
+  assert.ok(flash.includes('setInterval(show, 3200)'));
+  assert.ok(flash.includes('observer.observe(document.documentElement'));
+  assert.ok(!flash.includes('flash_text_max_per_day'));
+  assert.ok(!flash.includes('shopmore_flash_text_daily_'));
+  assert.ok(!flash.includes('shownToday'));
 });
 
 test('daily promotion frequency migration includes flash settings and bounded limits', () => {
