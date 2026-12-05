@@ -12,7 +12,7 @@ test('active campaigns render as a dedicated homepage promotion-card section', (
   assert.match(html, /id="shopmore-promotion-grid"/);
   assert.match(html, /promotions-showcase\.css/);
   assert.match(html, /promotions-showcase\.js/);
-  assert.match(script, /fetch\('\\/api\\/promotions'/);
+  assert.ok(script.includes("fetch('/api/promotions'"));
   assert.match(script, /shopmore-promo-card/);
   assert.match(script, /Discount is applied automatically at checkout/);
 });
@@ -52,7 +52,6 @@ test('homepage and product promotions show live countdowns and animate percentag
   assert.match(styles, /min-height:126px/);
   assert.match(styles, /minmax\(min\(100%,245px\),300px\)/);
 });
-
 
 test('homepage mounts the configured campaign cards and Flash Sale panel in normal page flow', () => {
   const homeStart = html.indexOf('function home()');
