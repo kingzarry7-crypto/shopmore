@@ -118,3 +118,22 @@ test('iOS assistant panel remains viewport-fixed instead of being trapped by a t
  assert.match(finalOverride,/#shopmore-support-root\{[\s\S]*?-webkit-transform:none!important;[\s\S]*?transform:none!important;/);
  assert.match(css,/#shopmore-support-panel,#shopmore-support-panel\.is-open\{[\s\S]*?position:fixed!important/);
 });
+
+
+test('support chat is available across the storefront and can be opened from the customer inbox',()=>{
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ const widget=fs.readFileSync(path.join(root,'support-chat.js'),'utf8');
+ assert.match(html,/data-open-support-chat/);
+ assert.match(html,/Chat with support/);
+ assert.match(widget,/root\.style\.setProperty\('display','block','important'\)/);
+ assert.match(widget,/closest\('\[data-open-support-chat\]'\)/);
+ assert.match(widget,/setInterval\(pollHistory,4000\)/);
+ assert.match(widget,/data-message-id/);
+});
+
+test('human support handoff keeps customer replies in the admin queue instead of auto-answering',()=>{
+ const chat=fs.readFileSync(path.join(root,'api/support/chat.js'),'utf8');
+ assert.match(chat,/conversation\.status==='pending_support'\|\|conversation\.assigned_admin_id/);
+ assert.match(chat,/waitingForHuman:true/);
+ assert.match(chat,/status:'pending_support'/);
+});
