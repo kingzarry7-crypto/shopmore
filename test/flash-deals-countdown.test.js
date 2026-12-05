@@ -40,7 +40,7 @@ test('Flash Deal panel stays in the product information area and never covers pr
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   const fn = html.slice(html.indexOf('function flashDealCardMarkup'), html.indexOf('function flashDealShelfMarkup'));
   assert.match(fn, /replace\('<div class="info">','<div class="info">'\+overlay\)/);
-  assert.doesNotMatch(fn, /replace\('</div><div class="info">',overlay/);
+  assert.equal(fn.includes("replace('</div><div class=\"info\">',overlay"), false);
   const css = fs.readFileSync(path.join(__dirname, '..', 'assets', 'flash-deals.css'), 'utf8');
   const panel = css.match(/\.shopmore-flash-overlay\{([^}]*)\}/);
   assert.ok(panel, 'Flash Deal panel styles should exist');
