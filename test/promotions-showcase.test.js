@@ -12,7 +12,7 @@ test('active campaigns render as a dedicated homepage promotion-card section', (
   assert.match(html, /id="shopmore-promotion-grid"/);
   assert.match(html, /promotions-showcase\.css/);
   assert.match(html, /promotions-showcase\.js/);
-  assert.match(script, /fetch\('\/api\/promotions'/);
+  assert.ok(script.includes("fetch('/api/promotions'"));
   assert.match(script, /shopmore-promo-card/);
   assert.match(script, /Discount is applied automatically at checkout/);
 });
@@ -30,7 +30,7 @@ test('inactive or expired campaigns do not leave an empty promotion section visi
 });
 
 test('product detail includes a slot for promotions eligible for the selected product', () => {
-  assert.match(html, /id=\"product-promotion-offers\"/);
+  assert.match(html, /id="product-promotion-offers"/);
   assert.match(script, /function renderProductPromotions/);
   assert.match(script, /function productEligible/);
   assert.match(script, /Auto-applied at checkout/);
@@ -53,19 +53,22 @@ test('homepage and product promotions show live countdowns and animate percentag
   assert.match(styles, /minmax\(min\(100%,245px\),300px\)/);
 });
 
-
-test('homepage mounts the promotion ticker directly after the hero and before the trust strip', () => {
+test('homepage mounts the configured campaign cards and Flash Sale panel in normal page flow', () => {
   const homeStart = html.indexOf('function home()');
   const homeEnd = html.indexOf('\nfunction ', homeStart + 10);
   const home = html.slice(homeStart, homeEnd);
   const heroEnd = home.indexOf('</section>');
-  const ticker = home.indexOf('<div class="promo" role="region"');
+  const categories = home.indexOf('<section class="lux-categories"');
+  const promoSection = home.indexOf('<section class="shopmore-promo-section" id="shopmore-promotions" hidden');
+  const flashSale = home.indexOf("flashDealShelfMarkup(products,'home')");
   const trust = home.indexOf('<section class="lux-trust');
-  assert.ok(heroEnd >= 0 && ticker > heroEnd && ticker < trust);
+  assert.ok(heroEnd >= 0 && categories > heroEnd && promoSection > categories);
+  assert.ok(flashSale > promoSection && flashSale < trust);
+  assert.doesNotMatch(home, /class="promo"/);
   const shellStart = html.indexOf('function shell(view)');
   const shell = html.slice(shellStart, html.indexOf('\nfunction ', shellStart + 10));
   assert.ok(!shell.includes('class="promo"'));
-  assert.ok(fs.readFileSync(path.join(root, 'assets', 'promotion-countdown.js'), 'utf8').includes("document.querySelector('.promo')"));
+  assert.doesNotMatch(html, /promotion-countdown\.js/);
 });
 
 test('promotion API reports backend failures instead of returning a successful empty campaign list', () => {
@@ -73,4 +76,3 @@ test('promotion API reports backend failures instead of returning a successful e
   assert.match(api, /json\(res, 503, \{ error:/);
   assert.match(api, /console\.error\('\[promotions\]/);
 });
-
