@@ -751,7 +751,7 @@ function flashDealCardMarkup(product){
     '<div class="shopmore-flash-expiry">Expires in <span class="shopmore-flash-countdown" data-flash-end="'+esc(campaign.ends_at)+'" role="timer" aria-label="Flash deal countdown">--:--:--</span></div>'+
     '<button class="shopmore-flash-add" type="button" data-add="'+esc(product.id)+'" aria-label="Add '+esc(product.title)+' to cart">Add to cart</button>'+
     '</div>';
-  return card(product).replace('<article class="card">','<article class="card shopmore-flash-card">').replace('</div><div class="info">',overlay+'</div><div class="info">');
+  return card(product).replace('<article class="card">','<article class="card shopmore-flash-card">').replace('<div class="info">','<div class="info">'+overlay);
 }
 function flashDealShelfMarkup(source,location){
   var now=Date.now(),seen=new Set(),deals=(Array.isArray(source)?source:[]).filter(function(product){
