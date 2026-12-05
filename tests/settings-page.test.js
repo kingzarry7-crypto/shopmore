@@ -41,7 +41,7 @@ test('signed-in customer sees settings sections and existing account destination
   });
   assert.ok(markup.includes('<h1>Settings</h1>'));
   assert.ok(markup.includes('Ada Customer'));
-  assert.ok(markup.includes('data-settings-action="payments"'));
+  assert.ok(markup.includes('href="#/payment-info"'));\n  assert.ok(!markup.includes('data-settings-action="payments"'));
   assert.ok(markup.includes('data-settings-action="security"'));
   assert.ok(markup.includes('data-settings-share'));
   assert.ok(markup.includes('data-settings-switch'));
