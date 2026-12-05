@@ -3,56 +3,41 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-test('owner admin page describes its one-time email code login', () => {
+test('owner admin page uses email and password sign-in instead of one-time codes', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
-  assert.match(html, /one-time email code sent to the owner email/i);
-  assert.match(html, /Send secure sign-in code/);
-  assert.match(html, /Only the owner email listed in <code>ADMIN_EMAILS<\/code>/);
-  assert.doesNotMatch(html, /secure email link sent to the owner email/i);
+  assert.match(html, /Sign in with your owner email and password/i);
+  assert.match(html, /id="admin-identifier" type="email"/);
+  assert.match(html, /id="admin-password" type="password" autocomplete="current-password"/);
+  assert.match(html, /id="admin-password-login"/);
+  assert.match(html, /Only an account on the server-side <code>ADMIN_EMAILS<\/code> allowlist/);
+  assert.doesNotMatch(html, /admin-otp-code|send-admin-otp|verify-admin-otp|one-time email code/i);
 });
 
-test('owner admin login sends and verifies an eight-digit server-delivered email OTP', () => {
+test('owner login uses Supabase password auth and keeps a persistent refreshable session', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
-  assert.match(html, /id="admin-code-wrap"[^>]*hidden/);
-  assert.match(html, /id="admin-otp-code"[^>]*inputmode="numeric"[^>]*maxlength="8"/);
-  assert.ok(html.includes("fetch('/api/admin/auth/send-code'"));
-  assert.ok(html.includes("verifyOtp({email:pending,token:code,type:'magiclink'})"));
-  assert.ok(!html.includes('sb.auth.signInWithOtp'));
-  assert.match(html, /One-time sign-in code/);
+  assert.ok(html.includes('sb.auth.signInWithPassword({email,password})'));
+  assert.ok(html.includes('autoRefreshToken:true,persistSession:true,detectSessionInUrl:true'));
+  assert.ok(html.includes("fetch('/api/me',{headers:{Authorization:'Bearer '+t}}"));
+  assert.ok(html.includes("if(!r.ok||!j.isAdmin)"));
+  assert.ok(html.includes("$('#admin-password-login').onclick=loginAdminWithPassword"));
 });
 
-test('expired legacy admin magic-link callbacks are cleared and offer a fresh code', () => {
+test('owner can request a password reset and set a new password from the recovery callback', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
-  assert.ok(html.includes('function readAuthCallbackError()'));
-  assert.ok(html.includes("params.get('error_code')"));
-  assert.ok(html.includes("window.history.replaceState(null,'',window.location.pathname+window.location.search)"));
-  assert.ok(html.includes('old sign-in link has expired or was already used'));
+  assert.ok(html.includes('sb.auth.resetPasswordForEmail(email,{redirectTo})'));
+  assert.ok(html.includes('window.location.origin+window.location.pathname'));
+  assert.ok(html.includes("get('type')==='recovery'"));
+  assert.ok(html.includes("event==='PASSWORD_RECOVERY'"));
+  assert.ok(html.includes("sb.auth.updateUser({password})"));
+  assert.ok(html.includes('password.length<10'));
+  assert.ok(html.includes('password!==confirm'));
+  assert.ok(html.includes("$('#admin-password-reset').onclick=requestAdminPasswordReset"));
+  assert.ok(html.includes("$('#admin-save-password').onclick=saveAdminPassword"));
 });
 
-test('admin dashboard still verifies the authenticated user against the owner API', () => {
+test('password reset and login remain gated by the server-side admin check', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
-  assert.ok(html.includes("fetch('/api/me',{headers:{Authorization:'Bearer '+t}})"));
-  assert.ok(html.includes("if(!r.ok||!j.isAdmin)return err"));
-});
-
-test('admin login errors have a visible live region and a safe fallback', () => {
-  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
-  assert.ok(html.includes('id="auth-error" class="notice hidden" role="alert" aria-live="polite"'));
-  assert.ok(html.includes("function err(t){const e=$('#auth-error');if(e)"));
-});
-
-test('owner OTP resend is throttled and code verification stays bound to the requested email', () => {
-  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
-  assert.ok(html.includes('function startAdminOtpCooldown()'));
-  assert.ok(html.includes('adminOtpCooldownUntil=Date.now()+60000'));
-  assert.ok(html.includes('Please wait before requesting another sign-in code'));
-  assert.ok(html.includes('The owner email changed. Send a new code to the current email first'));
-});
-
-test('owner code delivery uses a private server-side Resend endpoint instead of Supabase email templates', () => {
-  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
-  const server = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
-  assert.ok(server.includes("'/api/admin/auth/send-code': './api/admin/auth/send-code.js'"));
-  assert.ok(html.includes("fetch('/api/admin/auth/send-code'"));
-  assert.ok(!html.includes('sb.auth.signInWithOtp'));
+  assert.ok(html.includes('const allowed=await checkAdmin(data.session.access_token)'));
+  assert.ok(html.includes("if(!r.ok||!j.isAdmin){err(j.error||'This account is not an admin.');return false}"));
+  assert.ok(html.includes("if(!allowed)await sb.auth.signOut()"));
 });

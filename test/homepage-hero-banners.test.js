@@ -81,7 +81,7 @@ test('legacy homepage heroes are restored to the admin manager without overwriti
 
 test('hero save does not redirect the dashboard on unrelated or empty Supabase auth events', () => {
   const admin = read('admin.html');
-  assert.ok(admin.includes("sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){showAuth();return;}if(event==='SIGNED_IN'&&session){const accessToken=session.access_token;setTimeout(()=>checkAdmin(accessToken),0);}})"), 'SIGNED_IN handling must run after the Supabase auth callback releases its internal lock');
+  assert.ok(admin.includes("sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){showAuth();return;}if(event==='PASSWORD_RECOVERY'){showPasswordReset();return;}if(event==='SIGNED_IN'&&session&&!passwordRecoveryMode){const accessToken=session.access_token;setTimeout(()=>checkAdmin(accessToken),0);}})"), 'auth events must defer admin checks and allow recovery links to set a password');
   assert.ok(!admin.includes("sb.auth.onAuthStateChange((_e,s)=>{if(s)checkAdmin(s.access_token);else showAuth()})"));
 });
 
