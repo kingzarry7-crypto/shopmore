@@ -11,7 +11,7 @@ async function notifyAllCustomers({ title, body, url = '/#/shop', tag, createdBy
 
   for (let offset = 0; offset < 100000; offset += pageSize) {
     const response = await supa(
-      '/rest/v1/profiles?select=id&order=id.asc&limit=' + pageSize + '&offset=' + offset,
+      '/rest/v1/profiles?select=id&marketing_opt_in=eq.true&order=id.asc&limit=' + pageSize + '&offset=' + offset,
       {},
       true
     );
@@ -20,7 +20,7 @@ async function notifyAllCustomers({ title, body, url = '/#/shop', tag, createdBy
     const ids = profiles.map(profile => profile.id).filter(Boolean);
 
     if (ids.length) {
-      const rows = ids.map(user_id => ({ user_id, title, body, created_by: createdBy }));
+      const rows = ids.map(user_id => ({ user_id, title, body, category: 'promotion', created_by: createdBy }));
       const saved = await supa('/rest/v1/messages', {
         method: 'POST',
         headers: { Prefer: 'return=minimal' },
