@@ -748,8 +748,9 @@ function flashDealCardMarkup(product){
 }
 function flashDealShelfMarkup(source,location){
   var now=Date.now(),seen=new Set(),deals=(Array.isArray(source)?source:[]).filter(function(product){
-    var campaign=flashDealCampaign(product),stock=Number(product.stock||0);
-    if(!campaign||seen.has(String(product.id))||stock<=0)return false;
+    var campaign=flashDealCampaign(product),variants=Array.isArray(product.variants)?product.variants:[],hasVariants=variants.length>0;
+    var inStock=hasVariants?variants.some(function(v){return v&&v.active!==false&&Number(v.stock)>0}):Number(product.stock||0)>0;
+    if(!campaign||seen.has(String(product.id))||!inStock)return false;
     seen.add(String(product.id));return true;
   }).sort(function(a,b){
     var ac=flashDealCampaign(a),bc=flashDealCampaign(b);
