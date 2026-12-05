@@ -25,7 +25,9 @@ const DEFAULT_STORE_SETTINGS = Object.freeze({
   popup_ends_at: null,
   popup_delay_seconds: 2,
   popup_repeat_days: 1,
+  popup_max_per_day: 1,
   flash_text_enabled: false,
+  flash_text_max_per_day: 1,
   flash_text_lines: 'Flash Sale\n30% Off\nToday Only\nShop Now\nshopmore.best'
 });
 
@@ -37,8 +39,8 @@ const PUBLIC_FIELDS = [
   'social_tiktok_url', 'social_instagram_url', 'social_x_url', 'social_linkedin_url',
   'popup_enabled', 'popup_image_url', 'popup_eyebrow', 'popup_title',
   'popup_description', 'popup_button_label', 'popup_button_url',
-  'popup_starts_at', 'popup_ends_at', 'popup_delay_seconds', 'popup_repeat_days',
-  'flash_text_enabled', 'flash_text_lines'
+  'popup_starts_at', 'popup_ends_at', 'popup_delay_seconds', 'popup_repeat_days', 'popup_max_per_day',
+  'flash_text_enabled', 'flash_text_lines', 'flash_text_max_per_day'
 ];
 
 function normalizeStoreSettings(row) {

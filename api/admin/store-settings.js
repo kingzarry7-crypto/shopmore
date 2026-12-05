@@ -59,11 +59,12 @@ function cleanSettings(body) {
       }
     }
   }
-  for (const key of ['popup_delay_seconds', 'popup_repeat_days']) {
+  for (const key of ['popup_delay_seconds', 'popup_repeat_days', 'popup_max_per_day', 'flash_text_max_per_day']) {
     if (key in result) {
       const value = Number(result[key]);
-      const max = key === 'popup_delay_seconds' ? 60 : 30;
-      if (!Number.isInteger(value) || value < 0 || value > max) throw new Error(key + ' is outside the allowed range');
+      const min = key === 'popup_delay_seconds' || key === 'popup_repeat_days' ? 0 : 1;
+      const max = key === 'popup_delay_seconds' ? 60 : key === 'popup_repeat_days' ? 30 : 10;
+      if (!Number.isInteger(value) || value < min || value > max) throw new Error(key + ' must be between ' + min + ' and ' + max);
       result[key] = value;
     }
   }
