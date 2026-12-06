@@ -42,6 +42,7 @@ const API_ROUTES = {
   '/api/supplier/plans': './api/supplier/plans.js',
   '/api/supplier/application': './api/supplier/application.js',
   '/api/supplier/plan': './api/supplier/plan.js',
+  '/api/supplier/subscription': './api/supplier/subscription.js',
   '/api/supplier/listings': './api/supplier/listings.js',
   '/api/supplier/orders': './api/supplier/orders.js',
   '/api/b2b/orders': './api/b2b/orders.js',
@@ -153,6 +154,7 @@ function parseBody(req) {
     });
     req.on('end', () => {
       const raw = Buffer.concat(chunks).toString('utf8');
+      if (String(req.url || '').split('?')[0] === '/api/flutterwave/webhook') req.rawBody = raw;
       if (!raw) return resolve(undefined);
       const contentType = String(req.headers['content-type'] || '').toLowerCase();
       if (contentType.includes('application/json')) {
@@ -247,7 +249,7 @@ async function handle(req, res) {
     'index.html', 'storefront-settings.js', 'support-chat.js', 'support-chat.css',
     'shopmore-assistant-avatar.jpg', 'shopmore-assistant-avatar.svg',
     'manifest.webmanifest', 'service-worker.js', 'robots.txt',
-    'privacy.html', 'terms.html', 'shipping.html', 'supplier-application.html', 'supplier-listings.html', 'supplier-orders.html', 'wholesale.html'
+    'privacy.html', 'terms.html', 'shipping.html', 'supplier-application.html', 'seller-dashboard.html', 'supplier-listings.html', 'supplier-orders.html', 'wholesale.html'
   ]);
   const allowedAssetExtensions = new Set([
     '.html', '.css', '.js', '.json', '.svg', '.png', '.jpg', '.jpeg',

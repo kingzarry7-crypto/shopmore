@@ -50,7 +50,7 @@ test('admin supplier verification tab and route are registered', () => {
   assert.match(admin, /loadSupplierVerification/);
 });
 
-test('seller storefront routes and customer checkout remain disabled during admin review phase', () => {
-  assert.match(read('test/seller-marketplace.test.js'), /seller pages and API routes are no longer exposed/);
+test('legacy seller endpoints stay disabled while approved suppliers use the new dashboard', () => {
+  assert.match(read('test/seller-marketplace.test.js'), /supplier dashboard is exposed while legacy seller routes remain disabled/);
   assert.match(read('test/seller-marketplace.test.js'), /public catalog and checkout exclude seller-owned products/);
 });

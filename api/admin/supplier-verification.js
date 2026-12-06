@@ -1,4 +1,5 @@
 const { json, requireAdmin, supa } = require('../_supabase');
+const { notifyUsers } = require('../_push');
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const REVIEW_STATUSES = new Set(['pending', 'under_review', 'needs_information', 'rejected', 'verified']);
@@ -89,7 +90,20 @@ module.exports = async function (req, res) {
       const status = /not found/i.test(detail) ? 404 : /current state|awaiting review|cannot be approved|already verified/i.test(detail) ? 409 : 400;
       return json(res, status, { error: detail || 'Supplier verification action failed' });
     }
-    return json(res, 200, { result: await response.json() });
+    const result = await response.json();
+    if (decision === 'approve') {
+      try {
+        await notifyUsers([sellerId], {
+          title: 'Your ShopMore supplier application is approved',
+          body: 'Your business has been verified. Open your seller dashboard to complete subscription setup.',
+          tag: 'shopmore-supplier-approved-' + sellerId,
+          url: '/seller-dashboard.html'
+        });
+      } catch (notificationError) {
+        console.warn('ShopMore supplier approval notification failed:', notificationError.message);
+      }
+    }
+    return json(res, 200, { result });
   } catch (error) {
     console.error('ShopMore supplier verification action failed:', error.message);
     return json(res, 400, { error: error.message || 'Supplier verification action failed' });
