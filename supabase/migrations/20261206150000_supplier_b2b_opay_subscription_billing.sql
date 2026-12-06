@@ -28,6 +28,9 @@ create index if not exists supplier_subscription_invoices_supplier_idx
 create index if not exists supplier_subscription_invoices_pending_idx
   on public.supplier_subscription_invoices(supplier_id,expires_at)
   where status='pending';
+create unique index if not exists supplier_subscription_invoices_one_pending_per_plan_uidx
+  on public.supplier_subscription_invoices(supplier_id,plan_id)
+  where status='pending';
 
 create table if not exists public.supplier_subscription_payments (
   id uuid primary key default gen_random_uuid(),
