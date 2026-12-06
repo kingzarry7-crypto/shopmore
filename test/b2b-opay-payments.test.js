@@ -85,6 +85,7 @@ test('B2B OPay payment creation uses server totals, requires accepted orders and
   assert.match(createApi, /opayEndpoint\(process\.env\.B2B_OPAY_CREATE_URL\)/);
   assert.match(helper, /testapi\.opaycheckout\.com.*liveapi\.opaycheckout\.com/);
   assert.match(helper, /data\.reference.*reference/);
+  assert.match(helper, /\['02006', '00012', '02812'\]/);
   assert.match(helper, /data\.orderNo.*orderNo/);
   assert.match(helper, /hostname !== 'qrm\.operapay\.com'/);
   assert.match(helper, /createHost === statusHost/);
