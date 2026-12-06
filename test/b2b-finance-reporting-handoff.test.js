@@ -78,6 +78,8 @@ test('report route is registered and existing commission/payout services remain 
   assert.doesNotMatch(api, /method:\s*'POST'|method:\s*'PATCH'|method:\s*'DELETE'|fetch\(.*(?:flutterwave|opay|palmpay)/i);
   assert.match(ledgerMigration, /settlement_status in \('awaiting_delivery','dispute_window','eligible_for_review','held_dispute','reversed'\)/);
   assert.match(approvalMigration, /money_transferred',false/);
+  assert.match(approvalMigration, /grant all on public\.supplier_b2b_settlement_reviews, public\.supplier_b2b_settlement_review_events\s+to service_role/i);
+  assert.match(approvalMigration, /revoke all on public\.supplier_b2b_settlement_reviews, public\.supplier_b2b_settlement_review_events\s+from public, anon, authenticated/i);
   assert.doesNotMatch(settlementReviewApi, /transfer_funds|bank_account/);
 });
 
