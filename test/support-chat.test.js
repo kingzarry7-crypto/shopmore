@@ -112,6 +112,16 @@ test('mobile assistant greeting stays beside the bottom-right launcher avatar', 
 });
 
 
+test('Android homepage assistant launcher and greeting fit narrow phone widths without horizontal overflow',()=>{
+ const css=fs.readFileSync(path.join(root,'support-chat.css'),'utf8');
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ assert.match(css,/html\\.shopmore-android #shopmore-support-root[\\s\\S]*?max-width:calc\\(100vw - 16px\\)!important/);
+ assert.match(css,/html\\.shopmore-android #shopmore-support-launch[\\s\\S]*?width:42px!important/);
+ assert.match(css,/html\\.shopmore-android \\.sm-chat-greeting[\\s\\S]*?max-width:min\\(154px,calc\\(100vw - 66px\\)\\)!important/);
+ assert.match(css,/max-width:350px/);
+ assert.ok(html.includes('support-chat.css?v=20261206-android-fit1'));
+});
+
 test('iOS assistant panel remains viewport-fixed instead of being trapped by a transformed launcher root',()=>{
  const css=fs.readFileSync(path.join(root,'support-chat.css'),'utf8');
  const finalOverride=css.slice(css.lastIndexOf('/* iOS Safari: do not transform the fixed widget root.'));
