@@ -47,6 +47,7 @@ const API_ROUTES = {
   '/api/b2b/orders': './api/b2b/orders.js',
   '/api/b2b/catalogue': './api/b2b/catalogue.js',
   '/api/admin/supplier-settlements': './api/admin/supplier-settlements.js',
+  '/api/admin/b2b-orders': './api/admin/b2b-orders.js',
   '/api/admin/supplier-listings': './api/admin/supplier-listings.js',
   '/api/products': './api/products.js',
   '/api/reviews': './api/reviews.js',
