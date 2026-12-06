@@ -11,6 +11,7 @@ const api = read('api/admin/b2b-incidents.js');
 const server = read('server.js');
 const admin = read('admin.html');
 const packageJson = JSON.parse(read('package.json'));
+const incidentApi = require('../api/admin/b2b-incidents');
 
 test('incident tables are restricted to the service role and keep a separate event history', () => {
   assert.match(migration, /create table if not exists public\.supplier_b2b_incidents/i);
@@ -64,4 +65,53 @@ test('admin B2B incident queue is connected and uses the responsive admin form p
   assert.match(admin, /Do not enter passwords, identity-document contents, full bank details or payment credentials/);
   assert.match(admin, /\.product-form\{grid-template-columns:1fr\}/);
   assert.match(packageJson.scripts['test:b2b-incidents'], /node --test test\/b2b-incident-register\.test\.js/);
+});
+
+test('follow-up monitoring treats due active incidents as overdue and ignores closed work', () => {
+  const now = Date.parse('2026-12-06T12:00:00.000Z');
+  const overdueCritical = incidentApi.getIncidentAttention({
+    status: 'open', severity: 'p0', assigned_admin_id: null,
+    next_update_at: '2026-12-06T11:59:59.000Z'
+  }, now);
+  assert.deepEqual(overdueCritical, {
+    is_active: true, is_overdue: true, is_unassigned: true, is_critical: true
+  });
+
+  const futureAssigned = incidentApi.getIncidentAttention({
+    status: 'investigating', severity: 'p1', assigned_admin_id: 'admin-1',
+    next_update_at: '2026-12-06T12:00:01.000Z'
+  }, now);
+  assert.deepEqual(futureAssigned, {
+    is_active: true, is_overdue: false, is_unassigned: false, is_critical: true
+  });
+
+  const resolvedPast = incidentApi.getIncidentAttention({
+    status: 'resolved', severity: 'p0', assigned_admin_id: null,
+    next_update_at: '2026-12-01T00:00:00.000Z'
+  }, now);
+  assert.deepEqual(resolvedPast, {
+    is_active: false, is_overdue: false, is_unassigned: false, is_critical: false
+  });
+});
+
+test('follow-up summary counts active, overdue, unassigned and critical incidents deterministically', () => {
+  const now = Date.parse('2026-12-06T12:00:00.000Z');
+  const summary = incidentApi.getIncidentAttentionSummary([
+    { status: 'open', severity: 'p0', next_update_at: '2026-12-06T11:00:00.000Z' },
+    { status: 'monitoring', severity: 'p2', assigned_admin_id: 'admin-2', next_update_at: '2026-12-06T11:00:00.000Z' },
+    { status: 'investigating', severity: 'p1', assigned_admin_id: 'admin-3', next_update_at: '2026-12-06T13:00:00.000Z' },
+    { status: 'closed', severity: 'p0', next_update_at: '2026-12-06T10:00:00.000Z' }
+  ], now);
+  assert.deepEqual(summary, { active: 3, overdue: 2, unassigned: 1, critical: 2 });
+});
+
+test('overdue-only endpoint and admin filter use explicit next-update timestamps', () => {
+  assert.match(api, /overdue_only/);
+  assert.match(api, /next_update_at=lte/);
+  assert.match(api, /Overdue follow-ups only apply to active incidents/);
+  assert.match(admin, /b2b-incident-overdue-filter/);
+  assert.match(admin, /attention_summary/);
+  assert.match(admin, /b2b-incident-overdue/);
+  assert.match(admin, /Follow-up overdue/);
+  assert.match(admin, /Unassigned active/);
 });
