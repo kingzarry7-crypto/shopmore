@@ -181,3 +181,36 @@ test('ShopMore assistant searches the complete active storefront product catalog
  assert.match(chat,/matchingProducts:context\.products/);
  assert.doesNotMatch(chat,/products\?active=eq\.true&select=title,category,price,description,stock&order=created_at\.desc&limit=15/);
 });
+
+
+test('assistant renders live catalogue product recommendations as photo cards with working Add to cart actions',()=>{
+ const widget=fs.readFileSync(path.join(root,'support-chat.js'),'utf8');
+ const chat=fs.readFileSync(path.join(root,'api/support/chat.js'),'utf8');
+ const css=fs.readFileSync(path.join(root,'support-chat.css'),'utf8');
+ assert.match(chat,/image_url,images,stock&active=eq\\.true/);
+ assert.match(chat,/function buildProductCards\\(message, answer, products\\)/);
+ assert.match(chat,/type: 'shopmore_product'/);
+ assert.match(chat,/const productAttachments=buildProductCards\\(message,answer,context\\.products\\)/);
+ assert.match(widget,/function appendProductCard\\(messageEl,attachment\\)/);
+ assert.match(widget,/a&&a\\.type==='shopmore_product'&&a\\.product/);
+ assert.match(widget,/window\\.add\\(String\\(p\\.id\\),1,addButton\\)/);
+ assert.match(widget,/window\\.products\\.push/);
+ assert.match(widget,/textContent='Add to cart'/);
+ assert.match(css,/\\.sm-chat-product-card\\{/);
+ assert.match(css,/\\.sm-chat-product-image img\\{/);
+ assert.match(css,/\\.sm-chat-product-add\\{/);
+});
+
+test('ShopMore assistant always exposes a store shortcut and preserves product cards in saved chat history',()=>{
+ const widget=fs.readFileSync(path.join(root,'support-chat.js'),'utf8');
+ const css=fs.readFileSync(path.join(root,'support-chat.css'),'utf8');
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ assert.match(widget,/id="sm-chat-store" href="\\/shop"/);
+ assert.match(widget,/aria-label="Browse ShopMore store"/);
+ assert.match(widget,/m\\.created_at,m\\.attachments,m\\.id/);
+ assert.match(widget,/function addMessage\\(text,who,at,attachments,id\\)/);
+ assert.match(css,/\\.sm-chat-icon\\.sm-chat-store-link/);
+ assert.match(css,/@media\\(max-width:380px\\)/);
+ assert.ok(html.includes('support-chat.js?v=20261206-product-cards1'));
+ assert.ok(html.includes('support-chat.css?v=20261206-product-cards1'));
+});
