@@ -88,7 +88,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 <script>
 (function(){
 'use strict';
-var client=null,session=null,suppliers=[],orders=[];
+var client=null,session=null,suppliers=[],orders=[],ordersPaymentEnabled=false;
 var $=function(id){return document.getElementById(id)};
 function esc(value){return String(value==null?'':value).replace(/[&<>'"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])})}
 function money(value){return new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:2}).format(Number(value)||0)}
@@ -151,7 +151,7 @@ async function loadCatalogue(){
  var data=await api('/api/b2b/catalogue',undefined,'GET');suppliers=Array.isArray(data.suppliers)?data.suppliers:[];categories();renderCatalogue();
 }
 async function loadOrders(){
- var data=await api('/api/b2b/orders',undefined,'GET');orders=Array.isArray(data.orders)?data.orders:[];renderOrders();
+ var data=await api('/api/b2b/orders',undefined,'GET');orders=Array.isArray(data.orders)?data.orders:[];ordersPaymentEnabled=data.payment_enabled===true;renderOrders();
 }
 function timelineHtml(events){
  if(!Array.isArray(events)||!events.length)return '';
@@ -171,7 +171,7 @@ function renderOrders(){
   var rejection=o.rejected_reason?'<small>Supplier response: '+esc(o.rejected_reason)+'</small>':'';
   var actions=[];
   if(o.payment_status==='not_started'&&['requested','accepted'].includes(o.status))actions.push('<button class="btn secondary" data-cancel="'+esc(o.id)+'" type="button">Cancel request</button>');
-  if(o.status==='accepted'&&o.payment_status!=='paid')actions.push('<button class="btn primary" data-pay-opay="'+esc(o.id)+'" type="button">Pay with OPay</button>');
+  if(ordersPaymentEnabled&&o.status==='accepted'&&o.payment_status!=='paid')actions.push('<button class="btn primary" data-pay-opay="'+esc(o.id)+'" type="button">Pay with OPay</button>');
   if(o.status==='shipped'&&o.payment_status==='paid')actions.push('<button class="btn primary" data-confirm-delivery="'+esc(o.id)+'" type="button">Confirm received</button>');
   var deadline=o.dispute_deadline?Date.parse(o.dispute_deadline):NaN;
   if(o.status==='delivered'&&Number.isFinite(deadline)&&deadline>Date.now())actions.push('<button class="btn secondary" data-open-dispute="'+esc(o.id)+'" type="button">Open a dispute</button>');
