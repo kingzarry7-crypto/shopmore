@@ -74,6 +74,26 @@ async function assertConfiguredIncidentAssignee(userId) {
   }
 }
 
+function getIncidentAssigneeFilter(value, currentAdminId, assignees) {
+  const filter = String(value || '').trim();
+  if (!filter || filter === 'all') return '';
+  if (filter === 'me') {
+    if (!UUID_RE.test(String(currentAdminId || ''))) {
+      const error = new Error('The signed-in administrator ID is not valid.');
+      error.status = 400;
+      throw error;
+    }
+    return '&assigned_admin_id=eq.' + encodeURIComponent(currentAdminId);
+  }
+  if (filter === 'unassigned') return '&assigned_admin_id=is.null';
+  if (!UUID_RE.test(filter) || !assignees.some(assignee => assignee.id === filter)) {
+    const error = new Error('Choose an administrator from the current ShopMore allowlist.');
+    error.status = 400;
+    throw error;
+  }
+  return '&assigned_admin_id=eq.' + encodeURIComponent(filter);
+}
+
 function validErrorStatus(message) {
   return /not found/i.test(message) ? 404 : /required|valid|between|characters|cannot be reopened|unsupported|incident field|severity|category|allowlist|administrator/i.test(message) ? 400 : 409;
 }
@@ -138,6 +158,7 @@ module.exports = async function(req, res) {
       const status = queryValue(req, 'status');
       const severity = queryValue(req, 'severity');
       const overdueOnly = queryValue(req, 'overdue_only') === 'true';
+      const assignedFilter = getIncidentAssigneeFilter(queryValue(req, 'assigned_to'), admin.user.id, assignees);
       const now = new Date();
       if (status && status !== 'all' && !STATUSES.has(status)) {
         return json(res, 400, { error: 'Choose a valid incident status.' });
@@ -156,7 +177,7 @@ module.exports = async function(req, res) {
       const overdueFilter = overdueOnly ? '&next_update_at=lte.' + encodeURIComponent(now.toISOString()) : '';
       const response = await supa(
         '/rest/v1/supplier_b2b_incidents?select=*&order=updated_at.desc&limit=101' +
-          statusFilter + severityFilter + overdueFilter,
+          statusFilter + severityFilter + overdueFilter + assignedFilter,
         {}, true
       );
       if (!response.ok) throw new Error('B2B incident register could not be loaded.');
@@ -289,5 +310,6 @@ module.exports = async function(req, res) {
 };
 
 module.exports.getConfiguredIncidentAssignees = getConfiguredIncidentAssignees;
+module.exports.getIncidentAssigneeFilter = getIncidentAssigneeFilter;
 module.exports.getIncidentAttention = getIncidentAttention;
 module.exports.getIncidentAttentionSummary = getIncidentAttentionSummary;
