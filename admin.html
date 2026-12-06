@@ -591,6 +591,98 @@ function renderSupplierSettlements(){
 
 
 
+
+function b2bFinanceDateValue(date){
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0,10);
+}
+function setB2bFinanceDefaultDates(){
+  const from = $("#b2b-finance-from");
+  const to = $("#b2b-finance-to");
+  const today = new Date();
+  if (to && !to.value) to.value = b2bFinanceDateValue(today);
+  if (from && !from.value) {
+    const start = new Date(today);
+    start.setDate(start.getDate() - 29);
+    from.value = b2bFinanceDateValue(start);
+  }
+}
+async function loadB2bFinanceReport(){
+  const root = $("#b2b-finance-suppliers");
+  const note = $("#b2b-finance-note");
+  if (!root) return;
+  setB2bFinanceDefaultDates();
+  const refresh = $("#b2b-finance-refresh");
+  const exportAll = $("#b2b-finance-export");
+  const exportHandoff = $("#b2b-finance-handoff-export");
+  if (refresh) refresh.onclick = loadB2bFinanceReport;
+  if (exportAll) exportAll.onclick = () => exportB2bFinanceCsv(false);
+  if (exportHandoff) exportHandoff.onclick = () => exportB2bFinanceCsv(true);
+  root.textContent = "Loading B2B finance report…";
+  const params = new URLSearchParams();
+  const from = $("#b2b-finance-from")?.value || "";
+  const to = $("#b2b-finance-to")?.value || "";
+  if (from) params.set("from", from);
+  if (to) params.set("to", to);
+  try {
+    const data = await api("/api/admin/b2b-finance-report?" + params.toString(), undefined, "GET");
+    b2bFinanceReportState = data;
+    renderB2bFinanceReport();
+    if (note) note.textContent = String(data.note || "") + " Period basis: " + String(data.period?.basis || "ledger posting time") + ". Generated " + new Date(data.generated_at).toLocaleString("en-NG") + ".";
+  } catch (error) {
+    root.textContent = error.message || "Could not load the B2B finance report.";
+    if (note) note.textContent = "";
+    ["entries","gross","commission","net","exceptions","ready"].forEach(key => {
+      const node = $("#b2b-finance-" + key);
+      if (node) node.textContent = ["gross","commission","net"].includes(key) ? "₦0.00" : "0";
+    });
+  }
+}
+function renderB2bFinanceReport(){
+  const data = b2bFinanceReportState;
+  if (!data) return;
+  const summary = data.summary || {};
+  $("#b2b-finance-entries").textContent = Number(summary.entry_count || 0).toLocaleString("en-NG");
+  $("#b2b-finance-gross").textContent = money(summary.gross_amount || 0);
+  $("#b2b-finance-commission").textContent = money(summary.commission_amount || 0);
+  $("#b2b-finance-net").textContent = money(summary.supplier_net || 0);
+  $("#b2b-finance-exceptions").textContent = Number(summary.exception_count || 0).toLocaleString("en-NG");
+  $("#b2b-finance-ready").textContent = Number(summary.handoff_ready_count || 0).toLocaleString("en-NG");
+  const suppliers = data.suppliers || [];
+  const supplierRoot = $("#b2b-finance-suppliers");
+  supplierRoot.innerHTML = suppliers.length ? suppliers.map(row =>
+    '<article class="order-card"><div class="row" style="justify-content:space-between;align-items:center;gap:10px"><strong>' + escapeHtml(row.supplier_name || "Supplier") + '</strong><span class="status ' + (Number(row.exception_count) > 0 ? "status-danger" : "status-success") + '">' + Number(row.exception_count || 0) + ' exceptions</span></div><div class="order-grid"><div><span class="muted">Orders / ledger lines</span><strong>' + Number(row.order_count || 0) + ' / ' + Number(row.entry_count || 0) + '</strong></div><div><span class="muted">Gross volume</span><strong>' + money(row.gross_amount) + '</strong></div><div><span class="muted">ShopMore commission</span><strong>' + money(row.commission_amount) + '</strong></div><div><span class="muted">Supplier net</span><strong>' + money(row.supplier_net) + '</strong></div><div><span class="muted">Handoff-ready lines</span><strong>' + Number(row.handoff_ready_count || 0) + ' · ' + money(row.handoff_ready_amount) + '</strong></div></div></article>'
+  ).join("") : '<p class="muted">No B2B commission ledger entries match this period.</p>';
+  const exceptionRoot = $("#b2b-finance-exceptions-list");
+  const exceptions = data.exceptions || [];
+  exceptionRoot.innerHTML = exceptions.length ? exceptions.map(row =>
+    '<article class="order-card"><div class="row" style="justify-content:space-between;gap:10px"><strong>Order ' + escapeHtml(String(row.order_id || "").slice(0,8).toUpperCase()) + '</strong><span class="status status-danger">' + escapeHtml(String(row.ledger_status || "unknown").replace(/_/g," ")) + '</span></div><p class="small muted">' + escapeHtml(row.supplier_name || "Supplier") + ' · Review: ' + escapeHtml(row.review_status || "not created") + '</p><ul class="small" style="margin:6px 0 0;padding-left:18px">' + (row.reconciliation_issues || []).map(issue => '<li>' + escapeHtml(issue) + '</li>').join("") + '</ul></article>'
+  ).join("") : '<p class="muted">No reconciliation exceptions found in this report.</p>';
+}
+function exportB2bFinanceCsv(approvedOnly){
+  const data = b2bFinanceReportState;
+  if (!data || !Array.isArray(data.entries) || !data.entries.length) return msg("Run a report with ledger entries before exporting.", "error");
+  if (data.truncated) return msg("The report hit its row cap. Narrow the date range before exporting.", "error");
+  const rows = approvedOnly ? data.entries.filter(row => row.handoff_ready) : data.entries;
+  if (!rows.length) return msg(approvedOnly ? "No fully reconciled dual-approved entries are ready for handoff." : "No report rows to export.", "error");
+  const columns = ["ledger_id","order_id","supplier_id","supplier_name","plan_id","ledger_created_at","paid_at","delivered_at","eligible_at","ledger_status","order_status","payment_status","gross_amount","commission_rate","commission_amount","supplier_net","review_id","review_status","first_approved_by","first_approved_at","second_approved_by","second_approved_at","reconciliation_passed","reconciliation_issues","handoff_ready"];
+  const cell = value => {
+    let raw = String(value == null ? "" : Array.isArray(value) ? value.join(" | ") : value);
+    if (/^[=+@-]/.test(raw)) raw = "'" + raw;
+    return '"' + raw.replace(/"/g, '""') + '"';
+  };
+  const csv = [columns.join(",")].concat(rows.map(row => columns.map(key => cell(row[key])).join(","))).join("\r\n");
+  const blob = new Blob([csv], {type:"text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = approvedOnly ? "shopmore-b2b-approved-manual-handoff.csv" : "shopmore-b2b-finance-report.csv";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 async function loadB2bSettlementReviews(){
   const root=$("#b2b-settlement-review-list");
   if(!root)return;
