@@ -1,7 +1,7 @@
 'use strict';
 const crypto = require('crypto');
-const { json, requireUser, supa } = require('../_supabase');
-const { minorUnit, createSignature } = require('../_b2b-opay');
+const { json, requireUser, supa } = require('../../_supabase');
+const { minorUnit, createSignature } = require('../../_b2b-opay');
 
 function parseBody(req) {
   if (typeof req.body === 'string') return JSON.parse(req.body);
