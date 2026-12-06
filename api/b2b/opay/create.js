@@ -115,6 +115,8 @@ module.exports = async function(req, res) {
     const secret = process.env.B2B_OPAY_PRIVATE_KEY, merchant = process.env.B2B_OPAY_MERCHANT_ID;
     if (String(process.env.B2B_OPAY_ENABLED || '').toLowerCase() !== 'true') return json(res, 503, { error: 'B2B OPay payments are not enabled yet' });
     if (!secret || !merchant || !process.env.B2B_OPAY_CREATE_URL || !process.env.B2B_OPAY_STATUS_URL) return json(res, 503, { error: 'B2B OPay sandbox credentials and endpoints are not configured' });
+    const endpoint = opayEndpoint(process.env.B2B_OPAY_CREATE_URL);
+    opayEndpoint(process.env.B2B_OPAY_STATUS_URL);
     const body = parseBody(req);
     const type = String(body.type || '');
     if (!['order','subscription'].includes(type)) return json(res, 400, { error: 'Choose an order or subscription payment' });
@@ -141,7 +143,6 @@ module.exports = async function(req, res) {
       expireAt: expires,
       payMethod: process.env.B2B_OPAY_PAY_METHOD || 'OpayWalletNgQR'
     };
-    const endpoint = opayEndpoint(process.env.B2B_OPAY_CREATE_URL);
     const signature = createSignature(payload, secret);
     const response = await fetch(endpoint, {
       method: 'POST',
