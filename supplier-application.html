@@ -179,7 +179,7 @@ function renderStatus(){
 async function loadAccount(){
  var data=await api('/api/supplier/application',undefined,'GET');
  application=data.application;
- if(application){renderStatus();hide('auth-panel')}else{formMode='application';hide('application-status');show('application-form')}
+ if(application){renderStatus();hide('auth-panel')}else{formMode='application';hide('auth-panel');hide('application-status');show('application-form')}
 }
 async function loadPlans(){
  var response=await fetch('/api/supplier/plans',{cache:'no-store'});
