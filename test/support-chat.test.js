@@ -160,3 +160,15 @@ test('human support handoff keeps customer replies in the admin queue instead of
  assert.match(chat,/waitingForHuman:true/);
  assert.match(chat,/status:'pending_support'/);
 });
+
+test('ShopMore assistant searches the complete active storefront product catalogue',()=>{
+ const chat=fs.readFileSync(path.join(root,'api/support/chat.js'),'utf8');
+ assert.match(chat,/const PRODUCT_PAGE_SIZE=500/);
+ assert.match(chat,/Range:offset\+'-'\+\(offset\+PRODUCT_PAGE_SIZE-1\)/);
+ assert.match(chat,/seller_id=is\.null/);
+ assert.match(chat,/active=eq\.true/);
+ assert.match(chat,/productCatalogCount:allProducts\.length/);
+ assert.match(chat,/function rankProducts\(products,message\)/);
+ assert.match(chat,/matchingProducts:context\.products/);
+ assert.doesNotMatch(chat,/products\?active=eq\.true&select=title,category,price,description,stock&order=created_at\.desc&limit=15/);
+});
