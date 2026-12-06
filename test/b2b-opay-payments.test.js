@@ -111,7 +111,7 @@ test('B2B OPay payment creation uses server totals, requires accepted orders and
   assert.match(createApi, /B2B_OPAY_EXPIRE_MINUTES/);
   assert.match(createApi, /unit !== 100/);
   assert.doesNotMatch(createApi, /process\.env\.OPAY_EXPIRE_MINUTES/);
-  assert.match(createApi, /process\.env\.SITE_URL \|\| 'https:\/\/shopmore\.best'/);
+  assert.match(createApi, /return 'https:\/\/shopmore\.best'/);
   assert.doesNotMatch(createApi, /req\.headers\.host/);
   assert.match(createApi, /product: \{ name: details\.productName \}/);
   assert.doesNotMatch(createApi, /returnUrl:|userInfo:|expireAt:/);
