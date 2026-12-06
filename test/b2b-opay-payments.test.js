@@ -40,7 +40,7 @@ test('subscription payment requires exact NGN amount and never bypasses supplier
 
 test('B2B OPay payment creation uses server totals, requires accepted orders and separate sandbox secrets', () => {
   assert.match(createApi, /requireUser\(req, res\)/);
-  assert.match(createApi, /B2B_OPAY_ENABLED/);
+  assert.match(createApi, /b2bPaymentsEnabled\(\)/);
   assert.match(createApi, /B2B_OPAY_PRIVATE_KEY/);
   assert.match(createApi, /B2B_OPAY_MERCHANT_ID/);
   assert.match(createApi, /opayEndpoint\(process\.env\.B2B_OPAY_CREATE_URL\)/);
@@ -53,6 +53,7 @@ test('B2B OPay payment creation uses server totals, requires accepted orders and
   assert.doesNotMatch(helper, /data\.createTime/);
   assert.match(callbackApi, /verified\.timestamp = payload\.timestamp/);
   assert.match(createApi, /B2B_OPAY_EXPIRE_MINUTES/);
+  assert.match(createApi, /unit !== 100/);
   assert.doesNotMatch(createApi, /process\.env\.OPAY_EXPIRE_MINUTES/);
   assert.match(createApi, /process\.env\.SITE_URL \|\| 'https:\/\/shopmore\.best'/);
   assert.doesNotMatch(createApi, /req\.headers\.host/);
@@ -75,7 +76,8 @@ test('OPay callbacks require the documented signature and independent status ver
   assert.match(helper, /confirm_supplier_b2b_order_payment/);
   assert.match(helper, /apply_supplier_subscription_opay_payment/);
   assert.match(statusApi, /requireUser\(req, res\)/);
-  assert.match(statusApi, /B2B_OPAY_ENABLED/);
+  assert.match(statusApi, /b2bPaymentsEnabled\(\)/);
+  assert.match(callbackApi, /b2bPaymentsEnabled\(\)/);
 });
 
 test('B2B OPay application never uses retail orders or retail payment endpoints', () => {
