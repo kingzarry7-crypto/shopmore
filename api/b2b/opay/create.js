@@ -119,10 +119,8 @@ async function startSubscriptionPayment(session) {
     // A session whose QR was not safely persisted may still be in the middle
     // of creation (or may be untracked after an upstream timeout). Never issue
     // a replacement until its provider state can be conclusively reconciled.
-    if (!pendingInvoice.opay_order_no || !pendingInvoice.opay_qr_code) {
-      throw new Error('An older supplier payment session is not fully recorded. ShopMore must reconcile it before a replacement invoice can be created.');
-    }
-    const closed = await closeUnpaidPayment(pendingInvoice.provider_reference, pendingInvoice.opay_order_no);
+    if (!pendingInvoice.provider_reference) throw new Error('An older supplier invoice has no OPay reference. Contact ShopMore support before creating another payment.');
+    const closed = await closeUnpaidPayment(pendingInvoice.provider_reference, pendingInvoice.opay_order_no || null);
     if (closed.status === 'SUCCESS') {
       if (!samePlan || !sameAmount) {
         throw new Error('An earlier supplier payment for a previous plan or price has completed. Contact ShopMore support before changing or paying for another plan.');
