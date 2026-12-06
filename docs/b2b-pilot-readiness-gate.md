@@ -8,7 +8,7 @@ Phase 12 adds an admin-only, GET-only, read-only readiness report. It audits the
 - Approved wholesale listings must belong to an operational supplier, have enough available stock to satisfy the minimum order quantity, and have a usable wholesale tier.
 - Every disputed B2B order must have a corresponding administrative dispute review case.
 - Disputed commissions must remain held (or already reversed), and every ledger line must balance gross = commission + supplier net.
-- Every commission marked `eligible_for_review` must have a settlement review.
+- Every commission marked `eligible_for_review` must have a settlement review whose frozen gross, commission, supplier-net and eligibility snapshots still match the live ledger.
 - Every review marked `approved_for_manual_processing` must contain two distinct approvers and both approval timestamps, while its commission ledger remains eligible for manual processing.
 
 ## Fail-closed handling
