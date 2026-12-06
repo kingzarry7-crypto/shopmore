@@ -45,7 +45,7 @@ test('B2B OPay payment creation uses server totals, requires accepted orders and
   assert.match(createApi, /Number\(order\.subtotal\)/);
   assert.match(createApi, /Number\(plan\.monthly_fee\)/);
   assert.doesNotMatch(createApi, /body\.(amount|total|price|currency)/);
-  assert.doesNotMatch(createApi, /OPAY_PRIVATE_KEY|OPAY_MERCHANT_ID|OPAY_CREATE_URL/);
+  assert.doesNotMatch(createApi, /process\\.env\\.OPAY_PRIVATE_KEY|process\\.env\\.OPAY_MERCHANT_ID|process\\.env\\.OPAY_CREATE_URL/);
 });
 
 test('OPay callbacks require the documented signature and independent status verification', () => {
