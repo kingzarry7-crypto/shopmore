@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const { json, currentUser, supa, SUPABASE_URL } = require('../_supabase');
 const { consumeAiRateLimit, requestIp } = require('../_ai-rate-limit');
+const { mapShopMoreCategory } = require('../../lib/suppliers/shopmore-categories');
 function hash(value) { return crypto.createHash('sha256').update(String(value)).digest('hex'); }
 function parseBody(req) { return typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {}); }
 function normalizePhone(value) { return String(value || '').replace(/\D/g, ''); }
