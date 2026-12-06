@@ -79,7 +79,7 @@ async function startSubscriptionPayment(session) {
   if (invoice && Number(invoice.amount) !== Number(plan.monthly_fee)) invoice = null;
   if (!invoice) {
     const reference = makeReference();
-    const expiresAt = new Date(Date.now() + Math.max(5, Math.min(60, Number(process.env.OPAY_EXPIRE_MINUTES || 30))) * 60000).toISOString();
+    const expiresAt = new Date(Date.now() + Math.max(5, Math.min(60, Number(process.env.B2B_OPAY_EXPIRE_MINUTES || 30))) * 60000).toISOString();
     const created = await supa('/rest/v1/supplier_subscription_invoices', {
       method: 'POST', headers: { Prefer: 'return=representation' },
       body: JSON.stringify({
@@ -112,8 +112,9 @@ module.exports = async function(req, res) {
   if (!session) return;
   if (req.method !== 'POST') return json(res, 405, { error: 'Method not allowed' });
   try {
-    const secret = process.env.OPAY_PRIVATE_KEY, merchant = process.env.OPAY_MERCHANT_ID;
-    if (!secret || !merchant) return json(res, 503, { error: 'OPay is not configured on the payment server' });
+    const secret = process.env.B2B_OPAY_PRIVATE_KEY, merchant = process.env.B2B_OPAY_MERCHANT_ID;
+    if (String(process.env.B2B_OPAY_ENABLED || '').toLowerCase() !== 'true') return json(res, 503, { error: 'B2B OPay payments are not enabled yet' });
+    if (!secret || !merchant || !process.env.B2B_OPAY_CREATE_URL || !process.env.B2B_OPAY_STATUS_URL) return json(res, 503, { error: 'B2B OPay sandbox credentials and endpoints are not configured' });
     const body = parseBody(req);
     const type = String(body.type || '');
     if (!['order','subscription'].includes(type)) return json(res, 400, { error: 'Choose an order or subscription payment' });
@@ -126,7 +127,7 @@ module.exports = async function(req, res) {
     const origin = String(process.env.SITE_URL || ('https://' + req.headers.host)).replace(/\/$/, '');
     const expires = Math.max(5, Math.min(60, Number(process.env.OPAY_EXPIRE_MINUTES || 30)));
     const payload = {
-      country: process.env.OPAY_COUNTRY || 'NG',
+      country: process.env.B2B_OPAY_COUNTRY || 'NG',
       reference: details.reference,
       amount: { currency: 'NGN', total: amountTotal },
       callbackUrl: origin + '/api/b2b/opay/callback',
@@ -138,9 +139,9 @@ module.exports = async function(req, res) {
         userEmail: String(session.user.email || '')
       },
       expireAt: expires,
-      payMethod: process.env.OPAY_PAY_METHOD || 'OpayWalletNgQR'
+      payMethod: process.env.B2B_OPAY_PAY_METHOD || 'OpayWalletNgQR'
     };
-    const endpoint = process.env.OPAY_CREATE_URL || 'https://liveapi.opaycheckout.com/api/v1/international/payment/create';
+    const endpoint = process.env.B2B_OPAY_CREATE_URL;
     const signature = createSignature(payload, secret);
     const response = await fetch(endpoint, {
       method: 'POST',
