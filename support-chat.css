@@ -431,3 +431,34 @@
   #shopmore-support-launch{min-width:38px!important;max-width:38px!important}
   .sm-chat-greeting{right:43px!important;max-width:calc(100vw - 61px)!important;font-size:9px!important;padding:6px 8px!important}
 }
+
+
+/* Product discovery cards returned by the ShopMore assistant. */
+.sm-chat-icon.sm-chat-store-link{color:#176b49;text-decoration:none}
+.sm-chat-icon.sm-chat-store-link svg{width:17px;height:17px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sm-chat-icon.sm-chat-store-link:focus-visible{outline:2px solid #15803d;outline-offset:2px}
+.sm-chat-msg.has-product-cards{width:min(100%,390px);max-width:100%;box-sizing:border-box}
+.sm-chat-product-card{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:9px;width:100%;min-width:0;box-sizing:border-box;margin-top:9px;padding:9px;border:1px solid #e7e9ee;border-radius:13px;background:#fff;box-shadow:0 2px 7px rgba(16,24,40,.045)}
+.sm-chat-product-image{width:72px;height:72px;min-width:0;display:grid;place-items:center;overflow:hidden;border-radius:9px;background:#f5f6f7}
+.sm-chat-product-image img{display:block;width:100%;height:100%;object-fit:contain;background:#fff}
+.sm-chat-product-image.is-empty{background:#f2f6f3;color:#28724e}
+.sm-chat-product-image.is-empty span{font-size:28px}
+.sm-chat-product-content{display:grid;gap:4px;min-width:0;align-content:center}
+.sm-chat-product-title{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;color:#18231e;text-decoration:none;font-size:12px;font-weight:750;line-height:1.35}
+.sm-chat-product-price-row{display:flex;align-items:baseline;gap:7px;min-width:0;flex-wrap:wrap;color:#15271d;font-size:13px}
+.sm-chat-product-price-row strong{font-size:14px;font-weight:850;color:#176b49}
+.sm-chat-product-price-row del{font-size:10px;color:#98a2b3}
+.sm-chat-product-stock{color:#667085;font-size:10px;line-height:1.25}
+.sm-chat-product-actions{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.sm-chat-product-view{min-width:0;color:#176b49;font-size:10px;font-weight:750;text-decoration:none;white-space:nowrap}
+.sm-chat-product-add{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;min-width:0;padding:7px 11px;border-radius:9px;background:#f97316;color:#fff;font-size:10px;font-weight:800;white-space:nowrap;touch-action:manipulation}
+.sm-chat-product-add svg{width:15px;height:15px;flex:0 0 15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sm-chat-product-add:active{transform:scale(.98)}
+.sm-chat-product-add:focus-visible,.sm-chat-product-view:focus-visible,.sm-chat-product-title:focus-visible{outline:2px solid #15803d;outline-offset:2px;border-radius:4px}
+@media(max-width:380px){
+ .sm-chat-msg.has-product-cards{width:100%}
+ .sm-chat-product-card{grid-template-columns:64px minmax(0,1fr);gap:8px;padding:8px}
+ .sm-chat-product-image{width:64px;height:64px}
+ .sm-chat-product-add{padding:7px 9px;font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){.sm-chat-product-add{transition:none!important}}
