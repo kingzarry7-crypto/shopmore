@@ -38,6 +38,16 @@ test('B2B subscription invoices and payments are private, separate and idempoten
   assert.match(statusApi, /OPay closed the payment but ShopMore could not update the invoice/);
 });
 
+test('supplier plan changes cannot replace an OPay QR until OPay confirms a terminal state', () => {
+  assert.match(supplierPlanApi, /if \(pendingInvoices\.length && !b2bPaymentsEnabled\(\)\)/);
+  assert.match(supplierPlanApi, /closeUnpaidPayment\(invoice\.provider_reference, invoice\.opay_order_no\)/);
+  assert.match(supplierPlanApi, /\['CLOSE','FAIL','NOT_FOUND'\]/);
+  assert.ok(supplierPlanApi.indexOf('closeUnpaidPayment(invoice.provider_reference') < supplierPlanApi.indexOf('select_supplier_subscription_plan'));
+  assert.match(createApi, /closeUnpaidPayment\(pendingInvoice\.provider_reference/);
+  assert.match(statusApi, /expires_at/);
+  assert.match(statusApi, /closeUnpaidPayment\(reference, orderNo\)/);
+});
+
 test('subscription payment requires exact NGN amount and never bypasses supplier verification', () => {
   assert.match(migration, /round\(p_paid_amount,2\)<>v_invoice\.amount/);
   assert.match(migration, /upper\(p_currency\)<>v_invoice\.currency/);
@@ -126,7 +136,7 @@ test('supplier workspace can pay selected subscription and verify return status'
 });
 
 test('all new JavaScript and page scripts parse without executing payments', () => {
-  for (const file of ['api/_b2b-opay.js','api/b2b/opay/create.js','api/b2b/opay/status.js','api/b2b/opay/callback.js','api/supplier/billing.js']) {
+  for (const file of ['api/_b2b-opay.js','api/b2b/opay/create.js','api/b2b/opay/status.js','api/b2b/opay/callback.js','api/supplier/billing.js','api/supplier/plan.js']) {
     assert.doesNotThrow(() => new vm.Script(read(file)), file);
   }
   for (const file of ['wholesale.html','supplier-orders.html']) {
