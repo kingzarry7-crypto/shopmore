@@ -2,7 +2,7 @@
 
 const { json, requireAdmin, supa } = require('../_supabase');
 
-const PAGE_SIZE = 250;
+const PAGE_SIZE = 1000;
 const MAX_ROWS = 5000;
 
 function groupCount(rows, field) {
@@ -57,6 +57,12 @@ function isOperationalSupplier(supplier, planMap, now) {
   if (!Number.isFinite(expiry) || expiry <= now) return false;
   const plan = planMap.get(String(supplier.selected_plan_id || ''));
   return Boolean(plan && plan.active === true && plan.commission_rate !== null && plan.commission_rate !== undefined);
+}
+
+function centsMatch(left, right) {
+  const a = Math.round(Number(left) * 100);
+  const b = Math.round(Number(right) * 100);
+  return Number.isFinite(a) && Number.isFinite(b) && a === b;
 }
 
 function moneyArithmeticMatches(row) {
@@ -163,13 +169,6 @@ module.exports = async function(req, res) {
     const eligibleLedgerMissingReview = eligibleLedger.filter(entry =>
       !settlementReviewByLedger.has(String(entry.id))
     );
-    const ledgerByOrder = new Map();
-    ledger.forEach(entry => {
-      const list = ledgerByOrder.get(String(entry.order_id)) || [];
-      list.push(entry);
-      ledgerByOrder.set(String(entry.order_id), list);
-    });
-
     let disputeHoldMismatches = 0;
     ledger.forEach(entry => {
       const order = orderMap.get(String(entry.order_id));
@@ -184,15 +183,26 @@ module.exports = async function(req, res) {
     });
 
     let invalidDualApprovals = 0;
-    settlementReviews.filter(review => review.status === 'approved_for_manual_processing').forEach(review => {
+    let invalidSettlementSnapshots = 0;
+    settlementReviews.forEach(review => {
       const entry = ledgerMap.get(String(review.ledger_id));
-      const validApprovers = Boolean(
-        review.first_approved_by && review.second_approved_by &&
-        review.first_approved_by !== review.second_approved_by &&
-        review.first_approved_at && review.second_approved_at
-      );
-      if (!validApprovers || !entry || entry.settlement_status !== 'eligible_for_review') {
-        invalidDualApprovals += 1;
+      if (!entry ||
+          !centsMatch(review.gross_amount_snapshot, entry.gross_amount) ||
+          !centsMatch(review.commission_amount_snapshot, entry.commission_amount) ||
+          !centsMatch(review.supplier_net_snapshot, entry.supplier_net) ||
+          !centsMatch(review.commission_amount_snapshot, Number(review.gross_amount_snapshot) - Number(review.supplier_net_snapshot)) ||
+          Date.parse(review.eligible_at_snapshot || '') !== Date.parse(entry.eligible_at || '')) {
+        invalidSettlementSnapshots += 1;
+      }
+      if (review.status === 'approved_for_manual_processing') {
+        const validApprovers = Boolean(
+          review.first_approved_by && review.second_approved_by &&
+          review.first_approved_by !== review.second_approved_by &&
+          review.first_approved_at && review.second_approved_at
+        );
+        if (!validApprovers || !entry || entry.settlement_status !== 'eligible_for_review') {
+          invalidDualApprovals += 1;
+        }
       }
     });
 
@@ -233,9 +243,10 @@ module.exports = async function(req, res) {
     addCheck(checks, 'dispute_ledger_holds', 'Disputed commissions remain held',
       disputeHoldMismatches === 0,
       disputeHoldMismatches + ' commission/order dispute or amount-arithmetic mismatch(es) found.');
-    addCheck(checks, 'settlement_review_coverage', 'Every eligible commission has a settlement review',
-      eligibleLedgerMissingReview.length === 0,
-      eligibleLedgerMissingReview.length + ' eligible commission ledger entry/entries are missing a review case.');
+    addCheck(checks, 'settlement_review_coverage', 'Every eligible commission has a valid settlement review snapshot',
+      eligibleLedgerMissingReview.length === 0 && invalidSettlementSnapshots === 0,
+      eligibleLedgerMissingReview.length + ' eligible ledger entry/entries are missing a review case; ' +
+      invalidSettlementSnapshots + ' review snapshot(s) do not match the live commission ledger.');
     addCheck(checks, 'dual_approval_integrity', 'Manual handoff approvals use two different administrators',
       invalidDualApprovals === 0,
       invalidDualApprovals + ' dual-approved review record(s) failed approver, timestamp or ledger-state checks.');
@@ -278,6 +289,7 @@ module.exports = async function(req, res) {
         eligible_commissions_missing_review: eligibleLedgerMissingReview.length,
         settlement_review_count: settlementReviews.length,
         invalid_dual_approval_count: invalidDualApprovals,
+        invalid_settlement_snapshot_count: invalidSettlementSnapshots,
         suppliers_by_verification_status: suppliersByVerification,
         suppliers_by_subscription_status: suppliersBySubscription,
         listings_by_status: listingsByStatus,
