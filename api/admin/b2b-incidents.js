@@ -190,6 +190,8 @@ function getIncidentAttentionSummary(incidents, now = Date.now()) {
 
 const INCIDENT_ANALYTICS_PAGE_SIZE = 500;
 const INCIDENT_ANALYTICS_MAX_RECORDS = 5000;
+const INCIDENT_EXPORT_PAGE_SIZE = 500;
+const INCIDENT_EXPORT_MAX_RECORDS = 5000;
 
 function getIncidentWeekStartWAT(value) {
   const timestamp = value instanceof Date ? value.getTime() : Date.parse(value);
@@ -299,6 +301,65 @@ async function loadIncidentAnalytics(baseFilters, now) {
   return { ...getIncidentAnalyticsSummary(incidents, now, truncated), total_matching: matchingTotal };
 }
 
+
+async function loadIncidentRegisterExport(baseFilters, now) {
+  const incidents = [];
+  let cursorFilter = '';
+  let truncated = false;
+  let matchingTotal = null;
+  while (incidents.length < INCIDENT_EXPORT_MAX_RECORDS) {
+    const remaining = INCIDENT_EXPORT_MAX_RECORDS - incidents.length;
+    const pageLimit = Math.min(INCIDENT_EXPORT_PAGE_SIZE + 1, remaining + 1);
+    const response = await supa(
+      '/rest/v1/supplier_b2b_incidents?select=id,title,category,severity,status,assigned_admin_id,next_update_at,related_order_id,related_supplier_id,created_at,updated_at&order=created_at.desc,id.desc&limit=' +
+        pageLimit + baseFilters + cursorFilter,
+      { headers: { Prefer: 'count=exact' } }, true
+    );
+    if (!response.ok) throw new Error('B2B incident export could not be loaded.');
+    if (matchingTotal === null) matchingTotal = getIncidentCountRangeTotal(response);
+    const fetched = await response.json();
+    if (!Array.isArray(fetched)) throw new Error('B2B incident export returned invalid data.');
+    const page = fetched.slice(0, Math.min(INCIDENT_EXPORT_PAGE_SIZE, remaining));
+    for (const incident of page) {
+      incidents.push({
+        id: incident.id,
+        title: incident.title,
+        category: incident.category,
+        severity: incident.severity,
+        status: incident.status,
+        assigned_admin_id: incident.assigned_admin_id,
+        next_update_at: incident.next_update_at,
+        related_order_id: incident.related_order_id,
+        related_supplier_id: incident.related_supplier_id,
+        created_at: incident.created_at,
+        updated_at: incident.updated_at,
+        attention: getIncidentAttention(incident, now.getTime())
+      });
+    }
+    const hasMoreFromPage = fetched.length > page.length;
+    const hasMoreFromCount = matchingTotal !== null && incidents.length < matchingTotal;
+    const hasMore = hasMoreFromPage || hasMoreFromCount;
+    if (incidents.length >= INCIDENT_EXPORT_MAX_RECORDS) {
+      truncated = hasMore;
+      break;
+    }
+    if (!hasMore || !page.length) {
+      truncated = matchingTotal !== null && incidents.length < matchingTotal;
+      break;
+    }
+    const last = page[page.length - 1];
+    cursorFilter = getIncidentCursorFilter(last.created_at, last.id);
+  }
+  return {
+    generated_at: now.toISOString(),
+    incidents,
+    records_exported: incidents.length,
+    total_matching: matchingTotal,
+    truncated,
+    complete: !truncated
+  };
+}
+
 module.exports = async function(req, res) {
   const admin = await requireAdmin(req, res);
   if (!admin) return;
@@ -376,6 +437,20 @@ module.exports = async function(req, res) {
       const severityFilter = severity && severity !== 'all' ? '&severity=eq.' + encodeURIComponent(severity) : '';
       const categoryFilter = category && category !== 'all' ? '&category=eq.' + encodeURIComponent(category) : '';
       const overdueFilter = overdueOnly ? '&next_update_at=lte.' + encodeURIComponent(now.toISOString()) : '';
+      if (queryValue(req, 'export') === 'true') {
+        const exported = await loadIncidentRegisterExport(
+          statusFilter + severityFilter + categoryFilter + overdueFilter + assignedFilter + createdAtFilter,
+          now
+        );
+        return json(res, 200, {
+          ...exported,
+          money_actions_enabled: false,
+          note: exported.truncated
+            ? 'Partial export: the first 5,000 matching incidents were included. Narrow the filters to export the full result.'
+            : 'Complete export for all incidents matching the active filters.'
+        });
+      }
+
       if (queryValue(req, 'summary') === 'true') {
         const analytics = await loadIncidentAnalytics(
           statusFilter + severityFilter + categoryFilter + overdueFilter + assignedFilter + createdAtFilter,
