@@ -34,7 +34,7 @@ test('supplier draft API requires an authenticated supplier account and scopes r
 
 test('drafts can be saved before approval but submission requires verified and active subscription', () => {
   assert.match(supplierApi, /action === 'submit' && !isCurrentlyEligible\(account\)/);
-  assert.match(supplierApi, /You may save private drafts/);
+  assert.match(supplierApi, /You can save private drafts meanwhile/);
   assert.match(migration, /v_supplier\.verification_status <> 'verified'/);
   assert.match(migration, /v_supplier\.seller_status <> 'active'/);
   assert.match(migration, /v_supplier\.subscription_status <> 'active'/);
