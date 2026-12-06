@@ -9,7 +9,7 @@ Wholesale requests use `supplier_b2b_orders` and `supplier_b2b_order_items`, not
 
 The buyer cannot submit a unit price or total. A request is created in `requested` state. It does not reserve stock and does not collect payment.
 
-## Supplier order handling
+The buyer-facing B2B product catalogue and order-request screen are not included in this phase; the authenticated buyer order API is prepared for that later interface.\n\n## Supplier order handling
 Suppliers can accept or reject unpaid requests. Processing and dispatch are blocked until a trusted server-side payment-verification integration has recorded the exact full order amount. Dispatch requires courier and tracking details. Buyers confirm delivery; suppliers cannot confirm receipt on the buyer's behalf.
 
 ## Payment and commissions
