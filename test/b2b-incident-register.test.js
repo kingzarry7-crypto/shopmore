@@ -45,6 +45,8 @@ test('incident cursor filters are validated and safely encoded for stable creati
     '(created_at.lt.2026-12-01T10:00:00.000Z,and(created_at.eq.2026-12-01T10:00:00.000Z,id.lt.' + id + '))'
   );
   assert.equal(incidentApi.getIncidentCursorFilter('', ''), '');
+  const precise = incidentApi.getIncidentCursorFilter('2026-12-01T10:00:00.123456+00:00', id);
+  assert.match(decodeURIComponent(precise), /2026-12-01T10:00:00\.123456\+00:00/);
   assert.throws(() => incidentApi.getIncidentCursorFilter('2026-12-01T10:00:00Z', ''), /valid incident page cursor/);
   assert.throws(() => incidentApi.getIncidentCursorFilter('not-a-date', id), /timestamp is invalid/);
   assert.throws(() => incidentApi.getIncidentCursorFilter('2026-12-01T10:00:00Z', 'bad-id'), /valid incident page cursor/);
