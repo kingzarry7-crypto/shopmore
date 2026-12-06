@@ -347,3 +347,41 @@ test('incident analytics is admin-only, read-only and reuses active filters with
   assert.ok(admin.includes('report.total_matching'));
   assert.ok(admin.includes('resetB2bIncidentAnalytics()'));
 });
+
+test('incident analytics CSV exports aggregate metrics and weekly trends with formula protection', () => {
+  const cellStart = admin.indexOf('function b2bIncidentCsvCell(value){');
+  const builderStart = admin.indexOf('function buildB2bIncidentAnalyticsCsv(report,filters){');
+  const exportStart = admin.indexOf('function exportB2bIncidentAnalyticsCsv(){');
+  assert.ok(cellStart >= 0 && builderStart > cellStart && exportStart > builderStart);
+  const cellEnd = admin.indexOf('\n}', cellStart);
+  assert.ok(cellEnd > cellStart, 'CSV cell helper body should be present');
+  const cellBody = admin.slice(cellStart + 'function b2bIncidentCsvCell(value){'.length, cellEnd);
+  const builderBody = admin.slice(builderStart, exportStart);
+  const csvCell = new Function('value', cellBody);
+  const buildCsv = new Function('b2bIncidentCsvCell', builderBody + '; return buildB2bIncidentAnalyticsCsv;')(csvCell);
+  const report = {
+    complete: false, truncated: true, records_analyzed: 5000, total_matching: 5342,
+    generated_at: '2026-12-06T12:00:00.000Z',
+    metrics: { total: 5000, active: 12, overdue: 3, unassigned: 2, critical: 1 },
+    status_counts: { open: 8, closed: 4 },
+    category_counts: { supplier: 5, security: 3 },
+    severity_counts: { p0: 1, p1: 2, p2: 6, p3: 3 },
+    weekly_trend: [{ week_start: '2026-11-30', count: 4 }]
+  };
+  const csv = buildCsv(report, { category: '=FORMULA()', opened_from: '2026-12-01' });
+  assert.ok(csv.startsWith('\uFEFF'));
+  assert.match(csv, /metadata","report_status","partial"/);
+  assert.match(csv, /metadata","records_analyzed","5000"/);
+  assert.match(csv, /metadata","total_matching","5342"/);
+  assert.match(csv, /filter","category","'=FORMULA\(\)"/);
+  assert.match(csv, /summary","overdue","3"/);
+  assert.match(csv, /status","open","8"/);
+  assert.match(csv, /category","supplier","5"/);
+  assert.match(csv, /severity","p1","2"/);
+  assert.match(csv, /weekly_opened","2026-11-30","4"/);
+  assert.doesNotMatch(csv, /private incident description|restricted audit note|incident_id/);
+  assert.ok(admin.includes('b2b-incident-analytics-export'));
+  assert.ok(admin.includes('exportB2bIncidentAnalyticsCsv'));
+  assert.ok(admin.includes('analyticsExportButton.disabled=true'));
+  assert.ok(admin.includes('exportButton.disabled=false'));
+});
