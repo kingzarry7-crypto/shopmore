@@ -44,12 +44,13 @@ test("category hub stays inside the viewport on phones and expands on larger scr
   assert.match(css, /min-width:0/);
   assert.match(css, /max-width:100%/);
   assert.ok(css.includes("#app .lux-header>.lux-cats{display:none!important}"));
-  assert.ok(css.includes(".shopmore-category-nav-icon-accent"), "Gold icon accent styles are required");
+  assert.ok(css.includes(".shopmore-category-nav-icon-accent"), "Gold magnifier styling is required");
+  assert.ok(html.includes('class="shopmore-category-nav-icon-handle"'), "Gold magnifier handle must be present");
   assert.ok(css.includes("shape-rendering:geometricPrecision"), "Category icon should render crisply as a vector");
   assert.ok(css.includes('data-shopmore-route="categories"') && css.includes(".lux-footer{display:none!important}"));
 });
 
 test("the PWA shell cache is bumped for the category navigation release", () => {
   const worker = fs.readFileSync(path.join(root, "service-worker.js"), "utf8");
-  assert.match(worker, /shopmore-pwa-v30-category-icon/);
+  assert.match(worker, /shopmore-pwa-v31-category-grid-search/);
 });
