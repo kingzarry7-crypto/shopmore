@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en-NG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102b2a">
+<meta name="robots" content="noindex,nofollow">
+<title>Seller dashboard | ShopMore</title>
+<style>
+:root{color-scheme:light;--ink:#162521;--muted:#65736d;--line:#dfe8e3;--green:#087f67;--dark:#102b2a;--gold:#d6ad5c;--soft:#f3f7f5}
+*{box-sizing:border-box}body{margin:0;background:var(--soft);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}a{color:inherit}.wrap{width:min(980px,calc(100% - 28px));margin:auto}.top{background:var(--dark);color:white}.top-inner{min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-weight:900;font-size:19px}.brand span{color:var(--gold)}.top nav{display:flex;gap:15px;flex-wrap:wrap}.top a{color:white;text-decoration:none;font-size:13px;font-weight:750}.hero{padding:32px 0 18px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.12em;font-weight:850;color:var(--green)}h1{font-size:clamp(27px,5vw,40px);line-height:1.1;letter-spacing:-1px;margin:7px 0}.hero p{color:var(--muted);margin:0}.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:clamp(16px,3vw,24px);margin:0 0 14px;box-shadow:0 8px 28px #102b2a08}.status-row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}.status-pill{display:inline-flex;border-radius:30px;padding:5px 11px;background:#e6f4ed;color:#176344;font-weight:850;font-size:12px}.status-pill.pending{background:#fff3d8;color:#79550d}.status-pill.blocked{background:#fae9e7;color:#9a3025}.muted{color:var(--muted)}.sub{font-size:13px;color:var(--muted);margin:5px 0 0}.details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}.detail{border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}.detail small{display:block;color:var(--muted);font-size:11px}.detail strong{display:block;font-size:14px;overflow-wrap:anywhere;margin-top:3px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.btn{border-radius:10px;min-height:43px;padding:10px 15px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:800;font-size:13px;border:1px solid var(--line);background:white;color:var(--dark)}.primary{background:var(--green);color:white;border-color:var(--green)}.notice{border:1px solid #efd89e;background:#fff9e9;color:#70530f;padding:13px;border-radius:12px;font-size:13px;margin-top:14px}.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tile{display:block;text-decoration:none;background:white;border:1px solid var(--line);border-radius:15px;padding:18px}.tile strong{display:block;font-size:16px}.tile span{display:block;color:var(--muted);font-size:12px;margin-top:5px}.error{color:#a32929;font-size:13px}.loading{padding:22px 0;color:var(--muted)}.foot{text-align:center;padding:20px 0 34px;color:var(--muted);font-size:11px}
+@media(max-width:640px){.details{grid-template-columns:1fr}.tiles{grid-template-columns:1fr}.top-inner{padding:9px 0}.hero{padding-top:25px}.actions .btn{flex:1}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header class="top"><div class="wrap top-inner"><div class="brand">Shop<span>More</span> Business</div><nav><a href="/supplier-application.html">Supplier account</a><a href="/account">My profile</a><a href="/">ShopMore</a></nav></div></header>
+<main class="wrap">
+<section class="hero"><div class="eyebrow">ShopMore Business</div><h1>Seller dashboard</h1><p>Your supplier approval, subscription and seller tools in one place.</p></section>
+<section class="panel" id="dashboard-card"><p class="loading">Loading your seller account…</p></section>
+<section class="tiles hidden" id="seller-tools">
+<a class="tile" href="/supplier-listings.html"><strong>Products & catalogue</strong><span>Create product drafts, set wholesale prices and track review decisions</span></a>
+<a class="tile" href="/supplier-orders.html"><strong>Wholesale orders</strong><span>View and process orders from business buyers</span></a>
+</section>
+</main>
+<footer class="wrap foot">ShopMore Business · Supplier access is protected by manual verification and an active subscription.</footer>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+function esc(value){return String(value==null?'':value).replace(/[&<>'"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])})}
+function money(value){return new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(Number(value)||0)}
+function displayDate(value){if(!value)return '—';var d=new Date(value);return Number.isNaN(d.getTime())?'—':d.toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'})}
+async function load(){
+ try{
+  var configResponse=await fetch('/api/config',{cache:'no-store'});
+  if(!configResponse.ok)throw new Error('ShopMore sign-in is temporarily unavailable.');
+  var config=await configResponse.json();
+  if(!window.supabase||!config.supabaseUrl||!config.supabaseAnonKey)throw new Error('ShopMore sign-in is unavailable.');
+  var client=window.supabase.createClient(config.supabaseUrl,config.supabaseAnonKey,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
+  var auth=await client.auth.getSession(),session=auth.data&&auth.data.session;
+  if(!session){$('dashboard-card').innerHTML='<h2>Sign in to continue</h2><p class="sub">Use the ShopMore account linked to your supplier application.</p><div class="actions"><a class="btn primary" href="/account?returnTo=%2Fseller-dashboard.html">Sign in to ShopMore</a><a class="btn" href="/supplier-application.html">Supplier application</a></div>';return}
+  var response=await fetch('/api/supplier/subscription',{headers:{Authorization:'Bearer '+session.access_token,Accept:'application/json'},cache:'no-store'});
+  var data=await response.json().catch(function(){return{}});
+  if(!response.ok)throw new Error(data.error||'Could not load your seller account.');
+  var a=data.application;
+  if(!a){$('dashboard-card').innerHTML='<h2>No supplier application found</h2><p class="sub">Apply with your existing ShopMore account to begin selling.</p><div class="actions"><a class="btn primary" href="/supplier-application.html">Become a supplier</a></div>';return}
+  var state=String(a.verification_status||'not_submitted'),verified=state==='verified',subActive=a.subscription_status==='active'&&a.current_period_end&&Date.parse(a.current_period_end)>Date.now(),canSell=verified&&subActive&&a.seller_status==='active';
+  var title=verified?'Approved':state==='pending'?'Awaiting review':state==='under_review'?'Under review':state==='rejected'?'Not approved':state.replace(/_/g,' ');
+  var pill=verified?'':state==='rejected'?' blocked':' pending';
+  var detail=verified?(subActive?'Your business is approved and your subscription is active. Seller tools are unlocked.':'Your business has been approved. Complete the subscription payment to unlock product submissions and wholesale orders.'):(state==='pending'?'ShopMore has received your application. We will update this page when the review is complete.':state==='under_review'?'The ShopMore team is reviewing your business details.':'Your supplier application needs attention. Open the application page for the latest review note.');
+  $('dashboard-card').innerHTML='<div class="status-row"><div><div class="eyebrow">Supplier profile</div><h2 style="margin:5px 0">'+esc(a.business_name||'Your business')+'</h2><p class="sub">'+esc(detail)+'</p></div><span class="status-pill'+pill+'">'+esc(title)+'</span></div><div class="details"><div class="detail"><small>Verification</small><strong>'+esc(title)+'</strong></div><div class="detail"><small>Subscription</small><strong>'+esc(String(a.subscription_status||'inactive').replace(/_/g,' '))+'</strong></div><div class="detail"><small>Selected plan</small><strong>'+esc(data.selected_plan&&data.selected_plan.name||'Not selected')+'</strong></div><div class="detail"><small>Approved on</small><strong>'+esc(displayDate(a.verification_reviewed_at&&verified?a.verification_reviewed_at:null))+'</strong></div><div class="detail"><small>Subscription ends</small><strong>'+esc(displayDate(a.current_period_end))+'</strong></div><div class="detail"><small>Latest payment</small><strong>'+esc(data.latest_invoice&&data.latest_invoice.status||'No payment recorded')+'</strong></div></div>'+(a.verification_rejection_reason?'<div class="notice">ShopMore review note: '+esc(a.verification_rejection_reason)+'</div>':'')+(verified&&!subActive?'<div class="notice">Approval does not take payment automatically. Your seller subscription must be paid and confirmed before you can submit products for review or manage wholesale sales.</div>':'')+'<div class="actions">'+(verified?'<a class="btn primary" href="/supplier-application.html">'+(subActive?'Manage subscription':'Pay subscription')+'</a>':'<a class="btn primary" href="/supplier-application.html">View supplier application</a>')+'<a class="btn" href="/account">My profile</a></div>';
+  if(canSell)$('seller-tools').classList.remove('hidden');
+ }catch(error){$('dashboard-card').innerHTML='<p class="error">'+esc(error.message||'Could not load your seller dashboard.')+'</p><div class="actions"><a class="btn" href="/supplier-application.html">Supplier account</a><a class="btn" href="/account">My profile</a></div>'}
+}
+load();
+})();
+</script>
+</body>
+</html>
