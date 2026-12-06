@@ -116,7 +116,7 @@ module.exports = async function(req, res) {
     }, true);
     if (!invoiceResponse.ok) {
       const detail = (await invoiceResponse.text()).slice(0, 350);
-      const status = /must be approved|suspended|pending payment|Enterprise|plan/i.test(detail) ? 409 : 400;
+      const status = /must be approved|suspended|pending payment|already active|Enterprise|plan/i.test(detail) ? 409 : 400;
       return json(res, status, { error: detail || 'Could not prepare supplier subscription invoice' });
     }
     const invoice = await invoiceResponse.json();
