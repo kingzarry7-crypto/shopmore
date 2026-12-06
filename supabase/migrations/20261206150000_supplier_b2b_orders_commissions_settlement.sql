@@ -156,8 +156,9 @@ begin
   if p_supplier_id is null or p_supplier_id=p_buyer_id then
     raise exception 'Choose a different active supplier';
   end if;
-  if p_items is null or jsonb_typeof(p_items) is distinct from 'array'
-     or jsonb_array_length(p_items)<1 or jsonb_array_length(p_items)>30 then
+  if p_items is null then raise exception 'Choose at least one supplier product'; end if;
+  if jsonb_typeof(p_items) is distinct from 'array' then raise exception 'Supplier order items must be an array'; end if;
+  if jsonb_array_length(p_items)<1 or jsonb_array_length(p_items)>30 then
     raise exception 'Choose between 1 and 30 supplier products';
   end if;
   if length(v_note)>1000 then raise exception 'Buyer note must be 1,000 characters or fewer'; end if;
