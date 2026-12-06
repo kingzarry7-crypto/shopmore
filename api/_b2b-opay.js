@@ -15,7 +15,7 @@ function timingSafeHexEqual(a, b) {
   return crypto.timingSafeEqual(Buffer.from(left, 'hex'), Buffer.from(right, 'hex'));
 }
 function callbackSignature(payload, secret) {
-  const text = `{Amount:"${payload.amount || ''}",Currency:"${payload.currency || ''}",Reference:"${payload.reference || ''}",Refunded:${payload.refunded ? 't' : 'f'},Status:"${payload.status || ''}",Timestamp:"${payload.timestamp || ''}",Token:"${payload.token || ''}",TransactionID:"${payload.transactionId || ''}"}}`;
+  const text = `{Amount:"${payload.amount || ''}",Currency:"${payload.currency || ''}",Reference:"${payload.reference || ''}",Refunded:${payload.refunded ? 't' : 'f'},Status:"${payload.status || ''}",Timestamp:"${payload.timestamp || ''}",Token:"${payload.token || ''}",TransactionID:"${payload.transactionId || ''}"}`;
   return crypto.createHmac('sha3-512', secret).update(text).digest('hex');
 }
 function createSignature(payload, secret) {
