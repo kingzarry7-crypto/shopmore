@@ -361,6 +361,32 @@ test('incident analytics summarizes status, category, severity and eight WAT wee
   assert.equal(report.truncated, false);
 });
 
+
+test('incident analytics reports active workload for configured admins without exposing user IDs', () => {
+  const now = new Date('2026-12-06T12:00:00.000Z');
+  const first = '11111111-1111-4111-8111-111111111111';
+  const second = '22222222-2222-4222-8222-222222222222';
+  const report = incidentApi.getIncidentAnalyticsSummary([
+    { status: 'open', severity: 'p0', assigned_admin_id: first, next_update_at: '2026-12-06T11:00:00.000Z' },
+    { status: 'investigating', severity: 'p2', assigned_admin_id: first, next_update_at: '2026-12-06T13:00:00.000Z' },
+    { status: 'monitoring', severity: 'p1', assigned_admin_id: second, next_update_at: '2026-12-06T10:00:00.000Z' },
+    { status: 'closed', severity: 'p0', assigned_admin_id: second, next_update_at: '2026-12-06T09:00:00.000Z' },
+    { status: 'open', severity: 'p2', assigned_admin_id: null, next_update_at: '2026-12-06T11:00:00.000Z' }
+  ], now, false, [
+    { id: first, email: 'first-admin@example.com' },
+    { id: second, email: 'second-admin@example.com' },
+    { id: '33333333-3333-4333-8333-333333333333', email: 'zero-admin@example.com' }
+  ]);
+  assert.deepEqual(report.assignee_workload, [
+    { email: 'first-admin@example.com', active: 2, overdue: 1, critical: 1 },
+    { email: 'second-admin@example.com', active: 1, overdue: 1, critical: 1 },
+    { email: 'zero-admin@example.com', active: 0, overdue: 0, critical: 0 }
+  ]);
+  assert.doesNotMatch(JSON.stringify(report.assignee_workload), new RegExp(first + '|' + second));
+  assert.ok(admin.includes('Active workload by administrator'));
+  assert.ok(admin.includes('b2bIncidentAssigneeWorkloadRows'));
+});
+
 test('incident analytics reads exact PostgREST counts to detect server-side row caps', () => {
   const response = { headers: { get: name => name === 'content-range' ? '0-499/5342' : null } };
   assert.equal(incidentApi.getIncidentCountRangeTotal(response), 5342);
@@ -424,7 +450,8 @@ test('incident analytics CSV exports aggregate metrics and weekly trends with fo
     status_counts: { open: 8, closed: 4 },
     category_counts: { supplier: 5, security: 3 },
     severity_counts: { p0: 1, p1: 2, p2: 6, p3: 3 },
-    weekly_trend: [{ week_start: '2026-11-30', count: 4 }]
+    weekly_trend: [{ week_start: '2026-11-30', count: 4 }],
+    assignee_workload: [{ email: 'owner@example.com', active: 6, overdue: 2, critical: 1 }]
   };
   const csv = buildCsv(report, { category: '=FORMULA()', opened_from: '2026-12-01' });
   assert.ok(csv.startsWith('\uFEFF'));
@@ -436,6 +463,7 @@ test('incident analytics CSV exports aggregate metrics and weekly trends with fo
   assert.match(csv, /status","open","8"/);
   assert.match(csv, /category","supplier","5"/);
   assert.match(csv, /severity","p1","2"/);
+  assert.ok(csv.includes('"assignee_workload","owner@example.com","6","overdue=2; critical=1"'));
   assert.match(csv, /weekly_opened","2026-11-30","4"/);
   assert.doesNotMatch(csv, /private incident description|restricted audit note|incident_id/);
   assert.ok(admin.includes('b2b-incident-analytics-export'));
