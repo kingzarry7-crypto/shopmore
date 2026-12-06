@@ -34,6 +34,7 @@ test('B2B subscription invoices and payments are private, separate and idempoten
 test('subscription payment requires exact NGN amount and never bypasses supplier verification', () => {
   assert.match(migration, /round\(p_paid_amount,2\)<>v_invoice\.amount/);
   assert.match(migration, /upper\(p_currency\)<>v_invoice\.currency/);
+  assert.doesNotMatch(migration, /p_paid_at>v_invoice\.expires_at/);
   assert.match(migration, /subscription_status='active'/);
   assert.match(migration, /v_seller\.selected_plan_id is distinct from v_invoice\.plan_id/);
   assert.match(migration, /supplier_status_unchanged/);
