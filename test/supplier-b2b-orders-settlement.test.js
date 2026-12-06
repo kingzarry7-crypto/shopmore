@@ -47,7 +47,7 @@ test('wholesale prices are selected server-side from quantity breaks and client 
 });
 
 test('requesting an order does not reserve stock or start a payment', () => {
-  assert.match(migration, /payment_status='not_started'/);
+  assert.match(migration, /values\(p_buyer_id,p_supplier_id,'requested','not_started','NGN'/);
   assert.match(migration, /'payment_enabled',false,'stock_reserved',false/);
   assert.doesNotMatch(migration.slice(migration.indexOf('create or replace function public.create_supplier_b2b_order_request'),migration.indexOf('create or replace function public.update_supplier_b2b_order')), /update public\.supplier_product_listings set[\s\S]*available_quantity=available_quantity-/);
   assert.match(buyerApi, /No payment has been taken and stock is not reserved/);
