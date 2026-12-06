@@ -234,3 +234,31 @@ test('incident CSV export is limited to the visible filtered page and protects s
   assert.doesNotMatch(exportBody, /incident\.description|event\.note|metadata/);
   assert.ok(exportBody.includes('b2bIncidentState.incidents'));
 });
+
+test('incident creation-date filters validate calendar dates and use inclusive WAT date boundaries', () => {
+  const range = incidentApi.getIncidentCreatedAtFilter('2026-12-01', '2026-12-02');
+  const decoded = decodeURIComponent(range.slice('&and='.length));
+  assert.equal(
+    decoded,
+    '(created_at.gte.2026-11-30T23:00:00.000Z,created_at.lt.2026-12-02T23:00:00.000Z)'
+  );
+  assert.ok(incidentApi.getIncidentCreatedAtFilter('2026-12-01', '').includes('created_at.gte'));
+  assert.ok(incidentApi.getIncidentCreatedAtFilter('', '2026-12-02').includes('created_at.lt'));
+  assert.equal(incidentApi.getIncidentCreatedAtFilter('', ''), '');
+  assert.throws(() => incidentApi.getIncidentCreatedAtFilter('2026-02-30', ''), /valid calendar date/);
+  assert.throws(() => incidentApi.getIncidentCreatedAtFilter('12-01-2026', ''), /YYYY-MM-DD/);
+  assert.throws(() => incidentApi.getIncidentCreatedAtFilter('2026-12-03', '2026-12-02'), /cannot be after/);
+});
+
+test('incident opened-date filters are applied server-side before stable cursor pagination', () => {
+  assert.ok(api.includes('getIncidentCreatedAtFilter'));
+  assert.ok(api.includes("queryValue(req, 'opened_from')"));
+  assert.ok(api.includes("queryValue(req, 'opened_to')"));
+  assert.ok(api.includes('assignedFilter + createdAtFilter + cursorFilter'));
+  assert.ok(admin.includes('b2b-incident-opened-from'));
+  assert.ok(admin.includes('b2b-incident-opened-to'));
+  assert.ok(admin.includes("params.set('opened_from',openedFrom.value)"));
+  assert.ok(admin.includes("params.set('opened_to',openedTo.value)"));
+  assert.ok(admin.includes('openedFrom)openedFrom.onchange=()=>{resetB2bIncidentPagination();'));
+  assert.ok(admin.includes('openedTo)openedTo.onchange=()=>{resetB2bIncidentPagination();'));
+});
