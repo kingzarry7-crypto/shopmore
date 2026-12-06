@@ -183,6 +183,13 @@ function renderOrders(){
   return '<article class="order"><div><strong>'+esc(supplier)+'</strong><small>Request '+esc(String(o.id).slice(0,8).toUpperCase())+' · '+new Date(o.created_at).toLocaleString('en-NG')+'</small><small>'+lines+'</small>'+delivery+rejection+'<small>Estimated request total: '+money(o.subtotal)+' · Payment: '+esc(o.payment_status)+'</small></div><span class="state">'+esc(String(o.status).replace(/_/g,' '))+'</span>'+confirmHelp+disputeWindow+dispute+(actions.length?'<div class="order-actions">'+actions.join('')+'</div>':'')+timelineHtml(o.events)+'</article>';
  }).join('');
  root.querySelectorAll('[data-cancel]').forEach(function(button){button.addEventListener('click',async function(){button.disabled=true;try{await api('/api/b2b/orders',{orderId:button.getAttribute('data-cancel'),action:'cancel'},'PATCH');await loadOrders()}catch(error){showError('order-error',error.message);button.disabled=false}})});
+ root.querySelectorAll('[data-pay-opay]').forEach(function(button){button.addEventListener('click',async function(){
+  button.disabled=true;showError('order-error','Creating secure OPay payment…');
+  try{const result=await api('/api/b2b/opay/create',{type:'order',orderId:button.getAttribute('data-pay-opay')},'POST');
+   const target=String(result.paymentUrl||'');if(!/^https:\/\//i.test(target))throw new Error('OPay did not return a secure payment page. Do not transfer money manually; contact ShopMore support with reference '+result.reference+'.');
+   window.location.assign(target);
+  }catch(error){showError('order-error',error.message);button.disabled=false}
+ })});
  root.querySelectorAll('[data-confirm-delivery]').forEach(function(button){button.addEventListener('click',async function(){
   if(!window.confirm('Confirm that you have received this wholesale order? This starts a seven-day period for opening a dispute.'))return;
   button.disabled=true;
