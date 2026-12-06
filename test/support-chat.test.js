@@ -108,7 +108,7 @@ test('mobile assistant greeting stays beside the bottom-right launcher avatar', 
   assert.match(css, /\.sm-chat-greeting\{position:absolute;right:70px;bottom:8px;/);
   assert.match(css, /@media\(max-width:767px\)\{\.sm-chat-greeting\{right:58px;bottom:5px;/);
   assert.doesNotMatch(css, /position:fixed!important;top:calc\(env\(safe-area-inset-top,0px\) \+ 162px\)!important/);
-  assert.ok(html.includes('support-chat.css?v=20261206-product-cards1'));
+  assert.ok(html.includes('support-chat.css?v=20261206-product-navigation-close1'));
 });
 
 
@@ -211,6 +211,14 @@ test('ShopMore assistant always exposes a store shortcut and preserves product c
  assert.ok(widget.includes('function addMessage(text,who,at,attachments,id)'));
  assert.ok(css.includes('.sm-chat-icon.sm-chat-store-link'));
  assert.ok(css.includes('@media(max-width:380px)'));
- assert.ok(html.includes('support-chat.js?v=20261206-product-cards1'));
+ assert.ok(html.includes('support-chat.js?v=20261206-product-navigation-close1'));
  assert.ok(html.includes('support-chat.css?v=20261206-product-cards1'));
+});
+
+test('opening an assistant product closes the chat before storefront navigation',()=>{
+ const widget=fs.readFileSync(path.join(root,'support-chat.js'),'utf8');
+ assert.ok(widget.includes("title.addEventListener('click',function(){closeAssistant(false)})"));
+ assert.ok(widget.includes("view.addEventListener('click',function(){closeAssistant(false)})"));
+ assert.ok(widget.includes("function closeAssistant(restoreFocus)"));
+ assert.ok(widget.includes("if(restoreFocus!==false)launch.focus()"));
 });
