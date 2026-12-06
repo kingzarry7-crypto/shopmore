@@ -50,7 +50,8 @@ async function startOrderPayment(session, orderId) {
     orderNo: order.opay_order_no || null,
     productName: 'ShopMore wholesale order',
     description: 'Payment for ShopMore wholesale order ' + order.id,
-    returnPath: '/wholesale.html?payment=return'
+    orderId: order.id,
+    returnPath: '/wholesale.html?payment=return&order=' + encodeURIComponent(order.id)
   };
 }
 async function startSubscriptionPayment(session) {
@@ -71,7 +72,7 @@ async function startSubscriptionPayment(session) {
     throw new Error('This supplier plan requires a ShopMore sales representative');
   }
   const pending = await supa('/rest/v1/supplier_subscription_invoices?supplier_id=eq.' + encodeURIComponent(session.user.id) +
-    '&status=eq.pending&expires_at=gt.' + encodeURIComponent(new Date().toISOString()) +
+    '&plan_id=eq.' + encodeURIComponent(plan.id) + '&status=eq.pending&expires_at=gt.' + encodeURIComponent(new Date().toISOString()) +
     '&select=id,provider_reference,opay_order_no,amount,expires_at&order=created_at.desc&limit=1', {}, true);
   if (!pending.ok) throw new Error('Could not check existing supplier invoices');
   let invoice = (await pending.json())[0];
@@ -102,7 +103,7 @@ async function startSubscriptionPayment(session) {
     invoiceId: invoice.id,
     productName: 'ShopMore supplier ' + plan.name + ' subscription',
     description: 'Monthly supplier subscription for ' + String(seller.business_name || 'ShopMore supplier'),
-    returnPath: '/supplier-orders.html?subscription=return'
+    returnPath: '/supplier-orders.html?subscription=return&invoice=' + encodeURIComponent(invoice.id)
   };
 }
 
@@ -162,6 +163,8 @@ module.exports = async function(req, res) {
     const action = data.nextAction || data.action || null;
     return json(res, 200, {
       type,
+      orderId: details.orderId || null,
+      invoiceId: details.invoiceId || null,
       reference: details.reference,
       amount: details.amount,
       currency: 'NGN',
