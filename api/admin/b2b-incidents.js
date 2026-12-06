@@ -94,6 +94,26 @@ function getIncidentAssigneeFilter(value, currentAdminId, assignees) {
   return '&assigned_admin_id=eq.' + encodeURIComponent(filter);
 }
 
+function getIncidentCursorFilter(createdAtValue, idValue) {
+  const createdAt = String(createdAtValue || '').trim();
+  const id = String(idValue || '').trim();
+  if (!createdAt && !id) return '';
+  if (!createdAt || !id || !UUID_RE.test(id)) {
+    const error = new Error('A valid incident page cursor is required.');
+    error.status = 400;
+    throw error;
+  }
+  const parsed = new Date(createdAt);
+  if (!Number.isFinite(parsed.getTime())) {
+    const error = new Error('The incident page cursor timestamp is invalid.');
+    error.status = 400;
+    throw error;
+  }
+  const timestamp = parsed.toISOString();
+  const expression = '(created_at.lt.' + timestamp + ',and(created_at.eq.' + timestamp + ',id.lt.' + id + '))';
+  return '&or=' + encodeURIComponent(expression);
+}
+
 function validErrorStatus(message) {
   return /not found/i.test(message) ? 404 : /required|valid|between|characters|cannot be reopened|unsupported|incident field|severity|category|allowlist|administrator/i.test(message) ? 400 : 409;
 }
@@ -159,6 +179,10 @@ module.exports = async function(req, res) {
       const severity = queryValue(req, 'severity');
       const overdueOnly = queryValue(req, 'overdue_only') === 'true';
       const assignedFilter = getIncidentAssigneeFilter(queryValue(req, 'assigned_to'), admin.user.id, assignees);
+      const cursorFilter = getIncidentCursorFilter(
+        queryValue(req, 'before_created_at'),
+        queryValue(req, 'before_id')
+      );
       const now = new Date();
       if (status && status !== 'all' && !STATUSES.has(status)) {
         return json(res, 400, { error: 'Choose a valid incident status.' });
@@ -176,18 +200,22 @@ module.exports = async function(req, res) {
       const severityFilter = severity && severity !== 'all' ? '&severity=eq.' + encodeURIComponent(severity) : '';
       const overdueFilter = overdueOnly ? '&next_update_at=lte.' + encodeURIComponent(now.toISOString()) : '';
       const response = await supa(
-        '/rest/v1/supplier_b2b_incidents?select=*&order=updated_at.desc&limit=101' +
-          statusFilter + severityFilter + overdueFilter + assignedFilter,
+        '/rest/v1/supplier_b2b_incidents?select=*&order=created_at.desc,id.desc&limit=101' +
+          statusFilter + severityFilter + overdueFilter + assignedFilter + cursorFilter,
         {}, true
       );
       if (!response.ok) throw new Error('B2B incident register could not be loaded.');
       const fetched = await response.json();
       if (!Array.isArray(fetched)) throw new Error('B2B incident register returned invalid data.');
       const incidents = fetched.slice(0, 100);
+      const hasMore = fetched.length > 100;
+      const nextCursor = hasMore && incidents.length
+        ? { created_at: incidents[incidents.length - 1].created_at, id: incidents[incidents.length - 1].id }
+        : null;
       if (!incidents.length) {
         return json(res, 200, {
-          incidents: [], events: [], assignees, has_more: false, money_actions_enabled: false,
-          generated_at: now.toISOString(),
+          incidents: [], events: [], assignees, has_more: false, next_cursor: null, page_size: 100,
+          money_actions_enabled: false, generated_at: now.toISOString(),
           attention_summary: { active: 0, overdue: 0, unassigned: 0, critical: 0 }
         });
       }
@@ -208,13 +236,15 @@ module.exports = async function(req, res) {
         incidents: monitoredIncidents,
         events: await eventsResponse.json(),
         assignees,
-        has_more: fetched.length > 100,
+        has_more: hasMore,
+        next_cursor: nextCursor,
+        page_size: 100,
         generated_at: now.toISOString(),
         attention_summary: getIncidentAttentionSummary(incidents, now.getTime()),
         money_actions_enabled: false,
         note: overdueOnly
           ? 'Showing active incidents whose explicitly scheduled next update is due or overdue.'
-          : 'Admin-only B2B incident tracking. Follow-up metrics describe this filtered result; no automatic SLA or external notification is generated.'
+          : 'Admin-only B2B incident tracking. Results use a stable creation-time cursor; follow-up metrics describe only the visible page.'
       });
     }
 
@@ -311,5 +341,6 @@ module.exports = async function(req, res) {
 
 module.exports.getConfiguredIncidentAssignees = getConfiguredIncidentAssignees;
 module.exports.getIncidentAssigneeFilter = getIncidentAssigneeFilter;
+module.exports.getIncidentCursorFilter = getIncidentCursorFilter;
 module.exports.getIncidentAttention = getIncidentAttention;
 module.exports.getIncidentAttentionSummary = getIncidentAttentionSummary;
