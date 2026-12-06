@@ -235,6 +235,64 @@ test('incident CSV export is limited to the visible filtered page and protects s
   assert.ok(exportBody.includes('b2bIncidentState.incidents'));
 });
 
+
+test('all-matching incident export is admin-only, stable-cursor paginated and capped at 5,000 safe fields', () => {
+  assert.ok(api.includes("queryValue(req, 'export') === 'true'"));
+  assert.ok(api.includes('loadIncidentRegisterExport('));
+  assert.ok(api.includes('INCIDENT_EXPORT_PAGE_SIZE = 500'));
+  assert.ok(api.includes('INCIDENT_EXPORT_MAX_RECORDS = 5000'));
+  const exportStart = api.indexOf('async function loadIncidentRegisterExport');
+  const exportEnd = api.indexOf('\nmodule.exports = async function', exportStart);
+  assert.ok(exportStart >= 0 && exportEnd > exportStart);
+  const source = api.slice(exportStart, exportEnd);
+  assert.ok(source.includes('Prefer: \'count=exact\''));
+  assert.ok(source.includes('getIncidentCursorFilter(last.created_at, last.id)'));
+  assert.ok(source.includes('total_matching: matchingTotal'));
+  assert.ok(source.includes('complete: !truncated'));
+  assert.match(source, /select=id,title,category,severity,status,assigned_admin_id,next_update_at,related_order_id,related_supplier_id,created_at,updated_at/);
+  assert.doesNotMatch(source, /description|supplier_b2b_incident_events|rpc\(/i);
+  assert.ok(api.includes('Partial export: the first 5,000 matching incidents were included'));
+});
+
+test('all-matching incident CSV records completeness, protects formulas and excludes descriptions and audit notes', () => {
+  const cellStart = admin.indexOf('function b2bIncidentCsvCell(value){');
+  const builderStart = admin.indexOf('function buildB2bIncidentRegisterExportCsv(result){');
+  const exportStart = admin.indexOf('async function exportB2bIncidentFilteredCsv(){');
+  assert.ok(cellStart >= 0 && builderStart > cellStart && exportStart > builderStart);
+  const cellEnd = admin.indexOf('\n}', cellStart);
+  const cellBody = admin.slice(cellStart + 'function b2bIncidentCsvCell(value){'.length, cellEnd);
+  const builderBody = admin.slice(builderStart, exportStart);
+  const csvCell = new Function('value', cellBody);
+  const buildCsv = new Function('b2bIncidentCsvCell', builderBody + '; return buildB2bIncidentRegisterExportCsv;')(csvCell);
+  const csv = buildCsv({
+    complete: false, truncated: true, records_exported: 5000, total_matching: 5342,
+    generated_at: '2026-12-06T12:00:00.000Z',
+    incidents: [{
+      id: '11111111-1111-4111-8111-111111111111',
+      title: '=HYPERLINK("https://example.invalid")', category: 'supplier',
+      severity: 'p1', status: 'open', assigned_admin_id: null,
+      next_update_at: '2026-12-06T11:00:00.000Z',
+      related_order_id: '22222222-2222-4222-8222-222222222222',
+      related_supplier_id: null, created_at: '2026-12-06T10:00:00.000Z',
+      updated_at: '2026-12-06T11:00:00.000Z',
+      attention: { is_overdue: true, is_unassigned: true },
+      description: 'private incident description', note: 'restricted audit note'
+    }]
+  });
+  assert.ok(csv.startsWith('\uFEFF'));
+  assert.match(csv, /metadata.*partial/s);
+  assert.match(csv, /5000/);
+  assert.match(csv, /5342/);
+  assert.match(csv, /'=HYPERLINK/);
+  assert.match(csv, /incident/);
+  assert.match(csv, /yes.*yes/s);
+  assert.doesNotMatch(csv, /private incident description|restricted audit note/);
+  assert.ok(admin.includes('Export all matching CSV (max 5,000)'));
+  assert.ok(admin.includes('params.set(\'export\',\'true\')'));
+  assert.ok(admin.includes('Preparing export…'));
+  assert.ok(admin.includes('exportB2bIncidentFilteredCsv'));
+});
+
 test('incident creation-date filters validate calendar dates and use inclusive WAT date boundaries', () => {
   const range = incidentApi.getIncidentCreatedAtFilter('2026-12-01', '2026-12-02');
   const decoded = decodeURIComponent(range.slice('&and='.length));
@@ -303,6 +361,113 @@ test('incident analytics summarizes status, category, severity and eight WAT wee
   assert.equal(report.truncated, false);
 });
 
+
+test('incident analytics reports active workload for configured admins without exposing user IDs', () => {
+  const now = new Date('2026-12-06T12:00:00.000Z');
+  const first = '11111111-1111-4111-8111-111111111111';
+  const second = '22222222-2222-4222-8222-222222222222';
+  const report = incidentApi.getIncidentAnalyticsSummary([
+    { status: 'open', severity: 'p0', assigned_admin_id: first, next_update_at: '2026-12-06T11:00:00.000Z' },
+    { status: 'investigating', severity: 'p2', assigned_admin_id: first, next_update_at: '2026-12-06T13:00:00.000Z' },
+    { status: 'monitoring', severity: 'p1', assigned_admin_id: second, next_update_at: '2026-12-06T10:00:00.000Z' },
+    { status: 'closed', severity: 'p0', assigned_admin_id: second, next_update_at: '2026-12-06T09:00:00.000Z' },
+    { status: 'open', severity: 'p2', assigned_admin_id: null, next_update_at: '2026-12-06T11:00:00.000Z' }
+  ], now, false, [
+    { id: first, email: 'first-admin@example.com' },
+    { id: second, email: 'second-admin@example.com' },
+    { id: '33333333-3333-4333-8333-333333333333', email: 'zero-admin@example.com' }
+  ]);
+  assert.deepEqual(report.assignee_workload, [
+    { email: 'first-admin@example.com', active: 2, overdue: 1, critical: 1 },
+    { email: 'second-admin@example.com', active: 1, overdue: 1, critical: 1 },
+    { email: 'zero-admin@example.com', active: 0, overdue: 0, critical: 0 }
+  ]);
+  assert.doesNotMatch(JSON.stringify(report.assignee_workload), new RegExp(first + '|' + second));
+  assert.ok(admin.includes('Active workload by administrator'));
+  assert.ok(admin.includes('b2bIncidentAssigneeWorkloadRows'));
+  assert.ok(admin.includes('Workload distribution'));
+  assert.ok(admin.includes('workload_distribution'));
+});
+
+
+test('incident analytics summarizes workload distribution and active unassigned incidents', () => {
+  const first = '11111111-1111-4111-8111-111111111111';
+  const second = '22222222-2222-4222-8222-222222222222';
+  const report = incidentApi.getIncidentAnalyticsSummary([
+    { status: 'open', severity: 'p0', assigned_admin_id: first, next_update_at: '2026-12-06T11:00:00.000Z' },
+    { status: 'investigating', severity: 'p2', assigned_admin_id: first, next_update_at: '2026-12-06T13:00:00.000Z' },
+    { status: 'monitoring', severity: 'p1', assigned_admin_id: second, next_update_at: '2026-12-06T10:00:00.000Z' },
+    { status: 'open', severity: 'p2', assigned_admin_id: null, next_update_at: '2026-12-06T11:00:00.000Z' }
+  ], new Date('2026-12-06T12:00:00.000Z'), false, [
+    { id: first, email: 'first-admin@example.com' },
+    { id: second, email: 'second-admin@example.com' },
+    { id: '33333333-3333-4333-8333-333333333333', email: 'zero-admin@example.com' }
+  ]);
+  assert.deepEqual(report.workload_distribution, {
+    configured_admins: 3,
+    admins_with_active: 2,
+    average_active_per_admin: 1,
+    max_active: 2,
+    busiest_admin_email: 'first-admin@example.com',
+    unassigned_active: 1
+  });
+});
+
+test('incident analytics groups active incidents into creation-age buckets', () => {
+  const now = new Date('2026-12-06T12:00:00.000Z');
+  const report = incidentApi.getIncidentAnalyticsSummary([
+    { status: 'open', created_at: '2026-12-06T11:00:00.000Z' },
+    { status: 'open', created_at: '2026-12-04T12:00:00.000Z' },
+    { status: 'investigating', created_at: '2026-12-02T12:00:00.000Z' },
+    { status: 'monitoring', created_at: '2026-11-28T12:00:00.000Z' },
+    { status: 'open', created_at: '2026-11-01T12:00:00.000Z' },
+    { status: 'closed', created_at: '2026-10-01T12:00:00.000Z' },
+    { status: 'open', created_at: 'invalid-date' }
+  ], now);
+  assert.deepEqual(report.active_age_buckets.map(item => item.count), [1, 1, 1, 1, 1]);
+  assert.ok(admin.includes('Active incident age'));
+  assert.ok(admin.includes('active_age_buckets'));
+});
+
+test('incident analytics groups active incidents by time since last recorded update', () => {
+  const now = new Date('2026-12-06T12:00:00.000Z');
+  const report = incidentApi.getIncidentAnalyticsSummary([
+    { status: 'open', created_at: '2026-12-01T12:00:00.000Z', updated_at: '2026-12-06T11:30:00.000Z' },
+    { status: 'open', created_at: '2026-12-01T12:00:00.000Z', updated_at: '2026-12-04T12:00:00.000Z' },
+    { status: 'investigating', created_at: '2026-12-01T12:00:00.000Z', updated_at: '2026-12-02T12:00:00.000Z' },
+    { status: 'monitoring', created_at: '2026-12-01T12:00:00.000Z', updated_at: '2026-11-28T12:00:00.000Z' },
+    { status: 'open', created_at: '2026-12-01T12:00:00.000Z', updated_at: '2026-12-07T12:00:00.000Z' },
+    { status: 'closed', created_at: '2026-12-01T12:00:00.000Z', updated_at: '2026-11-01T12:00:00.000Z' },
+    { status: 'open', created_at: '2026-12-01T12:00:00.000Z', updated_at: 'invalid-date' }
+  ], now);
+  assert.deepEqual(report.update_freshness_buckets.map(item => item.count), [1, 1, 1, 1, 2]);
+  assert.ok(admin.includes('Update freshness'));
+  assert.ok(admin.includes('update_freshness_buckets'));
+  assert.ok(api.includes('created_at,updated_at,resolved_at,closed_at,status'));
+});
+
+test('incident analytics reports resolution and closure turnaround for completed incidents only', () => {
+  const now = new Date('2026-12-06T12:00:00.000Z');
+  const report = incidentApi.getIncidentAnalyticsSummary([
+    { status: 'resolved', created_at: '2026-12-06T06:00:00.000Z', resolved_at: '2026-12-06T12:00:00.000Z' },
+    { status: 'resolved', created_at: '2026-12-04T12:00:00.000Z', resolved_at: '2026-12-06T12:00:00.000Z' },
+    { status: 'resolved', created_at: '2026-12-01T12:00:00.000Z', resolved_at: '2026-12-06T12:00:00.000Z' },
+    { status: 'resolved', created_at: '2026-11-22T12:00:00.000Z', resolved_at: '2026-12-06T12:00:00.000Z' },
+    { status: 'closed', created_at: '2026-10-27T12:00:00.000Z', resolved_at: null, closed_at: '2026-12-06T12:00:00.000Z' },
+    { status: 'closed', created_at: '2026-12-01T12:00:00.000Z', resolved_at: null, closed_at: 'invalid-date' },
+    { status: 'resolved', created_at: '2026-12-01T12:00:00.000Z', resolved_at: '2026-12-07T12:00:00.000Z' },
+    { status: 'open', created_at: '2026-12-01T12:00:00.000Z', resolved_at: '2026-12-01T13:00:00.000Z' }
+  ], now);
+  assert.deepEqual(report.completion_summary.buckets.map(item => item.count), [1, 1, 1, 1, 1, 2]);
+  assert.equal(report.completion_summary.completed_incidents, 5);
+  assert.equal(report.completion_summary.average_resolution_hours, 294);
+  assert.equal(report.completion_summary.median_resolution_hours, 120);
+  assert.equal(report.completion_summary.unknown_completion_time, 2);
+  assert.ok(admin.includes('Completed incident turnaround'));
+  assert.ok(admin.includes('completion_summary'));
+  assert.ok(api.includes('created_at,updated_at,resolved_at,closed_at,status'));
+});
+
 test('incident analytics reads exact PostgREST counts to detect server-side row caps', () => {
   const response = { headers: { get: name => name === 'content-range' ? '0-499/5342' : null } };
   assert.equal(incidentApi.getIncidentCountRangeTotal(response), 5342);
@@ -332,7 +497,7 @@ test('incident analytics is admin-only, read-only and reuses active filters with
   assert.ok(api.includes("queryValue(req, 'summary') === 'true'"));
   assert.ok(api.includes('loadIncidentAnalytics('));
   assert.ok(api.includes('statusFilter + severityFilter + categoryFilter + overdueFilter + assignedFilter + createdAtFilter'));
-  assert.ok(api.includes('select=id,created_at,status,severity,category,assigned_admin_id,next_update_at'));
+  assert.ok(api.includes('select=id,created_at,updated_at,resolved_at,closed_at,status,severity,category,assigned_admin_id,next_update_at'));
   const analyticsSource = api.slice(api.indexOf('async function loadIncidentAnalytics'), api.indexOf('module.exports = async function'));
   assert.ok(!analyticsSource.includes('supplier_b2b_incident_events'));
   assert.ok(!analyticsSource.includes('method:'));
@@ -346,4 +511,44 @@ test('incident analytics is admin-only, read-only and reuses active filters with
   assert.ok(admin.includes('5,000 matching records'));
   assert.ok(admin.includes('report.total_matching'));
   assert.ok(admin.includes('resetB2bIncidentAnalytics()'));
+});
+
+test('incident analytics CSV exports aggregate metrics and weekly trends with formula protection', () => {
+  const cellStart = admin.indexOf('function b2bIncidentCsvCell(value){');
+  const builderStart = admin.indexOf('function buildB2bIncidentAnalyticsCsv(report,filters){');
+  const exportStart = admin.indexOf('function exportB2bIncidentAnalyticsCsv(){');
+  assert.ok(cellStart >= 0 && builderStart > cellStart && exportStart > builderStart);
+  const cellEnd = admin.indexOf('\n}', cellStart);
+  assert.ok(cellEnd > cellStart, 'CSV cell helper body should be present');
+  const cellBody = admin.slice(cellStart + 'function b2bIncidentCsvCell(value){'.length, cellEnd);
+  const builderBody = admin.slice(builderStart, exportStart);
+  const csvCell = new Function('value', cellBody);
+  const buildCsv = new Function('b2bIncidentCsvCell', builderBody + '; return buildB2bIncidentAnalyticsCsv;')(csvCell);
+  const report = {
+    complete: false, truncated: true, records_analyzed: 5000, total_matching: 5342,
+    generated_at: '2026-12-06T12:00:00.000Z',
+    metrics: { total: 5000, active: 12, overdue: 3, unassigned: 2, critical: 1 },
+    status_counts: { open: 8, closed: 4 },
+    category_counts: { supplier: 5, security: 3 },
+    severity_counts: { p0: 1, p1: 2, p2: 6, p3: 3 },
+    weekly_trend: [{ week_start: '2026-11-30', count: 4 }],
+    assignee_workload: [{ email: 'owner@example.com', active: 6, overdue: 2, critical: 1 }]
+  };
+  const csv = buildCsv(report, { category: '=FORMULA()', opened_from: '2026-12-01' });
+  assert.ok(csv.startsWith('\uFEFF'));
+  assert.match(csv, /metadata","report_status","partial"/);
+  assert.match(csv, /metadata","records_analyzed","5000"/);
+  assert.match(csv, /metadata","total_matching","5342"/);
+  assert.match(csv, /filter","category","'=FORMULA\(\)"/);
+  assert.match(csv, /summary","overdue","3"/);
+  assert.match(csv, /status","open","8"/);
+  assert.match(csv, /category","supplier","5"/);
+  assert.match(csv, /severity","p1","2"/);
+  assert.ok(csv.includes('"assignee_workload","owner@example.com","6","overdue=2; critical=1"'));
+  assert.match(csv, /weekly_opened","2026-11-30","4"/);
+  assert.doesNotMatch(csv, /private incident description|restricted audit note|incident_id/);
+  assert.ok(admin.includes('b2b-incident-analytics-export'));
+  assert.ok(admin.includes('exportB2bIncidentAnalyticsCsv'));
+  assert.ok(admin.includes('if(exportButton)exportButton.disabled=true'));
+  assert.ok(admin.includes('exportButton.disabled=false'));
 });
