@@ -80,6 +80,17 @@ async function startSubscriptionPayment(session) {
   if (!plan || plan.requires_sales_contact || plan.monthly_fee == null || Number(plan.monthly_fee) <= 0 || plan.billing_interval !== 'monthly') {
     throw new Error('This supplier plan requires a ShopMore sales representative');
   }
+  const invoiceNow = new Date().toISOString();
+  const expired = await supa('/rest/v1/supplier_subscription_invoices?supplier_id=eq.' + encodeURIComponent(session.user.id) +
+    '&status=eq.pending&expires_at=lte.' + encodeURIComponent(invoiceNow), {
+      method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'expired' })
+    }, true);
+  if (!expired.ok) throw new Error('Could not expire old supplier subscription invoices');
+  const changedPlan = await supa('/rest/v1/supplier_subscription_invoices?supplier_id=eq.' + encodeURIComponent(session.user.id) +
+    '&status=eq.pending&plan_id=neq.' + encodeURIComponent(plan.id), {
+      method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'expired' })
+    }, true);
+  if (!changedPlan.ok) throw new Error('Could not close supplier invoices for a previous plan');
   const pending = await supa('/rest/v1/supplier_subscription_invoices?supplier_id=eq.' + encodeURIComponent(session.user.id) +
     '&plan_id=eq.' + encodeURIComponent(plan.id) + '&status=eq.pending&expires_at=gt.' + encodeURIComponent(new Date().toISOString()) +
     '&select=id,provider_reference,opay_order_no,opay_qr_code,amount,expires_at&order=created_at.desc&limit=1', {}, true);
