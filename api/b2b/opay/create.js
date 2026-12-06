@@ -130,7 +130,9 @@ module.exports = async function(req, res) {
     if (String(process.env.B2B_OPAY_ENABLED || '').toLowerCase() !== 'true') return json(res, 503, { error: 'B2B OPay payments are not enabled yet' });
     if (!secret || !merchant || !process.env.B2B_OPAY_CREATE_URL || !process.env.B2B_OPAY_STATUS_URL) return json(res, 503, { error: 'B2B OPay sandbox credentials and endpoints are not configured' });
     const endpoint = opayEndpoint(process.env.B2B_OPAY_CREATE_URL);
-    opayEndpoint(process.env.B2B_OPAY_STATUS_URL);
+    const statusEndpoint = opayEndpoint(process.env.B2B_OPAY_STATUS_URL);
+    if (new URL(endpoint).hostname !== new URL(statusEndpoint).hostname) throw new Error('B2B OPay create and status URLs must use the same environment');
+    if (String(process.env.B2B_OPAY_COUNTRY || 'NG') !== 'NG') throw new Error('ShopMore B2B OPay currently supports Nigeria only');
     const origin = siteOrigin();
     const body = parseBody(req);
     const type = String(body.type || '');
