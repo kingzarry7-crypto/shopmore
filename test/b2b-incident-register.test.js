@@ -269,6 +269,7 @@ test('incident category filters accept only known categories and apply before cu
   assert.ok(api.includes("const categoryFilter = category && category !== 'all'"));
   assert.ok(api.includes('severityFilter + categoryFilter + overdueFilter'));
   assert.ok(admin.includes('b2b-incident-category-filter'));
+  assert.ok(admin.includes('flex-wrap:wrap;gap:8px;align-items:flex-end'));
   assert.ok(admin.includes("params.set('category',category.value)"));
   assert.ok(admin.includes("category.onchange=()=>{resetB2bIncidentPagination();loadB2bIncidents();}"));
   assert.ok(admin.includes('Export current page CSV'));
