@@ -23,7 +23,7 @@ async function loadConversation(id, auth, guestToken) {
 async function saveMessage(conversationId, senderType, senderId, body, attachments) {
   const r = await supa('/rest/v1/support_messages', { method:'POST', headers:{Prefer:'return=representation'}, body:JSON.stringify({
     conversation_id:conversationId, sender_type:senderType, sender_id:senderId || null,
-    body:String(body || '').slice(0,8000), attachments:Array.isArray(attachments)?attachments.slice(0,4):[]
+    body:String(body || '').slice(0,8000), attachments:Array.isArray(attachments)?attachments.slice(0,6):[]
   }) }, true);
   if (!r.ok) throw new Error('Could not save support message');
   const rows=await r.json(); return rows[0];
@@ -52,7 +52,7 @@ function rankProducts(products,message){
 async function loadActiveProducts(){
   const all=[];
   for(let offset=0;offset<50000;offset+=PRODUCT_PAGE_SIZE){
-    const response=await supa('/rest/v1/products?select=id,slug,title,category,brand,price,old_price,description,options,colors,stock&active=eq.true&seller_id=is.null&order=created_at.desc',{
+    const response=await supa('/rest/v1/products?select=id,slug,title,category,brand,price,old_price,description,options,colors,image_url,images,stock&active=eq.true&seller_id=is.null&order=created_at.desc',{
       headers:{Range:offset+'-'+(offset+PRODUCT_PAGE_SIZE-1),'Range-Unit':'items'}
     },true);
     if(!response.ok)throw new Error('Could not load the ShopMore product catalogue');
@@ -76,6 +76,41 @@ async function contextFor(message, verifiedOrder) {
   const faqs=faqsR.ok?await faqsR.json():[];
   const settings=settingsR.ok?(await settingsR.json())[0]||{}:{};
   return {products,productCatalogCount:allProducts.length,productCategoryCounts:categoryCounts,faqs,settings,verifiedOrder};
+}
+const PRODUCT_INTENT_PATTERN = /\\b(?:products?|iphones?|ipads?|phones?|smartphones?|laptops?|computers?|tablets?|televisions?|tvs?|headphones?|earbuds?|blenders?|air\\s*conditioners?|shoes?|bags?|watches?|cameras?|electronics?|furniture|appliances?|catalog(?:ue)?)\\b|\\b(?:show me|find me|looking for|recommend|compare|what do you (?:have|sell)|how much is|price of|in stock)\\b/i;
+function buildProductCards(message, answer, products) {
+  if (!PRODUCT_INTENT_PATTERN.test(String(message || ''))) return [];
+  const candidates = Array.isArray(products) ? products : [];
+  if (!candidates.length) return [];
+  const answerText = String(answer || '').toLowerCase();
+  const named = candidates.filter(product => {
+    const title = String(product && product.title || '').trim().toLowerCase();
+    return title.length > 2 && answerText.includes(title);
+  });
+  const selected = (named.length ? named : candidates).slice(0, 6);
+  return selected.map(product => {
+    const images = Array.isArray(product.images) ? product.images : [];
+    const imageCandidates = images.concat([product.image_url || '']);
+    const image = imageCandidates.find(value => {
+      try {
+        const url = new URL(String(value || ''));
+        return url.protocol === 'https:' && !url.username && !url.password;
+      } catch (_) { return false; }
+    }) || '';
+    return {
+      type: 'shopmore_product',
+      product: {
+        id: String(product.id || ''),
+        slug: String(product.slug || ''),
+        title: String(product.title || 'ShopMore product').slice(0, 180),
+        category: String(product.category || '').slice(0, 80),
+        price: Math.max(0, Number(product.price) || 0),
+        old_price: Math.max(0, Number(product.old_price) || 0),
+        stock: Math.max(0, Number(product.stock) || 0),
+        image_url: image
+      }
+    };
+  }).filter(item => item.product.id && item.product.title);
 }
 function fallback(message, context) {
   const text=String(message||'').toLowerCase(), order=context.verifiedOrder, settings=context.settings||{};
@@ -107,7 +142,7 @@ async function askAI(message, history, context) {
     context.settings.system_instructions || '',
     'NON-NEGOTIABLE SAFETY RULES: Never invent an order status, tracking number, delivery date, stock quantity, policy, refund approval or payment result.',
     'Only state order facts present in VERIFIED_ORDER_CONTEXT. If it is absent, ask the customer to sign in and verify their order or escalate to a human.',
-    'Use only the supplied live product, FAQ and policy context. If information is missing, say you cannot confirm it and offer human support.',
+    'Use only the supplied live product, FAQ and policy context. If information is missing, say you cannot confirm it and offer human support.',\n    'For product questions, use exact product titles from the live catalogue in your answer. Include current price and available stock only when present in the catalogue; never invent or substitute a product.',
     'Never request card numbers, CVV, PINs, passwords or one-time passcodes. Never claim to have performed an action you did not perform.',
     'VERIFIED_ORDER_CONTEXT: '+JSON.stringify(context.verifiedOrder||null),
     'LIVE_PRODUCT_CATALOG: '+JSON.stringify({totalActiveProducts:context.productCatalogCount,categoryCounts:context.productCategoryCounts,matchingProducts:context.products}),
@@ -219,8 +254,8 @@ module.exports=async function(req,res){
 
   let answer;
   try{answer=await askAI(message,history,context)}catch(e){answer=fallback(message,context);}
-  const assistantMessage=await saveMessage(id,'assistant',null,answer,[]);
+  const productAttachments=buildProductCards(message,answer,context.products);\n  const assistantMessage=await saveMessage(id,'assistant',null,answer,productAttachments);
   await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:'pending_customer',last_message_at:new Date().toISOString(),updated_at:new Date().toISOString(),order_id:verifiedOrder?.id||conversation.order_id||null,order_number:verifiedOrder?.tracking_code||code||conversation.order_number||''})},true);
   return json(res,200,{messages:[customerMessage,assistantMessage],humanAvailable:true});
  }catch(e){return json(res,['AI_RATE_LIMIT_UNAVAILABLE','CLIENT_IP_ASSERTION_UNAVAILABLE'].includes(e.code)?503:500,{error:['AI_RATE_LIMIT_UNAVAILABLE','CLIENT_IP_ASSERTION_UNAVAILABLE'].includes(e.code)?'Support chat is temporarily unavailable. Please try again shortly.':e.message||'Support chat is temporarily unavailable'});}
-};
+};\nmodule.exports.buildProductCards = buildProductCards;\n
