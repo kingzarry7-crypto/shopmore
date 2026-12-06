@@ -137,7 +137,7 @@ module.exports = async function(req, res) {
       currency: 'NGN',
       payment_options: 'card, banktransfer',
       session_duration: 60,
-      redirect_url: origin + '/supplier-application.html',
+      redirect_url: origin + '/seller-dashboard.html',
       customer: {
         email: String(session.user.email).trim().toLowerCase(),
         name: String(profile.full_name || session.user.user_metadata?.full_name || 'ShopMore Supplier').slice(0, 120),
