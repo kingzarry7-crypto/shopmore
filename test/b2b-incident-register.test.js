@@ -475,7 +475,7 @@ test('incident analytics is admin-only, read-only and reuses active filters with
   assert.ok(api.includes("queryValue(req, 'summary') === 'true'"));
   assert.ok(api.includes('loadIncidentAnalytics('));
   assert.ok(api.includes('statusFilter + severityFilter + categoryFilter + overdueFilter + assignedFilter + createdAtFilter'));
-  assert.ok(api.includes('select=id,created_at,status,severity,category,assigned_admin_id,next_update_at'));
+  assert.ok(api.includes('select=id,created_at,updated_at,status,severity,category,assigned_admin_id,next_update_at'));
   const analyticsSource = api.slice(api.indexOf('async function loadIncidentAnalytics'), api.indexOf('module.exports = async function'));
   assert.ok(!analyticsSource.includes('supplier_b2b_incident_events'));
   assert.ok(!analyticsSource.includes('method:'));
