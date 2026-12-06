@@ -52,7 +52,7 @@ test('B2B subscription invoices and payments are private, separate and idempoten
 });
 
 test('supplier plan changes cannot replace an OPay QR until OPay confirms a terminal state', () => {
-  assert.match(supplierPlanApi, /if \(pendingInvoices\.length && !b2bPaymentsEnabled\(\)\)/);
+  assert.match(supplierPlanApi, /if \(pendingInvoices\.length && !b2bPaymentsConfigured\(\)\)/);
   assert.match(supplierPlanApi, /closeUnpaidPayment\(invoice\.provider_reference, invoice\.opay_order_no\)/);
   assert.match(supplierPlanApi, /\['CLOSE','FAIL','NOT_FOUND'\]/);
   assert.ok(supplierPlanApi.indexOf('closeUnpaidPayment(invoice.provider_reference') < supplierPlanApi.indexOf('select_supplier_subscription_plan'));
@@ -61,7 +61,7 @@ test('supplier plan changes cannot replace an OPay QR until OPay confirms a term
   assert.match(statusApi, /closeUnpaidPayment\(reference, orderNo\)/);
 });
 
-test('expired subscription QR sessions are reconciled by the backend cleanup loop', () => {
+test('expired subscription and wholesale QR sessions are reconciled by the backend cleanup loop', () => {
   assert.match(cleanupApi, /cleanupExpiredSupplierSubscriptionInvoices/);
   assert.match(cleanupApi, /cleanupExpiredSupplierB2BOrderPayments/);
   assert.match(cleanupApi, /payment_status: 'not_started'/);
@@ -74,6 +74,7 @@ test('expired subscription QR sessions are reconciled by the backend cleanup loo
   assert.match(server, /cleanupExpiredSupplierSubscriptionInvoices\(\)/);
   assert.match(server, /cleanupExpiredSupplierB2BOrderPayments\(\)/);
   assert.match(buyerPage, /status\.retry\|\|status\.status==='EXPIRED'/);
+  assert.match(supplierPage, /status\.status==='EXPIRED'/);
   assert.match(cleanupApi, /Do not mark the invoice expired when the provider result is uncertain/);
 });
 
