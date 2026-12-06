@@ -6,7 +6,7 @@ const path = require('node:path');
 const worker = fs.readFileSync(path.join(__dirname, '..', 'cloudflare', 'worker.mjs'), 'utf8');
 
 test('standalone B2B pages bypass the storefront SPA shell', () => {
-  assert.match(worker, /const isBusinessPage = \['\/supplier-application', '\/supplier-listings', '\/supplier-orders', '\/wholesale'\]\.includes\(url\.pathname\)/);
+  assert.match(worker, /const isBusinessPage = \['\/supplier-application', '\/seller-dashboard', '\/supplier-listings', '\/supplier-orders', '\/wholesale'\]\.includes\(url\.pathname\)/);
   assert.match(worker, /const isAppRoute = !isTrustPage && !isBusinessPage &&/);
 });
 
