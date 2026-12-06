@@ -52,19 +52,38 @@ test('plan changes are authenticated and blocked for a currently active paid sub
   assert.match(migration, /Contact ShopMore support to change an active supplier subscription/);
 });
 
-test('no subscription checkout, payment link, live charge or payout is initiated in this phase', () => {
-  assert.match(applicationApi, /payment_enabled: false/);
+test('supplier subscription checkout is restricted to approved suppliers and uses verified Flutterwave billing', () => {
+  const subscriptionApi = read('api/supplier/subscription.js');
+  const paymentHelper = read('api/_supplier-subscription-payments.js');
+  const webhook = read('api/flutterwave/webhook.js');
+  const billingMigration = read('supabase/migrations/20261206192000_supplier_subscription_billing.sql');
+  assert.match(subscriptionApi, /requireUser\(req, res\)/);
+  assert.match(subscriptionApi, /verification_status !== 'verified'/);
+  assert.match(subscriptionApi, /payment_options: 'card, banktransfer'/);
+  assert.match(subscriptionApi, /api\.flutterwave\.com\/v3\/payments/);
+  assert.match(paymentHelper, /apply_supplier_plan_invoice_payment/);
+  assert.match(paymentHelper, /transaction\.status[\s\S]*?successful/);
+  assert.match(paymentHelper, /transaction\.currency[\s\S]*?NGN/);
+  assert.match(paymentHelper, /transaction\.tx_ref[\s\S]*?ref/);
+  assert.match(billingMigration, /create_supplier_plan_invoice/);
+  assert.match(billingMigration, /apply_supplier_plan_invoice_payment/);
+  assert.match(billingMigration, /verification_status <> 'verified'/);
+  assert.match(webhook, /ref\.startsWith\('SMSUB_'\)/);
+  assert.match(page, /start-subscription-payment/);
+  assert.match(page, /Payment confirmed/);
+  assert.match(page, /Do not pay again/);
   assert.match(planApi, /payment_enabled: false/);
   assert.match(planApi, /No payment has been taken/);
-  assert.doesNotMatch(applicationApi + plansApi + planApi, /api\.flutterwave\.com|api\.paystack\.co|FLW_SECRET_KEY|PAYSTACK_SECRET_KEY|payment_link/i);
-  assert.doesNotMatch(page, /window\.open\([^)]*payment|checkout_url|paymentLink/i);
 });
 
 test('supplier application API routes and standalone page are registered for Node and Cloudflare', () => {
   assert.match(server, /'\/api\/supplier\/plans': '\.\/api\/supplier\/plans\.js'/);
   assert.match(server, /'\/api\/supplier\/application': '\.\/api\/supplier\/application\.js'/);
   assert.match(server, /'\/api\/supplier\/plan': '\.\/api\/supplier\/plan\.js'/);
+  assert.match(server, /'\/api\/supplier\/subscription': '\.\/api\/supplier\/subscription\.js'/);
   assert.match(server, /'supplier-application\.html'/);
+  assert.match(server, /'seller-dashboard\.html'/);
+  assert.match(cloudflareBuild, /seller-dashboard\.html/);
   assert.match(cloudflareBuild, /supplier-application\.html/);
 });
 
@@ -81,6 +100,9 @@ test('supplier sign-in returns to the application and the account callout has re
   assert.match(page, /if\(!client\|\|!client\.auth\)/);
   assert.match(index, /background:linear-gradient\(135deg,#fbf7ed,#fffdf7\)/);
   assert.match(index, /color:#182522/);
+  assert.match(index, /supplierProfileCard/);
+  assert.match(index, /ShopMore supplier profile/);
+  assert.match(index, /href=\"\/seller-dashboard\.html\"/);
 });
 
 test('supplier application page inline JavaScript parses successfully', () => {
@@ -94,4 +116,17 @@ test('existing customer catalogue and checkout still exclude seller products', (
   assert.match(protections, /public catalog and checkout exclude seller-owned products/);
   assert.match(read('api/products.js'), /seller_id=is\.null/);
   assert.match(read('api/orders.js'), /seller_id=is\.null/);
+});
+
+test('seller dashboard inline JavaScript parses and only unlocks seller tools for verified active subscriptions', () => {
+  const dashboard = read('seller-dashboard.html');
+  assert.match(dashboard, /\/api\/supplier\/subscription/);
+  assert.match(dashboard, /verification_status/);
+  assert.match(dashboard, /subscription_status/);
+  assert.match(dashboard, /verified&&subActive&&a\.seller_status==='active'/);
+  assert.match(dashboard, /href=\"\/supplier-listings\.html\"/);
+  assert.match(dashboard, /href=\"\/supplier-orders\.html\"/);
+  const scripts = [...dashboard.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+  assert.equal(scripts.length, 1);
+  assert.doesNotThrow(() => new vm.Script(scripts[0][1]));
 });
