@@ -26,6 +26,8 @@ test('B2B subscription invoices and payments are private, separate and idempoten
   assert.match(migration, /revoke all on public\.supplier_subscription_invoices,public\.supplier_subscription_payments[\s\S]*from public,anon,authenticated/);
   assert.match(migration, /provider_reference text not null unique/);
   assert.match(migration, /opay_qr_code text/);
+  assert.match(migration, /opay_expires_at timestamptz/);
+  assert.match(migration, /supplier_b2b_orders_opay_expiry_idx/);
   assert.match(migration, /supplier_subscription_invoices_one_pending_per_plan_uidx/);
   assert.match(migration, /where status='pending'/);
   assert.match(migration, /invoice_id uuid not null unique/);
@@ -34,12 +36,16 @@ test('B2B subscription invoices and payments are private, separate and idempoten
   assert.match(helper, /function b2bPaymentsConfigured\(\)/);
   assert.match(helper, /return String\(process\.env\.B2B_OPAY_ENABLED/);
   assert.match(createApi, /closeUnpaidPayment\(pendingInvoice\.provider_reference/);
+  assert.match(createApi, /opay_expires_at: expiresAt/);
+  assert.match(createApi, /closeUnpaidPayment\(reference, order\.opay_order_no \|\| null\)/);
   assert.match(createApi, /const sameAmount = Number\(pendingInvoice\.amount\) === Number\(plan\.monthly_fee\)/);
   assert.match(createApi, /!samePlan \|\| !sameAmount/);
   assert.match(createApi, /OPay has not confirmed that the earlier payment is closed/);
   assert.match(supplierPlanApi, /closeUnpaidPayment\(invoice\.provider_reference/);
   assert.match(supplierPlanApi, /OPay has not confirmed that the existing payment session is closed/);
   assert.match(statusApi, /closeUnpaidPayment\(reference, orderNo\)/);
+  assert.match(statusApi, /row\.opay_expires_at/);
+  assert.match(statusApi, /payment_status: 'not_started'/);
   assert.match(statusApi, /OPay closed the payment but ShopMore could not update the invoice/);
 });
 
@@ -55,11 +61,15 @@ test('supplier plan changes cannot replace an OPay QR until OPay confirms a term
 
 test('expired subscription QR sessions are reconciled by the backend cleanup loop', () => {
   assert.match(cleanupApi, /cleanupExpiredSupplierSubscriptionInvoices/);
+  assert.match(cleanupApi, /cleanupExpiredSupplierB2BOrderPayments/);
+  assert.match(cleanupApi, /closeUnpaidPayment\(order\.payment_reference/);
+  assert.match(cleanupApi, /opay_expires_at=lte\./);
   assert.match(cleanupApi, /b2bPaymentsConfigured\(\)/);
   assert.match(cleanupApi, /closeUnpaidPayment\(invoice\.provider_reference/);
   assert.match(cleanupApi, /applyVerifiedPayment\(invoice\.provider_reference, result\.data\)/);
   assert.match(cleanupApi, /expires_at=lte\./);
   assert.match(server, /cleanupExpiredSupplierSubscriptionInvoices\(\)/);
+  assert.match(server, /cleanupExpiredSupplierB2BOrderPayments\(\)/);
   assert.match(cleanupApi, /Do not mark the invoice expired when the provider result is uncertain/);
 });
 
