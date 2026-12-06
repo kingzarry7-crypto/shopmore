@@ -37,6 +37,14 @@ test('supplier application submission is idempotent while an application is alre
   assert.match(applicationApi, /already_submitted/);
 });
 
+test('existing supplier account with not_submitted status still receives the application form', () => {
+  assert.match(page, /var state=application&&String\(application\.verification_status\|\|'not_submitted'\)/);
+  assert.match(page, /if\(application&&state!=='not_submitted'\)\s*\{\s*renderStatus\(\);\s*return;/);
+  assert.match(page, /formMode='application';\s*hide\('application-status'\);\s*populateApplicationForm\(\);\s*show\('application-form'\)/);
+  assert.match(page, /function populateApplicationForm\(\)[\s\S]*?selectedPlanId=application\.selected_plan_id\|\|selectedPlanId/);
+  assert.match(page, /await api\('\/api\/supplier\/application',body,'POST'\)/);
+});
+
 test('plan changes are authenticated and blocked for a currently active paid subscription', () => {
   assert.match(planApi, /requireUser\(req, res\)/);
   assert.match(planApi, /select_supplier_subscription_plan/);
