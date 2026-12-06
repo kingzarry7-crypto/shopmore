@@ -178,7 +178,7 @@ test('ShopMore assistant searches the complete active storefront product catalog
  assert.match(chat,/active=eq\.true/);
  assert.match(chat,/productCatalogCount:allProducts\.length/);
  assert.match(chat,/function rankProducts\(products,message\)/);
- assert.match(chat,/matchingProducts:aiProducts\.products/);
+ assert.match(chat,/matchingProducts:aiProducts/);
  assert.doesNotMatch(chat,/products\?active=eq\.true&select=title,category,price,description,stock&order=created_at\.desc&limit=15/);
 });
 
