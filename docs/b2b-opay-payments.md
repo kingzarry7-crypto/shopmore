@@ -39,7 +39,7 @@ The API supplies this callback URL with each Wallet Payment request. ShopMore us
 2. A B2B order must be accepted before OPay checkout can be created.
 3. Payment references are reserved against the specific B2B order or subscription invoice. OPay's returned reference and order number are checked; the QR session is stored privately so a page refresh resumes the existing session instead of creating a duplicate payment.
 4. The callback signature is checked using OPay's documented SHA3-512 callback format.
-5. The server independently queries OPay's payment-status API, verifies the response reference and (when supplied) OPay order number, then checks SUCCESS, NGN and exact amount before applying payment.
+5. The server independently queries OPay's payment-status API, verifies the response reference and (when supplied) OPay order number, then checks SUCCESS, NGN and exact amount before applying payment. Subscription invoice expiry uses OPay's payment update time when present, otherwise the server's verification time; OPay `createTime` is deliberately not treated as payment completion.
 6. The database RPC applies B2B order payment and commission ledger rows atomically; duplicate references are rejected/idempotent.
 7. Subscription activation updates only subscription dates/status. It does not approve supplier verification or reactivate a suspended supplier.
 8. The order and subscription records are private service-role-only tables/APIs. The retail `orders` and `order_items` tables are not used.
