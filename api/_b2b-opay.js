@@ -24,6 +24,11 @@ function createSignature(payload, secret) {
 function statusSignature(payload, secret) {
   return crypto.createHmac('sha512', secret).update(JSON.stringify(stable(payload))).digest('hex');
 }
+function b2bPaymentsEnabled() {
+  return String(process.env.B2B_OPAY_ENABLED || '').toLowerCase() === 'true' &&
+    Boolean(process.env.B2B_OPAY_PRIVATE_KEY && process.env.B2B_OPAY_MERCHANT_ID &&
+      process.env.B2B_OPAY_CREATE_URL && process.env.B2B_OPAY_STATUS_URL);
+}
 function minorUnit() {
   const value = Number(process.env.B2B_OPAY_MINOR_UNIT || 100);
   if (!Number.isSafeInteger(value) || value < 1) throw new Error('OPAY_MINOR_UNIT must be a positive integer');
@@ -104,4 +109,4 @@ async function applyVerifiedPayment(reference, data) {
   return { applied: result.applied === true, paid: true, type: 'supplier_subscription', result };
 }
 
-module.exports = { callbackSignature, timingSafeHexEqual, createSignature, queryPaymentStatus, applyVerifiedPayment, minorUnit };
+module.exports = { callbackSignature, timingSafeHexEqual, createSignature, queryPaymentStatus, applyVerifiedPayment, minorUnit, b2bPaymentsEnabled };
