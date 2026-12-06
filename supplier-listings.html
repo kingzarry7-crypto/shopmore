@@ -94,7 +94,7 @@ function editListing(id){
  $('tiers').innerHTML='';(row.price_tiers||[]).forEach(function(tier){addTier(tier.minimum_quantity,tier.unit_price)});
  if(!$('tiers').children.length)addTier(row.minimum_order_quantity,'');
  $('form-title').textContent='Edit supplier product draft';show('cancel-edit');$('form-error').textContent='';
- window.scrollTo({top:$('listing-form').getBoundingClientRect().top+window.scrollY-12,behavior:'smooth'});
+ $('listing-form').scrollIntoView({behavior:'smooth',block:'start'});
 }
 async function loadListings(){
  const data=await api('/api/supplier/listings',undefined,'GET');listings=Array.isArray(data.listings)?data.listings:[];
