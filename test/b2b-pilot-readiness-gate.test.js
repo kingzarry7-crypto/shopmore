@@ -28,7 +28,7 @@ test('readiness audit reads only the B2B control tables and safe columns', () =>
 });
 
 test('all source scans are paged, bounded and fail closed when truncated', () => {
-  assert.match(api, /const PAGE_SIZE = 250/);
+  assert.match(api, /const PAGE_SIZE = 1000/);
   assert.match(api, /const MAX_ROWS = 5000/);
   assert.match(api, /limit=1&offset=/);
   assert.match(api, /truncatedSources/);
@@ -64,6 +64,9 @@ test('disputed orders need review cases and disputed commissions must remain hel
 test('eligible commission entries need settlement review and approved cases need distinct approvers', () => {
   assert.match(api, /entry\.settlement_status === 'eligible_for_review'/);
   assert.match(api, /eligibleLedgerMissingReview/);
+  assert.match(api, /invalidSettlementSnapshots/);
+  assert.match(api, /eligible_at_snapshot/);
+  assert.match(api, /gross_amount_snapshot/);
   assert.match(api, /review\.first_approved_by !== review\.second_approved_by/);
   assert.match(api, /review\.first_approved_at && review\.second_approved_at/);
   assert.match(api, /entry\.settlement_status !== 'eligible_for_review'/);
