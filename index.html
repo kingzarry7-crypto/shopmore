@@ -241,7 +241,7 @@ footer .footer-grid h4{font-size:11px}
 .shopmore-variant-choice:focus-visible{outline:2px solid rgba(21,128,61,.28);outline-offset:2px}
 @media(max-width:600px){.shopmore-variant-picker{padding:9px;gap:8px}.shopmore-variant-choice{min-height:36px;padding:6px 9px;font-size:12px}}
 </style>
-<link rel="stylesheet" href="/assets/premium.css?v=20261206-category-hub-v1">
+<link rel="stylesheet" href="/assets/premium.css?v=20261206-category-hub-v2">
 <link rel="stylesheet" href="/assets/product-detail.css?v=20261107-review-contrast-fix">
 
 <style id="shopmore-responsive-repair">
@@ -908,7 +908,7 @@ function shop(){
   });
   list=sortShopProducts(list,route.sort||"featured");
   var deals=flashDealShelfMarkup(list,"search");
-  return '<div class="container page"><div class="page-head"><h1>'+esc(route.category==="All"?"Shop all products":route.category)+'</h1><p>'+esc(route.query?'Results for "'+route.query+'"':String(list.length)+" products ready to shop.")+'</p></div><div class="toolbar"><div class="filters">'+["All"].concat(CATS.map(function(x){return x[0]}),["Deals"]).map(function(c){return '<button class="filter '+(route.category===c?"active":"")+'" data-filter="'+c+'">'+c+"</button>"}).join("")+'</div><select id="sort"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="rating">Customer rating</option></select></div>'+deals+(list.length?'<div class="products">'+list.map(card).join("")+'</div>':productsLoadError?'<div class="empty" role="status"><h2>Products couldn’t load</h2><p>'+esc(productsLoadError)+'</p><button class="btn primary" type="button" data-retry-products>Try again</button></div>':'<div class="empty"><div class="emoji">🔎</div><h2>No products found</h2><p>Try another search or category.</p><a class="btn primary" href="/shop">View all products</a></div>')+'</div>';
+  return '<div class="container page"><div class="page-head"><h1>'+esc(route.category==="All"?"Shop all products":route.category)+'</h1><p>'+esc(route.query?'Results for "'+route.query+'"':String(list.length)+" products ready to shop.")+'</p></div><div class="toolbar"><select id="sort"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="rating">Customer rating</option></select></div>'+deals+(list.length?'<div class="products">'+list.map(card).join("")+'</div>':productsLoadError?'<div class="empty" role="status"><h2>Products couldn’t load</h2><p>'+esc(productsLoadError)+'</p><button class="btn primary" type="button" data-retry-products>Try again</button></div>':'<div class="empty"><div class="emoji">🔎</div><h2>No products found</h2><p>Try another search or category.</p><a class="btn primary" href="/shop">View all products</a></div>')+'</div>';
 }
 
 function categoryHubProducts(category){

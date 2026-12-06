@@ -2131,3 +2131,15 @@ body[data-shopmore-route="categories"] .lux-mobile-nav a[href="#/categories"]{
 @media(prefers-reduced-motion:reduce){
   #app #view .shopmore-category-tile{scroll-behavior:auto}
 }
+
+
+/* The Categories destination replaces the old duplicate category strips.
+   Keep the search row, but don't repeat the old horizontal category menu. */
+#app .lux-header>.lux-cats{display:none!important}
+
+/* Categories is a focused browse surface; the global multi-column footer
+   belongs on content pages, not beneath the department navigation. */
+html[data-shopmore-route="categories"] #app>.lux-footer,
+body[data-shopmore-route="categories"] #app>.lux-footer{display:none!important}
+html[data-shopmore-route="categories"] #app #view{padding-bottom:0!important}
+html[data-shopmore-route="categories"] #app #view .shopmore-category-hub{min-height:calc(100dvh - var(--nav-h,54px) - 112px)}
