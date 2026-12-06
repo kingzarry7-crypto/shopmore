@@ -26,24 +26,20 @@ module.exports = async function(req, res) {
       const ids = orders.map(order => '"' + String(order.id) + '"').join(',');
       const supplierIds = [...new Set(orders.map(order => String(order.supplier_id)))];
       const supplierFilter = supplierIds.map(id => '"' + id.replace(/"/g, '') + '"').join(',');
-      const [itemsResponse, ledgerResponse, supplierResponse] = await Promise.all([
+      const [itemsResponse, supplierResponse] = await Promise.all([
         supa('/rest/v1/supplier_b2b_order_items?select=id,order_id,listing_id,title_snapshot,sku_snapshot,quantity,unit_price,line_total&order_id=in.(' + encodeURIComponent(ids) + ')&order=created_at.asc', {}, true),
-        supa('/rest/v1/supplier_b2b_commission_ledger?select=id,order_id,gross_amount,commission_rate,commission_amount,supplier_net,settlement_status,delivered_at,eligible_at,created_at&order_id=in.(' + encodeURIComponent(ids) + ')', {}, true),
         supa('/rest/v1/seller_accounts?select=user_id,business_name&user_id=in.(' + encodeURIComponent(supplierFilter) + ')', {}, true)
       ]);
-      if (!itemsResponse.ok || !ledgerResponse.ok || !supplierResponse.ok) throw new Error('Could not load supplier order details.');
+      if (!itemsResponse.ok || !supplierResponse.ok) throw new Error('Could not load supplier order details.');
       const items = await itemsResponse.json();
-      const ledger = await ledgerResponse.json();
       const suppliers = new Map((await supplierResponse.json()).map(row => [String(row.user_id), row]));
-      const itemMap = new Map(), ledgerMap = new Map();
+      const itemMap = new Map();
       items.forEach(item => { const list=itemMap.get(item.order_id)||[]; list.push(item); itemMap.set(item.order_id,list); });
-      ledger.forEach(entry => { const list=ledgerMap.get(entry.order_id)||[]; list.push(entry); ledgerMap.set(entry.order_id,list); });
       return json(res, 200, {
         orders: orders.map(order => ({
           ...order,
           supplier: suppliers.get(String(order.supplier_id)) || null,
-          items: itemMap.get(order.id) || [],
-          commission_ledger: ledgerMap.get(order.id) || []
+          items: itemMap.get(order.id) || []
         })),
         payment_enabled: false
       });
