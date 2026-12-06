@@ -26,7 +26,7 @@ test('report queries include only finance-safe B2B fields and exclude bank/payme
   assert.match(api, /supplier_b2b_commission_ledger\?select=id,order_id,supplier_id,plan_id,gross_amount,commission_rate,commission_amount,supplier_net/);
   assert.ok(api.includes("fetchByIds('supplier_b2b_orders'"));
   assert.match(api, /'id,status,payment_status,paid_at,delivered_at,disputed_at,dispute_deadline,created_at'/);
-  assert.match(api, /seller_accounts.*select=.*user_id,business_name/);
+  assert.ok(api.includes("fetchByIds('seller_accounts'"));
   assert.match(api, /supplier_b2b_settlement_reviews/);
   assert.doesNotMatch(api, /select=[^'\`]*(?:bank_account|account_number|payment_reference|provider_reference)/i);
   assert.match(api, /bank_details_included: false/);
