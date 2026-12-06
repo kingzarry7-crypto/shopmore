@@ -1,7 +1,7 @@
 'use strict';
 const crypto = require('crypto');
 const { json, requireUser, supa } = require('../../_supabase');
-const { minorUnit, createSignature, opayEndpoint } = require('../../_b2b-opay');
+const { minorUnit, createSignature, opayEndpoint, opayQrCode } = require('../../_b2b-opay');
 
 function parseBody(req) {
   if (typeof req.body === 'string') return JSON.parse(req.body);
@@ -10,16 +10,20 @@ function parseBody(req) {
 function makeReference() {
   return ('SMB2B' + Date.now().toString(36).toUpperCase() + crypto.randomBytes(7).toString('hex').toUpperCase()).slice(0, 32);
 }
-function actionUrl(action) {
-  if (typeof action === 'string') return /^https:\/\//i.test(action) ? action : '';
-  if (!action || typeof action !== 'object') return '';
-  const candidate = action.url || action.redirectUrl || action.cashierUrl || action.paymentUrl;
-  return typeof candidate === 'string' && /^https:\/\//i.test(candidate) ? candidate : '';
+function siteOrigin() {
+  let parsed;
+  try { parsed = new URL(String(process.env.SITE_URL || 'https://shopmore.best')); }
+  catch (_) { throw new Error('ShopMore public site URL is invalid'); }
+  if (parsed.protocol !== 'https:' || !['shopmore.best', 'www.shopmore.best'].includes(parsed.hostname) ||
+      parsed.username || parsed.password || parsed.port || (parsed.pathname !== '/' && parsed.pathname !== '') || parsed.search || parsed.hash) {
+    throw new Error('ShopMore public site URL must use https://shopmore.best');
+  }
+  return parsed.origin;
 }
 async function startOrderPayment(session, orderId) {
   const lookup = await supa('/rest/v1/supplier_b2b_orders?id=eq.' + encodeURIComponent(orderId) +
     '&buyer_user_id=eq.' + encodeURIComponent(session.user.id) +
-    '&select=id,status,payment_status,payment_provider,payment_reference,opay_order_no,subtotal,currency,supplier_id&limit=1', {}, true);
+    '&select=id,status,payment_status,payment_provider,payment_reference,opay_order_no,opay_qr_code,subtotal,currency,supplier_id&limit=1', {}, true);
   if (!lookup.ok) throw new Error('Could not load the wholesale order');
   const order = (await lookup.json())[0];
   if (!order) throw new Error('Wholesale order not found');
@@ -32,6 +36,13 @@ async function startOrderPayment(session, orderId) {
     throw new Error('This order already has a different payment method assigned');
   }
   let reference = order.payment_reference;
+  if (reference && order.opay_order_no && order.opay_qr_code) {
+    return {
+      reference, amount: Number(order.subtotal), orderNo: order.opay_order_no,
+      orderId: order.id, existingAction: { actionType: 'SCAN_QR_CODE', qrCode: opayQrCode(order.opay_qr_code) }
+    };
+  }
+  if (reference) throw new Error('An OPay session is already reserved for this order. Do not create or pay again; refresh shortly or contact ShopMore support.');
   if (!reference) {
     reference = makeReference();
     const claimed = await supa('/rest/v1/supplier_b2b_orders?id=eq.' + encodeURIComponent(order.id) +
@@ -49,9 +60,7 @@ async function startOrderPayment(session, orderId) {
     amount: Number(order.subtotal),
     orderNo: order.opay_order_no || null,
     productName: 'ShopMore wholesale order',
-    description: 'Payment for ShopMore wholesale order ' + order.id,
-    orderId: order.id,
-    returnPath: '/wholesale.html?payment=return&order=' + encodeURIComponent(order.id)
+    orderId: order.id
   };
 }
 async function startSubscriptionPayment(session) {
@@ -73,10 +82,17 @@ async function startSubscriptionPayment(session) {
   }
   const pending = await supa('/rest/v1/supplier_subscription_invoices?supplier_id=eq.' + encodeURIComponent(session.user.id) +
     '&plan_id=eq.' + encodeURIComponent(plan.id) + '&status=eq.pending&expires_at=gt.' + encodeURIComponent(new Date().toISOString()) +
-    '&select=id,provider_reference,opay_order_no,amount,expires_at&order=created_at.desc&limit=1', {}, true);
+    '&select=id,provider_reference,opay_order_no,opay_qr_code,amount,expires_at&order=created_at.desc&limit=1', {}, true);
   if (!pending.ok) throw new Error('Could not check existing supplier invoices');
   let invoice = (await pending.json())[0];
   if (invoice && Number(invoice.amount) !== Number(plan.monthly_fee)) invoice = null;
+  if (invoice && invoice.opay_order_no && invoice.opay_qr_code) {
+    return {
+      reference: invoice.provider_reference, amount: Number(invoice.amount), orderNo: invoice.opay_order_no,
+      invoiceId: invoice.id, existingAction: { actionType: 'SCAN_QR_CODE', qrCode: opayQrCode(invoice.opay_qr_code) }
+    };
+  }
+  if (invoice && invoice.provider_reference) throw new Error('An OPay session is already reserved for this supplier invoice. Do not pay again; refresh shortly or contact ShopMore support.');
   if (!invoice) {
     const reference = makeReference();
     const expiresAt = new Date(Date.now() + Math.max(5, Math.min(60, Number(process.env.B2B_OPAY_EXPIRE_MINUTES || 30))) * 60000).toISOString();
@@ -101,9 +117,7 @@ async function startSubscriptionPayment(session) {
     amount: Number(invoice.amount),
     orderNo: invoice.opay_order_no || null,
     invoiceId: invoice.id,
-    productName: 'ShopMore supplier ' + plan.name + ' subscription',
-    description: 'Monthly supplier subscription for ' + String(seller.business_name || 'ShopMore supplier'),
-    returnPath: '/supplier-orders.html?subscription=return&invoice=' + encodeURIComponent(invoice.id)
+    productName: 'ShopMore supplier ' + plan.name + ' subscription'
   };
 }
 
@@ -117,31 +131,33 @@ module.exports = async function(req, res) {
     if (!secret || !merchant || !process.env.B2B_OPAY_CREATE_URL || !process.env.B2B_OPAY_STATUS_URL) return json(res, 503, { error: 'B2B OPay sandbox credentials and endpoints are not configured' });
     const endpoint = opayEndpoint(process.env.B2B_OPAY_CREATE_URL);
     opayEndpoint(process.env.B2B_OPAY_STATUS_URL);
+    const origin = siteOrigin();
     const body = parseBody(req);
     const type = String(body.type || '');
     if (!['order','subscription'].includes(type)) return json(res, 400, { error: 'Choose an order or subscription payment' });
     const details = type === 'order'
       ? await startOrderPayment(session, String(body.orderId || '').trim())
       : await startSubscriptionPayment(session);
+    if (details.existingAction) {
+      return json(res, 200, {
+        type, orderId: details.orderId || null, invoiceId: details.invoiceId || null,
+        reference: details.reference, amount: details.amount, currency: 'NGN',
+        status: 'PENDING', action: details.existingAction, paymentUrl: null,
+        message: 'Resuming the existing OPay QR session. Do not create another payment.'
+      });
+    }
     if (!Number.isFinite(details.amount) || details.amount <= 0) throw new Error('The payable amount is invalid');
     const amountTotal = Math.round(details.amount * minorUnit());
     if (!Number.isSafeInteger(amountTotal) || amountTotal <= 0) throw new Error('The payable amount is outside OPay limits');
-    const origin = String(process.env.SITE_URL || ('https://' + req.headers.host)).replace(/\/$/, '');
-    const expires = Math.max(5, Math.min(60, Number(process.env.B2B_OPAY_EXPIRE_MINUTES || 30)));
+    const payMethod = String(process.env.B2B_OPAY_PAY_METHOD || 'OpayWalletNgQR');
+    if (payMethod !== 'OpayWalletNgQR') throw new Error('This ShopMore B2B checkout currently supports OPay Wallet QR only');
     const payload = {
-      country: process.env.B2B_OPAY_COUNTRY || 'NG',
-      reference: details.reference,
       amount: { currency: 'NGN', total: amountTotal },
       callbackUrl: origin + '/api/b2b/opay/callback',
-      returnUrl: origin + details.returnPath,
-      product: { name: details.productName, description: details.description },
-      userInfo: {
-        userName: String(session.profile && session.profile.full_name || session.user.email || 'ShopMore buyer').slice(0, 100),
-        userMobile: String(session.profile && session.profile.phone || '').replace(/\D/g, '').slice(0, 20),
-        userEmail: String(session.user.email || '')
-      },
-      expireAt: expires,
-      payMethod: process.env.B2B_OPAY_PAY_METHOD || 'OpayWalletNgQR'
+      country: process.env.B2B_OPAY_COUNTRY || 'NG',
+      payMethod,
+      product: { name: details.productName },
+      reference: details.reference
     };
     const signature = createSignature(payload, secret);
     const response = await fetch(endpoint, {
@@ -152,17 +168,21 @@ module.exports = async function(req, res) {
     const result = await response.json().catch(() => ({}));
     if (!response.ok || String(result.code) !== '00000') throw new Error(result.message || 'OPay could not create the B2B payment session');
     const data = result.data || {};
-    if (type === 'order' && data.orderNo) {
-      await supa('/rest/v1/supplier_b2b_orders?payment_reference=eq.' + encodeURIComponent(details.reference), {
-        method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ opay_order_no: String(data.orderNo) })
-      }, true);
-    }
-    if (type === 'subscription' && data.orderNo) {
-      await supa('/rest/v1/supplier_subscription_invoices?provider_reference=eq.' + encodeURIComponent(details.reference), {
-        method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ opay_order_no: String(data.orderNo) })
-      }, true);
-    }
-    const action = data.nextAction || data.action || null;
+    if (String(data.reference || '') !== details.reference) throw new Error('OPay returned a different payment reference');
+    const orderNo = String(data.orderNo || '').trim();
+    if (!orderNo) throw new Error('OPay did not return a payment order number');
+    const action = data.nextAction || {};
+    const qrCode = opayQrCode(action.qrCode);
+    const saved = type === 'order'
+      ? await supa('/rest/v1/supplier_b2b_orders?payment_reference=eq.' + encodeURIComponent(details.reference), {
+          method: 'PATCH', headers: { Prefer: 'return=minimal' },
+          body: JSON.stringify({ opay_order_no: orderNo, opay_qr_code: qrCode })
+        }, true)
+      : await supa('/rest/v1/supplier_subscription_invoices?provider_reference=eq.' + encodeURIComponent(details.reference), {
+          method: 'PATCH', headers: { Prefer: 'return=minimal' },
+          body: JSON.stringify({ opay_order_no: orderNo, opay_qr_code: qrCode })
+        }, true);
+    if (!saved.ok) throw new Error('OPay created a payment session, but ShopMore could not safely save it. Do not retry the payment; contact ShopMore support with reference ' + details.reference + '.');
     return json(res, 200, {
       type,
       orderId: details.orderId || null,
@@ -171,8 +191,8 @@ module.exports = async function(req, res) {
       amount: details.amount,
       currency: 'NGN',
       status: data.status || 'PENDING',
-      action,
-      paymentUrl: actionUrl(action) || data.cashierUrl || data.paymentUrl || data.url || null,
+      action: { actionType: String(action.actionType || 'SCAN_QR_CODE'), qrCode },
+      paymentUrl: null,
       message: 'Payment session created. ShopMore will only confirm payment after OPay server verification.'
     });
   } catch (error) {
