@@ -62,7 +62,7 @@ test('supplier listing editing is restricted to private drafts and actionable re
 test('admin product moderation is authenticated, role-checked, serialized and audited', () => {
   assert.match(adminApi, /requireAdmin\(req, res\)/);
   assert.ok(adminApi.indexOf('requireAdmin(req, res)') < adminApi.indexOf("if (req.method === 'GET')"));
-  assert.match(migration, /p\.id=p_admin_id and p\.role='admin'/);
+  assert.match(migration, /where id=p_admin_id and role='admin'/);
   assert.match(migration, /where id=p_listing_id for update/i);
   assert.match(migration, /insert into public\.supplier_product_listing_events/i);
   assert.match(migration, /revoke all on function public\.admin_review_supplier_product_listing/i);
