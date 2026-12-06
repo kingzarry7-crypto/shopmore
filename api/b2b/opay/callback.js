@@ -10,7 +10,8 @@ function parseBody(req) {
 module.exports = async function(req, res) {
   if (req.method !== 'POST') return json(res, 405, { error: 'Method not allowed' });
   try {
-    const secret = process.env.OPAY_PRIVATE_KEY;
+    const secret = process.env.B2B_OPAY_PRIVATE_KEY;
+    if (String(process.env.B2B_OPAY_ENABLED || '').toLowerCase() !== 'true') return json(res, 503, { error: 'B2B OPay payments are not enabled' });
     if (!secret) return json(res, 503, { error: 'OPay is not configured' });
     const body = parseBody(req);
     const payload = body.payload || {};
