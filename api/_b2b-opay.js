@@ -14,8 +14,11 @@ function timingSafeHexEqual(a, b) {
   if (!/^[a-f0-9]{128}$/.test(left) || !/^[a-f0-9]{128}$/.test(right)) return false;
   return crypto.timingSafeEqual(Buffer.from(left, 'hex'), Buffer.from(right, 'hex'));
 }
+function truthyProviderFlag(value) {
+  return value === true || value === 1 || ['true', '1', 't', 'yes'].includes(String(value || '').trim().toLowerCase());
+}
 function callbackSignature(payload, secret) {
-  const text = `{Amount:"${payload.amount || ''}",Currency:"${payload.currency || ''}",Reference:"${payload.reference || ''}",Refunded:${payload.refunded ? 't' : 'f'},Status:"${payload.status || ''}",Timestamp:"${payload.timestamp || ''}",Token:"${payload.token || ''}",TransactionID:"${payload.transactionId || ''}"}`;
+  const text = `{Amount:"${payload.amount || ''}",Currency:"${payload.currency || ''}",Reference:"${payload.reference || ''}",Refunded:${truthyProviderFlag(payload.refunded) ? 't' : 'f'},Status:"${payload.status || ''}",Timestamp:"${payload.timestamp || ''}",Token:"${payload.token || ''}",TransactionID:"${payload.transactionId || ''}"}`;
   return crypto.createHmac('sha3-512', secret).update(text).digest('hex');
 }
 function createSignature(payload, secret) {
@@ -84,6 +87,7 @@ async function queryPaymentStatus(reference, orderNo) {
 }
 async function applyVerifiedPayment(reference, data) {
   const status = String(data.status || '').toUpperCase();
+  if (truthyProviderFlag(data.refunded) || truthyProviderFlag(data.isVoided)) throw new Error('OPay refunded or voided payments cannot be applied');
   if (status !== 'SUCCESS') return { applied: false, paid: false, status: status || 'PENDING' };
   const currency = String((data.amount && data.amount.currency) || data.currency || '').toUpperCase();
   const minor = Number(data.amount && data.amount.total != null ? data.amount.total : data.amount);
@@ -137,4 +141,4 @@ async function applyVerifiedPayment(reference, data) {
   return { applied: result.applied === true, paid: true, type: 'supplier_subscription', result };
 }
 
-module.exports = { callbackSignature, timingSafeHexEqual, createSignature, queryPaymentStatus, applyVerifiedPayment, minorUnit, b2bPaymentsEnabled, opayEndpoint, opayQrCode };
+module.exports = { callbackSignature, timingSafeHexEqual, createSignature, queryPaymentStatus, applyVerifiedPayment, minorUnit, b2bPaymentsEnabled, opayEndpoint, opayQrCode, truthyProviderFlag };
