@@ -95,11 +95,12 @@ function show(id){$(id).classList.remove('hidden')}
 function hide(id){$(id).classList.add('hidden')}
 function error(message){$('form-error').textContent=message||''}
 async function configAndAuth(){
- var response=await fetch('/api/config',{cache:'no-store'});
- if(!response.ok)throw new Error('ShopMore sign-in configuration is unavailable.');
- var config=await response.json();
- if(!window.supabase||!config.supabaseUrl||!config.supabaseAnonKey)throw new Error('ShopMore sign-in is not available. Please open the main store.');
+ var fallback={supabaseUrl:'https://rsywqilmggkbnjektivp.supabase.co',supabaseAnonKey:'sb_publishable_N2g7zcq-2TMHXS0BAmEQzw_3hddZwFt'};
+ var config=fallback;
+ try{var response=await fetch('/api/config',{cache:'no-store'});if(response.ok){var remote=await response.json();config={supabaseUrl:remote.supabaseUrl||fallback.supabaseUrl,supabaseAnonKey:remote.supabaseAnonKey||fallback.supabaseAnonKey}}}catch(_e){}
+ if(!window.supabase||typeof window.supabase.createClient!=='function')throw new Error('ShopMore sign-in library did not load. Check your connection and refresh this page.');
  client=window.supabase.createClient(config.supabaseUrl,config.supabaseAnonKey,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
+ if(!client||!client.auth)throw new Error('ShopMore sign-in could not be initialized. Refresh and try again.');
  var result=await client.auth.getSession();
  session=result.data&&result.data.session;
  client.auth.onAuthStateChange(function(_event,next){session=next;if(next)loadAccount().catch(function(e){error(e.message)})});
@@ -107,6 +108,7 @@ async function configAndAuth(){
 function setAuthError(message){$('supplier-auth-error').textContent=message||''}
 async function signInWithEmail(event){
  event.preventDefault();setAuthError('');
+ if(!client||!client.auth){setAuthError('ShopMore sign-in is not ready. Refresh the page and try again.');return}
  var button=$('supplier-email-submit');button.disabled=true;button.textContent='Signing in…';
  try{
   var result=await client.auth.signInWithPassword({email:$('supplier-login-email').value.trim().toLowerCase(),password:$('supplier-login-password').value});
@@ -120,6 +122,7 @@ async function signInWithEmail(event){
 var pendingSupplierPhone='';
 async function sendSupplierPhoneCode(event){
  event.preventDefault();setAuthError('');
+ if(!client||!client.auth){setAuthError('ShopMore sign-in is not ready. Refresh the page and try again.');return}
  var phone=$('supplier-login-phone').value.trim();
  if(!phone){setAuthError('Enter your phone number, including your country code.');return}
  var button=$('supplier-phone-send');button.disabled=true;button.textContent='Sending code…';
@@ -134,6 +137,7 @@ async function sendSupplierPhoneCode(event){
 }
 async function verifySupplierPhoneCode(){
  setAuthError('');
+ if(!client||!client.auth){setAuthError('ShopMore sign-in is not ready. Refresh the page and try again.');return}
  var code=$('supplier-login-code').value.trim();
  if(!/^[0-9]{6}$/.test(code)){setAuthError('Enter the 6-digit code sent to your phone.');return}
  var button=$('supplier-phone-verify');button.disabled=true;button.textContent='Verifying…';
@@ -177,6 +181,7 @@ function renderStatus(){
  show('application-status');hide('application-form');
 }
 async function loadAccount(){
+ if(!plans.length)await loadPlans();
  var data=await api('/api/supplier/application',undefined,'GET');
  application=data.application;
  if(application){renderStatus();hide('auth-panel')}else{formMode='application';hide('auth-panel');hide('application-status');show('application-form')}
@@ -250,14 +255,13 @@ $('update-application').addEventListener('click',function(){
 });
 (async function init(){
  try{
-  await loadPlans();
   await configAndAuth();
   hide('loading');
   if(!session){show('auth-panel');hide('application-form');return}
   await loadAccount();
  }catch(e){
   hide('loading');
-  if(!session){show('auth-panel')}
+  if(!session){show('auth-panel');hide('application-form');setAuthError(e.message||'Could not initialize ShopMore sign-in.')}
   else{show('application-form');error(e.message||'Could not prepare the supplier application.')}
  }
 })();
