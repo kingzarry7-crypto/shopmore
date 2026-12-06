@@ -262,3 +262,18 @@ test('incident opened-date filters are applied server-side before stable cursor 
   assert.ok(admin.includes('openedFrom)openedFrom.onchange=()=>{resetB2bIncidentPagination();'));
   assert.ok(admin.includes('openedTo)openedTo.onchange=()=>{resetB2bIncidentPagination();'));
 });
+
+test('incident category filters accept only known categories and apply before cursor pagination', () => {
+  assert.ok(api.includes("const category = queryValue(req, 'category')"));
+  assert.ok(api.includes("!CATEGORIES.has(category)"));
+  assert.ok(api.includes("const categoryFilter = category && category !== 'all'"));
+  assert.ok(api.includes('severityFilter + categoryFilter + overdueFilter'));
+  assert.ok(admin.includes('b2b-incident-category-filter'));
+  assert.ok(admin.includes("params.set('category',category.value)"));
+  assert.ok(admin.includes("category.onchange=()=>{resetB2bIncidentPagination();loadB2bIncidents();}"));
+  assert.ok(admin.includes('Export current page CSV'));
+
+  const values = ['buyer_support','supplier','fulfilment','payment_verification','dispute','settlement','security','data_integrity','platform','other'];
+  for (const value of values) assert.ok(api.includes("'" + value + "'"));
+  assert.ok(!api.includes("category = queryValue(req, 'category') &&"));
+});
