@@ -11,6 +11,7 @@ const createApi = read('api/b2b/opay/create.js');
 const statusApi = read('api/b2b/opay/status.js');
 const callbackApi = read('api/b2b/opay/callback.js');
 const billingApi = read('api/supplier/billing.js');
+const supplierPlanApi = read('api/supplier/plan.js');
 const server = read('server.js');
 const buyerPage = read('wholesale.html');
 const supplierPage = read('supplier-orders.html');
@@ -27,8 +28,14 @@ test('B2B subscription invoices and payments are private, separate and idempoten
   assert.match(migration, /supplier_subscription_invoices_one_pending_per_plan_uidx/);
   assert.match(migration, /where status='pending'/);
   assert.match(migration, /invoice_id uuid not null unique/);
-  assert.match(createApi, /Could not expire old supplier subscription invoices/);
-  assert.match(createApi, /Could not close supplier invoices for a previous plan/);
+  assert.match(helper, /async function closePayment\(/);
+  assert.match(helper, /async function closeUnpaidPayment\(/);
+  assert.match(createApi, /closeUnpaidPayment\(pendingInvoice\.provider_reference/);
+  assert.match(createApi, /OPay has not confirmed that the earlier payment is closed/);
+  assert.match(supplierPlanApi, /closeUnpaidPayment\(invoice\.provider_reference/);
+  assert.match(supplierPlanApi, /OPay has not confirmed that the existing payment session is closed/);
+  assert.match(statusApi, /closeUnpaidPayment\(reference, orderNo\)/);
+  assert.match(statusApi, /OPay closed the payment but ShopMore could not update the invoice/);
 });
 
 test('subscription payment requires exact NGN amount and never bypasses supplier verification', () => {
@@ -79,12 +86,15 @@ test('OPay callbacks require the documented signature and independent status ver
   assert.match(helper, /truthyProviderFlag\(data\.isVoided\)/);
   assert.match(callbackApi, /payload\.refunded/);
   assert.match(helper, /createHmac\('sha512'/);
+  assert.match(helper, /api\/v1\/international\/payment\/close/);
+  assert.match(helper, /orderStatus/);
   assert.match(callbackApi, /timingSafeHexEqual/);
   assert.match(callbackApi, /queryPaymentStatus\(reference, orderNo\)/);
   assert.match(helper, /confirm_supplier_b2b_order_payment/);
   assert.match(helper, /apply_supplier_subscription_opay_payment/);
   assert.match(statusApi, /requireUser\(req, res\)/);
   assert.match(statusApi, /b2bPaymentsEnabled\(\)/);
+  assert.match(supplierPlanApi, /b2bPaymentsEnabled\(\)/);
   assert.match(callbackApi, /b2bPaymentsEnabled\(\)/);
 });
 
