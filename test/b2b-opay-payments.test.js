@@ -30,6 +30,7 @@ test('subscription payment requires exact NGN amount and never bypasses supplier
   assert.match(migration, /round\(p_paid_amount,2\)<>v_invoice\.amount/);
   assert.match(migration, /upper\(p_currency\)<>v_invoice\.currency/);
   assert.match(migration, /subscription_status='active'/);
+  assert.match(migration, /v_seller\.selected_plan_id is distinct from v_invoice\.plan_id/);
   assert.match(migration, /supplier_status_unchanged/);
   assert.doesNotMatch(migration, /set seller_status='active'|verification_status='verified'/);
   assert.match(migration, /revoke all on function public\.apply_supplier_subscription_opay_payment[\s\S]*from public,anon,authenticated/);
@@ -41,6 +42,8 @@ test('B2B OPay payment creation uses server totals, requires accepted orders and
   assert.match(createApi, /B2B_OPAY_ENABLED/);
   assert.match(createApi, /B2B_OPAY_PRIVATE_KEY/);
   assert.match(createApi, /B2B_OPAY_MERCHANT_ID/);
+  assert.match(createApi, /opayEndpoint\(process\.env\.B2B_OPAY_CREATE_URL\)/);
+  assert.match(helper, /testapi\.opaycheckout\.com.*liveapi\.opaycheckout\.com/);
   assert.match(createApi, /B2B_OPAY_EXPIRE_MINUTES/);
   assert.doesNotMatch(createApi, /process\.env\.OPAY_EXPIRE_MINUTES/);
   assert.match(createApi, /The supplier must accept the order before payment can start/);
