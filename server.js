@@ -278,15 +278,21 @@ server.listen(PORT, '0.0.0.0', () => console.log('Shop More server listening on 
 
 async function cleanupExpiredOrders() {
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return;
+  let cleanup;
+  try { cleanup = require('./api/_cleanup'); }
+  catch (err) { console.error('Payment cleanup modules unavailable:', err.message); return; }
   try {
-    const { cleanupExpiredOrders, cleanupExpiredSupplierSubscriptionInvoices, cleanupExpiredSupplierB2BOrderPayments } = require('./api/_cleanup');
-    const result = await cleanupExpiredOrders();
+    const result = await cleanup.cleanupExpiredOrders();
     if (result.scanned) console.log('Expired order cleanup:', result);
-    const supplierInvoices = await cleanupExpiredSupplierSubscriptionInvoices();
-    if (supplierInvoices.scanned || supplierInvoices.failed) console.log('Expired B2B supplier invoice cleanup:', supplierInvoices);
-    const wholesalePayments = await cleanupExpiredSupplierB2BOrderPayments();
-    if (wholesalePayments.scanned || wholesalePayments.failed) console.log('Expired B2B wholesale payment cleanup:', wholesalePayments);
   } catch (err) { console.error('Expired order cleanup failed:', err.message); }
+  try {
+    const supplierInvoices = await cleanup.cleanupExpiredSupplierSubscriptionInvoices();
+    if (supplierInvoices.scanned || supplierInvoices.failed) console.log('Expired B2B supplier invoice cleanup:', supplierInvoices);
+  } catch (err) { console.error('Expired B2B supplier invoice cleanup failed:', err.message); }
+  try {
+    const wholesalePayments = await cleanup.cleanupExpiredSupplierB2BOrderPayments();
+    if (wholesalePayments.scanned || wholesalePayments.failed) console.log('Expired B2B wholesale payment cleanup:', wholesalePayments);
+  } catch (err) { console.error('Expired B2B wholesale payment cleanup failed:', err.message); }
 }
 const cleanupTimer = setInterval(cleanupExpiredOrders, 10 * 60 * 1000);
 cleanupTimer.unref();
