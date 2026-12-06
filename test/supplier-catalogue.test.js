@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const path = require('node:path');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
-const migration = read('supabase/migrations/20261206140000_supplier_catalogue_wholesale_pricing.sql');
+const migration = read('supabase/migrations/20261206141321_supplier_catalogue_wholesale_pricing.sql');
 const supplierApi = read('api/supplier/listings.js');
 const adminApi = read('api/admin/supplier-listings.js');
 const supplierPage = read('supplier-listings.html');

@@ -11,8 +11,8 @@ const supplierView = admin.slice(admin.indexOf('function supplierVerificationVie
 const server = read('server.js');
 const settlementApi = read('api/admin/supplier-settlements.js');
 const settlementReviewApi = read('api/admin/b2b-settlement-reviews.js');
-const ledgerMigration = read('supabase/migrations/20261206150000_supplier_b2b_orders_commissions_settlement.sql');
-const approvalMigration = read('supabase/migrations/20261206180000_supplier_b2b_settlement_reconciliation_approval.sql');
+const ledgerMigration = read('supabase/migrations/20261206141323_supplier_b2b_orders_commissions_settlement.sql');
+const approvalMigration = read('supabase/migrations/20261206141326_supplier_b2b_settlement_reconciliation_approval.sql');
 
 test('B2B finance report is admin-only and GET-only', () => {
   assert.match(api, /requireAdmin\(req, res\)/);

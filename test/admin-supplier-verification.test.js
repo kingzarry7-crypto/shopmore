@@ -5,7 +5,7 @@ const path = require('node:path');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
 const endpoint = read('api/admin/supplier-verification.js');
-const migration = read('supabase/migrations/20261206120000_admin_supplier_verification_workflow.sql');
+const migration = read('supabase/migrations/20261206141319_supplier_verification_admin_workflow.sql');
 const server = read('server.js');
 const admin = read('admin.html');
 

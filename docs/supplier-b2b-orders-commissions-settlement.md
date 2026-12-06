@@ -37,4 +37,4 @@ All B2B financial tables have RLS enabled and deny direct public/anonymous/authe
 - `api/supplier/orders.js`: supplier order queue, accept/reject, processing and dispatch.
 - `api/admin/supplier-settlements.js`: admin read-only commission ledger and eligibility refresh.
 - `supplier-orders.html`: responsive supplier order workspace.
-- `supabase/migrations/20261206150000_supplier_b2b_orders_commissions_settlement.sql`: B2B order records, trusted payment boundary, plan commission ledger, delivery/dispute and eligibility functions.
+- `supabase/migrations/20261206141323_supplier_b2b_orders_commissions_settlement.sql`: B2B order records, trusted payment boundary, plan commission ledger, delivery/dispute and eligibility functions.

@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
-const migration = read('supabase/migrations/20261206190000_supplier_b2b_incident_register.sql');
+const migration = read('supabase/migrations/20261206141327_supplier_b2b_incident_register.sql');
 const api = read('api/admin/b2b-incidents.js');
 const server = read('server.js');
 const admin = read('admin.html');
@@ -115,7 +115,7 @@ test('incident API requires an authenticated admin and only accepts the incident
 });
 
 test('only configured administrators can be assigned and removal is audited', () => {
-  const assignmentMigration = read('supabase/migrations/20261206210000_supplier_b2b_incident_assignee_allowlist.sql');
+  const assignmentMigration = read('supabase/migrations/20261206141328_supplier_b2b_incident_assignee_allowlist.sql');
   assert.ok(api.includes('/rest/v1/admin_allowlist?select=user_id,email&order=email.asc'));
   assert.ok(api.includes('await assertConfiguredIncidentAssignee(assignedAdminId);'));
   assert.ok(api.includes('await assertConfiguredIncidentAssignee(changes.assigned_admin_id);'));

@@ -15,8 +15,8 @@ const disputes = read('api/admin/b2b-disputes.js');
 const settlement = read('api/admin/b2b-settlement-reviews.js');
 const finance = read('api/admin/b2b-finance-report.js');
 const readiness = read('api/admin/b2b-pilot-readiness.js');
-const settlementSql = read('supabase/migrations/20261206180000_supplier_b2b_settlement_reconciliation_approval.sql');
-const b2bOrdersSql = read('supabase/migrations/20261206150000_supplier_b2b_orders_commissions_settlement.sql');
+const settlementSql = read('supabase/migrations/20261206141326_supplier_b2b_settlement_reconciliation_approval.sql');
+const b2bOrdersSql = read('supabase/migrations/20261206141323_supplier_b2b_orders_commissions_settlement.sql');
 const retailOrders = read('api/orders.js');
 
 test('runbook defines real supplier verification and private listing moderation steps', () => {

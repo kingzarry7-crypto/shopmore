@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
-const migration = read('supabase/migrations/20261206110000_supplier_manual_verification_gate.sql');
+const migration = read('supabase/migrations/20261206141309_supplier_manual_verification_gate.sql');
 
 test('new supplier applications default to not submitted and require an explicit verification state', () => {
   assert.match(migration, /verification_status text not null default 'not_submitted'/);

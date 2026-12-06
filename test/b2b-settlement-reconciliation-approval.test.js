@@ -5,12 +5,12 @@ const vm = require('node:vm');
 const path = require('node:path');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
-const migration = read('supabase/migrations/20261206180000_supplier_b2b_settlement_reconciliation_approval.sql');
+const migration = read('supabase/migrations/20261206141326_supplier_b2b_settlement_reconciliation_approval.sql');
 const api = read('api/admin/b2b-settlement-reviews.js');
 const admin = read('admin.html');
 const server = read('server.js');
-const ledgerMigration = read('supabase/migrations/20261206150000_supplier_b2b_orders_commissions_settlement.sql');
-const disputeMigration = read('supabase/migrations/20261206170000_supplier_b2b_admin_dispute_review.sql');
+const ledgerMigration = read('supabase/migrations/20261206141323_supplier_b2b_orders_commissions_settlement.sql');
+const disputeMigration = read('supabase/migrations/20261206141325_supplier_b2b_admin_dispute_review.sql');
 
 test('settlement review and event tables are private service-role-only audit records', () => {
   assert.match(migration, /create table if not exists public\.supplier_b2b_settlement_reviews/);
