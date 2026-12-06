@@ -52,9 +52,13 @@ The API supplies this callback URL with each Wallet Payment request. ShopMore us
 - [ ] Run the B2B focused test suite and CircleCI validation before enabling the sandbox checkout.
 - [ ] Set `B2B_OPAY_ENABLED=true` only for the controlled sandbox rehearsal with sandbox credentials and staging endpoints.
 - [ ] Create a sandbox supplier subscription payment and verify the exact NGN amount.
+- [ ] Allow an unpaid subscription QR to expire; confirm OPay closes it before ShopMore expires the invoice and that a new invoice can then be created.
 - [ ] Replay the same callback and confirm it does not extend the subscription twice.
 - [ ] Create a sandbox B2B order, have the supplier accept it, and verify the exact order amount.
+- [ ] Allow an unpaid wholesale-order QR to expire; confirm OPay closes it and the buyer can safely retry without a duplicate live QR.
 - [ ] Replay the same callback and confirm there is only one payment row and one set of commission ledger entries.
+- [ ] Turn `B2B_OPAY_ENABLED` back to `false` while a sandbox session is outstanding; verify status checks, signed callbacks and cleanup still reconcile it, then confirm no new session can be created.
+- [ ] Simulate a payment callback delivered after invoice expiry with a signed transaction timestamp before expiry, then after expiry; only the before-expiry payment may activate the subscription.
 - [ ] Send invalid-signature, wrong-amount, wrong-currency, unknown-reference and non-success callback fixtures; none may mark a record paid.
 - [ ] Confirm the retail checkout routes and records remain unchanged.
 - [ ] Confirm supplier payout is still disabled and dual settlement approval remains a manual-processing control only.
