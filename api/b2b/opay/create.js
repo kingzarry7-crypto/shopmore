@@ -1,7 +1,7 @@
 'use strict';
 const crypto = require('crypto');
 const { json, requireUser, supa } = require('../../_supabase');
-const { minorUnit, createSignature } = require('../../_b2b-opay');
+const { minorUnit, createSignature, opayEndpoint } = require('../../_b2b-opay');
 
 function parseBody(req) {
   if (typeof req.body === 'string') return JSON.parse(req.body);
@@ -141,7 +141,7 @@ module.exports = async function(req, res) {
       expireAt: expires,
       payMethod: process.env.B2B_OPAY_PAY_METHOD || 'OpayWalletNgQR'
     };
-    const endpoint = process.env.B2B_OPAY_CREATE_URL;
+    const endpoint = opayEndpoint(process.env.B2B_OPAY_CREATE_URL);
     const signature = createSignature(payload, secret);
     const response = await fetch(endpoint, {
       method: 'POST',
