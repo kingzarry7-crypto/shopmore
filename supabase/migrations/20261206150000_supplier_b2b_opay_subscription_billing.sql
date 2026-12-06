@@ -3,6 +3,10 @@
 
 alter table public.supplier_b2b_orders add column if not exists opay_order_no text;
 alter table public.supplier_b2b_orders add column if not exists opay_qr_code text;
+alter table public.supplier_b2b_orders add column if not exists opay_expires_at timestamptz;
+create index if not exists supplier_b2b_orders_opay_expiry_idx
+  on public.supplier_b2b_orders(opay_expires_at)
+  where payment_provider='opay' and payment_status='pending';
 create unique index if not exists supplier_b2b_orders_opay_reference_uidx
   on public.supplier_b2b_orders(payment_reference)
   where payment_provider='opay' and payment_reference is not null;
