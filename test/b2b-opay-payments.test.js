@@ -89,7 +89,7 @@ test('all new JavaScript and page scripts parse without executing payments', () 
   }
   for (const file of ['wholesale.html','supplier-orders.html']) {
     const html = read(file);
-    const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(match => match[1]).filter(source => source.trim());
+    const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(match => match[1]).filter(source => source.trim());
     assert.equal(scripts.length, 1, file);
     assert.doesNotThrow(() => new vm.Script(scripts[0]), file + ' inline script');
   }
