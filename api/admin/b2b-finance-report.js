@@ -37,7 +37,13 @@ async function fetchPaged(path, maxRows = MAX_LEDGER_ROWS) {
     rows.push(...page);
     offset += page.length;
     if (page.length < PAGE_SIZE) break;
-    if (offset >= maxRows) truncated = true;
+    if (offset >= maxRows) {
+      const probe = await supa(path + '&limit=1&offset=' + offset, {}, true);
+      if (!probe.ok) throw new Error('Could not verify B2B report completeness at the row cap.');
+      const probeRows = await probe.json();
+      if (!Array.isArray(probeRows)) throw new Error('B2B report completeness check returned an invalid result.');
+      truncated = probeRows.length > 0;
+    }
   }
   return { rows, truncated };
 }
@@ -133,6 +139,7 @@ module.exports = async function(req, res) {
     const toValue = queryValue(req, 'to');
     const from = dateBoundary(fromValue, false);
     const to = dateBoundary(toValue, true);
+    const reportStartedAt = new Date().toISOString();
     if (from && to && Date.parse(from) > Date.parse(to)) {
       return json(res, 400, { error: 'The report start date must be on or before its end date.' });
     }
@@ -145,7 +152,8 @@ module.exports = async function(req, res) {
 
     let ledgerPath = '/rest/v1/supplier_b2b_commission_ledger?select=id,order_id,supplier_id,plan_id,gross_amount,commission_rate,commission_amount,supplier_net,settlement_status,delivered_at,eligible_at,created_at,updated_at';
     if (from) ledgerPath += '&created_at=gte.' + encodeURIComponent(from);
-    if (to) ledgerPath += '&created_at=lte.' + encodeURIComponent(to);
+    const effectiveTo = to && Date.parse(to) < Date.parse(reportStartedAt) ? to : reportStartedAt;
+    ledgerPath += '&created_at=lte.' + encodeURIComponent(effectiveTo);
     if (statuses.length) ledgerPath += '&settlement_status=in.(' + encodeURIComponent(statuses.map(value => '"' + value + '"').join(',')) + ')';
     ledgerPath += '&order=created_at.asc,id.asc';
 
@@ -266,8 +274,8 @@ module.exports = async function(req, res) {
     const handoffRows = entries.filter(row => row.handoff_ready);
 
     return json(res, 200, {
-      generated_at: new Date().toISOString(),
-      period: { from: fromValue || null, to: toValue || null, basis: 'commission ledger created_at (ledger posting time)' },
+      generated_at: reportStartedAt,
+      period: { from: fromValue || null, to: toValue || null, as_of: reportStartedAt, basis: 'commission ledger created_at (ledger posting time)' },
       truncated: ledgerResult.truncated,
       maximum_rows: MAX_LEDGER_ROWS,
       summary: {
