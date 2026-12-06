@@ -186,8 +186,17 @@ function renderOrders(){
  root.querySelectorAll('[data-pay-opay]').forEach(function(button){button.addEventListener('click',async function(){
   button.disabled=true;showError('order-error','Creating secure OPay payment…');
   try{const result=await api('/api/b2b/opay/create',{type:'order',orderId:button.getAttribute('data-pay-opay')},'POST');
-   const target=String(result.paymentUrl||'');if(!/^https:\/\//i.test(target))throw new Error('OPay did not return a secure payment page. Do not transfer money manually; contact ShopMore support with reference '+result.reference+'.');
-   window.location.assign(target);
+   const target=String(result.paymentUrl||'');if(/^https:\/\//i.test(target)){window.location.assign(target);return}
+   var action=result.action||{},qr=typeof action==='object'?(action.qrCode||action.qrCodeUrl||action.qr_code||''):'';
+   if(qr&&!/^https:\/\//i.test(qr)&&!/^data:image\//i.test(qr)&&/^[A-Za-z0-9+/=]+$/.test(qr))qr='data:image/png;base64,'+qr;
+   if(qr&&(/^https:\/\//i.test(qr)||/^data:image\//i.test(qr))){
+    var card=button.closest('.order'),box=document.createElement('div');box.className='opay-payment-box';box.style.cssText='margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px;text-align:center;background:#f8fbf9';
+    box.innerHTML='<strong>Scan this OPay QR code to pay</strong><img src="'+esc(qr)+'" alt="OPay payment QR code" style="display:block;width:min(240px,100%);height:auto;max-height:240px;object-fit:contain;margin:12px auto"><p class="small" data-opay-status>Waiting for OPay payment confirmation…</p>';
+    card.appendChild(box);button.textContent='Waiting for OPay payment…';
+    var orderId=button.getAttribute('data-pay-opay'),poll=setInterval(async function(){try{var status=await api('/api/b2b/opay/status?type=order&id='+encodeURIComponent(orderId),undefined,'GET');var label=box.querySelector('[data-opay-status]');if(status.paid){clearInterval(poll);if(label)label.textContent='Payment verified. Refreshing your wholesale order…';await loadOrders()}else if(label)label.textContent='OPay status: '+String(status.status||'PENDING')+'. Do not pay again.'}catch(_error){}},5000);
+    return;
+   }
+   throw new Error('OPay did not return a cashier page or QR code. Do not transfer money manually; contact ShopMore support with reference '+result.reference+'.');
   }catch(error){showError('order-error',error.message);button.disabled=false}
  })});
  root.querySelectorAll('[data-confirm-delivery]').forEach(function(button){button.addEventListener('click',async function(){
