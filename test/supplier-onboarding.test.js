@@ -62,9 +62,11 @@ test('supplier application API routes and standalone page are registered for Nod
 
 test('supplier sign-in returns to the application and the account callout has readable contrast', () => {
   const index = read('index.html');
-  assert.match(page, /href="\/account\?returnTo=%2Fsupplier-application"/);
-  assert.match(index, /function redirectAfterSupplierAuth\(\)/);
-  assert.match(index, /target==="\/supplier-application"/);
+  assert.match(page, /id="supplier-email-login"/);
+  assert.match(page, /client\.auth\.signInWithPassword/);
+  assert.match(page, /client\.auth\.signInWithOtp/);
+  assert.match(page, /client\.auth\.verifyOtp/);
+  assert.match(page, /shouldCreateUser:false/);
   assert.match(index, /background:linear-gradient\(135deg,#fbf7ed,#fffdf7\)/);
   assert.match(index, /color:#182522/);
 });

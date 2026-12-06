@@ -30,7 +30,24 @@
 <h2>Sign in to continue</h2>
 <p class="sub">Use your existing ShopMore customer account to submit a supplier application. Your customer account and order history remain unchanged.</p>
 <div class="actions"><a class="btn primary" href="/account?returnTo=%2Fsupplier-application">Open ShopMore sign in</a><a class="btn secondary" href="/">Return to store</a></div>
-<p class="muted" style="font-size:11px;margin:12px 0 0">After signing in, ShopMore will bring you back here to continue your application.</p>
+<div id="supplier-login-methods" style="display:grid;gap:14px;margin-top:16px">
+<form id="supplier-email-login" style="display:grid;gap:10px">
+<div class="field"><label for="supplier-login-email">Email address</label><input id="supplier-login-email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+<div class="field"><label for="supplier-login-password">Password</label><input id="supplier-login-password" type="password" autocomplete="current-password" required placeholder="Your ShopMore password"></div>
+<button id="supplier-email-submit" class="btn primary" type="submit">Sign in and continue</button>
+</form>
+<div style="text-align:center;color:var(--muted);font-size:12px">Or sign in with your existing phone number</div>
+<form id="supplier-phone-login" style="display:grid;gap:10px">
+<div class="field"><label for="supplier-login-phone">Phone number</label><input id="supplier-login-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+234 801 234 5678" required></div>
+<button id="supplier-phone-send" class="btn secondary" type="submit">Send sign-in code</button>
+<div id="supplier-phone-code-wrap" class="hidden" style="display:grid;gap:10px">
+<div class="field"><label for="supplier-login-code">6-digit verification code</label><input id="supplier-login-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter code"></div>
+<button id="supplier-phone-verify" class="btn primary" type="button">Verify and continue</button>
+</div>
+</form>
+<div id="supplier-auth-error" class="error" role="alert" aria-live="polite"></div>
+<p class="muted" style="font-size:11px;margin:0">You can also <a href="/account?returnTo=%2Fsupplier-application">open the full ShopMore sign-in page</a>.</p>
+</div>
 </section>
 
 <section id="application-status" class="panel hidden">
@@ -87,6 +104,48 @@ async function configAndAuth(){
  session=result.data&&result.data.session;
  client.auth.onAuthStateChange(function(_event,next){session=next;if(next)loadAccount().catch(function(e){error(e.message)})});
 }
+function setAuthError(message){$('supplier-auth-error').textContent=message||''}
+async function signInWithEmail(event){
+ event.preventDefault();setAuthError('');
+ var button=$('supplier-email-submit');button.disabled=true;button.textContent='Signing in…';
+ try{
+  var result=await client.auth.signInWithPassword({email:$('supplier-login-email').value.trim().toLowerCase(),password:$('supplier-login-password').value});
+  if(result.error)throw result.error;
+  session=result.data&&result.data.session;
+  if(!session)throw new Error('ShopMore did not return a sign-in session. Please try again.');
+  await loadAccount();
+ }catch(e){setAuthError(e.message||'Could not sign in. Check your details and try again.')}
+ finally{button.disabled=false;button.textContent='Sign in and continue'}
+}
+var pendingSupplierPhone='';
+async function sendSupplierPhoneCode(event){
+ event.preventDefault();setAuthError('');
+ var phone=$('supplier-login-phone').value.trim();
+ if(!phone){setAuthError('Enter your phone number, including your country code.');return}
+ var button=$('supplier-phone-send');button.disabled=true;button.textContent='Sending code…';
+ try{
+  var result=await client.auth.signInWithOtp({phone:phone,options:{shouldCreateUser:false}});
+  if(result.error)throw result.error;
+  pendingSupplierPhone=phone.replace(/[ ()-]/g,'');
+  $('supplier-phone-code-wrap').classList.remove('hidden');
+  setAuthError('A sign-in code was sent. Enter the newest 6-digit code.');
+ }catch(e){setAuthError(e.message||'Could not send a sign-in code.')}
+ finally{button.disabled=false;button.textContent='Send sign-in code'}
+}
+async function verifySupplierPhoneCode(){
+ setAuthError('');
+ var code=$('supplier-login-code').value.trim();
+ if(!/^[0-9]{6}$/.test(code)){setAuthError('Enter the 6-digit code sent to your phone.');return}
+ var button=$('supplier-phone-verify');button.disabled=true;button.textContent='Verifying…';
+ try{
+  var result=await client.auth.verifyOtp({phone:pendingSupplierPhone,token:code,type:'sms'});
+  if(result.error)throw result.error;
+  session=result.data&&result.data.session;
+  if(!session)throw new Error('ShopMore did not return a sign-in session. Please try again.');
+  await loadAccount();
+ }catch(e){setAuthError(e.message||'The code could not be verified. Request a new code and try again.')}
+ finally{button.disabled=false;button.textContent='Verify and continue'}
+}
 async function api(path,body,method){
  if(!session||!session.access_token)throw new Error('Please sign in to your ShopMore account first.');
  var options={method:method||'GET',headers:{Authorization:'Bearer '+session.access_token,Accept:'application/json'}};
@@ -120,7 +179,7 @@ function renderStatus(){
 async function loadAccount(){
  var data=await api('/api/supplier/application',undefined,'GET');
  application=data.application;
- if(application){renderStatus();hide('auth-panel')}else{formMode='application';hide('application-status');show('application-form')}
+ if(application){renderStatus();hide('auth-panel')}else{formMode='application';hide('auth-panel');hide('application-status');show('application-form')}
 }
 async function loadPlans(){
  var response=await fetch('/api/supplier/plans',{cache:'no-store'});
@@ -131,6 +190,9 @@ async function loadPlans(){
  selectedPlanId=selectedPlanId||plans[0].id;
  renderPlans();
 }
+$('supplier-email-login').addEventListener('submit',signInWithEmail);
+$('supplier-phone-login').addEventListener('submit',sendSupplierPhoneCode);
+$('supplier-phone-verify').addEventListener('click',verifySupplierPhoneCode);
 $('registration-type').addEventListener('change',function(){
  var registered=this.value==='registered';
  $('cac-field').classList.toggle('hidden',!registered);
