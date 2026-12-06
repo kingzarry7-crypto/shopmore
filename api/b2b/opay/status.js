@@ -72,10 +72,8 @@ module.exports = async function(req, res) {
       orderNo = row.opay_order_no;
       const expiryMs = Date.parse(row.expires_at || '');
       if (!Number.isFinite(expiryMs) || expiryMs <= Date.now()) {
-        if (!row.opay_order_no || !row.opay_qr_code) {
-          return json(res, 409, { error: 'The subscription invoice has expired but its OPay session is not fully recorded. Contact ShopMore support; do not pay again.' });
-        }
-        const closed = await closeUnpaidPayment(reference, orderNo);
+        if (!reference) return json(res, 409, { error: 'The expired subscription invoice has no OPay reference. Contact ShopMore support; do not pay again.' });
+        const closed = await closeUnpaidPayment(reference, orderNo || null);
         if (closed.status === 'SUCCESS') {
           const applied = await applyVerifiedPayment(reference, closed.data);
           return json(res, 200, { paid: applied.paid === true, status: 'SUCCESS', type, reference });
