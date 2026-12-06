@@ -24,6 +24,14 @@ function createSignature(payload, secret) {
 function statusSignature(payload, secret) {
   return crypto.createHmac('sha512', secret).update(JSON.stringify(stable(payload))).digest('hex');
 }
+function opayEndpoint(value) {
+  let parsed;
+  try { parsed = new URL(String(value || '')); } catch (_) { throw new Error('B2B OPay endpoint is invalid'); }
+  if (parsed.protocol !== 'https:' || !['testapi.opaycheckout.com', 'liveapi.opaycheckout.com'].includes(parsed.hostname) || parsed.username || parsed.password || parsed.port) {
+    throw new Error('B2B OPay endpoint must use an approved HTTPS OPay host');
+  }
+  return parsed.toString();
+}
 function b2bPaymentsEnabled() {
   return String(process.env.B2B_OPAY_ENABLED || '').toLowerCase() === 'true' &&
     Boolean(process.env.B2B_OPAY_PRIVATE_KEY && process.env.B2B_OPAY_MERCHANT_ID &&
@@ -44,8 +52,7 @@ async function queryPaymentStatus(reference, orderNo) {
   if (!secret || !merchant) throw new Error('OPay is not configured');
   const payload = { country: process.env.B2B_OPAY_COUNTRY || 'NG', reference };
   if (orderNo) payload.orderNo = orderNo;
-  const endpoint = process.env.B2B_OPAY_STATUS_URL;
-  if (!endpoint || !/^https:\/\//i.test(endpoint)) throw new Error('B2B OPay status endpoint is not configured');
+  const endpoint = opayEndpoint(process.env.B2B_OPAY_STATUS_URL);
   const response = await fetch(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: 'Bearer ' + statusSignature(payload, secret), MerchantId: merchant },
@@ -64,7 +71,8 @@ async function applyVerifiedPayment(reference, data) {
     throw new Error('OPay payment currency or amount is invalid');
   }
   const amount = minor / minorUnit();
-  if (!Number.isFinite(amount) || Math.round(amount * 100) !== amount * 100) throw new Error('OPay payment amount precision is invalid');
+  const minorPrecision = Math.round(amount * 100);
+  if (!Number.isSafeInteger(minorPrecision) || Math.abs(amount - minorPrecision / 100) > 1e-9) throw new Error('OPay payment amount precision is invalid');
   const timestamp = paidAt(data.timestamp || data.paidAt || data.updateTime || data.createTime || data.updated_at);
   const orderLookup = await supa('/rest/v1/supplier_b2b_orders?payment_reference=eq.' + encodeURIComponent(reference) + '&payment_provider=eq.opay&select=id,subtotal,currency,payment_status,status&limit=1', {}, true);
   if (!orderLookup.ok) throw new Error('Could not locate the B2B order for this OPay payment');
@@ -109,4 +117,4 @@ async function applyVerifiedPayment(reference, data) {
   return { applied: result.applied === true, paid: true, type: 'supplier_subscription', result };
 }
 
-module.exports = { callbackSignature, timingSafeHexEqual, createSignature, queryPaymentStatus, applyVerifiedPayment, minorUnit, b2bPaymentsEnabled };
+module.exports = { callbackSignature, timingSafeHexEqual, createSignature, queryPaymentStatus, applyVerifiedPayment, minorUnit, b2bPaymentsEnabled, opayEndpoint };
