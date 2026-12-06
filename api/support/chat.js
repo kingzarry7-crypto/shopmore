@@ -137,6 +137,7 @@ async function askAI(message, history, context) {
   if(!key || context.settings.ai_enabled===false) return fallback(message,context);
   const base=String(process.env.OPENAI_BASE_URL||'https://api.openai.com/v1').replace(/\/$/,'');
   const model=String(process.env.OPENAI_MODEL||'gpt-4o-mini');
+  const aiProducts=(context.products||[]).map(product=>({id:product.id,slug:product.slug,title:product.title,category:product.category,brand:product.brand,price:product.price,old_price:product.old_price,description:product.description,options:product.options,colors:product.colors,stock:product.stock}));
   const system=[
     'You are the SHOPMORE customer support assistant for a Nigerian online marketplace. Be concise, warm and professional.',
     context.settings.system_instructions || '',
@@ -150,7 +151,6 @@ async function askAI(message, history, context) {
     'Search matchingProducts for product questions. It is retrieved from the full active storefront catalogue for this customer message. If there are no matches, say you could not find a matching active listing and ask for a product name, category or link; do not invent products.',
     'STORE_CONTEXT: '+JSON.stringify({faqs:context.faqs,settings:context.settings})
   ].join('\n');
-  const aiProducts=(context.products||[]).map(product=>({id:product.id,slug:product.slug,title:product.title,category:product.category,brand:product.brand,price:product.price,old_price:product.old_price,description:product.description,options:product.options,colors:product.colors,stock:product.stock}));
   const messages=[{role:'system',content:system},...(history||[]).slice(-8).map(m=>({role:m.sender_type==='customer'?'user':'assistant',content:m.body})),{role:'user',content:message}];
   const response=await fetch(base+'/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model,messages,temperature:0.2,max_tokens:450})});
   if(!response.ok) throw new Error('AI service unavailable');
