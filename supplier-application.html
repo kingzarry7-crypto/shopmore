@@ -180,11 +180,34 @@ function renderStatus(){
  $('update-application').classList.toggle('hidden',!['rejected','needs_information'].includes(state));
  show('application-status');hide('application-form');
 }
+function populateApplicationForm(){
+ if(!application)return;
+ $('business-name').value=application.business_name||'';
+ $('business-phone').value=application.contact_phone||'';
+ $('registration-type').value=application.business_registration_type||'registered';
+ $('cac-number').value=application.cac_registration_number||'';
+ $('business-address').value=application.business_address||'';
+ $('business-category').value=application.business_category||'';
+ $('business-description').value=application.business_description||'';
+ selectedPlanId=application.selected_plan_id||selectedPlanId;
+ $('registration-type').dispatchEvent(new Event('change'));
+ renderPlans();
+ $('submit-application').textContent='Submit supplier application';
+}
 async function loadAccount(){
  if(!plans.length)await loadPlans();
  var data=await api('/api/supplier/application',undefined,'GET');
  application=data.application;
- if(application){renderStatus();hide('auth-panel')}else{formMode='application';hide('auth-panel');hide('application-status');show('application-form')}
+ var state=application&&String(application.verification_status||'not_submitted');
+ hide('auth-panel');
+ if(application&&state!=='not_submitted'){
+  renderStatus();
+  return;
+ }
+ formMode='application';
+ hide('application-status');
+ populateApplicationForm();
+ show('application-form');
 }
 async function loadPlans(){
  var response=await fetch('/api/supplier/plans',{cache:'no-store'});
