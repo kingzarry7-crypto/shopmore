@@ -53,7 +53,8 @@ test('B2B subscription invoices and payments are private, separate and idempoten
 
 test('supplier plan changes cannot replace an OPay QR until OPay confirms a terminal state', () => {
   assert.match(supplierPlanApi, /if \(pendingInvoices\.length && !b2bPaymentsConfigured\(\)\)/);
-  assert.match(supplierPlanApi, /closeUnpaidPayment\(invoice\.provider_reference, invoice\.opay_order_no\)/);
+  assert.match(supplierPlanApi, /closeUnpaidPayment\(invoice\.provider_reference, invoice\.opay_order_no \|\| null\)/);
+  assert.match(supplierPlanApi, /if \(!invoice\.provider_reference\)/);
   assert.match(supplierPlanApi, /\['CLOSE','FAIL','NOT_FOUND'\]/);
   assert.ok(supplierPlanApi.indexOf('closeUnpaidPayment(invoice.provider_reference') < supplierPlanApi.indexOf('select_supplier_subscription_plan'));
   assert.match(createApi, /closeUnpaidPayment\(pendingInvoice\.provider_reference/);
