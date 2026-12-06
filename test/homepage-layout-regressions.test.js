@@ -108,7 +108,7 @@ test('four bottom navigation actions stay visible in four explicit columns', () 
   assert.ok(fix.includes('.lux-mobile-nav>a[href="#/account"]{grid-column:4!important}'));
   assert.ok(fix.includes('.lux-mobile-nav>button[data-bottom-wishlist]{grid-column:3!important}'));
   assert.ok(fix.includes('.lux-mobile-nav>a[href="#/"]{grid-column:1!important}'));
-  assert.ok(fix.includes('.lux-mobile-nav>a[href="/shop"]{grid-column:2!important}'));
+  assert.ok(fix.includes('.lux-mobile-nav>a[href="#/categories"]{grid-column:2!important}'));
   assert.ok(fix.includes('display:flex!important'));
   assert.ok(fix.includes('.lux-mobile-nav-copyright{display:none!important}'));
 });
@@ -182,7 +182,7 @@ test('runtime reconciles Home, Categories, Saved and Account in a stable four-co
   assert.ok(start >= 0 && end > start, 'bottom navigation repair helper should exist');
   const repair = html.slice(start, end);
   assert.ok(repair.includes("var home=nav.querySelector('a[href=\"#/\"]');"));
-  assert.ok(repair.includes("var search=nav.querySelector('a[href=\"/shop\"]');"));
+  assert.ok(repair.includes("var category=nav.querySelector('a[href=\"#/categories\"]');"));
   assert.ok(repair.includes("var saved=nav.querySelector('button[data-bottom-wishlist]');"));
   assert.ok(repair.includes("var account=nav.querySelector('a[href=\"#/account\"]');"));
   assert.ok(repair.includes('if(!home||!category||!saved||!account){'));
