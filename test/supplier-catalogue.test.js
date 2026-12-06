@@ -1,0 +1,113 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+
+const migration = read('supabase/migrations/20261206140000_supplier_catalogue_wholesale_pricing.sql');
+const supplierApi = read('api/supplier/listings.js');
+const adminApi = read('api/admin/supplier-listings.js');
+const supplierPage = read('supplier-listings.html');
+const adminPage = read('admin.html');
+const server = read('server.js');
+const cloudflareBuild = read('scripts/build-cloudflare.js');
+
+test('supplier catalogues and wholesale tiers are private tables, isolated from retail products', () => {
+  assert.match(migration, /create table if not exists public\.supplier_product_listings/);
+  assert.match(migration, /create table if not exists public\.supplier_wholesale_price_tiers/);
+  assert.match(migration, /create table if not exists public\.supplier_product_listing_events/);
+  assert.doesNotMatch(migration, /public\.products/i);
+  assert.match(migration, /alter table public\.supplier_product_listings enable row level security/);
+  assert.match(migration, /revoke all on public\.supplier_product_listings[\s\S]*from public, anon, authenticated/i);
+  assert.match(migration, /grant all on public\.supplier_product_listings[\s\S]*to service_role/i);
+});
+
+test('supplier draft API requires an authenticated supplier account and scopes reads to its owner', () => {
+  assert.match(supplierApi, /requireUser\(req, res\)/);
+  assert.match(supplierApi, /seller_accounts\?user_id=eq\./);
+  assert.match(supplierApi, /supplier_id=eq\./);
+  assert.match(supplierApi, /p_supplier_id: session\.user\.id/);
+  assert.match(supplierApi, /p_listing_id: listingId \|\| null/);
+  assert.match(migration, /where id = p_listing_id and supplier_id = p_supplier_id/);
+});
+
+test('drafts can be saved before approval but submission requires verified and active subscription', () => {
+  assert.match(supplierApi, /action === 'submit' && !isCurrentlyEligible\(account\)/);
+  assert.match(supplierApi, /You can save private drafts meanwhile/);
+  assert.match(migration, /v_supplier\.verification_status <> 'verified'/);
+  assert.match(migration, /v_supplier\.seller_status <> 'active'/);
+  assert.match(migration, /v_supplier\.subscription_status <> 'active'/);
+  assert.match(migration, /v_supplier\.current_period_end <= now\(\)/);
+  assert.match(migration, /available quantity must cover the minimum order quantity/i);
+});
+
+test('wholesale tiers require MOQ-first, increasing quantities and non-increasing unit prices', () => {
+  assert.match(supplierApi, /The first tier must start at the minimum order quantity/);
+  assert.match(supplierApi, /Wholesale quantities must increase/);
+  assert.match(supplierApi, /A higher quantity tier cannot have a higher unit price/);
+  assert.match(migration, /v_qty <> p_minimum_order_quantity/);
+  assert.match(migration, /v_qty <= v_previous_qty/);
+  assert.match(migration, /v_price > v_previous_price/);
+  assert.match(migration, /between 1 and 10 wholesale price tiers/i);
+});
+
+test('supplier listing editing is restricted to private drafts and actionable rejections', () => {
+  assert.match(migration, /v_listing\.status not in \('draft','rejected','needs_information'\)/);
+  assert.match(migration, /Only drafts, rejected listings or listings needing information can be edited/);
+  assert.match(supplierPage, /Save private draft/);
+  assert.match(supplierPage, /Submit for review/);
+});
+
+test('admin product moderation is authenticated, role-checked, serialized and audited', () => {
+  assert.match(adminApi, /requireAdmin\(req, res\)/);
+  assert.ok(adminApi.indexOf('requireAdmin(req, res)') < adminApi.indexOf("if (req.method === 'GET')"));
+  assert.match(migration, /where id=p_admin_id and role='admin'/);
+  assert.match(migration, /where id=p_listing_id for update/i);
+  assert.match(migration, /insert into public\.supplier_product_listing_events/i);
+  assert.match(migration, /revoke all on function public\.admin_review_supplier_product_listing/i);
+  assert.match(migration, /to service_role/i);
+  assert.match(adminApi, /limit=100/);
+});
+
+test('admin approval requires the supplier to remain verified with a current subscription', () => {
+  assert.match(migration, /v_listing\.status<>'under_review'/);
+  assert.match(migration, /v_supplier\.verification_status<>'verified'/);
+  assert.match(migration, /v_supplier\.subscription_status<>'active'/);
+  assert.match(migration, /v_supplier\.current_period_end<=now\(\)/);
+});
+
+test('supplier page and APIs are registered in Node and Cloudflare without exposing private admin files', () => {
+  assert.match(server, /'\/api\/supplier\/listings': '\.\/api\/supplier\/listings\.js'/);
+  assert.match(server, /'\/api\/admin\/supplier-listings': '\.\/api\/admin\/supplier-listings\.js'/);
+  assert.match(server, /'supplier-listings\.html'/);
+  assert.match(cloudflareBuild, /supplier-listings\.html/);
+  assert.match(server, /supplier-listings\.html/);
+  assert.match(cloudflareBuild, /forbidden of \['admin\.html'/);
+});
+
+test('admin workspace includes the supplier product review queue and decision actions', () => {
+  assert.match(adminPage, /supplier product moderation/i);
+  assert.match(adminPage, /loadSupplierListings/);
+  assert.match(adminPage, /data-supplier-listing-action/);
+  assert.match(adminPage, /Approve listing/);
+});
+
+test('the existing customer catalogue and checkout still exclude supplier-owned products', () => {
+  assert.match(read('api/products.js'), /seller_id=is\.null/);
+  assert.match(read('api/orders.js'), /seller_id=is\.null/);
+  assert.match(read('test/seller-marketplace.test.js'), /public catalog and checkout exclude seller-owned products/);
+});
+
+test('supplier listing page makes no payment calls and its inline JavaScript parses', () => {
+  assert.doesNotMatch(supplierApi + supplierPage, /api\.flutterwave\.com|api\.paystack\.co|FLW_SECRET_KEY|PAYSTACK_SECRET_KEY|payment_link|checkout_url/i);
+  const scripts = [...supplierPage.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+  assert.equal(scripts.length, 1);
+  assert.doesNotThrow(() => new vm.Script(scripts[0][1]));
+});
+
+test('supplier product approval does not publish into the retail products table or enable checkout', () => {
+  assert.doesNotMatch(migration + supplierApi + adminApi, /insert into public\.products|update public\.products/i);
+  assert.match(supplierApi, /public_catalogue_enabled: false/);
+  assert.match(supplierPage, /Customer-store publishing is not enabled/);
+});
