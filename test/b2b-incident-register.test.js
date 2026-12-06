@@ -37,6 +37,34 @@ test('incident assignment queue filters scope to self, unassigned or an authoriz
   assert.throws(() => incidentApi.getIncidentAssigneeFilter('me', 'invalid-id', assignees), /administrator ID is not valid/);
 });
 
+test('incident cursor filters are validated and safely encoded for stable creation-time pagination', () => {
+  const id = '11111111-1111-4111-8111-111111111111';
+  const filter = incidentApi.getIncidentCursorFilter('2026-12-01T10:00:00Z', id);
+  assert.equal(
+    decodeURIComponent(filter.slice('&or='.length)),
+    '(created_at.lt.2026-12-01T10:00:00.000Z,and(created_at.eq.2026-12-01T10:00:00.000Z,id.lt.' + id + '))'
+  );
+  assert.equal(incidentApi.getIncidentCursorFilter('', ''), '');
+  assert.throws(() => incidentApi.getIncidentCursorFilter('2026-12-01T10:00:00Z', ''), /valid incident page cursor/);
+  assert.throws(() => incidentApi.getIncidentCursorFilter('not-a-date', id), /timestamp is invalid/);
+  assert.throws(() => incidentApi.getIncidentCursorFilter('2026-12-01T10:00:00Z', 'bad-id'), /valid incident page cursor/);
+});
+
+test('incident queue pages use an immutable creation-time cursor and expose next-page metadata', () => {
+  assert.match(api, /before_created_at/);
+  assert.match(api, /before_id/);
+  assert.match(api, /order=created_at.desc,id.desc&limit=101/);
+  assert.match(api, /next_cursor:s*nextCursor/);
+  assert.match(api, /page_size:s*100/);
+  assert.match(admin, /b2b-incident-pagination/);
+  assert.match(admin, /Older incidents/);
+  assert.match(admin, /Newer incidents/);
+  assert.match(admin, /resetB2bIncidentPagination/);
+  assert.match(admin, /before_created_at/);
+  assert.match(admin, /Active on this page/);
+  assert.doesNotMatch(api, /offset=/);
+});
+
 test('incident tables are restricted to the service role and keep a separate event history', () => {
   assert.match(migration, /create table if not exists public\.supplier_b2b_incidents/i);
   assert.match(migration, /create table if not exists public\.supplier_b2b_incident_events/i);
