@@ -839,7 +839,7 @@ let b2bDisputeReviewState = { disputes: [], summary: {} };
 
 
 let b2bIncidentState = {
-  incidents: [], events: [], assignees: [],
+  incidents: [], events: [], assignees: [], history: Object.create(null),
   attentionSummary: { active: 0, overdue: 0, unassigned: 0, critical: 0 },
   pageCursor: null, pageCursorHistory: [], nextCursor: null
 };
@@ -858,6 +858,19 @@ function b2bIncidentDisplayDate(value){
 }
 function b2bIncidentViewLabel(value){
   return String(value||'').replace(/_/g,' ').replace(/\b[a-z]/g,letter=>letter.toUpperCase());
+}
+function b2bIncidentHistoryEventMarkup(event){
+  return '<div class="activity-entry"><b>'+escapeHtml(b2bIncidentViewLabel(event.event_type))+'</b> · '+escapeHtml(event.from_status||'—')+' → '+escapeHtml(event.to_status||'—')+'<p>'+escapeHtml(event.note||'No note recorded')+'</p><span class="muted small">'+escapeHtml(b2bIncidentDisplayDate(event.created_at))+' · Admin '+escapeHtml(String(event.actor_user_id||'').slice(0,8)||'unknown')+'</span></div>';
+}
+function b2bIncidentHistoryMarkup(incidentId,state){
+  const history=state||{loaded:false,events:[],hasMore:false,nextCursor:null};
+  const events=Array.isArray(history.events)?history.events:[];
+  const message=history.error?'<p class="muted small">'+escapeHtml(history.error)+'</p>':'';
+  const rows=events.length?events.map(b2bIncidentHistoryEventMarkup).join(''):'<p class="muted small">'+(history.loaded?'No incident history events recorded.':'History loads when opened, keeping the queue responsive.')+'</p>';
+  const hasCursor=history.nextCursor&&history.nextCursor.created_at&&history.nextCursor.id;
+  const label=history.loading?'Loading history…':history.loaded?'Load older history':'Load incident history';
+  const button=history.loaded&&!history.hasMore?'':'<button class="btn light" type="button" data-b2b-incident-history-load data-incident-id="'+escapeAttr(incidentId)+'" '+(hasCursor?'data-before-created-at="'+escapeAttr(history.nextCursor.created_at)+'" data-before-id="'+escapeAttr(history.nextCursor.id)+'"':'')+' '+(history.loading?'disabled':'')+'>'+label+'</button>';
+  return '<div data-b2b-incident-history-output>'+message+rows+'</div><div class="row" style="margin-top:8px" data-b2b-incident-history-controls>'+button+'</div>';
 }
 function b2bIncidentAssigneeOptions(selectedId){
   const rows=Array.isArray(b2bIncidentState.assignees)?b2bIncidentState.assignees:[];
@@ -957,7 +970,7 @@ async function loadB2bIncidents(){
     }
     const data=await api('/api/admin/b2b-incidents'+(params.toString()?'?'+params.toString():''),undefined,'GET');
     b2bIncidentState.incidents=Array.isArray(data.incidents)?data.incidents:[];
-    b2bIncidentState.events=Array.isArray(data.events)?data.events:[];
+    b2bIncidentState.events=[];
     b2bIncidentState.assignees=Array.isArray(data.assignees)?data.assignees:[];
     b2bIncidentState.nextCursor=data.next_cursor&&data.next_cursor.created_at&&data.next_cursor.id?data.next_cursor:null;
     const createAssignee=$("#b2b-incident-assignee");
@@ -988,13 +1001,6 @@ function renderB2bIncidents(){
   $("#b2b-incident-overdue").textContent=Number(summary.overdue||0).toLocaleString("en-NG");
   $("#b2b-incident-unassigned").textContent=Number(summary.unassigned||0).toLocaleString("en-NG");
   if(!rows.length){root.innerHTML='<p class="muted">No B2B incidents match this filter.</p>';return;}
-  const eventMap=new Map();
-  (b2bIncidentState.events||[]).forEach(event=>{
-    const key=String(event.incident_id);
-    const list=eventMap.get(key)||[];
-    list.push(event);
-    eventMap.set(key,list);
-  });
   root.innerHTML=rows.map(incident=>{
     const status=String(incident.status||'open');
     const severity=String(incident.severity||'p2');
@@ -1002,13 +1008,53 @@ function renderB2bIncidents(){
     const attention=incident.attention||{};
     const overdueBadge=attention.is_overdue?'<span class="status status-danger">Follow-up overdue</span>':'';
     const unassignedBadge=attention.is_unassigned?'<span class="status status-pending">Unassigned</span>':'';
-    const events=eventMap.get(String(incident.id))||[];
+    const historyState=b2bIncidentState.history[String(incident.id)];
+    const historyCount=historyState&&Array.isArray(historyState.events)?historyState.events.length:0;
     const assignedAdmin=(b2bIncidentState.assignees||[]).find(item=>String(item.id)===String(incident.assigned_admin_id||''));
     const assignedAdminLabel=assignedAdmin?assignedAdmin.email:(incident.assigned_admin_id?'Not on active allowlist':'Unassigned');
-    const history=events.length?events.map(event=>'<div class="activity-entry"><b>'+escapeHtml(b2bIncidentViewLabel(event.event_type))+'</b> · '+escapeHtml(event.from_status||'—')+' → '+escapeHtml(event.to_status||'—')+'<p>'+escapeHtml(event.note||'No note recorded')+'</p><span class="muted small">'+escapeHtml(b2bIncidentDisplayDate(event.created_at))+' · Admin '+escapeHtml(String(event.actor_user_id||'').slice(0,8)||'unknown')+'</span></div>').join(''):'<p class="muted small">No incident history events returned.</p>';
+    const historyMarkup=b2bIncidentHistoryMarkup(incident.id,historyState);
     const closed=status==='closed';
-    return '<article class="order-card" data-b2b-incident-card><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px"><div><strong>'+escapeHtml(incident.title||'Untitled incident')+'</strong><div class="muted small">ID '+escapeHtml(String(incident.id).slice(0,8).toUpperCase())+' · '+escapeHtml(b2bIncidentViewLabel(incident.category))+'</div></div><div class="row" style="gap:6px;justify-content:flex-end"><span class="status '+statusClass+'">'+escapeHtml(severity.toUpperCase()+' · '+b2bIncidentViewLabel(status))+'</span>'+overdueBadge+unassignedBadge+'</div></div><p class="small" style="white-space:pre-wrap;overflow-wrap:anywhere">'+escapeHtml(incident.description||'')+'</p><div class="order-grid"><div><span class="muted">Assigned admin</span><strong>'+escapeHtml(assignedAdminLabel)+'</strong></div><div><span class="muted">Next update due</span><strong>'+escapeHtml(b2bIncidentDisplayDate(incident.next_update_at))+'</strong></div><div><span class="muted">Related B2B order</span><strong>'+escapeHtml(incident.related_order_id||'None')+'</strong></div><div><span class="muted">Related supplier</span><strong>'+escapeHtml(incident.related_supplier_id||'None')+'</strong></div><div><span class="muted">Opened</span><strong>'+escapeHtml(b2bIncidentDisplayDate(incident.created_at))+'</strong></div><div><span class="muted">Last updated</span><strong>'+escapeHtml(b2bIncidentDisplayDate(incident.updated_at))+'</strong></div></div><details class="order-activity"><summary><strong>Update incident and view history ('+events.length+')</strong></summary><form data-b2b-incident-update data-incident-id="'+escapeAttr(incident.id)+'"><div class="grid2"><div class="field"><label>Status</label><select name="status"><option value="open" '+(status==='open'?'selected':'')+'>Open</option><option value="investigating" '+(status==='investigating'?'selected':'')+'>Investigating</option><option value="monitoring" '+(status==='monitoring'?'selected':'')+'>Monitoring</option><option value="resolved" '+(status==='resolved'?'selected':'')+'>Resolved</option><option value="closed" '+(status==='closed'?'selected':'')+'>Closed</option></select></div><div class="field"><label>Severity</label><select name="severity"><option value="p0" '+(severity==='p0'?'selected':'')+'>P0 — Critical</option><option value="p1" '+(severity==='p1'?'selected':'')+'>P1 — High</option><option value="p2" '+(severity==='p2'?'selected':'')+'>P2 — Normal</option><option value="p3" '+(severity==='p3'?'selected':'')+'>P3 — Low</option></select></div><div class="field"><label>Assigned administrator</label><select name="assigned_admin_id">'+b2bIncidentAssigneeOptions(incident.assigned_admin_id)+'</select></div><div class="field"><label>Next update due</label><input name="next_update_at" type="datetime-local" value="'+escapeAttr(b2bIncidentLocalDate(incident.next_update_at))+'"></div><div class="field full"><label>Update note (required)</label><textarea name="note" rows="2" minlength="5" maxlength="2000" required placeholder="Record what changed, who owns the next action and when the next update is due."></textarea></div></div><button class="btn primary" type="submit" '+(closed?'disabled':'')+'>Save incident update</button></form><section class="order-activity"><strong>Incident history</strong>'+history+'</section></details></article>';
+    return '<article class="order-card" data-b2b-incident-card><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px"><div><strong>'+escapeHtml(incident.title||'Untitled incident')+'</strong><div class="muted small">ID '+escapeHtml(String(incident.id).slice(0,8).toUpperCase())+' · '+escapeHtml(b2bIncidentViewLabel(incident.category))+'</div></div><div class="row" style="gap:6px;justify-content:flex-end"><span class="status '+statusClass+'">'+escapeHtml(severity.toUpperCase()+' · '+b2bIncidentViewLabel(status))+'</span>'+overdueBadge+unassignedBadge+'</div></div><p class="small" style="white-space:pre-wrap;overflow-wrap:anywhere">'+escapeHtml(incident.description||'')+'</p><div class="order-grid"><div><span class="muted">Assigned admin</span><strong>'+escapeHtml(assignedAdminLabel)+'</strong></div><div><span class="muted">Next update due</span><strong>'+escapeHtml(b2bIncidentDisplayDate(incident.next_update_at))+'</strong></div><div><span class="muted">Related B2B order</span><strong>'+escapeHtml(incident.related_order_id||'None')+'</strong></div><div><span class="muted">Related supplier</span><strong>'+escapeHtml(incident.related_supplier_id||'None')+'</strong></div><div><span class="muted">Opened</span><strong>'+escapeHtml(b2bIncidentDisplayDate(incident.created_at))+'</strong></div><div><span class="muted">Last updated</span><strong>'+escapeHtml(b2bIncidentDisplayDate(incident.updated_at))+'</strong></div></div><details class="order-activity"><summary><strong>Update incident and view history ('+historyCount+' loaded)</strong></summary><form data-b2b-incident-update data-incident-id="'+escapeAttr(incident.id)+'"><div class="grid2"><div class="field"><label>Status</label><select name="status"><option value="open" '+(status==='open'?'selected':'')+'>Open</option><option value="investigating" '+(status==='investigating'?'selected':'')+'>Investigating</option><option value="monitoring" '+(status==='monitoring'?'selected':'')+'>Monitoring</option><option value="resolved" '+(status==='resolved'?'selected':'')+'>Resolved</option><option value="closed" '+(status==='closed'?'selected':'')+'>Closed</option></select></div><div class="field"><label>Severity</label><select name="severity"><option value="p0" '+(severity==='p0'?'selected':'')+'>P0 — Critical</option><option value="p1" '+(severity==='p1'?'selected':'')+'>P1 — High</option><option value="p2" '+(severity==='p2'?'selected':'')+'>P2 — Normal</option><option value="p3" '+(severity==='p3'?'selected':'')+'>P3 — Low</option></select></div><div class="field"><label>Assigned administrator</label><select name="assigned_admin_id">'+b2bIncidentAssigneeOptions(incident.assigned_admin_id)+'</select></div><div class="field"><label>Next update due</label><input name="next_update_at" type="datetime-local" value="'+escapeAttr(b2bIncidentLocalDate(incident.next_update_at))+'"></div><div class="field full"><label>Update note (required)</label><textarea name="note" rows="2" minlength="5" maxlength="2000" required placeholder="Record what changed, who owns the next action and when the next update is due."></textarea></div></div><button class="btn primary" type="submit" '+(closed?'disabled':'')+'>Save incident update</button></form><section class="order-activity"><strong>Incident history</strong><div data-b2b-incident-history-wrap>'+historyMarkup+'</div></section></details></article>';
   }).join('');
+  root.onclick=async event=>{
+    const historyButton=event.target.closest('[data-b2b-incident-history-load]');
+    if(!historyButton)return;
+    event.preventDefault();
+    const incidentId=String(historyButton.dataset.incidentId||'');
+    if(!incidentId)return;
+    const beforeCreatedAt=String(historyButton.dataset.beforeCreatedAt||'');
+    const beforeId=String(historyButton.dataset.beforeId||'');
+    const historyWrap=historyButton.closest('[data-b2b-incident-history-wrap]');
+    if(!historyWrap)return;
+    const previous=b2bIncidentState.history[incidentId]||{loaded:false,events:[],hasMore:false,nextCursor:null};
+    if(previous.loading)return;
+    previous.loading=true;
+    previous.error='';
+    historyButton.disabled=true;
+    historyButton.textContent='Loading history…';
+    try{
+      const params=new URLSearchParams({id:incidentId});
+      if(beforeCreatedAt&&beforeId){
+        params.set('before_created_at',beforeCreatedAt);
+        params.set('before_id',beforeId);
+      }
+      const data=await api('/api/admin/b2b-incidents?'+params.toString(),undefined,'GET');
+      const incoming=Array.isArray(data.events)?data.events:[];
+      const combined=beforeCreatedAt?previous.events.concat(incoming):incoming;
+      b2bIncidentState.history[incidentId]={
+        loaded:true,loading:false,error:'',events:combined,
+        hasMore:Boolean(data.has_more),nextCursor:data.next_cursor||null
+      };
+    }catch(error){
+      b2bIncidentState.history[incidentId]={
+        ...previous,loading:false,error:error.message||'Could not load incident history.'
+      };
+    }
+    historyWrap.innerHTML=b2bIncidentHistoryMarkup(incidentId,b2bIncidentState.history[incidentId]);
+    const summary=historyWrap.closest('.order-activity');
+    const heading=summary&&summary.querySelector('strong');
+    if(heading)heading.textContent='Incident history ('+((b2bIncidentState.history[incidentId].events||[]).length)+' loaded)';
+  };
   root.onsubmit=async event=>{
     const form=event.target.closest('[data-b2b-incident-update]');
     if(!form)return;
