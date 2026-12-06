@@ -1,7 +1,7 @@
 'use strict';
 const crypto = require('crypto');
 const { json, requireUser, supa } = require('../../_supabase');
-const { minorUnit, createSignature, opayEndpoint, opayQrCode, b2bPaymentsEnabled } = require('../../_b2b-opay');
+const { minorUnit, createSignature, opayEndpoint, opayQrCode, b2bPaymentsEnabled, closeUnpaidPayment, applyVerifiedPayment } = require('../../_b2b-opay');
 
 function parseBody(req) {
   if (typeof req.body === 'string') return JSON.parse(req.body);
@@ -80,22 +80,63 @@ async function startSubscriptionPayment(session) {
   if (!plan || plan.requires_sales_contact || plan.monthly_fee == null || Number(plan.monthly_fee) <= 0 || plan.billing_interval !== 'monthly') {
     throw new Error('This supplier plan requires a ShopMore sales representative');
   }
-  const invoiceNow = new Date().toISOString();
-  const expired = await supa('/rest/v1/supplier_subscription_invoices?supplier_id=eq.' + encodeURIComponent(session.user.id) +
-    '&status=eq.pending&expires_at=lte.' + encodeURIComponent(invoiceNow), {
-      method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'expired' })
-    }, true);
-  if (!expired.ok) throw new Error('Could not expire old supplier subscription invoices');
-  const changedPlan = await supa('/rest/v1/supplier_subscription_invoices?supplier_id=eq.' + encodeURIComponent(session.user.id) +
-    '&status=eq.pending&plan_id=neq.' + encodeURIComponent(plan.id), {
-      method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'expired' })
-    }, true);
-  if (!changedPlan.ok) throw new Error('Could not close supplier invoices for a previous plan');
+  const allPending = await supa('/rest/v1/supplier_subscription_invoices?supplier_id=eq.' + encodeURIComponent(session.user.id) +
+    '&status=eq.pending&select=id,plan_id,provider_reference,opay_order_no,opay_qr_code,amount,expires_at,created_at&order=created_at.asc&limit=100', {}, true);
+  if (!allPending.ok) throw new Error('Could not check existing supplier invoices');
+  const pendingInvoices = await allPending.json();
+  const invoiceNowMs = Date.now();
+  const usableInvoices = [];
+  for (const pendingInvoice of pendingInvoices) {
+    const samePlan = String(pendingInvoice.plan_id) === String(plan.id);
+    const expiresAtMs = Date.parse(pendingInvoice.expires_at || '');
+    const isExpired = !Number.isFinite(expiresAtMs) || expiresAtMs <= invoiceNowMs;
+    if (samePlan && !isExpired) {
+      usableInvoices.push(pendingInvoice);
+      continue;
+    }
+    // A session whose QR was not safely persisted may still be in the middle
+    // of creation (or may be untracked after an upstream timeout). Never issue
+    // a replacement until its provider state can be conclusively reconciled.
+    if (!pendingInvoice.opay_order_no || !pendingInvoice.opay_qr_code) {
+      throw new Error('An older supplier payment session is not fully recorded. ShopMore must reconcile it before a replacement invoice can be created.');
+    }
+    const closed = await closeUnpaidPayment(pendingInvoice.provider_reference, pendingInvoice.opay_order_no);
+    if (closed.status === 'SUCCESS') {
+      if (!samePlan) {
+        throw new Error('An earlier payment for a previous supplier plan has completed. Contact ShopMore support before changing or paying for another plan.');
+      }
+      await applyVerifiedPayment(pendingInvoice.provider_reference, closed.data);
+      throw new Error('Your existing supplier subscription payment has been verified. Refresh the page; do not pay again.');
+    }
+    if (!['CLOSE','FAIL','NOT_FOUND'].includes(closed.status)) {
+      throw new Error('OPay has not confirmed that the earlier payment is closed. No replacement invoice was created.');
+    }
+    const nextStatus = closed.status === 'FAIL' ? 'failed' : 'expired';
+    const closedInvoice = await supa('/rest/v1/supplier_subscription_invoices?id=eq.' + encodeURIComponent(pendingInvoice.id) +
+      '&status=eq.pending', {
+        method: 'PATCH', headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({ status: nextStatus })
+      }, true);
+    if (!closedInvoice.ok) throw new Error('OPay closed the old session but ShopMore could not update its invoice record.');
+    const closedRows = await closedInvoice.json().catch(() => []);
+    if (!closedRows.length) {
+      const verify = await supa('/rest/v1/supplier_subscription_invoices?id=eq.' + encodeURIComponent(pendingInvoice.id) +
+        '&select=status&limit=1', {}, true);
+      if (!verify.ok) throw new Error('Could not verify the old supplier invoice state.');
+      const state = (await verify.json())[0];
+      if (!state || state.status === 'pending') throw new Error('The earlier supplier invoice could not be safely closed in ShopMore.');
+      if (state.status === 'successful') throw new Error('Your existing supplier subscription payment has been verified. Refresh the page; do not pay again.');
+    }
+  }
+  const activeInvoice = usableInvoices
+    .filter(item => Number(item.amount) === Number(plan.monthly_fee))
+    .sort((a,b) => Date.parse(b.created_at || 0) - Date.parse(a.created_at || 0))[0] || null;
   const pending = await supa('/rest/v1/supplier_subscription_invoices?supplier_id=eq.' + encodeURIComponent(session.user.id) +
     '&plan_id=eq.' + encodeURIComponent(plan.id) + '&status=eq.pending&expires_at=gt.' + encodeURIComponent(new Date().toISOString()) +
     '&select=id,provider_reference,opay_order_no,opay_qr_code,amount,expires_at&order=created_at.desc&limit=1', {}, true);
   if (!pending.ok) throw new Error('Could not check existing supplier invoices');
-  let invoice = (await pending.json())[0];
+  const invoiceRows = await pending.json();
+  let invoice = activeInvoice || invoiceRows[0] || null;
   if (invoice && Number(invoice.amount) !== Number(plan.monthly_fee)) invoice = null;
   if (invoice && invoice.opay_order_no && invoice.opay_qr_code) {
     return {
