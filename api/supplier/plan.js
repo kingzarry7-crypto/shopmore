@@ -26,10 +26,10 @@ module.exports = async function(req, res) {
         return json(res, 409, { error: 'A supplier OPay payment session is still pending. The payment gateway is currently disabled, so ShopMore cannot safely close that session or change your plan yet.' });
       }
       for (const invoice of pendingInvoices) {
-        if (!invoice.provider_reference || !invoice.opay_order_no || !invoice.opay_qr_code) {
-          return json(res, 409, { error: 'An existing supplier payment session is not fully recorded. Contact ShopMore support before changing plans; do not pay again.' });
+        if (!invoice.provider_reference) {
+          return json(res, 409, { error: 'An existing supplier invoice has no OPay reference. Contact ShopMore support before changing plans.' });
         }
-        const closed = await closeUnpaidPayment(invoice.provider_reference, invoice.opay_order_no);
+        const closed = await closeUnpaidPayment(invoice.provider_reference, invoice.opay_order_no || null);
         if (closed.status === 'SUCCESS') {
           if (String(invoice.plan_id) === currentPlanId) {
             await applyVerifiedPayment(invoice.provider_reference, closed.data);
