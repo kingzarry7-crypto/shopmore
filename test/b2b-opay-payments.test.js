@@ -41,6 +41,8 @@ test('B2B OPay payment creation uses server totals, requires accepted orders and
   assert.match(createApi, /B2B_OPAY_ENABLED/);
   assert.match(createApi, /B2B_OPAY_PRIVATE_KEY/);
   assert.match(createApi, /B2B_OPAY_MERCHANT_ID/);
+  assert.match(createApi, /B2B_OPAY_EXPIRE_MINUTES/);
+  assert.doesNotMatch(createApi, /process\.env\.OPAY_EXPIRE_MINUTES/);
   assert.match(createApi, /The supplier must accept the order before payment can start/);
   assert.match(createApi, /Number\(order\.subtotal\)/);
   assert.match(createApi, /Number\(plan\.monthly_fee\)/);
@@ -71,6 +73,7 @@ test('B2B OPay application never uses retail orders or retail payment endpoints'
 test('buyer wholesale workspace exposes OPay only after supplier acceptance', () => {
   assert.match(buyerPage, /o\.status==='accepted'&&o\.payment_status!=='paid'/);
   assert.match(buyerPage, /Pay with OPay/);
+  assert.match(buyerPage, /ordersPaymentEnabled&&o\.status==='accepted'/);
   assert.match(buyerPage, /\/api\/b2b\/opay\/create/);
   assert.match(buyerPage, /\/api\/b2b\/opay\/status/);
 });
@@ -80,6 +83,8 @@ test('supplier workspace can pay selected subscription and verify return status'
   assert.match(supplierPage, /\/api\/supplier\/billing/);
   assert.match(supplierPage, /\/api\/b2b\/opay\/create/);
   assert.match(supplierPage, /\/api\/b2b\/opay\/status/);
+  assert.match(supplierPage, /OPay subscription payments are not enabled yet/);
+  assert.match(billingApi, /b2bPaymentsEnabled\(\)/);
   assert.match(billingApi, /requireUser\(req, res\)/);
 });
 
