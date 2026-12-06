@@ -13,7 +13,8 @@
     "android:prepare": "npm run build:cloudflare && npx cap add android && npx cap sync android",
     "android:build:debug": "npm run build:cloudflare && npx cap sync android && cd android && ./gradlew assembleDebug",
     "test:b2b-pilot-rehearsal": "node --test test/b2b-pilot-rehearsal.test.js",
-    "test:b2b-operations-runbook": "node --test test/b2b-operations-runbook.test.js"
+    "test:b2b-operations-runbook": "node --test test/b2b-operations-runbook.test.js",
+    "test:b2b-incidents": "node --test test/b2b-incident-register.test.js"
   },
   "dependencies": {
     "web-push": "^3.6.7",
