@@ -126,7 +126,7 @@ test('seller dashboard inline JavaScript parses and only unlocks seller tools fo
   assert.match(dashboard, /verified&&subActive&&a\.seller_status==='active'/);
   assert.match(dashboard, /href=\"\/supplier-listings\.html\"/);
   assert.match(dashboard, /href=\"\/supplier-orders\.html\"/);
-  const scripts = [...dashboard.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+  const scripts = [...dashboard.matchAll(/<script>([\s\S]*?)<\/script>/g)];
   assert.equal(scripts.length, 1);
   assert.doesNotThrow(() => new vm.Script(scripts[0][1]));
 });
