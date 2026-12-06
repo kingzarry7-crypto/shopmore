@@ -2143,3 +2143,23 @@ html[data-shopmore-route="categories"] #app>.lux-footer,
 body[data-shopmore-route="categories"] #app>.lux-footer{display:none!important}
 html[data-shopmore-route="categories"] #app #view{padding-bottom:0!important}
 html[data-shopmore-route="categories"] #app #view .shopmore-category-hub{min-height:calc(100dvh - var(--nav-h,54px) - 112px)}
+
+
+/* Consistent branded Categories tab icon: custom SVG, not platform font glyphs. */
+#app .lux-mobile-nav .shopmore-category-nav-icon,
+body>.lux-mobile-nav .shopmore-category-nav-icon{
+  display:block!important;flex:0 0 22px!important;width:22px!important;height:22px!important;
+  min-width:22px!important;max-width:22px!important;margin:0!important;overflow:visible!important;
+  fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;shape-rendering:geometricPrecision;
+}
+#app .lux-mobile-nav .shopmore-category-nav-icon-accent,
+body>.lux-mobile-nav .shopmore-category-nav-icon-accent{
+  fill:#d4af6a!important;stroke:#b78b42!important;stroke-width:1.25!important;
+}
+#app .lux-mobile-nav a[href="#/categories"],
+body>.lux-mobile-nav a[href="#/categories"]{gap:3px!important}
+#app .lux-mobile-nav a[href="#/categories"] small,
+body>.lux-mobile-nav a[href="#/categories"] small{
+  font-size:10px!important;line-height:1.15!important;letter-spacing:.01em;
+}

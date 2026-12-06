@@ -12,6 +12,8 @@ test("bottom navigation opens Categories after Home while top product search rem
   assert.match(html, /id="search-box" type="search" placeholder="Search products"/);
   assert.match(html, /id="search-button" type="button" aria-label="Search"/);
   assert.match(html, /href="#\/categories" aria-label="Categories"/);
+  assert.equal((html.match(/class="shopmore-category-nav-icon"/g) || []).length, 2, "Initial and cached-fallback navigation must use the custom SVG icon");
+  assert.ok(!html.includes('<span aria-hidden="true">▦</span>'), "Platform-dependent text grid glyph must be removed");
   assert.doesNotMatch(html, /<a href="\/shop" aria-label="Search">⌕<small>Search<\/small><\/a>/);
 });
 
@@ -42,10 +44,12 @@ test("category hub stays inside the viewport on phones and expands on larger scr
   assert.match(css, /min-width:0/);
   assert.match(css, /max-width:100%/);
   assert.ok(css.includes("#app .lux-header>.lux-cats{display:none!important}"));
+  assert.ok(css.includes(".shopmore-category-nav-icon-accent"), "Gold icon accent styles are required");
+  assert.ok(css.includes("shape-rendering:geometricPrecision"), "Category icon should render crisply as a vector");
   assert.ok(css.includes('data-shopmore-route="categories"') && css.includes(".lux-footer{display:none!important}"));
 });
 
 test("the PWA shell cache is bumped for the category navigation release", () => {
   const worker = fs.readFileSync(path.join(root, "service-worker.js"), "utf8");
-  assert.match(worker, /shopmore-pwa-v29-category-clean-shell/);
+  assert.match(worker, /shopmore-pwa-v30-category-icon/);
 });
