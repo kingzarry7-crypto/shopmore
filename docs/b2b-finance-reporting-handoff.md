@@ -30,9 +30,9 @@ The approved handoff file is not a payment instruction. This phase does not:
 
 ## Completeness and safety cap
 
-The report reads paged results in stable `created_at, id` order, up to 5,000 ledger rows. If the cap is reached, the API returns `truncated=true` and the UI blocks CSV exports. Narrow the report period and rerun it before relying on the report for reconciliation or handoff.
+The report reads paged results in stable `created_at, id` order, up to 5,000 ledger rows, with an `as_of` timestamp fixed at report start so new ledger entries cannot shift later pages. At the row cap, a one-row probe distinguishes exactly 5,000 complete entries from a report with additional rows. If more rows exist, the API returns `truncated=true` and the UI blocks CSV exports. Narrow the report period and rerun it before relying on the report for reconciliation or handoff.
 
-All data reads use the server-side service-role key behind the existing admin email allowlist; the browser only receives the selected report fields.
+All data reads use the server-side service-role key behind the existing admin email allowlist; the browser only receives the selected report fields. The settlement review migration explicitly grants its private review tables to `service_role` while revoking access from `public`, `anon` and `authenticated`, so the report does not depend on automatic Data API exposure of new tables.
 
 ## Pilot checks
 
