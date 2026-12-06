@@ -1,0 +1,199 @@
+'use strict';
+
+const { json, requireAdmin, supa } = require('../_supabase');
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const STATUSES = new Set(['open','investigating','monitoring','resolved','closed']);
+const SEVERITIES = new Set(['p0','p1','p2','p3']);
+const CATEGORIES = new Set([
+  'buyer_support','supplier','fulfilment','payment_verification','dispute',
+  'settlement','security','data_integrity','platform','other'
+]);
+const UPDATABLE_FIELDS = new Set(['status','severity','assigned_admin_id','next_update_at']);
+
+function queryValue(req, key) {
+  if (req.query && req.query[key] !== undefined) return String(req.query[key] || '').trim();
+  try { return new URL(req.url, 'https://shopmore.invalid').searchParams.get(key) || ''; }
+  catch { return ''; }
+}
+
+function bodyOf(req) {
+  if (typeof req.body === 'string') return JSON.parse(req.body);
+  return req.body || {};
+}
+
+function optionalUuid(value, label) {
+  const normalized = String(value || '').trim();
+  if (!normalized) return null;
+  if (!UUID_RE.test(normalized)) throw new Error(label + ' must be a valid UUID.');
+  return normalized;
+}
+
+function optionalIsoDate(value) {
+  if (value === undefined || value === null || value === '') return null;
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) throw new Error('Enter a valid next-update date and time.');
+  return date.toISOString();
+}
+
+function validErrorStatus(message) {
+  return /not found/i.test(message) ? 404 : /required|valid|between|characters|cannot be reopened|unsupported|incident field|severity|category/i.test(message) ? 400 : 409;
+}
+
+module.exports = async function(req, res) {
+  const admin = await requireAdmin(req, res);
+  if (!admin) return;
+
+  try {
+    if (req.method === 'GET') {
+      const incidentId = queryValue(req, 'id');
+      if (incidentId) {
+        if (!UUID_RE.test(incidentId)) return json(res, 400, { error: 'A valid incident ID is required.' });
+        const response = await supa(
+          '/rest/v1/supplier_b2b_incidents?select=*&id=eq.' + encodeURIComponent(incidentId) + '&limit=1',
+          {}, true
+        );
+        if (!response.ok) throw new Error('B2B incident could not be loaded.');
+        const incident = (await response.json())[0];
+        if (!incident) return json(res, 404, { error: 'B2B incident was not found.' });
+        const eventsResponse = await supa(
+          '/rest/v1/supplier_b2b_incident_events?select=id,incident_id,actor_user_id,event_type,from_status,to_status,note,metadata,created_at&incident_id=eq.' +
+            encodeURIComponent(incidentId) + '&order=created_at.desc&limit=200',
+          {}, true
+        );
+        if (!eventsResponse.ok) throw new Error('B2B incident history could not be loaded.');
+        return json(res, 200, {
+          incident,
+          events: await eventsResponse.json(),
+          money_actions_enabled: false
+        });
+      }
+
+      const status = queryValue(req, 'status');
+      const severity = queryValue(req, 'severity');
+      if (status && status !== 'all' && !STATUSES.has(status)) {
+        return json(res, 400, { error: 'Choose a valid incident status.' });
+      }
+      if (severity && severity !== 'all' && !SEVERITIES.has(severity)) {
+        return json(res, 400, { error: 'Choose a valid incident severity.' });
+      }
+
+      const filter = (status && status !== 'all' ? '&status=eq.' + encodeURIComponent(status) : '') +
+        (severity && severity !== 'all' ? '&severity=eq.' + encodeURIComponent(severity) : '');
+      const response = await supa(
+        '/rest/v1/supplier_b2b_incidents?select=*&order=updated_at.desc&limit=101' + filter,
+        {}, true
+      );
+      if (!response.ok) throw new Error('B2B incident register could not be loaded.');
+      const fetched = await response.json();
+      if (!Array.isArray(fetched)) throw new Error('B2B incident register returned invalid data.');
+      const incidents = fetched.slice(0, 100);
+      if (!incidents.length) {
+        return json(res, 200, {
+          incidents: [], events: [], has_more: false, money_actions_enabled: false
+        });
+      }
+
+      const ids = incidents.map(row => String(row.id));
+      const idFilter = encodeURIComponent('(' + ids.map(id => '"' + id + '"').join(',') + ')');
+      const eventsResponse = await supa(
+        '/rest/v1/supplier_b2b_incident_events?select=id,incident_id,actor_user_id,event_type,from_status,to_status,note,metadata,created_at&incident_id=in.' +
+          idFilter + '&order=created_at.desc&limit=500',
+        {}, true
+      );
+      if (!eventsResponse.ok) throw new Error('B2B incident event history could not be loaded.');
+      return json(res, 200, {
+        incidents,
+        events: await eventsResponse.json(),
+        has_more: fetched.length > 100,
+        money_actions_enabled: false,
+        note: 'Admin-only B2B incident tracking. This register does not change order, payment, dispute or settlement state.'
+      });
+    }
+
+    if (req.method === 'POST') {
+      const body = bodyOf(req);
+      const title = String(body.title || '').trim();
+      const description = String(body.description || '').trim();
+      const severity = String(body.severity || 'p2').trim();
+      const category = String(body.category || 'other').trim();
+      const relatedOrderId = optionalUuid(body.related_order_id, 'Related order ID');
+      const relatedSupplierId = optionalUuid(body.related_supplier_id, 'Related supplier ID');
+      const assignedAdminId = optionalUuid(body.assigned_admin_id, 'Assigned administrator ID');
+      const nextUpdateAt = optionalIsoDate(body.next_update_at);
+
+      if (title.length < 5 || title.length > 180) return json(res, 400, { error: 'Incident title must contain 5 to 180 characters.' });
+      if (description.length < 10 || description.length > 4000) return json(res, 400, { error: 'Incident summary must contain 10 to 4,000 characters.' });
+      if (!SEVERITIES.has(severity)) return json(res, 400, { error: 'Choose a valid incident severity.' });
+      if (!CATEGORIES.has(category)) return json(res, 400, { error: 'Choose a valid incident category.' });
+
+      const response = await supa('/rest/v1/rpc/create_supplier_b2b_incident', {
+        method: 'POST',
+        headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({
+          p_admin_id: admin.user.id,
+          p_title: title,
+          p_description: description,
+          p_severity: severity,
+          p_category: category,
+          p_related_order_id: relatedOrderId,
+          p_related_supplier_id: relatedSupplierId,
+          p_assigned_admin_id: assignedAdminId,
+          p_next_update_at: nextUpdateAt
+        })
+      }, true);
+      if (!response.ok) {
+        const detail = (await response.text()).slice(0, 500);
+        return json(res, validErrorStatus(detail), { error: detail || 'B2B incident could not be created.' });
+      }
+      return json(res, 201, {
+        incident: await response.json(),
+        money_actions_enabled: false
+      });
+    }
+
+    if (req.method === 'PATCH') {
+      const body = bodyOf(req);
+      const incidentId = String(body.incident_id || '').trim();
+      const note = String(body.note || '').trim();
+      if (!UUID_RE.test(incidentId)) return json(res, 400, { error: 'A valid incident ID is required.' });
+      if (note.length < 5 || note.length > 2000) return json(res, 400, { error: 'Enter an update note between 5 and 2,000 characters.' });
+      if (!body.changes || typeof body.changes !== 'object' || Array.isArray(body.changes)) {
+        return json(res, 400, { error: 'Provide incident changes to save.' });
+      }
+      const changes = {};
+      for (const [key, value] of Object.entries(body.changes)) {
+        if (!UPDATABLE_FIELDS.has(key)) return json(res, 400, { error: 'Unsupported incident field: ' + key });
+        if (key === 'status' && !STATUSES.has(String(value))) return json(res, 400, { error: 'Choose a valid incident status.' });
+        if (key === 'severity' && !SEVERITIES.has(String(value))) return json(res, 400, { error: 'Choose a valid incident severity.' });
+        if (key === 'assigned_admin_id') changes[key] = optionalUuid(value, 'Assigned administrator ID');
+        else if (key === 'next_update_at') changes[key] = optionalIsoDate(value);
+        else changes[key] = value;
+      }
+      if (!Object.keys(changes).length) return json(res, 400, { error: 'Select at least one field to update.' });
+
+      const response = await supa('/rest/v1/rpc/update_supplier_b2b_incident', {
+        method: 'POST',
+        headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({
+          p_admin_id: admin.user.id,
+          p_incident_id: incidentId,
+          p_changes: changes,
+          p_note: note
+        })
+      }, true);
+      if (!response.ok) {
+        const detail = (await response.text()).slice(0, 500);
+        return json(res, validErrorStatus(detail), { error: detail || 'B2B incident could not be updated.' });
+      }
+      return json(res, 200, {
+        incident: await response.json(),
+        money_actions_enabled: false
+      });
+    }
+
+    return json(res, 405, { error: 'Method not allowed' });
+  } catch (error) {
+    return json(res, 400, { error: error.message || 'B2B incident request failed.' });
+  }
+};
