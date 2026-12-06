@@ -28,7 +28,7 @@ test('admin filters validate order and payment status against allowlists', () =>
 test('admin response includes B2B order line items and private order audit events', () => {
   assert.match(api, /supplier_b2b_order_items/);
   assert.match(api, /supplier_b2b_order_events/);
-  assert.match(api, /event_type,to_status,note,created_at/);
+  assert.match(api, /event_type,from_status,to_status,note,created_at/);
   assert.match(api, /events: eventMap/);
   assert.match(migration, /create table if not exists public\.supplier_b2b_order_events/);
 });
