@@ -1,5 +1,6 @@
 'use strict';
 const { json, requireUser, supa } = require('../_supabase');
+const { b2bPaymentsEnabled } = require('../_b2b-opay');
 
 module.exports = async function(req, res) {
   const session = await requireUser(req, res);
@@ -32,7 +33,7 @@ module.exports = async function(req, res) {
       },
       plan,
       latest_invoice: invoice,
-      payment_enabled: Boolean(plan && plan.active && !plan.requires_sales_contact && Number(plan.monthly_fee) > 0)
+      payment_enabled: Boolean(b2bPaymentsEnabled() && plan && plan.active && !plan.requires_sales_contact && Number(plan.monthly_fee) > 0)
     });
   } catch (error) {
     return json(res, 503, { error: error.message || 'Could not load supplier billing details' });
