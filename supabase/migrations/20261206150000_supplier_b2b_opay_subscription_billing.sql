@@ -94,7 +94,10 @@ begin
     end if;
     raise exception 'Subscription invoice is already closed';
   end if;
-  if v_invoice.status<>'pending' or p_paid_at>v_invoice.expires_at then
+  -- The application closes an expired OPay QR session with the provider before
+  -- changing this invoice out of pending. If OPay confirms SUCCESS during that
+  -- reconciliation, record the payment even when the local invoice clock passed.
+  if v_invoice.status<>'pending' then
     raise exception 'Supplier subscription invoice is no longer payable';
   end if;
   if round(p_paid_amount,2)<>v_invoice.amount or upper(p_currency)<>v_invoice.currency then
