@@ -102,6 +102,8 @@ test('B2B OPay payment creation uses server totals, requires accepted orders and
   assert.match(helper, /data\.reference.*reference/);
   assert.match(helper, /\['02006', '00012', '02812'\]/);
   assert.match(helper, /data\.orderNo.*orderNo/);
+  assert.match(helper, /OPay accepts exactly one lookup key/);
+  assert.doesNotMatch(helper.slice(helper.indexOf('async function queryPaymentStatus'), helper.indexOf('async function closePayment')), /payload\.orderNo/);
   assert.match(helper, /hostname !== 'qrm\.operapay\.com'/);
   assert.match(helper, /createHost === statusHost/);
   assert.match(createApi, /create and status URLs must use the same environment/);
