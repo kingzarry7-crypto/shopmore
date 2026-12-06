@@ -219,6 +219,51 @@ function getIncidentUpdateFreshnessBuckets(incidents, now = new Date()) {
   return buckets;
 }
 
+function getIncidentCompletionSummary(incidents, now = new Date()) {
+  const buckets = [
+    { key: 'under_1_day', label: 'Under 1 day', count: 0 },
+    { key: '1_to_3_days', label: '1–3 days', count: 0 },
+    { key: '3_to_7_days', label: '3–7 days', count: 0 },
+    { key: '7_to_30_days', label: '7–30 days', count: 0 },
+    { key: 'over_30_days', label: 'Over 30 days', count: 0 },
+    { key: 'unknown', label: 'Unknown completion time', count: 0 }
+  ];
+  const nowMs = now instanceof Date ? now.getTime() : Number(now);
+  const durations = [];
+  for (const incident of Array.isArray(incidents) ? incidents : []) {
+    const status = String(incident && incident.status || '');
+    if (!['resolved','closed'].includes(status)) continue;
+    const createdAt = Date.parse(incident && incident.created_at || '');
+    const preferredEnd = status === 'resolved'
+      ? incident && incident.resolved_at
+      : incident && (incident.resolved_at || incident.closed_at);
+    const completedAt = Date.parse(preferredEnd || '');
+    if (!Number.isFinite(createdAt) || !Number.isFinite(completedAt) || createdAt > completedAt || completedAt > nowMs) {
+      buckets[5].count += 1;
+      continue;
+    }
+    const hours = (completedAt - createdAt) / 3600000;
+    durations.push(hours);
+    const days = hours / 24;
+    const bucket = days < 1 ? buckets[0] : days < 3 ? buckets[1] : days < 7 ? buckets[2] : days < 30 ? buckets[3] : buckets[4];
+    bucket.count += 1;
+  }
+  durations.sort((left, right) => left - right);
+  const mid = Math.floor(durations.length / 2);
+  const median = durations.length
+    ? (durations.length % 2 ? durations[mid] : (durations[mid - 1] + durations[mid]) / 2)
+    : null;
+  return {
+    completed_incidents: durations.length,
+    average_resolution_hours: durations.length
+      ? Number((durations.reduce((total, value) => total + value, 0) / durations.length).toFixed(2))
+      : null,
+    median_resolution_hours: median === null ? null : Number(median.toFixed(2)),
+    unknown_completion_time: buckets[5].count,
+    buckets
+  };
+}
+
 function getIncidentAttentionSummary(incidents, now = Date.now()) {
   return incidents.reduce((summary, incident) => {
     const attention = getIncidentAttention(incident, now);
@@ -301,6 +346,7 @@ function getIncidentAnalyticsSummary(incidents, now = new Date(), truncated = fa
 
   const activeAgeBuckets = getIncidentActiveAgeBuckets(rows, now);
   const updateFreshnessBuckets = getIncidentUpdateFreshnessBuckets(rows, now);
+  const completionSummary = getIncidentCompletionSummary(rows, now);
   const attention = getIncidentAttentionSummary(rows, now.getTime());
   let unassignedActive = 0;
   for (const incident of rows) {
@@ -339,6 +385,7 @@ function getIncidentAnalyticsSummary(incidents, now = new Date(), truncated = fa
     workload_distribution: workloadDistribution,
     active_age_buckets: activeAgeBuckets,
     update_freshness_buckets: updateFreshnessBuckets,
+    completion_summary: completionSummary,
     weekly_trend: trend
   };
 }
@@ -361,7 +408,7 @@ async function loadIncidentAnalytics(baseFilters, now, assignees = []) {
     const remaining = INCIDENT_ANALYTICS_MAX_RECORDS - incidents.length;
     const pageLimit = Math.min(INCIDENT_ANALYTICS_PAGE_SIZE + 1, remaining + 1);
     const response = await supa(
-      '/rest/v1/supplier_b2b_incidents?select=id,created_at,updated_at,status,severity,category,assigned_admin_id,next_update_at&order=created_at.desc,id.desc&limit=' +
+      '/rest/v1/supplier_b2b_incidents?select=id,created_at,updated_at,resolved_at,closed_at,status,severity,category,assigned_admin_id,next_update_at&order=created_at.desc,id.desc&limit=' +
         pageLimit + baseFilters + cursorFilter,
       { headers: { Prefer: 'count=exact' } }, true
     );
