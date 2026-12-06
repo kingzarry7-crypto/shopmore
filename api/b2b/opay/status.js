@@ -1,12 +1,12 @@
 'use strict';
 const { json, requireUser, supa } = require('../../_supabase');
-const { queryPaymentStatus, closeUnpaidPayment, applyVerifiedPayment, b2bPaymentsEnabled } = require('../../_b2b-opay');
+const { queryPaymentStatus, closeUnpaidPayment, applyVerifiedPayment, b2bPaymentsConfigured } = require('../../_b2b-opay');
 
 module.exports = async function(req, res) {
   const session = await requireUser(req, res);
   if (!session) return;
   if (req.method !== 'GET') return json(res, 405, { error: 'Method not allowed' });
-  if (!b2bPaymentsEnabled()) return json(res, 503, { error: 'B2B OPay payments are disabled or not fully configured' });
+  if (!b2bPaymentsConfigured()) return json(res, 503, { error: 'B2B OPay reconciliation is not configured' });
   try {
     const type = String(req.query.type || '');
     const id = String(req.query.id || '').trim();
@@ -17,11 +17,15 @@ module.exports = async function(req, res) {
     if (type === 'order') {
       const lookup = await supa('/rest/v1/supplier_b2b_orders?id=eq.' + encodeURIComponent(id) +
         '&buyer_user_id=eq.' + encodeURIComponent(session.user.id) +
-        '&payment_provider=eq.opay&select=payment_reference,opay_order_no,opay_qr_code,opay_expires_at,payment_status,status&limit=1', {}, true);
+        '&select=payment_reference,payment_provider,opay_order_no,opay_qr_code,opay_expires_at,payment_status,status&limit=1', {}, true);
       if (!lookup.ok) throw new Error('Could not load the wholesale payment');
       const row = (await lookup.json())[0];
       if (!row) return json(res, 404, { error: 'Wholesale payment not found' });
       if (row.payment_status === 'paid') return json(res, 200, { paid: true, status: 'SUCCESS', type });
+      if (row.payment_status === 'not_started' && row.status === 'accepted' && !row.payment_reference) {
+        return json(res, 200, { paid: false, status: 'EXPIRED', retry: true, type });
+      }
+      if (row.payment_provider !== 'opay') return json(res, 409, { error: 'This order does not have an active OPay payment session' });
       reference = row.payment_reference;
       orderNo = row.opay_order_no;
       const expiryMs = Date.parse(row.opay_expires_at || '');
