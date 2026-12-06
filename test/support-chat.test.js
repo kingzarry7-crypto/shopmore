@@ -79,8 +79,8 @@ test('support assistant launcher restores the human avatar, opens on tap, and sh
  assert.match(css,/#shopmore-support-launch \.sm-chat-launch-avatar\{display:block!important/);
  assert.match(css,/sm-chat-launch-fallback\{display:none!important/);
  assert.match(css,/sm-chat-greeting/);
- assert.match(html,/support-chat\.js\?v=20261206-product-cards1/);
- assert.match(html,/support-chat\.css\?v=20261206-product-cards1/);
+ assert.match(html,/support-chat\.js\?v=20261206-product-navigation-close1/);
+ assert.match(html,/support-chat\.css\?v=20261206-product-navigation-close1/);
 });
 
 test('assistant profile avatar toggles the dashboard closed and supports Escape',()=>{
@@ -120,7 +120,7 @@ test('Android homepage assistant launcher and greeting fit narrow phone widths w
  assert.match(css, /#shopmore-support-launch\{[\s\S]*?width:42px!important/);
  assert.ok(css.includes('max-width:min(154px,calc(100vw - 66px))!important'));
  assert.ok(css.includes('@media (max-width: 350px)'));
- assert.ok(html.includes('support-chat.css?v=20261206-product-cards1'));
+ assert.ok(html.includes('support-chat.css?v=20261206-product-navigation-close1'));
 });
 
 test('iOS assistant panel remains viewport-fixed instead of being trapped by a transformed launcher root',()=>{
@@ -212,7 +212,7 @@ test('ShopMore assistant always exposes a store shortcut and preserves product c
  assert.ok(css.includes('.sm-chat-icon.sm-chat-store-link'));
  assert.ok(css.includes('@media(max-width:380px)'));
  assert.ok(html.includes('support-chat.js?v=20261206-product-navigation-close1'));
- assert.ok(html.includes('support-chat.css?v=20261206-product-cards1'));
+ assert.ok(html.includes('support-chat.css?v=20261206-product-navigation-close1'));
 });
 
 test('opening an assistant product closes the chat before storefront navigation',()=>{
