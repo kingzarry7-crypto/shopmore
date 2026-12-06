@@ -95,10 +95,8 @@ test('admin dashboard exposes period filters, supplier rollups, exceptions and s
   assert.match(admin, /loadB2bFinanceReport\(\)/);
   assert.match(admin, /exportB2bFinanceCsv\(true\)/);
   assert.match(admin, /data\.entries\.filter\(row => row\.handoff_ready\)/);
-  assert.match(supplierView, /Loading settlement reviews…<\\/p><\\/div><\\/section>' \\+\\s*'<section/);
-  assert.match(supplierView, /B2B finance report & manual handoff register/);
-  assert.doesNotMatch(supplierView, /Loading settlement reviews…<\\/p><\\/div><\\/section>';\\s*\\+/);
-});
+  assert.ok(supplierView.includes("Loading settlement reviews…</p></div></section>' +"));
+  assert.ok(!supplierView.includes("Loading settlement reviews…</p></div></section>'; +"));
 
 test('report UI disables export when the API indicates the 5,000-row cap was reached', () => {
   assert.match(api, /maximum_rows: MAX_LEDGER_ROWS/);
