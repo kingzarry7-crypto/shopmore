@@ -161,6 +161,15 @@ test('human support handoff keeps customer replies in the admin queue instead of
  assert.match(chat,/status:'pending_support'/);
 });
 
+test('assistant imports and uses the shared ShopMore product category mapper',()=>{
+ const chat=fs.readFileSync(path.join(root,'api/support/chat.js'),'utf8');
+ const mapper=require(path.join(root,'lib/suppliers/shopmore-categories'));
+ assert.match(chat,/const \{ mapShopMoreCategory \} = require\('\.\.\/\.\.\/lib\/suppliers\/shopmore-categories'\)/);
+ assert.equal(mapper.mapShopMoreCategory('Phones & Accessories','Android phone',''), 'Phones & Accessories');
+ assert.equal(mapper.mapShopMoreCategory('Footwear','Men running shoes',''), 'Fashion');
+ assert.equal(mapper.mapShopMoreCategory('Electronics','Wireless earbuds',''), 'Electronics');
+});
+
 test('ShopMore assistant searches the complete active storefront product catalogue',()=>{
  const chat=fs.readFileSync(path.join(root,'api/support/chat.js'),'utf8');
  assert.match(chat,/const PRODUCT_PAGE_SIZE=500/);
