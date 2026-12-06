@@ -6,6 +6,7 @@ const path = require('node:path');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
 const migration = read('supabase/migrations/20261206141321_supplier_catalogue_wholesale_pricing.sql');
+const imageMigration = read('supabase/migrations/20261206190000_supplier_product_image_uploads.sql');
 const supplierApi = read('api/supplier/listings.js');
 const adminApi = read('api/admin/supplier-listings.js');
 const supplierPage = read('supplier-listings.html');
@@ -104,6 +105,26 @@ test('supplier listing page makes no payment calls and its inline JavaScript par
   const scripts = [...supplierPage.matchAll(/<script>([\s\S]*?)<\/script>/g)];
   assert.equal(scripts.length, 1);
   assert.doesNotThrow(() => new vm.Script(scripts[0][1]));
+});
+
+test('supplier product images upload from device with previews and owner-scoped storage access', () => {
+  assert.match(supplierPage, /type="file" accept="image\\/jpeg,image\\/png,image\\/webp,image\\/avif"/);
+  assert.match(supplierPage, /id="additional-image-files"[^>]*multiple/);
+  assert.match(supplierPage, /MAX_ADDITIONAL_IMAGES=8/);
+  assert.match(supplierPage, /MAX_IMAGE_BYTES=5\\*1024\\*1024/);
+  assert.match(supplierPage, /URL\\.createObjectURL/);
+  assert.match(supplierPage, /data-remove-main/);
+  assert.match(supplierPage, /data-remove-additional/);
+  assert.match(supplierPage, /client\\.storage\\.from\\(IMAGE_BUCKET\\)\\.upload/);
+  assert.match(supplierPage, /getPublicUrl\\(path\\)/);
+  assert.match(supplierPage, /suppliers\\/'+session\\.user\\.id\\+'/);
+  assert.match(imageMigration, /create policy supplier_product_images_insert/);
+  assert.match(imageMigration, /bucket_id = 'product-images'/);
+  assert.match(imageMigration, /storage\\.foldername\\(name\\)\\)\\[2\\] = \\(select auth\\.uid\\(\\)\\)::text/);
+  assert.match(imageMigration, /from public\\.seller_accounts sa/);
+  assert.match(imageMigration, /between 1 and 5242880/);
+  assert.match(imageMigration, /image\\/webp/);
+  assert.match(imageMigration, /create policy supplier_product_images_delete/);
 });
 
 test('supplier product approval does not publish into the retail products table or enable checkout', () => {
