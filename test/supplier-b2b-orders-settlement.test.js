@@ -81,7 +81,7 @@ test('verified payment decrements listing stock atomically and creates commissio
   assert.match(migration, /available_quantity=available_quantity-v_item\.quantity/);
   assert.match(migration, /available_quantity>=v_item\.quantity/);
   assert.match(migration, /on conflict\(order_item_id\) do nothing/);
-  assert.match(migration, /settlement_status,'awaiting_delivery'/);
+  assert.match(migration, /round\(oi\.line_total-round\(oi\.line_total\*v_rate,2\),2\),'awaiting_delivery'/);
 });
 
 test('buyer receipt confirmation starts a seven-day dispute period and disputes hold settlement', () => {
