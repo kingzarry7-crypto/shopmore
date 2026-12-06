@@ -443,7 +443,29 @@ test('incident analytics groups active incidents by time since last recorded upd
   assert.deepEqual(report.update_freshness_buckets.map(item => item.count), [1, 1, 1, 1, 2]);
   assert.ok(admin.includes('Update freshness'));
   assert.ok(admin.includes('update_freshness_buckets'));
-  assert.ok(api.includes('created_at,updated_at,status'));
+  assert.ok(api.includes('created_at,updated_at,resolved_at,closed_at,status'));
+});
+
+test('incident analytics reports resolution and closure turnaround for completed incidents only', () => {
+  const now = new Date('2026-12-06T12:00:00.000Z');
+  const report = incidentApi.getIncidentAnalyticsSummary([
+    { status: 'resolved', created_at: '2026-12-06T06:00:00.000Z', resolved_at: '2026-12-06T12:00:00.000Z' },
+    { status: 'resolved', created_at: '2026-12-04T12:00:00.000Z', resolved_at: '2026-12-06T12:00:00.000Z' },
+    { status: 'resolved', created_at: '2026-12-01T12:00:00.000Z', resolved_at: '2026-12-06T12:00:00.000Z' },
+    { status: 'resolved', created_at: '2026-11-22T12:00:00.000Z', resolved_at: '2026-12-06T12:00:00.000Z' },
+    { status: 'closed', created_at: '2026-10-27T12:00:00.000Z', resolved_at: null, closed_at: '2026-12-06T12:00:00.000Z' },
+    { status: 'closed', created_at: '2026-12-01T12:00:00.000Z', resolved_at: null, closed_at: 'invalid-date' },
+    { status: 'resolved', created_at: '2026-12-01T12:00:00.000Z', resolved_at: '2026-12-07T12:00:00.000Z' },
+    { status: 'open', created_at: '2026-12-01T12:00:00.000Z', resolved_at: '2026-12-01T13:00:00.000Z' }
+  ], now);
+  assert.deepEqual(report.completion_summary.buckets.map(item => item.count), [1, 1, 1, 1, 1, 2]);
+  assert.equal(report.completion_summary.completed_incidents, 5);
+  assert.equal(report.completion_summary.average_resolution_hours, 294);
+  assert.equal(report.completion_summary.median_resolution_hours, 120);
+  assert.equal(report.completion_summary.unknown_completion_time, 2);
+  assert.ok(admin.includes('Completed incident turnaround'));
+  assert.ok(admin.includes('completion_summary'));
+  assert.ok(api.includes('created_at,updated_at,resolved_at,closed_at,status'));
 });
 
 test('incident analytics reads exact PostgREST counts to detect server-side row caps', () => {
@@ -475,7 +497,7 @@ test('incident analytics is admin-only, read-only and reuses active filters with
   assert.ok(api.includes("queryValue(req, 'summary') === 'true'"));
   assert.ok(api.includes('loadIncidentAnalytics('));
   assert.ok(api.includes('statusFilter + severityFilter + categoryFilter + overdueFilter + assignedFilter + createdAtFilter'));
-  assert.ok(api.includes('select=id,created_at,updated_at,status,severity,category,assigned_admin_id,next_update_at'));
+  assert.ok(api.includes('select=id,created_at,updated_at,resolved_at,closed_at,status,severity,category,assigned_admin_id,next_update_at'));
   const analyticsSource = api.slice(api.indexOf('async function loadIncidentAnalytics'), api.indexOf('module.exports = async function'));
   assert.ok(!analyticsSource.includes('supplier_b2b_incident_events'));
   assert.ok(!analyticsSource.includes('method:'));
