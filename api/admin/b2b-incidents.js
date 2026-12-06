@@ -233,6 +233,7 @@ module.exports = async function(req, res) {
       const assignees = await loadConfiguredIncidentAssignees();
       const status = queryValue(req, 'status');
       const severity = queryValue(req, 'severity');
+      const category = queryValue(req, 'category');
       const overdueOnly = queryValue(req, 'overdue_only') === 'true';
       const assignedFilter = getIncidentAssigneeFilter(queryValue(req, 'assigned_to'), admin.user.id, assignees);
       const createdAtFilter = getIncidentCreatedAtFilter(
@@ -250,6 +251,9 @@ module.exports = async function(req, res) {
       if (severity && severity !== 'all' && !SEVERITIES.has(severity)) {
         return json(res, 400, { error: 'Choose a valid incident severity.' });
       }
+      if (category && category !== 'all' && !CATEGORIES.has(category)) {
+        return json(res, 400, { error: 'Choose a valid incident category.' });
+      }
       if (overdueOnly && status && status !== 'all' && !ACTIVE_STATUSES.has(status)) {
         return json(res, 400, { error: 'Overdue follow-ups only apply to active incidents.' });
       }
@@ -258,10 +262,11 @@ module.exports = async function(req, res) {
         ? '&status=in.' + encodeURIComponent('("open","investigating","monitoring")')
         : (status && status !== 'all' ? '&status=eq.' + encodeURIComponent(status) : '');
       const severityFilter = severity && severity !== 'all' ? '&severity=eq.' + encodeURIComponent(severity) : '';
+      const categoryFilter = category && category !== 'all' ? '&category=eq.' + encodeURIComponent(category) : '';
       const overdueFilter = overdueOnly ? '&next_update_at=lte.' + encodeURIComponent(now.toISOString()) : '';
       const response = await supa(
         '/rest/v1/supplier_b2b_incidents?select=*&order=created_at.desc,id.desc&limit=101' +
-          statusFilter + severityFilter + overdueFilter + assignedFilter + createdAtFilter + cursorFilter,
+          statusFilter + severityFilter + categoryFilter + overdueFilter + assignedFilter + createdAtFilter + cursorFilter,
         {}, true
       );
       if (!response.ok) throw new Error('B2B incident register could not be loaded.');
