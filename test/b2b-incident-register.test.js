@@ -148,11 +148,11 @@ test('follow-up summary counts active, overdue, unassigned and critical incident
 test('assignee filter is connected to the admin queue and server-side PostgREST query', () => {
   assert.match(api, /assigned_to/);
   assert.match(api, /getIncidentAssigneeFilter/);
-  assert.match(api, /assigned_admin_id=is\\.null/);
+  assert.match(api, /assigned_admin_id=is\.null/);
   assert.match(admin, /b2b-incident-assignee-filter/);
   assert.match(admin, /Assigned to me/);
   assert.match(admin, /All assignments/);
-  assert.match(admin, /params\\.set\\('assigned_to'/);
+  assert.match(admin, /params\.set\('assigned_to'/);
 });
 
 test('overdue-only endpoint and admin filter use explicit next-update timestamps', () => {
