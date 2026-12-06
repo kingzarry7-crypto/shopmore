@@ -17,13 +17,44 @@ module.exports = async function(req, res) {
     if (type === 'order') {
       const lookup = await supa('/rest/v1/supplier_b2b_orders?id=eq.' + encodeURIComponent(id) +
         '&buyer_user_id=eq.' + encodeURIComponent(session.user.id) +
-        '&payment_provider=eq.opay&select=payment_reference,opay_order_no,payment_status&limit=1', {}, true);
+        '&payment_provider=eq.opay&select=payment_reference,opay_order_no,opay_qr_code,opay_expires_at,payment_status,status&limit=1', {}, true);
       if (!lookup.ok) throw new Error('Could not load the wholesale payment');
       const row = (await lookup.json())[0];
       if (!row) return json(res, 404, { error: 'Wholesale payment not found' });
       if (row.payment_status === 'paid') return json(res, 200, { paid: true, status: 'SUCCESS', type });
       reference = row.payment_reference;
       orderNo = row.opay_order_no;
+      const expiryMs = Date.parse(row.opay_expires_at || '');
+      if (reference && (!Number.isFinite(expiryMs) || expiryMs <= Date.now())) {
+        const closed = await closeUnpaidPayment(reference, orderNo || null);
+        if (closed.status === 'SUCCESS') {
+          const applied = await applyVerifiedPayment(reference, closed.data);
+          return json(res, 200, { paid: applied.paid === true, status: 'SUCCESS', type, reference });
+        }
+        if (!['CLOSE','FAIL','NOT_FOUND'].includes(closed.status)) {
+          return json(res, 409, { error: 'OPay has not confirmed that this expired order payment is closed. Do not pay again.' });
+        }
+        const reset = await supa('/rest/v1/supplier_b2b_orders?id=eq.' + encodeURIComponent(id) +
+          '&buyer_user_id=eq.' + encodeURIComponent(session.user.id) +
+          '&status=eq.accepted&payment_status=eq.pending&payment_reference=eq.' + encodeURIComponent(reference), {
+            method: 'PATCH', headers: { Prefer: 'return=representation' },
+            body: JSON.stringify({
+              payment_provider: null, payment_status: 'not_started', payment_reference: null,
+              opay_order_no: null, opay_qr_code: null, opay_expires_at: null
+            })
+          }, true);
+        if (!reset.ok) throw new Error('OPay closed the order payment but ShopMore could not reset the payment record');
+        const resetRows = await reset.json().catch(() => []);
+        if (!resetRows.length) {
+          const verify = await supa('/rest/v1/supplier_b2b_orders?id=eq.' + encodeURIComponent(id) +
+            '&buyer_user_id=eq.' + encodeURIComponent(session.user.id) + '&select=payment_status&limit=1', {}, true);
+          if (!verify.ok) throw new Error('Could not verify the order after closing its OPay session');
+          const state = (await verify.json())[0];
+          if (state && state.payment_status === 'paid') return json(res, 200, { paid: true, status: 'SUCCESS', type, reference });
+          throw new Error('The order payment changed while the previous OPay session was closing. Refresh the order.');
+        }
+        return json(res, 200, { paid: false, status: 'EXPIRED', retry: true, type, reference });
+      }
     } else {
       const lookup = await supa('/rest/v1/supplier_subscription_invoices?id=eq.' + encodeURIComponent(id) +
         '&supplier_id=eq.' + encodeURIComponent(session.user.id) +
