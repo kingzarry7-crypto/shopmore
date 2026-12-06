@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#092f29">
+<title>Wholesale marketplace | ShopMore</title>
+<meta name="description" content="Browse approved ShopMore wholesale suppliers and request bulk prices.">
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{color-scheme:light;--ink:#172a26;--muted:#65756f;--line:#dce7e2;--green:#0c6654;--deep:#092f29;--gold:#e6c477;--soft:#f3f7f5;--paper:#fff}
+*{box-sizing:border-box}
+html{min-width:0;overflow-x:hidden}
+body{margin:0;min-width:0;max-width:100%;overflow-x:hidden;background:var(--soft);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select,textarea{font:inherit}
+a{color:inherit}
+.wrap{width:min(1120px,100% - 28px);margin-inline:auto;min-width:0}
+.top{background:var(--deep);color:#fff}
+.top-inner{min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{font-weight:900;letter-spacing:.2px}.brand span{color:var(--gold)}
+.links{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.links a{font-size:13px;color:#fff;text-decoration:none}
+.hero{padding:30px 0 20px}
+.eyebrow{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--green);font-weight:850}
+.hero h1{font-size:clamp(27px,5vw,42px);line-height:1.08;letter-spacing:-.03em;margin:8px 0}
+.hero p{max-width:690px;color:var(--muted);margin:0}
+.notice{border:1px solid #eadfbf;background:#fbf7e9;border-radius:12px;padding:13px 15px;color:#665426;font-size:12px;margin:0 0 17px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 16px;box-shadow:0 7px 22px #163c2c0a;min-width:0}
+.panel h2{font-size:18px;margin:0 0 4px}.sub{font-size:12px;color:var(--muted);margin:0}
+.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,250px);gap:10px;margin-top:14px}
+input,select,textarea{width:100%;min-width:0;border:1px solid #cbd9d3;border-radius:9px;padding:11px 12px;background:#fff;color:var(--ink);font-size:14px}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid #c5e4d9;outline-offset:2px}
+.supplier{border:1px solid var(--line);border-radius:15px;background:#fff;margin:0 0 15px;overflow:hidden;min-width:0}
+.supplier-head{padding:16px 17px;background:#f9fbfa;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.supplier-head h3{font-size:17px;margin:0;overflow-wrap:anywhere}.supplier-head p{font-size:12px;color:var(--muted);margin:3px 0 0}
+.verified{display:inline-flex;align-items:center;gap:5px;border-radius:30px;background:#eaf4ef;color:#17634e;font-size:10px;font-weight:850;padding:5px 9px;white-space:nowrap}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:13px}
+.product{border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.product-top{display:grid;grid-template-columns:78px minmax(0,1fr);gap:11px;min-width:0}
+.product img,.image-empty{width:78px;height:78px;border-radius:9px;object-fit:cover;background:#eff4f1}
+.image-empty{display:grid;place-items:center;color:#779187;font-size:25px}
+.product h4{font-size:14px;line-height:1.3;margin:0 0 3px;overflow-wrap:anywhere}
+.meta{color:var(--muted);font-size:11px;overflow-wrap:anywhere}
+.description{font-size:12px;color:#52645d;line-height:1.45;overflow-wrap:anywhere}
+.tiers{display:flex;flex-wrap:wrap;gap:5px}
+.tier{padding:4px 7px;border-radius:7px;background:#f0f5f2;font-size:10px;color:#355a4c}
+.buy-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,.8fr);align-items:end;gap:9px;margin-top:auto}
+.qty-label{font-size:10px;font-weight:800;display:block;margin-bottom:4px}
+.qty{min-height:40px}
+.preview{font-size:11px;color:var(--green);font-weight:800;text-align:right;overflow-wrap:anywhere}
+.supplier-actions{border-top:1px solid var(--line);padding:13px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.note{flex:1 1 240px;min-width:0}
+.note input{font-size:12px}
+.btn{border:0;border-radius:10px;padding:10px 15px;font-weight:800;font-size:12px;min-height:41px;cursor:pointer}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.primary{background:var(--green);color:#fff}.secondary{background:#edf4f0;color:var(--green);border:1px solid #d7e6df}
+.empty{padding:24px;text-align:center;color:var(--muted);font-size:13px}
+.error{font-size:12px;color:#a52c26;margin-top:8px}
+.success{font-size:12px;color:#17634e;margin-top:8px}
+.orders{display:grid;gap:9px;margin-top:12px}
+.order{border:1px solid var(--line);border-radius:11px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.order strong{font-size:12px}.order small{display:block;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
+.state{border-radius:20px;background:#edf4f0;color:#245c4c;padding:4px 8px;font-size:10px;font-weight:850;white-space:nowrap}
+.order-actions{display:flex;gap:6px;grid-column:1/-1}
+.order-actions .btn{min-height:34px;padding:7px 10px}
+.hidden{display:none!important}
+.auth-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.foot{padding:15px 0 30px;text-align:center;color:var(--muted);font-size:11px}
+@media(max-width:700px){.products{grid-template-columns:1fr}.filters{grid-template-columns:1fr}.top-inner{min-height:54px}.supplier-head{padding:13px}.products{padding:10px}.panel{padding:14px}}
+@media(max-width:390px){.wrap{width:calc(100% - 20px)}.product{padding:10px}.product-top{grid-template-columns:66px minmax(0,1fr);gap:9px}.product img,.image-empty{width:66px;height:66px}.buy-row{grid-template-columns:minmax(0,1fr) minmax(90px,.8fr)}.supplier-actions{align-items:stretch}.supplier-actions .btn{width:100%}.links{gap:9px}.links a{font-size:12px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header class="top"><div class="wrap top-inner"><div class="brand">Shop<span>More</span> Wholesale</div><nav class="links"><a href="/">Retail store</a><a href="#my-requests">My requests</a><a href="/supplier-application.html">Become a supplier</a></nav></div></header>
+<main class="wrap">
+<section class="hero"><div class="eyebrow">ShopMore business marketplace</div><h1>Wholesale buying, made simpler.</h1><p>Discover approved suppliers, compare quantity-based prices and send a direct order request. Product availability and final prices are checked again by ShopMore when your request is submitted.</p></section>
+<div class="notice">Pilot marketplace: only manually verified suppliers with an active subscription and approved, available products are shown. Sending a request does not take payment or reserve stock. Payments and supplier payouts are disabled.</div>
+<section id="auth-panel" class="panel hidden"><h2>Sign in to browse wholesale</h2><p class="sub">Use your existing ShopMore account. Wholesale order requests are available to signed-in buyers.</p><div class="auth-actions"><a class="btn primary" href="/account">Open ShopMore sign in</a><a class="btn secondary" href="/">Back to retail store</a></div></section>
+<section id="workspace" class="hidden">
+<section class="panel"><div class="eyebrow">Supplier directory</div><h2>Find wholesale products</h2><p class="sub">Search supplier names, product names, brands and categories.</p><div class="filters"><input id="search" type="search" placeholder="Search products or suppliers" autocomplete="off"><select id="category"><option value="">All categories</option></select></div><p id="result-count" class="sub" style="margin-top:10px">Loading approved products…</p><div id="catalogue-error" class="error" role="alert"></div></section>
+<div id="supplier-list"><div class="panel empty">Loading verified suppliers…</div></div>
+<section id="my-requests" class="panel"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><h2>My wholesale requests</h2><p class="sub">Requests sent to suppliers and their current status.</p></div><button id="refresh-orders" class="btn secondary" type="button">Refresh</button></div><div id="order-error" class="error" role="alert"></div><div id="orders" class="orders"><div class="empty">Loading your requests…</div></div></section>
+</section>
+</main>
+<footer class="wrap foot">ShopMore Wholesale · Order requests only · No payment, stock reservation or payout is initiated here.</footer>
+<script>
+(function(){
+'use strict';
+var client=null,session=null,suppliers=[],orders=[];
+var $=function(id){return document.getElementById(id)};
+function esc(value){return String(value==null?'':value).replace(/[&<>'"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])})}
+function money(value){return new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:2}).format(Number(value)||0)}
+function unitPrice(listing,quantity){var match=null;(listing.price_tiers||[]).forEach(function(tier){if(Number(tier.minimum_quantity)<=quantity&&(!match||Number(tier.minimum_quantity)>Number(match.minimum_quantity)))match=tier});return match?Number(match.unit_price):null}
+function showError(id,message){$(id).textContent=message||'Could not complete the request.'}
+async function setup(){
+ const response=await fetch('/api/config',{cache:'no-store'});if(!response.ok)throw new Error('ShopMore sign-in configuration is unavailable.');
+ const config=await response.json();if(!window.supabase||!config.supabaseUrl||!config.supabaseAnonKey)throw new Error('ShopMore sign-in is not available.');
+ client=window.supabase.createClient(config.supabaseUrl,config.supabaseAnonKey,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
+ const result=await client.auth.getSession();session=result.data&&result.data.session;
+ client.auth.onAuthStateChange(function(_event,next){session=next;if(next){$('auth-panel').classList.add('hidden');$('workspace').classList.remove('hidden');loadAll().catch(function(error){showError('catalogue-error',error.message)})}else{$('workspace').classList.add('hidden');$('auth-panel').classList.remove('hidden')}});
+}
+async function api(path,body,method){
+ if(!session||!session.access_token)throw new Error('Please sign in to your ShopMore account.');
+ const options={method:method||'GET',headers:{Authorization:'Bearer '+session.access_token,Accept:'application/json'}};
+ if(body!==undefined){options.headers['Content-Type']='application/json';options.body=JSON.stringify(body)}
+ const response=await fetch(path,options),payload=await response.json().catch(function(){return{}});if(!response.ok)throw new Error(payload.error||'ShopMore could not complete the request.');return payload;
+}
+function categories(){var values=new Set();suppliers.forEach(function(s){s.listings.forEach(function(p){if(p.category)values.add(p.category)})});var select=$('category'),before=select.value;select.innerHTML='<option value="">All categories</option>'+Array.from(values).sort().map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>'}).join('');select.value=values.has(before)?before:''}
+function filteredSuppliers(){
+ var query=$('search').value.trim().toLowerCase(),category=$('category').value;
+ return suppliers.map(function(s){var listings=s.listings.filter(function(p){var text=[p.title,p.description,p.category,p.brand,s.business_name,s.business_category].join(' ').toLowerCase();return(!query||text.includes(query))&&(!category||p.category===category)});return Object.assign({},s,{listings:listings})}).filter(function(s){return s.listings.length});
+}
+function productHtml(p){
+ var tiers=(p.price_tiers||[]).map(function(t){return '<span class="tier">'+Number(t.minimum_quantity).toLocaleString('en-NG')+'+ · '+money(t.unit_price)+'/unit</span>'}).join('');
+ var image=p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.title)+'" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div class="image-empty" hidden>▦</div>':'<div class="image-empty">▦</div>';
+ return '<article class="product" data-product="'+esc(p.id)+'"><div class="product-top">'+image+'<div><h4>'+esc(p.title)+'</h4><div class="meta">'+esc([p.category,p.brand].filter(Boolean).join(' · '))+'</div><div class="meta">'+Number(p.available_quantity).toLocaleString('en-NG')+' available · MOQ '+Number(p.minimum_order_quantity).toLocaleString('en-NG')+'</div></div></div><div class="description">'+esc(p.description)+'</div><div class="tiers">'+tiers+'</div><div class="buy-row"><div><label class="qty-label" for="qty-'+esc(p.id)+'">Order quantity</label><input class="qty" id="qty-'+esc(p.id)+'" data-qty="'+esc(p.id)+'" type="number" min="'+Number(p.minimum_order_quantity)+'" max="'+Number(p.available_quantity)+'" step="1" placeholder="Min '+Number(p.minimum_order_quantity)+'"></div><div class="preview" data-preview="'+esc(p.id)+'">Enter a quantity</div></div></article>';
+}
+function renderCatalogue(){
+ var root=$('supplier-list'),shown=filteredSuppliers(),count=shown.reduce(function(n,s){return n+s.listings.length},0);
+ $('result-count').textContent=count+' approved product'+(count===1?'':'s')+' from '+shown.length+' verified supplier'+(shown.length===1?'':'s');
+ if(!shown.length){root.innerHTML='<section class="panel empty">No approved wholesale products match this search yet. Try another product name or category.</section>';return}
+ root.innerHTML=shown.map(function(s){return '<section class="supplier" data-supplier="'+esc(s.id)+'"><div class="supplier-head"><div><h3>'+esc(s.business_name)+'</h3><p>'+esc(s.business_category||'Verified ShopMore supplier')+' · '+s.listings.length+' product'+(s.listings.length===1?'':'s')+'</p></div><span class="verified">✓ Verified supplier</span></div><div class="products">'+s.listings.map(productHtml).join('')+'</div><form class="supplier-actions" data-supplier-form="'+esc(s.id)+'"><div class="note"><input name="buyerNote" maxlength="1000" placeholder="Optional note for this supplier"></div><button class="btn primary" type="submit">Send order request</button></form><div class="success" data-supplier-message="'+esc(s.id)+'" style="padding:0 13px 12px" role="status"></div></section>'}).join('');
+ root.querySelectorAll('[data-qty]').forEach(function(input){input.addEventListener('input',function(){updatePreview(input)})});
+ root.querySelectorAll('[data-supplier-form]').forEach(function(form){form.addEventListener('submit',submitOrder)});
+}
+function updatePreview(input){
+ var listingId=input.getAttribute('data-qty'),quantity=Number(input.value),listing=null;
+ suppliers.some(function(s){return s.listings.some(function(p){if(p.id===listingId){listing=p;return true}return false})});
+ var target=document.querySelector('[data-preview="'+CSS.escape(listingId)+'"]');if(!target||!listing)return;
+ if(!input.value){target.textContent='Enter a quantity';return}
+ if(!Number.isSafeInteger(quantity)||quantity<listing.minimum_order_quantity||quantity>listing.available_quantity){target.textContent='Check MOQ and stock';return}
+ var price=unitPrice(listing,quantity);target.textContent=price===null?'No price for this quantity':money(price*quantity)+' estimated';
+}
+async function submitOrder(event){
+ event.preventDefault();var form=event.currentTarget,supplierId=form.getAttribute('data-supplier-form'),supplier=suppliers.find(function(s){return s.id===supplierId});if(!supplier)return;
+ var items=[],invalid='';
+ form.closest('.supplier').querySelectorAll('[data-qty]').forEach(function(input){if(!input.value)return;var p=supplier.listings.find(function(item){return item.id===input.getAttribute('data-qty')}),quantity=Number(input.value);if(!p||!Number.isSafeInteger(quantity)||quantity<p.minimum_order_quantity||quantity>p.available_quantity)invalid='Enter a whole-number quantity within the MOQ and available stock for every selected product.';else items.push({listingId:p.id,quantity:quantity})});
+ var message=$('[data-supplier-message="'+supplierId+'"]');if(!items.length){message.textContent='Choose a quantity for at least one product first.';return}if(invalid){message.textContent=invalid;return}
+ var button=form.querySelector('button[type=submit]');button.disabled=true;message.textContent='Sending your request…';
+ try{
+  var result=await api('/api/b2b/orders',{supplierId:supplierId,items:items,buyerNote:String(new FormData(form).get('buyerNote')||'').trim()},'POST');
+  message.textContent=(result.message||'Order request sent.')+' Reference: '+String(result.order&&result.order.id||'').slice(0,8).toUpperCase();
+  form.closest('.supplier').querySelectorAll('[data-qty]').forEach(function(input){input.value='';updatePreview(input)});
+  form.reset();await loadOrders();
+ }catch(error){message.textContent=error.message||'Could not send the order request.'}
+ finally{button.disabled=false}
+}
+async function loadCatalogue(){
+ var data=await api('/api/b2b/catalogue',undefined,'GET');suppliers=Array.isArray(data.suppliers)?data.suppliers:[];categories();renderCatalogue();
+}
+async function loadOrders(){
+ var data=await api('/api/b2b/orders',undefined,'GET');orders=Array.isArray(data.orders)?data.orders:[];renderOrders();
+}
+function renderOrders(){
+ var root=$('orders');if(!orders.length){root.innerHTML='<div class="empty">You have not sent any wholesale order requests yet.</div>';return}
+ root.innerHTML=orders.map(function(o){var supplier=o.supplier&&o.supplier.business_name||'ShopMore supplier';var lines=(o.items||[]).map(function(i){return esc(i.title_snapshot)+' × '+Number(i.quantity).toLocaleString('en-NG')}).join(', ');var actions=o.payment_status==='not_started'&&['requested','accepted'].includes(o.status)?'<div class="order-actions"><button class="btn secondary" data-cancel="'+esc(o.id)+'" type="button">Cancel request</button></div>':'';return '<article class="order"><div><strong>'+esc(supplier)+'</strong><small>Request '+esc(String(o.id).slice(0,8).toUpperCase())+' · '+new Date(o.created_at).toLocaleString('en-NG')+'</small><small>'+lines+'</small><small>Estimated request total: '+money(o.subtotal)+' · Payment: '+esc(o.payment_status)+'</small></div><span class="state">'+esc(String(o.status).replace(/_/g,' '))+'</span>'+actions+'</article>'}).join('');
+ root.querySelectorAll('[data-cancel]').forEach(function(button){button.addEventListener('click',async function(){button.disabled=true;try{await api('/api/b2b/orders',{orderId:button.getAttribute('data-cancel'),action:'cancel'},'PATCH');await loadOrders()}catch(error){showError('order-error',error.message);button.disabled=false}})});
+}
+async function loadAll(){showError('catalogue-error','');showError('order-error','');await Promise.all([loadCatalogue(),loadOrders()])}
+$('search').addEventListener('input',renderCatalogue);$('category').addEventListener('change',renderCatalogue);
+$('refresh-orders').addEventListener('click',function(){loadOrders().catch(function(error){showError('order-error',error.message)})});
+(async function(){try{await setup();if(!session){$('auth-panel').classList.remove('hidden');return}$('workspace').classList.remove('hidden');await loadAll()}catch(error){$('auth-panel').classList.remove('hidden');showError('catalogue-error',error.message)}})();
+})();
+</script>
+</body>
+</html>
