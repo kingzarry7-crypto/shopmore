@@ -87,7 +87,7 @@
 <script>
 (function(){
 'use strict';
-var client=null,session=null,plans=[],application=null,selectedPlanId='',formMode='application',subscriptionInfo={payment_enabled:false,latest_invoice:null,selected_plan:null},paymentReturnMessage='';
+var client=null,session=null,plans=[],application=null,selectedPlanId='',formMode='application',subscriptionInfo={payment_enabled:false,latest_invoice:null,selected_plan:null},paymentReturnMessage='',approvalWatch=null;
 var $=function(id){return document.getElementById(id)};
 function esc(value){return String(value==null?'':value).replace(/[&<>'"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])})}
 function money(value){return new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(Number(value)||0)}
@@ -224,6 +224,21 @@ function populateApplicationForm(){
  renderPlans();
  $('submit-application').textContent='Submit supplier application';
 }
+function watchSupplierApproval(){
+ if(approvalWatch)return;
+ approvalWatch=setInterval(async function(){
+  if(!session||!application||!['pending','under_review'].includes(String(application.verification_status||''))){
+   clearInterval(approvalWatch);approvalWatch=null;return;
+  }
+  try{
+   var latest=await api('/api/supplier/subscription',undefined,'GET');
+   if(latest.application&&latest.application.verification_status==='verified'){
+    clearInterval(approvalWatch);approvalWatch=null;
+    window.location.replace('/seller-dashboard.html?approved=1');
+   }
+  }catch(_error){}
+ },20000);
+}
 async function loadAccount(){
  if(!plans.length)await loadPlans();
  var data=await api('/api/supplier/application',undefined,'GET');
@@ -251,6 +266,11 @@ async function loadAccount(){
  }
  var state=application&&String(application.verification_status||'not_submitted');
  hide('auth-panel');
+ if(application&&state==='verified'){
+  window.location.replace('/seller-dashboard.html?approved=1');
+  return;
+ }
+ if(application&&['pending','under_review'].includes(state))watchSupplierApproval();
  if(application&&state!=='not_submitted'){
   renderStatus();
   return;
