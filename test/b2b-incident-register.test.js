@@ -13,6 +13,18 @@ const admin = read('admin.html');
 const packageJson = JSON.parse(read('package.json'));
 const incidentApi = require('../api/admin/b2b-incidents');
 
+test('incident assignees are limited to valid accounts on the configured administrator allowlist', () => {
+  const allowed = '11111111-1111-4111-8111-111111111111';
+  const other = '22222222-2222-4222-8222-222222222222';
+  const result = incidentApi.getConfiguredIncidentAssignees([
+    { user_id: allowed, email: 'Owner@Example.com' },
+    { user_id: other, email: 'staff@example.com' },
+    { user_id: 'not-a-uuid', email: 'owner@example.com' },
+    { user_id: allowed, email: 'owner@example.com' }
+  ], [' owner@example.com ']);
+  assert.deepEqual(result, [{ id: allowed, email: 'owner@example.com' }]);
+});
+
 test('incident tables are restricted to the service role and keep a separate event history', () => {
   assert.match(migration, /create table if not exists public\.supplier_b2b_incidents/i);
   assert.match(migration, /create table if not exists public\.supplier_b2b_incident_events/i);
@@ -43,6 +55,22 @@ test('incident API requires an authenticated admin and only accepts the incident
   assert.match(api, /UPDATABLE_FIELDS = new Set\(\['status','severity','assigned_admin_id','next_update_at'\]\)/);
   assert.match(api, /money_actions_enabled: false/);
   assert.doesNotMatch(api, /supplier_b2b_commission_ledger|admin_review_supplier_b2b_settlement|admin_review_supplier_b2b_dispute/);
+});
+
+test('only configured administrators can be assigned and removal is audited', () => {
+  const assignmentMigration = read('supabase/migrations/20261206210000_supplier_b2b_incident_assignee_allowlist.sql');
+  assert.ok(api.includes('/rest/v1/admin_allowlist?select=user_id,email&order=email.asc'));
+  assert.ok(api.includes('await assertConfiguredIncidentAssignee(assignedAdminId);'));
+  assert.ok(api.includes('await assertConfiguredIncidentAssignee(changes.assigned_admin_id);'));
+  assert.ok(assignmentMigration.includes('foreign key (assigned_admin_id)'));
+  assert.ok(assignmentMigration.includes('references public.admin_allowlist(user_id)'));
+  assert.ok(assignmentMigration.includes('on delete set null'));
+  assert.ok(assignmentMigration.includes('before delete on public.admin_allowlist'));
+  assert.ok(assignmentMigration.includes('insert into public.supplier_b2b_incident_events'));
+  assert.ok(assignmentMigration.includes('admin_allowlist_removed'));
+  assert.ok(admin.includes('select id="b2b-incident-assignee" name="assigned_admin_id"'));
+  assert.ok(admin.includes('b2bIncidentAssigneeOptions'));
+  assert.ok(!admin.includes('name="assigned_admin_id" maxlength="36"'));
 });
 
 test('incident API and route do not add payment, refund, payout or order mutation actions', () => {
