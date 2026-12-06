@@ -85,16 +85,17 @@ module.exports = async function(req, res) {
     }
 
     // Keep the retail order payment flow isolated from supplier subscriptions.
-    if (!/^SMORD_/.test(ref)) return json(res, 200, { ok: true, ignored: true });
     const tx = await verifyTransaction(secret, data.id);
     if (String(tx.status).toLowerCase() !== 'successful' ||
         String(tx.currency).toUpperCase() !== 'NGN' ||
         String(tx.payment_type || '').toLowerCase() !== 'card') {
       return json(res, 200, { ok: true, ignored: true });
     }
+    const retailRef = String(tx.tx_ref || ref || '');
+    if (!/^SMORD_/.test(retailRef)) return json(res, 200, { ok: true, ignored: true });
 
     const orderResponse = await supa(
-      '/rest/v1/orders?flutterwave_tx_ref=eq.' + encodeURIComponent(ref) +
+      '/rest/v1/orders?flutterwave_tx_ref=eq.' + encodeURIComponent(retailRef) +
         '&payment_provider=eq.flutterwave&select=id,total,payment_status,status',
       {},
       true
@@ -102,7 +103,7 @@ module.exports = async function(req, res) {
     if (!orderResponse.ok) throw new Error('Could not locate ShopMore order');
     const order = (await orderResponse.json())[0];
     if (!order) return json(res, 200, { ok: true, ignored: true });
-    if (String(tx.tx_ref || '') !== ref || Number(tx.amount) !== Number(order.total)) {
+    if (String(tx.tx_ref || '') !== retailRef || Number(tx.amount) !== Number(order.total)) {
       return json(res, 200, { ok: true, ignored: true, reason: 'payment_mismatch' });
     }
     if (order.payment_status === 'paid') return json(res, 200, { ok: true, alreadyPaid: true });
