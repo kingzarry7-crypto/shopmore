@@ -27,8 +27,19 @@ function statusSignature(payload, secret) {
 function opayEndpoint(value) {
   let parsed;
   try { parsed = new URL(String(value || '')); } catch (_) { throw new Error('B2B OPay endpoint is invalid'); }
-  if (parsed.protocol !== 'https:' || !['testapi.opaycheckout.com', 'liveapi.opaycheckout.com'].includes(parsed.hostname) || parsed.username || parsed.password || parsed.port) {
-    throw new Error('B2B OPay endpoint must use an approved HTTPS OPay host');
+  const allowedPaths = ['/api/v1/international/payment/create', '/api/v1/international/cashier/status'];
+  if (parsed.protocol !== 'https:' || !['testapi.opaycheckout.com', 'liveapi.opaycheckout.com'].includes(parsed.hostname) ||
+      parsed.username || parsed.password || parsed.port || parsed.search || parsed.hash || !allowedPaths.includes(parsed.pathname)) {
+    throw new Error('B2B OPay endpoint must use an approved HTTPS OPay endpoint');
+  }
+  return parsed.toString();
+}
+function opayQrCode(value) {
+  if (typeof value !== 'string' || !value.trim()) throw new Error('OPay did not return a QR code');
+  let parsed;
+  try { parsed = new URL(value); } catch (_) { throw new Error('OPay returned an invalid QR code URL'); }
+  if (parsed.protocol !== 'https:' || parsed.hostname !== 'qrm.operapay.com' || parsed.username || parsed.password || parsed.port) {
+    throw new Error('OPay returned a QR code from an unapproved host');
   }
   return parsed.toString();
 }
@@ -64,7 +75,10 @@ async function queryPaymentStatus(reference, orderNo) {
   });
   const result = await response.json().catch(() => ({}));
   if (!response.ok || String(result.code) !== '00000') throw new Error(result.message || 'Could not verify payment with OPay');
-  return result.data || {};
+  const data = result.data || {};
+  if (String(data.reference || '') !== String(reference)) throw new Error('OPay status reference does not match the requested payment');
+  if (orderNo && String(data.orderNo || '') !== String(orderNo)) throw new Error('OPay status order number does not match the requested payment');
+  return data;
 }
 async function applyVerifiedPayment(reference, data) {
   const status = String(data.status || '').toUpperCase();
@@ -121,4 +135,4 @@ async function applyVerifiedPayment(reference, data) {
   return { applied: result.applied === true, paid: true, type: 'supplier_subscription', result };
 }
 
-module.exports = { callbackSignature, timingSafeHexEqual, createSignature, queryPaymentStatus, applyVerifiedPayment, minorUnit, b2bPaymentsEnabled, opayEndpoint };
+module.exports = { callbackSignature, timingSafeHexEqual, createSignature, queryPaymentStatus, applyVerifiedPayment, minorUnit, b2bPaymentsEnabled, opayEndpoint, opayQrCode };
