@@ -1,5 +1,5 @@
 const { json, requireUser, supa } = require('../_supabase');
-const { b2bPaymentsEnabled, closeUnpaidPayment, applyVerifiedPayment } = require('../_b2b-opay');
+const { b2bPaymentsConfigured, closeUnpaidPayment, applyVerifiedPayment } = require('../_b2b-opay');
 
 module.exports = async function(req, res) {
   const session = await requireUser(req, res);
@@ -22,7 +22,7 @@ module.exports = async function(req, res) {
         '&select=id,plan_id,provider_reference,opay_order_no,opay_qr_code,amount,status,expires_at&order=created_at.asc&limit=100', {}, true);
       if (!pendingResponse.ok) throw new Error('Could not check outstanding supplier payment sessions');
       const pendingInvoices = await pendingResponse.json();
-      if (pendingInvoices.length && !b2bPaymentsEnabled()) {
+      if (pendingInvoices.length && !b2bPaymentsConfigured()) {
         return json(res, 409, { error: 'A supplier OPay payment session is still pending. The payment gateway is currently disabled, so ShopMore cannot safely close that session or change your plan yet.' });
       }
       for (const invoice of pendingInvoices) {
