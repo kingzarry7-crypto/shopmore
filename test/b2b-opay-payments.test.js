@@ -23,6 +23,7 @@ test('B2B subscription invoices and payments are private, separate and idempoten
   }
   assert.match(migration, /revoke all on public\.supplier_subscription_invoices,public\.supplier_subscription_payments[\s\S]*from public,anon,authenticated/);
   assert.match(migration, /provider_reference text not null unique/);
+  assert.match(migration, /opay_qr_code text/);
   assert.match(migration, /invoice_id uuid not null unique/);
 });
 
@@ -44,11 +45,20 @@ test('B2B OPay payment creation uses server totals, requires accepted orders and
   assert.match(createApi, /B2B_OPAY_MERCHANT_ID/);
   assert.match(createApi, /opayEndpoint\(process\.env\.B2B_OPAY_CREATE_URL\)/);
   assert.match(helper, /testapi\.opaycheckout\.com.*liveapi\.opaycheckout\.com/);
+  assert.match(helper, /data\.reference.*reference/);
+  assert.match(helper, /data\.orderNo.*orderNo/);
+  assert.match(helper, /hostname !== 'qrm\.operapay\.com'/);
   assert.match(createApi, /B2B_OPAY_EXPIRE_MINUTES/);
   assert.doesNotMatch(createApi, /process\.env\.OPAY_EXPIRE_MINUTES/);
+  assert.match(createApi, /process\.env\.SITE_URL \|\| 'https:\/\/shopmore\.best'/);
+  assert.doesNotMatch(createApi, /req\.headers\.host/);
+  assert.match(createApi, /product: \{ name: details\.productName \}/);
+  assert.doesNotMatch(createApi, /returnUrl:|userInfo:|expireAt:/);
+  assert.match(createApi, /Resuming the existing OPay QR session/);
   assert.match(createApi, /The supplier must accept the order before payment can start/);
   assert.match(createApi, /Number\(order\.subtotal\)/);
   assert.match(createApi, /Number\(plan\.monthly_fee\)/);
+  assert.match(createApi, /opay_qr_code: qrCode/);
   assert.doesNotMatch(createApi, /body\.(amount|total|price|currency)/);
   assert.doesNotMatch(createApi, /process\.env\.OPAY_PRIVATE_KEY|process\.env\.OPAY_MERCHANT_ID|process\.env\.OPAY_CREATE_URL/);
 });
