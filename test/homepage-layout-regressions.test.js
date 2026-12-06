@@ -220,3 +220,8 @@ test('homepage hero photo covers its clipped edges without exposing a white hair
   assert.match(fix, /hero-slider \.hero-slide \.hero-photo\s*\{[^}]*width:auto!important/s);
   assert.match(fix, /hero-slider \.hero-slide \.hero-photo\s*\{[^}]*height:auto!important/s);
 });
+
+test('homepage head does not render a literal escaped newline marker above the page body',()=>{
+ assert.doesNotMatch(html,/<\\/style>\\\\n<\\/head>/);
+ assert.match(html,/<\\/style>\\n<\\/head>/);
+});
