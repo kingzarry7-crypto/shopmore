@@ -525,8 +525,13 @@ export default {
     // If deployed with Workers Static Assets, transform HTML before returning it.
     // Keep this direct call explicit so the product stylesheet is injected into every HTML response.
     if (env.ASSETS) {
-      // Route clean storefront URLs through the SPA shell while leaving real assets untouched.
-      const isAppRoute = !isTrustPage && !url.pathname.startsWith('/assets/') && !url.pathname.startsWith('/api/') && !/\.[a-z0-9]{2,8}$/i.test(url.pathname);
+      // B2B workspace pages are standalone HTML documents, not SPA routes.
+      // Cloudflare's auto-trailing-slash handling redirects their .html URLs to
+      // clean paths, so let Static Assets resolve those clean paths back to the
+      // matching HTML files instead of serving the storefront index shell.
+      const isBusinessPage = ['/supplier-application', '/supplier-listings', '/supplier-orders', '/wholesale'].includes(url.pathname);
+      // Route clean storefront URLs through the SPA shell while leaving real assets and B2B pages untouched.
+      const isAppRoute = !isTrustPage && !isBusinessPage && !url.pathname.startsWith('/assets/') && !url.pathname.startsWith('/api/') && !/\.[a-z0-9]{2,8}$/i.test(url.pathname);
       // Request the canonical root URL for SPA routes. Cloudflare Static Assets
       // redirects /index.html to / under its default html_handling mode; fetching
       // /index.html here would send / -> /index.html -> / forever.
