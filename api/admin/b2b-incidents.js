@@ -254,33 +254,49 @@ function getIncidentAnalyticsSummary(incidents, now = new Date(), truncated = fa
   };
 }
 
+function getIncidentCountRangeTotal(response) {
+  const header = response && response.headers && response.headers.get('content-range');
+  if (!header || typeof header !== 'string') return null;
+  const totalValue = header.slice(header.lastIndexOf('/') + 1).trim();
+  if (!/^\d+$/.test(totalValue)) return null;
+  const total = Number(totalValue);
+  return Number.isSafeInteger(total) ? total : null;
+}
+
 async function loadIncidentAnalytics(baseFilters, now) {
   const incidents = [];
   let cursorFilter = '';
   let truncated = false;
+  let matchingTotal = null;
   while (incidents.length < INCIDENT_ANALYTICS_MAX_RECORDS) {
     const remaining = INCIDENT_ANALYTICS_MAX_RECORDS - incidents.length;
     const pageLimit = Math.min(INCIDENT_ANALYTICS_PAGE_SIZE + 1, remaining + 1);
     const response = await supa(
       '/rest/v1/supplier_b2b_incidents?select=id,created_at,status,severity,category,assigned_admin_id,next_update_at&order=created_at.desc,id.desc&limit=' +
         pageLimit + baseFilters + cursorFilter,
-      {}, true
+      { headers: { Prefer: 'count=exact' } }, true
     );
     if (!response.ok) throw new Error('B2B incident analytics could not be loaded.');
+    if (matchingTotal === null) matchingTotal = getIncidentCountRangeTotal(response);
     const fetched = await response.json();
     if (!Array.isArray(fetched)) throw new Error('B2B incident analytics returned invalid data.');
     const page = fetched.slice(0, Math.min(INCIDENT_ANALYTICS_PAGE_SIZE, remaining));
     incidents.push(...page);
-    const hasMore = fetched.length > page.length;
+    const hasMoreFromPage = fetched.length > page.length;
+    const hasMoreFromCount = matchingTotal !== null && incidents.length < matchingTotal;
+    const hasMore = hasMoreFromPage || hasMoreFromCount;
     if (incidents.length >= INCIDENT_ANALYTICS_MAX_RECORDS) {
       truncated = hasMore;
       break;
     }
-    if (!hasMore || !page.length) break;
+    if (!hasMore || !page.length) {
+      truncated = matchingTotal !== null && incidents.length < matchingTotal;
+      break;
+    }
     const last = page[page.length - 1];
     cursorFilter = getIncidentCursorFilter(last.created_at, last.id);
   }
-  return getIncidentAnalyticsSummary(incidents, now, truncated);
+  return { ...getIncidentAnalyticsSummary(incidents, now, truncated), total_matching: matchingTotal };
 }
 
 module.exports = async function(req, res) {
@@ -513,4 +529,5 @@ module.exports.getIncidentCreatedAtFilter = getIncidentCreatedAtFilter;
 module.exports.getIncidentAttention = getIncidentAttention;
 module.exports.getIncidentAttentionSummary = getIncidentAttentionSummary;
 module.exports.getIncidentAnalyticsSummary = getIncidentAnalyticsSummary;
+module.exports.getIncidentCountRangeTotal = getIncidentCountRangeTotal;
 module.exports.getIncidentWeekStartWAT = getIncidentWeekStartWAT;
