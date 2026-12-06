@@ -24,7 +24,11 @@ test('B2B subscription invoices and payments are private, separate and idempoten
   assert.match(migration, /revoke all on public\.supplier_subscription_invoices,public\.supplier_subscription_payments[\s\S]*from public,anon,authenticated/);
   assert.match(migration, /provider_reference text not null unique/);
   assert.match(migration, /opay_qr_code text/);
+  assert.match(migration, /supplier_subscription_invoices_one_pending_per_plan_uidx/);
+  assert.match(migration, /where status='pending'/);
   assert.match(migration, /invoice_id uuid not null unique/);
+  assert.match(createApi, /Could not expire old supplier subscription invoices/);
+  assert.match(createApi, /Could not close supplier invoices for a previous plan/);
 });
 
 test('subscription payment requires exact NGN amount and never bypasses supplier verification', () => {
