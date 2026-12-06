@@ -13,6 +13,8 @@ test("all expanded categories are defined in the shared admin taxonomy used by p
     const escaped = category.replace(/&/g, "&amp;");
     assert.ok(admin.includes("'"+category+"'") && admin.includes("SHOPMORE_PRODUCT_CATEGORIES"), "Admin category taxonomy missing: " + category);
   }
+  assert.equal((admin.match(/adminCategoryOptions\(\)/g) || []).length, 2, "Product and promotion forms must both use the shared category options");
+  assert.ok(admin.includes("...SHOPMORE_PRODUCT_CATEGORIES,...legacyCategories"), "Sales reports should list all current departments while retaining historical product categories");
 });
 
 test("expanded categories are present in storefront navigation and shop filtering", () => {
