@@ -42,7 +42,7 @@ test("category hub stays inside the viewport on phones and expands on larger scr
   assert.match(css, /min-width:0/);
   assert.match(css, /max-width:100%/);
   assert.ok(css.includes("#app .lux-header>.lux-cats{display:none!important}"));
-  assert.ok(css.includes("data-shopmore-route="categories"") && css.includes(".lux-footer{display:none!important}"));
+  assert.ok(css.includes('data-shopmore-route="categories"') && css.includes(".lux-footer{display:none!important}"));
 });
 
 test("the PWA shell cache is bumped for the category navigation release", () => {
