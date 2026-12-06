@@ -97,6 +97,8 @@ test('admin dashboard exposes period filters, supplier rollups, exceptions and s
   assert.match(admin, /data\.entries\.filter\(row => row\.handoff_ready\)/);
   assert.ok(supplierView.includes("Loading settlement reviews…</p></div></section>' +"));
   assert.ok(!supplierView.includes("Loading settlement reviews…</p></div></section>'; +"));
+  assert.ok(supplierView.includes("B2B finance report & manual handoff register"));
+});
 
 test('report UI disables export when the API indicates the 5,000-row cap was reached', () => {
   assert.match(api, /maximum_rows: MAX_LEDGER_ROWS/);
