@@ -23,7 +23,7 @@ function siteOrigin() {
 async function startOrderPayment(session, orderId) {
   const lookup = await supa('/rest/v1/supplier_b2b_orders?id=eq.' + encodeURIComponent(orderId) +
     '&buyer_user_id=eq.' + encodeURIComponent(session.user.id) +
-    '&select=id,status,payment_status,payment_provider,payment_reference,opay_order_no,opay_qr_code,subtotal,currency,supplier_id&limit=1', {}, true);
+    '&select=id,status,payment_status,payment_provider,payment_reference,opay_order_no,opay_qr_code,opay_expires_at,subtotal,currency,supplier_id&limit=1', {}, true);
   if (!lookup.ok) throw new Error('Could not load the wholesale order');
   const order = (await lookup.json())[0];
   if (!order) throw new Error('Wholesale order not found');
@@ -36,20 +36,48 @@ async function startOrderPayment(session, orderId) {
     throw new Error('This order already has a different payment method assigned');
   }
   let reference = order.payment_reference;
-  if (reference && order.opay_order_no && order.opay_qr_code) {
-    return {
-      reference, amount: Number(order.subtotal), orderNo: order.opay_order_no,
-      orderId: order.id, existingAction: { actionType: 'SCAN_QR_CODE', qrCode: opayQrCode(order.opay_qr_code) }
-    };
+  if (reference) {
+    const expiresAt = Date.parse(order.opay_expires_at || '');
+    const sessionIsLive = Number.isFinite(expiresAt) && expiresAt > Date.now();
+    if (sessionIsLive && order.opay_order_no && order.opay_qr_code) {
+      return {
+        reference, amount: Number(order.subtotal), orderNo: order.opay_order_no,
+        orderId: order.id, existingAction: { actionType: 'SCAN_QR_CODE', qrCode: opayQrCode(order.opay_qr_code) }
+      };
+    }
+    const closed = await closeUnpaidPayment(reference, order.opay_order_no || null);
+    if (closed.status === 'SUCCESS') {
+      await applyVerifiedPayment(reference, closed.data);
+      throw new Error('Your existing OPay payment has been verified. Refresh the order; do not pay again.');
+    }
+    if (!['CLOSE','FAIL','NOT_FOUND'].includes(closed.status)) {
+      throw new Error('OPay has not confirmed that the previous order payment is closed. Do not create another payment.');
+    }
+    const reset = await supa('/rest/v1/supplier_b2b_orders?id=eq.' + encodeURIComponent(order.id) +
+      '&buyer_user_id=eq.' + encodeURIComponent(session.user.id) +
+      '&status=eq.accepted&payment_status=eq.pending&payment_reference=eq.' + encodeURIComponent(reference), {
+        method: 'PATCH', headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({
+          payment_provider: null, payment_status: 'not_started', payment_reference: null,
+          opay_order_no: null, opay_qr_code: null, opay_expires_at: null
+        })
+      }, true);
+    if (!reset.ok) throw new Error('OPay closed the previous session but ShopMore could not reset the order payment record.');
+    const resetRows = await reset.json().catch(() => []);
+    if (!resetRows.length) throw new Error('The order payment changed while the previous session was closing. Refresh the order before trying again.');
+    reference = null;
   }
-  if (reference) throw new Error('An OPay session is already reserved for this order. Do not create or pay again; refresh shortly or contact ShopMore support.');
   if (!reference) {
     reference = makeReference();
+    const expiresAt = new Date(Date.now() + Math.max(5, Math.min(60, Number(process.env.B2B_OPAY_EXPIRE_MINUTES || 30))) * 60000).toISOString();
     const claimed = await supa('/rest/v1/supplier_b2b_orders?id=eq.' + encodeURIComponent(order.id) +
       '&buyer_user_id=eq.' + encodeURIComponent(session.user.id) +
       '&status=eq.accepted&payment_status=in.(not_started,pending)&payment_reference=is.null', {
         method: 'PATCH', headers: { Prefer: 'return=representation' },
-        body: JSON.stringify({ payment_provider: 'opay', payment_status: 'pending', payment_reference: reference })
+        body: JSON.stringify({
+          payment_provider: 'opay', payment_status: 'pending',
+          payment_reference: reference, opay_expires_at: expiresAt
+        })
       }, true);
     if (!claimed.ok) throw new Error('Could not reserve this B2B payment reference');
     const rows = await claimed.json();
