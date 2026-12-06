@@ -9,7 +9,7 @@ It does **not** initiate supplier payouts, transfers, refunds, escrow, split set
 
 ## Required configuration
 
-The integration is disabled unless `B2B_OPAY_ENABLED=true`. Do not enable it until sandbox credentials are installed and the sandbox rehearsal passes.
+The integration is disabled unless `B2B_OPAY_ENABLED=true`. Keep it `false` by default. After separate sandbox credentials and staging endpoints are installed, set it to `true` only for a controlled sandbox rehearsal. Turn it back to `false` when the rehearsal is complete. Never run sandbox tests with live credentials or production endpoints.
 
 Set these as private Railway service variables on the ShopMore backend (never in browser code or Git):
 
@@ -46,9 +46,10 @@ The API also supplies this callback URL when it creates each payment session. Co
 
 ## Sandbox acceptance checklist
 
-- [ ] Configure the sandbox variables above while `B2B_OPAY_ENABLED=false`.
+- [ ] Keep `B2B_OPAY_ENABLED=false` while entering the separate sandbox credentials and staging endpoints above.
 - [ ] Confirm the callback destination in the OPay sandbox dashboard.
-- [ ] Run the B2B focused test suite and CircleCI validation.
+- [ ] Run the B2B focused test suite and CircleCI validation before enabling the sandbox checkout.
+- [ ] Set `B2B_OPAY_ENABLED=true` only for the controlled sandbox rehearsal with sandbox credentials and staging endpoints.
 - [ ] Create a sandbox supplier subscription payment and verify the exact NGN amount.
 - [ ] Replay the same callback and confirm it does not extend the subscription twice.
 - [ ] Create a sandbox B2B order, have the supplier accept it, and verify the exact order amount.
@@ -57,4 +58,4 @@ The API also supplies this callback URL when it creates each payment session. Co
 - [ ] Confirm the retail checkout routes and records remain unchanged.
 - [ ] Confirm supplier payout is still disabled and dual settlement approval remains a manual-processing control only.
 
-Only after all sandbox checks pass and the owner approves a live rollout should production OPay endpoints/credentials be configured and `B2B_OPAY_ENABLED=true` set. Do not use live charges during development or QA.
+After all sandbox checks pass, set `B2B_OPAY_ENABLED=false` again. Only after the owner separately approves a live rollout should production OPay endpoints/credentials be configured and `B2B_OPAY_ENABLED=true` set. Do not use live charges during development or QA.
