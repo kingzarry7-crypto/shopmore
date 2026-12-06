@@ -2,6 +2,7 @@
 
 const { json, requireUser, supa } = require('../_supabase');
 const { notifyB2bOrderParticipant } = require('../_b2b-notifications');
+const { b2bPaymentsEnabled } = require('../_b2b-opay');
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function parseBody(req) {
@@ -22,7 +23,7 @@ module.exports = async function(req, res) {
       );
       if (!response.ok) throw new Error('Could not load your supplier order requests.');
       const orders = await response.json();
-      if (!orders.length) return json(res, 200, { orders, payment_enabled: false });
+      if (!orders.length) return json(res, 200, { orders, payment_enabled: b2bPaymentsEnabled() });
 
       const ids = orders.map(order => '"' + String(order.id) + '"').join(',');
       const supplierIds = [...new Set(orders.map(order => String(order.supplier_id)))];
@@ -46,7 +47,7 @@ module.exports = async function(req, res) {
           items: itemMap.get(order.id) || [],
           events: eventMap.get(order.id) || []
         })),
-        payment_enabled: false
+        payment_enabled: b2bPaymentsEnabled()
       });
     }
 
