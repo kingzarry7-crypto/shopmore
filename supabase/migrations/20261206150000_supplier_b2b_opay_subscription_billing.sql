@@ -98,6 +98,9 @@ begin
 
   select * into v_seller from public.seller_accounts where user_id=v_invoice.supplier_id for update;
   if not found then raise exception 'Supplier account not found'; end if;
+  if v_seller.selected_plan_id is distinct from v_invoice.plan_id then
+    raise exception 'Supplier plan changed after this invoice was created';
+  end if;
   select * into v_plan from public.supplier_subscription_plans
    where id=v_invoice.plan_id and active=true and requires_sales_contact=false;
   if not found or v_plan.monthly_fee is null or v_plan.monthly_fee<>v_invoice.amount then
