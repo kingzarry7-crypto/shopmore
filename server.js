@@ -279,9 +279,11 @@ server.listen(PORT, '0.0.0.0', () => console.log('Shop More server listening on 
 async function cleanupExpiredOrders() {
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return;
   try {
-    const { cleanupExpiredOrders } = require('./api/_cleanup');
+    const { cleanupExpiredOrders, cleanupExpiredSupplierSubscriptionInvoices } = require('./api/_cleanup');
     const result = await cleanupExpiredOrders();
     if (result.scanned) console.log('Expired order cleanup:', result);
+    const supplierInvoices = await cleanupExpiredSupplierSubscriptionInvoices();
+    if (supplierInvoices.scanned || supplierInvoices.failed) console.log('Expired B2B supplier invoice cleanup:', supplierInvoices);
   } catch (err) { console.error('Expired order cleanup failed:', err.message); }
 }
 const cleanupTimer = setInterval(cleanupExpiredOrders, 10 * 60 * 1000);
