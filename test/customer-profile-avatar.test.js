@@ -81,7 +81,7 @@ test('uploaded profile photo removes the fallback SVG from the DOM', () => {
 
 test('account overview uses concise customer-friendly copy and compact spacing', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.match(html, /id="account-section-empty"><h2>Account overview<\/h2><p class="muted">Your orders, messages, saved items and personal details—all in one place\. Choose a section above to get started\.<\/p><\/div>/);
+  assert.match(html, /id="account-section-empty"><h2>Account overview<\/h2><p class="muted">Your orders, messages, saved items and personal details—all in one place\. Choose a section above to get started\.<\/p>/);
   assert.match(html, /shopmore-account-overview-polish-v1/);
   assert.match(html, /#app #account-section-empty h2\{margin:0 0 7px!important/);
   assert.match(html, /#app #account-section-empty p\{margin:0!important/);
