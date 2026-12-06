@@ -60,7 +60,7 @@ async function applyVerifiedPayment(reference, data) {
   }
   const amount = minor / minorUnit();
   if (!Number.isFinite(amount) || Math.round(amount * 100) !== amount * 100) throw new Error('OPay payment amount precision is invalid');
-  const timestamp = paidAt(data.timestamp || data.updated_at);
+  const timestamp = paidAt(data.timestamp || data.paidAt || data.updateTime || data.createTime || data.updated_at);
   const orderLookup = await supa('/rest/v1/supplier_b2b_orders?payment_reference=eq.' + encodeURIComponent(reference) + '&payment_provider=eq.opay&select=id,subtotal,currency,payment_status,status&limit=1', {}, true);
   if (!orderLookup.ok) throw new Error('Could not locate the B2B order for this OPay payment');
   const orders = await orderLookup.json();
