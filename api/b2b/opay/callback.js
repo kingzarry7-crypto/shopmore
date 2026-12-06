@@ -1,6 +1,6 @@
 'use strict';
 const { json, supa } = require('../../_supabase');
-const { callbackSignature, timingSafeHexEqual, queryPaymentStatus, applyVerifiedPayment, b2bPaymentsEnabled } = require('../../_b2b-opay');
+const { callbackSignature, timingSafeHexEqual, queryPaymentStatus, applyVerifiedPayment, b2bPaymentsEnabled, truthyProviderFlag } = require('../../_b2b-opay');
 
 function parseBody(req) {
   if (typeof req.body === 'string') return JSON.parse(req.body);
@@ -20,7 +20,7 @@ module.exports = async function(req, res) {
     if (!timingSafeHexEqual(expected, supplied)) return json(res, 401, { error: 'Invalid OPay callback signature' });
     const reference = String(payload.reference || '').trim();
     if (!reference) return json(res, 400, { error: 'Missing OPay reference' });
-    if (String(payload.status || '').toUpperCase() !== 'SUCCESS' || String(payload.refunded).toLowerCase() === 'true' || payload.refunded === true) {
+    if (String(payload.status || '').toUpperCase() !== 'SUCCESS' || truthyProviderFlag(payload.refunded)) {
       return json(res, 200, { ok: true, ignored: true, status: String(payload.status || 'UNKNOWN').toUpperCase() });
     }
 
