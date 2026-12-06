@@ -413,6 +413,22 @@ test('incident analytics summarizes workload distribution and active unassigned 
   });
 });
 
+test('incident analytics groups active incidents into creation-age buckets', () => {
+  const now = new Date('2026-12-06T12:00:00.000Z');
+  const report = incidentApi.getIncidentAnalyticsSummary([
+    { status: 'open', created_at: '2026-12-06T11:00:00.000Z' },
+    { status: 'open', created_at: '2026-12-04T12:00:00.000Z' },
+    { status: 'investigating', created_at: '2026-12-02T12:00:00.000Z' },
+    { status: 'monitoring', created_at: '2026-11-28T12:00:00.000Z' },
+    { status: 'open', created_at: '2026-11-01T12:00:00.000Z' },
+    { status: 'closed', created_at: '2026-10-01T12:00:00.000Z' },
+    { status: 'open', created_at: 'invalid-date' }
+  ], now);
+  assert.deepEqual(report.active_age_buckets.map(item => item.count), [1, 1, 1, 1, 1]);
+  assert.ok(admin.includes('Active incident age'));
+  assert.ok(admin.includes('active_age_buckets'));
+});
+
 test('incident analytics reads exact PostgREST counts to detect server-side row caps', () => {
   const response = { headers: { get: name => name === 'content-range' ? '0-499/5342' : null } };
   assert.equal(incidentApi.getIncidentCountRangeTotal(response), 5342);
