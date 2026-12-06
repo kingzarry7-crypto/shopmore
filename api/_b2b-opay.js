@@ -53,9 +53,8 @@ function opayQrCode(value) {
   }
   return parsed.toString();
 }
-function b2bPaymentsEnabled() {
-  if (String(process.env.B2B_OPAY_ENABLED || '').toLowerCase() !== 'true' ||
-      !process.env.B2B_OPAY_PRIVATE_KEY || !process.env.B2B_OPAY_MERCHANT_ID) return false;
+function b2bPaymentsConfigured() {
+  if (!process.env.B2B_OPAY_PRIVATE_KEY || !process.env.B2B_OPAY_MERCHANT_ID) return false;
   try {
     const createHost = new URL(opayEndpoint(process.env.B2B_OPAY_CREATE_URL)).hostname;
     const statusHost = new URL(opayEndpoint(process.env.B2B_OPAY_STATUS_URL)).hostname;
@@ -64,6 +63,9 @@ function b2bPaymentsEnabled() {
     return createHost === statusHost && payMethod === 'OpayWalletNgQR' &&
       String(process.env.B2B_OPAY_COUNTRY || 'NG') === 'NG' && minorUnit() === 100;
   } catch (_) { return false; }
+}
+function b2bPaymentsEnabled() {
+  return String(process.env.B2B_OPAY_ENABLED || '').toLowerCase() === 'true' && b2bPaymentsConfigured();
 }
 function minorUnit() {
   const value = Number(process.env.B2B_OPAY_MINOR_UNIT || 100);
@@ -185,4 +187,4 @@ async function applyVerifiedPayment(reference, data) {
   return { applied: result.applied === true, paid: true, type: 'supplier_subscription', result };
 }
 
-module.exports = { callbackSignature, timingSafeHexEqual, createSignature, queryPaymentStatus, closePayment, closeUnpaidPayment, applyVerifiedPayment, minorUnit, b2bPaymentsEnabled, opayEndpoint, opayQrCode, opayCloseEndpoint, truthyProviderFlag };
+module.exports = { callbackSignature, timingSafeHexEqual, createSignature, queryPaymentStatus, closePayment, closeUnpaidPayment, applyVerifiedPayment, minorUnit, b2bPaymentsConfigured, b2bPaymentsEnabled, opayEndpoint, opayQrCode, opayCloseEndpoint, truthyProviderFlag };
