@@ -1,5 +1,5 @@
 -- Isolated B2B supplier order, commission and settlement-readiness workflow.
--- It does not reuse retail orders, copy listings into public.products, or transfer funds.
+-- It does not reuse the retail order model or publish supplier listings into customer shopping.
 
 create table if not exists public.supplier_b2b_orders (
   id uuid primary key default gen_random_uuid(),
