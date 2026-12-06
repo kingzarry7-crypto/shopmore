@@ -73,7 +73,7 @@ test('expired subscription QR sessions are reconciled by the backend cleanup loo
   assert.match(cleanupApi, /expires_at=lte\./);
   assert.match(server, /cleanupExpiredSupplierSubscriptionInvoices\(\)/);
   assert.match(server, /cleanupExpiredSupplierB2BOrderPayments\(\)/);
-  assert.match(wholesalePage, /status\.retry\|\|status\.status==='EXPIRED'/);
+  assert.match(buyerPage, /status\.retry\|\|status\.status==='EXPIRED'/);
   assert.match(cleanupApi, /Do not mark the invoice expired when the provider result is uncertain/);
 });
 
