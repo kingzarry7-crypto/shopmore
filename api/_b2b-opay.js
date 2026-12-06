@@ -33,9 +33,13 @@ function opayEndpoint(value) {
   return parsed.toString();
 }
 function b2bPaymentsEnabled() {
-  return String(process.env.B2B_OPAY_ENABLED || '').toLowerCase() === 'true' &&
-    Boolean(process.env.B2B_OPAY_PRIVATE_KEY && process.env.B2B_OPAY_MERCHANT_ID &&
-      process.env.B2B_OPAY_CREATE_URL && process.env.B2B_OPAY_STATUS_URL);
+  if (String(process.env.B2B_OPAY_ENABLED || '').toLowerCase() !== 'true' ||
+      !process.env.B2B_OPAY_PRIVATE_KEY || !process.env.B2B_OPAY_MERCHANT_ID) return false;
+  try {
+    opayEndpoint(process.env.B2B_OPAY_CREATE_URL);
+    opayEndpoint(process.env.B2B_OPAY_STATUS_URL);
+    return true;
+  } catch (_) { return false; }
 }
 function minorUnit() {
   const value = Number(process.env.B2B_OPAY_MINOR_UNIT || 100);
