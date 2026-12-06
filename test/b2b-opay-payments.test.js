@@ -102,5 +102,6 @@ test('all new JavaScript and page scripts parse without executing payments', () 
     assert.doesNotThrow(() => new vm.Script(scripts[0]), file + ' inline script');
   }
   assert.match(docs, /B2B_OPAY_ENABLED/);
-  assert.match(docs, /Do not enable it until sandbox credentials are installed/);
+  assert.match(docs, /Keep it `false` by default/);
+  assert.match(docs, /Turn it back to `false` when the rehearsal is complete/);
 });
