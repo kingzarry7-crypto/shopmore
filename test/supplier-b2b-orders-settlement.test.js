@@ -125,12 +125,14 @@ test('B2B routes and supplier order page are registered in Node and Cloudflare',
   assert.match(cloudflareBuild, /supplier-orders\.html/);
 });
 
-test('supplier workspace supports order review while stating that payments and payouts are disabled', () => {
+test('supplier workspace explains buyer-side verified payment gating and keeps payouts manual', () => {
   assert.match(supplierPage, /Accept request/);
   assert.match(supplierPage, /Reject request/);
   assert.match(supplierPage, /Start processing/);
   assert.match(supplierPage, /Mark as dispatched/);
-  assert.match(supplierPage, /Payment collection is not enabled/);
+  assert.match(supplierPage, /Accepting a wholesale request does not take payment or reserve stock/);
+  assert.match(supplierPage, /buyer can pay through OPay only when B2B payments are enabled/);
+  assert.match(supplierPage, /Supplier payouts remain manual/);
   assert.match(supplierPage, /No supplier payment or payout is initiated/);
 });
 

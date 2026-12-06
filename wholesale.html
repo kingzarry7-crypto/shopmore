@@ -88,7 +88,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 <script>
 (function(){
 'use strict';
-var client=null,session=null,suppliers=[],orders=[];
+var client=null,session=null,suppliers=[],orders=[],ordersPaymentEnabled=false;
 var $=function(id){return document.getElementById(id)};
 function esc(value){return String(value==null?'':value).replace(/[&<>'"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])})}
 function money(value){return new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:2}).format(Number(value)||0)}
@@ -151,7 +151,7 @@ async function loadCatalogue(){
  var data=await api('/api/b2b/catalogue',undefined,'GET');suppliers=Array.isArray(data.suppliers)?data.suppliers:[];categories();renderCatalogue();
 }
 async function loadOrders(){
- var data=await api('/api/b2b/orders',undefined,'GET');orders=Array.isArray(data.orders)?data.orders:[];renderOrders();
+ var data=await api('/api/b2b/orders',undefined,'GET');orders=Array.isArray(data.orders)?data.orders:[];ordersPaymentEnabled=data.payment_enabled===true;renderOrders();
 }
 function timelineHtml(events){
  if(!Array.isArray(events)||!events.length)return '';
@@ -171,6 +171,7 @@ function renderOrders(){
   var rejection=o.rejected_reason?'<small>Supplier response: '+esc(o.rejected_reason)+'</small>':'';
   var actions=[];
   if(o.payment_status==='not_started'&&['requested','accepted'].includes(o.status))actions.push('<button class="btn secondary" data-cancel="'+esc(o.id)+'" type="button">Cancel request</button>');
+  if(ordersPaymentEnabled&&o.status==='accepted'&&o.payment_status!=='paid')actions.push('<button class="btn primary" data-pay-opay="'+esc(o.id)+'" type="button">Pay with OPay</button>');
   if(o.status==='shipped'&&o.payment_status==='paid')actions.push('<button class="btn primary" data-confirm-delivery="'+esc(o.id)+'" type="button">Confirm received</button>');
   var deadline=o.dispute_deadline?Date.parse(o.dispute_deadline):NaN;
   if(o.status==='delivered'&&Number.isFinite(deadline)&&deadline>Date.now())actions.push('<button class="btn secondary" data-open-dispute="'+esc(o.id)+'" type="button">Open a dispute</button>');
@@ -182,6 +183,22 @@ function renderOrders(){
   return '<article class="order"><div><strong>'+esc(supplier)+'</strong><small>Request '+esc(String(o.id).slice(0,8).toUpperCase())+' · '+new Date(o.created_at).toLocaleString('en-NG')+'</small><small>'+lines+'</small>'+delivery+rejection+'<small>Estimated request total: '+money(o.subtotal)+' · Payment: '+esc(o.payment_status)+'</small></div><span class="state">'+esc(String(o.status).replace(/_/g,' '))+'</span>'+confirmHelp+disputeWindow+dispute+(actions.length?'<div class="order-actions">'+actions.join('')+'</div>':'')+timelineHtml(o.events)+'</article>';
  }).join('');
  root.querySelectorAll('[data-cancel]').forEach(function(button){button.addEventListener('click',async function(){button.disabled=true;try{await api('/api/b2b/orders',{orderId:button.getAttribute('data-cancel'),action:'cancel'},'PATCH');await loadOrders()}catch(error){showError('order-error',error.message);button.disabled=false}})});
+ root.querySelectorAll('[data-pay-opay]').forEach(function(button){button.addEventListener('click',async function(){
+  button.disabled=true;showError('order-error','Creating secure OPay payment…');
+  try{const result=await api('/api/b2b/opay/create',{type:'order',orderId:button.getAttribute('data-pay-opay')},'POST');
+   const target=String(result.paymentUrl||'');if(/^https:\/\//i.test(target)){window.location.assign(target);return}
+   var action=result.action||{},qr=typeof action==='object'?(action.qrCode||action.qrCodeUrl||action.qr_code||''):'';
+   if(qr&&!/^https:\/\//i.test(qr)&&!/^data:image\//i.test(qr)&&/^[A-Za-z0-9+/=]+$/.test(qr))qr='data:image/png;base64,'+qr;
+   if(qr&&(/^https:\/\//i.test(qr)||/^data:image\//i.test(qr))){
+    var card=button.closest('.order'),box=document.createElement('div');box.className='opay-payment-box';box.style.cssText='margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px;text-align:center;background:#f8fbf9';
+    box.innerHTML='<strong>Scan this OPay QR code to pay</strong><img src="'+esc(qr)+'" alt="OPay payment QR code" style="display:block;width:min(240px,100%);height:auto;max-height:240px;object-fit:contain;margin:12px auto"><p class="small" data-opay-status>Waiting for OPay payment confirmation…</p>';
+    card.appendChild(box);button.textContent='Waiting for OPay payment…';
+    var orderId=button.getAttribute('data-pay-opay'),poll=setInterval(async function(){try{var status=await api('/api/b2b/opay/status?type=order&id='+encodeURIComponent(orderId),undefined,'GET');var label=box.querySelector('[data-opay-status]');if(status.paid){clearInterval(poll);if(label)label.textContent='Payment verified. Refreshing your wholesale order…';await loadOrders()}else if(status.retry||status.status==='EXPIRED'){clearInterval(poll);if(label)label.textContent='The previous QR session was closed. Refreshing the order so you can retry safely…';await loadOrders()}else if(label)label.textContent='OPay status: '+String(status.status||'PENDING')+'. Do not pay again.'}catch(_error){}},5000);
+    return;
+   }
+   throw new Error('OPay did not return a cashier page or QR code. Do not transfer money manually; contact ShopMore support with reference '+result.reference+'.');
+  }catch(error){showError('order-error',error.message);button.disabled=false}
+ })});
  root.querySelectorAll('[data-confirm-delivery]').forEach(function(button){button.addEventListener('click',async function(){
   if(!window.confirm('Confirm that you have received this wholesale order? This starts a seven-day period for opening a dispute.'))return;
   button.disabled=true;
@@ -199,7 +216,7 @@ function renderOrders(){
 async function loadAll(){showError('catalogue-error','');showError('order-error','');await Promise.all([loadCatalogue(),loadOrders()])}
 $('search').addEventListener('input',renderCatalogue);$('category').addEventListener('change',renderCatalogue);
 $('refresh-orders').addEventListener('click',function(){loadOrders().catch(function(error){showError('order-error',error.message)})});
-(async function(){try{await setup();if(!session){$('auth-panel').classList.remove('hidden');return}$('workspace').classList.remove('hidden');await loadAll()}catch(error){$('auth-panel').classList.remove('hidden');showError('catalogue-error',error.message)}})();
+(async function(){try{await setup();if(!session){$('auth-panel').classList.remove('hidden');return}$('workspace').classList.remove('hidden');await loadAll();var params=new URLSearchParams(window.location.search),returnedOrder=params.get('order');if(params.get('payment')==='return'&&returnedOrder){try{var payment=await api('/api/b2b/opay/status?type=order&id='+encodeURIComponent(returnedOrder),undefined,'GET');showError('order-error',payment.paid?'OPay payment verified. Your wholesale order is now paid.':'OPay has not confirmed this payment yet. Refresh shortly; do not pay again.');await loadOrders()}catch(paymentError){showError('order-error',paymentError.message)}}}catch(error){$('auth-panel').classList.remove('hidden');showError('catalogue-error',error.message)}})();
 })();
 </script>
 </body>

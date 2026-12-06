@@ -42,10 +42,14 @@ const API_ROUTES = {
   '/api/supplier/plans': './api/supplier/plans.js',
   '/api/supplier/application': './api/supplier/application.js',
   '/api/supplier/plan': './api/supplier/plan.js',
+  '/api/supplier/billing': './api/supplier/billing.js',
   '/api/supplier/listings': './api/supplier/listings.js',
   '/api/supplier/orders': './api/supplier/orders.js',
   '/api/b2b/orders': './api/b2b/orders.js',
   '/api/b2b/catalogue': './api/b2b/catalogue.js',
+  '/api/b2b/opay/create': './api/b2b/opay/create.js',
+  '/api/b2b/opay/status': './api/b2b/opay/status.js',
+  '/api/b2b/opay/callback': './api/b2b/opay/callback.js',
   '/api/admin/supplier-settlements': './api/admin/supplier-settlements.js',
   '/api/admin/b2b-orders': './api/admin/b2b-orders.js',
   '/api/admin/b2b-disputes': './api/admin/b2b-disputes.js',
@@ -274,11 +278,21 @@ server.listen(PORT, '0.0.0.0', () => console.log('Shop More server listening on 
 
 async function cleanupExpiredOrders() {
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return;
+  let cleanup;
+  try { cleanup = require('./api/_cleanup'); }
+  catch (err) { console.error('Payment cleanup modules unavailable:', err.message); return; }
   try {
-    const { cleanupExpiredOrders } = require('./api/_cleanup');
-    const result = await cleanupExpiredOrders();
+    const result = await cleanup.cleanupExpiredOrders();
     if (result.scanned) console.log('Expired order cleanup:', result);
   } catch (err) { console.error('Expired order cleanup failed:', err.message); }
+  try {
+    const supplierInvoices = await cleanup.cleanupExpiredSupplierSubscriptionInvoices();
+    if (supplierInvoices.scanned || supplierInvoices.failed) console.log('Expired B2B supplier invoice cleanup:', supplierInvoices);
+  } catch (err) { console.error('Expired B2B supplier invoice cleanup failed:', err.message); }
+  try {
+    const wholesalePayments = await cleanup.cleanupExpiredSupplierB2BOrderPayments();
+    if (wholesalePayments.scanned || wholesalePayments.failed) console.log('Expired B2B wholesale payment cleanup:', wholesalePayments);
+  } catch (err) { console.error('Expired B2B wholesale payment cleanup failed:', err.message); }
 }
 const cleanupTimer = setInterval(cleanupExpiredOrders, 10 * 60 * 1000);
 cleanupTimer.unref();

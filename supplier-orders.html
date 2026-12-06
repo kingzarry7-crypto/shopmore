@@ -20,7 +20,8 @@
 <section class="hero"><div class="eyebrow">Supplier workspace</div><h1>Wholesale order requests</h1><p>Review requests from buyers, accept or reject them, and manage dispatch after payment is independently verified.</p></section>
 <section id="auth-panel" class="panel hidden"><h2>Sign in to continue</h2><p class="sub">Use your existing ShopMore account.</p><div class="actions"><a class="btn primary" href="/account">Open ShopMore sign in</a><a class="btn secondary" href="/">Back to store</a></div></section>
 <section id="workspace" class="hidden">
-<div class="notice">Payment collection is not enabled in this supplier order workspace. Accepting a request does not take payment or reserve stock. A supplier cannot process or dispatch an order until a future trusted payment integration verifies the full amount. Order alerts are opt-in; enable ShopMore push notifications from Account → Inbox.</div>
+<div class="notice">Accepting a wholesale request does not take payment or reserve stock. After acceptance, the buyer can pay through OPay only when B2B payments are enabled. Do not dispatch until ShopMore shows the verified paid status. Supplier payouts remain manual and are not initiated from this workspace. Order alerts are opt-in; enable ShopMore push notifications from Account → Inbox.</div>
+<section class="panel" id="billing-panel"><div class="order-head"><div><h2>Supplier subscription</h2><p class="sub">Pay your selected monthly ShopMore supplier plan securely with OPay.</p></div><span id="billing-status" class="status">Loading…</span></div><div id="billing-details" class="small">Loading supplier billing…</div><div id="billing-actions" class="actions"></div><div id="billing-error" class="error" role="alert"></div></section>
 <section class="panel"><div class="order-head"><div><h2>Your orders</h2><p class="sub">Buyer requests and their payment, delivery and dispute status.</p></div><button id="refresh" class="btn secondary" type="button">Refresh</button></div><div id="order-list"><p class="muted">Loading supplier orders…</p></div></section>
 </section>
 </main>
@@ -28,7 +29,7 @@
 <script>
 (function(){
 'use strict';
-var client=null,session=null,orders=[];
+var client=null,session=null,orders=[],billing=null;
 var $=function(id){return document.getElementById(id)};
 function esc(value){return String(value==null?'':value).replace(/[&<>'"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])})}
 function money(value){return new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:2}).format(Number(value)||0)}
@@ -48,6 +49,38 @@ async function api(path,body,method){
  if(!response.ok)throw new Error(data.error||'ShopMore could not complete the request.');
  return data;
 }
+function renderBilling(){
+ const root=$('billing-details'),actions=$('billing-actions');actions.innerHTML='';$('billing-error').textContent='';
+ if(!billing||!billing.supplier){root.textContent='No supplier account is linked to this ShopMore login.';$('billing-status').textContent='Not set up';return}
+ const plan=billing.plan||{},supplier=billing.supplier,active=supplier.subscription_status==='active'&&supplier.current_period_end&&Date.parse(supplier.current_period_end)>Date.now();
+ $('billing-status').textContent=active?'Active':String(supplier.subscription_status||'inactive').replace(/_/g,' ');
+ root.textContent=(plan.name||'No plan selected')+(plan.monthly_fee!=null?' · '+money(plan.monthly_fee)+'/month':'')+' · Verification: '+String(supplier.verification_status||'pending').replace(/_/g,' ')+(supplier.current_period_end?' · Current period ends '+new Date(supplier.current_period_end).toLocaleDateString('en-NG'):'');
+ if(billing.payment_enabled&&!active){
+  const button=document.createElement('button');button.type='button';button.className='btn primary';button.textContent='Pay '+money(plan.monthly_fee)+' with OPay';button.addEventListener('click',async function(){
+   button.disabled=true;$('billing-error').textContent='Creating secure OPay payment…';
+   try{const result=await api('/api/b2b/opay/create',{type:'subscription'},'POST');const target=String(result.paymentUrl||'');
+    if(/^https:\/\//i.test(target)){window.location.assign(target);return}
+    var action=result.action||{},qr=typeof action==='object'?(action.qrCode||action.qrCodeUrl||action.qr_code||''):'';
+    if(qr&&!/^https:\/\//i.test(qr)&&!/^data:image\//i.test(qr)&&/^[A-Za-z0-9+/=]+$/.test(qr))qr='data:image/png;base64,'+qr;
+    if(qr&&(/^https:\/\//i.test(qr)||/^data:image\//i.test(qr))){
+     var box=document.createElement('div');box.style.cssText='margin-top:12px;padding:14px;border:1px solid #dce7e2;border-radius:12px;text-align:center;background:#f8fbf9';
+     box.innerHTML='<strong>Scan this OPay QR code to pay</strong><img src="'+esc(qr)+'" alt="OPay subscription QR code" style="display:block;width:min(240px,100%);height:auto;max-height:240px;object-fit:contain;margin:12px auto"><p class="small" id="subscription-opay-status">Waiting for OPay payment confirmation…</p>';
+     $('billing-actions').appendChild(box);button.textContent='Waiting for OPay payment…';
+     var invoiceId=result.invoiceId,poll=setInterval(async function(){try{var status=await api('/api/b2b/opay/status?type=subscription&id='+encodeURIComponent(invoiceId),undefined,'GET');if(status.paid){clearInterval(poll);$('subscription-opay-status').textContent='Payment verified. Refreshing subscription…';await loadBilling()}else if(status.status==='EXPIRED'){clearInterval(poll);$('subscription-opay-status').textContent='The previous QR session was closed. Refreshing billing so you can safely retry…';await loadBilling()}else $('subscription-opay-status').textContent='OPay status: '+String(status.status||'PENDING')+'. Do not pay again.'}catch(_error){}},5000);
+     return;
+    }
+    throw new Error('OPay did not return a cashier page or QR code. Do not transfer money manually; contact ShopMore support with reference '+result.reference+'.');
+   }catch(error){$('billing-error').textContent=error.message;button.disabled=false}
+  });actions.appendChild(button);
+ }else if(active){
+  const note=document.createElement('span');note.className='small';note.textContent='Your subscription is active. Subscription payment does not replace the separate supplier verification approval.';actions.appendChild(note);
+ }else{
+  const note=document.createElement('span');note.className='small';
+  note.textContent=plan.requires_sales_contact?'Contact ShopMore for your Enterprise subscription.':(plan.id?'OPay subscription payments are not enabled yet. Do not send a manual transfer for this invoice.':'Select a supplier plan in your supplier application before paying.');
+  actions.appendChild(note);
+ }
+}
+async function loadBilling(){try{billing=await api('/api/supplier/billing',undefined,'GET');renderBilling()}catch(error){$('billing-details').textContent=error.message;$('billing-status').textContent='Unavailable'}}
 function timelineHtml(events){
  if(!Array.isArray(events)||!events.length)return '';
  return '<div class="timeline"><div class="timeline-title">Order activity</div>'+events.map(function(event){
@@ -87,9 +120,9 @@ function render(){
   catch(error){showError(error.message);button.disabled=false}
  }});
 }
-async function load(){const data=await api('/api/supplier/orders',undefined,'GET');orders=Array.isArray(data.orders)?data.orders:[];render();$('workspace').classList.remove('hidden');$('auth-panel').classList.add('hidden')}
+async function load(){const data=await api('/api/supplier/orders',undefined,'GET');orders=Array.isArray(data.orders)?data.orders:[];render();await loadBilling();$('workspace').classList.remove('hidden');$('auth-panel').classList.add('hidden')}
 $('refresh').addEventListener('click',function(){load().catch(error=>showError(error.message))});
-(async function(){try{await setup();if(!session){$('auth-panel').classList.remove('hidden');return}await load()}catch(error){$('auth-panel').classList.remove('hidden');showError(error.message)}})();
+(async function(){try{await setup();if(!session){$('auth-panel').classList.remove('hidden');return}await load();var params=new URLSearchParams(window.location.search),invoice=params.get('invoice');if(params.get('subscription')==='return'&&invoice){try{var payment=await api('/api/b2b/opay/status?type=subscription&id='+encodeURIComponent(invoice),undefined,'GET');$('billing-error').textContent=payment.paid?'OPay subscription payment verified. Your plan period is now active.':'OPay has not confirmed this payment yet. Refresh shortly; do not pay again.';await loadBilling()}catch(paymentError){$('billing-error').textContent=paymentError.message}}}catch(error){$('auth-panel').classList.remove('hidden');showError(error.message)}})();
 })();
 </script>
 </body>
