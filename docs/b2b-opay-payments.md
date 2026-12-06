@@ -1,0 +1,60 @@
+# B2B OPay payments — controlled integration
+
+This integration is separate from ShopMore retail checkout. It supports only:
+- OPay collection for accepted B2B wholesale orders.
+- OPay collection for fixed-price monthly supplier subscriptions.
+- Server-side OPay payment-status cross-checking before a B2B order or subscription is marked paid.
+
+It does **not** initiate supplier payouts, transfers, refunds, escrow, split settlement or retail payments.
+
+## Required configuration
+
+The integration is disabled unless `B2B_OPAY_ENABLED=true`. Do not enable it until sandbox credentials are installed and the sandbox rehearsal passes.
+
+Set these as private Railway service variables on the ShopMore backend (never in browser code or Git):
+
+| Variable | Sandbox value / purpose |
+| --- | --- |
+| `B2B_OPAY_ENABLED` | `false` until sandbox verification is complete |
+| `B2B_OPAY_PRIVATE_KEY` | OPay sandbox private key |
+| `B2B_OPAY_MERCHANT_ID` | OPay sandbox merchant ID |
+| `B2B_OPAY_CREATE_URL` | `https://sandboxapi.opaycheckout.com/api/v1/international/payment/create` |
+| `B2B_OPAY_STATUS_URL` | `https://sandboxapi.opaycheckout.com/api/v1/international/cashier/status` |
+| `B2B_OPAY_COUNTRY` | `NG` |
+| `B2B_OPAY_MINOR_UNIT` | `100` (NGN amount conversion used by the current ShopMore OPay integration) |
+| `B2B_OPAY_PAY_METHOD` | `OpayWalletNgQR` or a payment method enabled for the merchant |
+| `B2B_OPAY_EXPIRE_MINUTES` | `30` |
+
+The B2B integration intentionally does not fall back to the retail `OPAY_*` credentials or endpoints. A sandbox merchant key must be explicitly configured.
+
+Configure the OPay sandbox webhook/callback destination as:
+
+`https://shopmore.best/api/b2b/opay/callback`
+
+The API also supplies this callback URL when it creates each payment session. Confirm the callback format and payment-status API are enabled for the sandbox merchant before testing.
+
+## Payment safety
+
+1. The buyer cannot submit the amount, price, supplier identity or payment status. The server reads the accepted B2B order total or selected subscription plan from Supabase.
+2. A B2B order must be accepted before OPay checkout can be created.
+3. Payment references are reserved against the specific B2B order or subscription invoice.
+4. The callback signature is checked using OPay's documented SHA3-512 callback format.
+5. The server independently queries OPay's payment-status API and checks SUCCESS, NGN and exact amount before applying payment.
+6. The database RPC applies B2B order payment and commission ledger rows atomically; duplicate references are rejected/idempotent.
+7. Subscription activation updates only subscription dates/status. It does not approve supplier verification or reactivate a suspended supplier.
+8. The order and subscription records are private service-role-only tables/APIs. The retail `orders` and `order_items` tables are not used.
+
+## Sandbox acceptance checklist
+
+- [ ] Configure the sandbox variables above while `B2B_OPAY_ENABLED=false`.
+- [ ] Confirm the callback destination in the OPay sandbox dashboard.
+- [ ] Run the B2B focused test suite and CircleCI validation.
+- [ ] Create a sandbox supplier subscription payment and verify the exact NGN amount.
+- [ ] Replay the same callback and confirm it does not extend the subscription twice.
+- [ ] Create a sandbox B2B order, have the supplier accept it, and verify the exact order amount.
+- [ ] Replay the same callback and confirm there is only one payment row and one set of commission ledger entries.
+- [ ] Send invalid-signature, wrong-amount, wrong-currency, unknown-reference and non-success callback fixtures; none may mark a record paid.
+- [ ] Confirm the retail checkout routes and records remain unchanged.
+- [ ] Confirm supplier payout is still disabled and dual settlement approval remains a manual-processing control only.
+
+Only after all sandbox checks pass and the owner approves a live rollout should production OPay endpoints/credentials be configured and `B2B_OPAY_ENABLED=true` set. Do not use live charges during development or QA.
