@@ -8,11 +8,23 @@ const admin = fs.readFileSync(path.join(root, "admin.html"), "utf8");
 const storefront = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const addedCategories = ["Sports & Fitness","Phones & Accessories","Baby & Kids","Toys & Games","Automotive","Kitchen & Dining","Books & Stationery","Health & Personal Care"];
 
-test("all expanded categories are available in the admin product form", () => {
+test("all expanded categories are defined in the shared admin taxonomy used by product and promotion forms", () => {
   for (const category of addedCategories) {
-    const escaped = category.replace(/&/g, "&amp;");
-    assert.ok(admin.includes('<option value="' + escaped + '">' + escaped + '</option>'), "Admin category missing: " + category);
+      assert.ok(admin.includes("'"+category+"'") && admin.includes("SHOPMORE_PRODUCT_CATEGORIES"), "Admin category taxonomy missing: " + category);
   }
+  assert.equal((admin.match(/adminCategoryOptions\(\)/g) || []).length, 3, "Product, promotion create and promotion edit forms must share the category list");
+  assert.ok(admin.includes("...SHOPMORE_PRODUCT_CATEGORIES,...legacyCategories"), "Sales reports should list all current departments while retaining historical product categories");
+
+});
+
+test("admin department names exactly match the storefront category taxonomy", () => {
+  const adminBlock = admin.match(/const SHOPMORE_PRODUCT_CATEGORIES = Object\.freeze\(\[([\s\S]*?)\]\);/);
+  const storefrontBlock = storefront.match(/var CATS=\[([\s\S]*?)\];/);
+  assert.ok(adminBlock, "Admin category taxonomy is missing");
+  assert.ok(storefrontBlock, "Storefront category taxonomy is missing");
+  const adminNames = Array.from(adminBlock[1].matchAll(/'([^']+)'/g), match => match[1]);
+  const storefrontNames = Array.from(storefrontBlock[1].matchAll(/\["([^"]+)"/g), match => match[1]);
+  assert.deepEqual(adminNames, storefrontNames, "Admin and storefront department names/order must stay identical");
 });
 
 test("expanded categories are present in storefront navigation and shop filtering", () => {
