@@ -21,7 +21,7 @@ test('B2B subscription invoices and payments are private, separate and idempoten
     assert.match(migration, new RegExp('create table if not exists public\\.' + table));
     assert.match(migration, new RegExp('alter table public\\.' + table + ' enable row level security'));
   }
-  assert.match(migration, /revoke all on public\.supplier_subscription_invoices,public\.supplier_subscription_payments[\\s\\S]*from public,anon,authenticated/);
+  assert.match(migration, /revoke all on public\.supplier_subscription_invoices,public\.supplier_subscription_payments[\s\S]*from public,anon,authenticated/);
   assert.match(migration, /provider_reference text not null unique/);
   assert.match(migration, /invoice_id uuid not null unique/);
 });
@@ -32,8 +32,8 @@ test('subscription payment requires exact NGN amount and never bypasses supplier
   assert.match(migration, /subscription_status='active'/);
   assert.match(migration, /supplier_status_unchanged/);
   assert.doesNotMatch(migration, /set seller_status='active'|verification_status='verified'/);
-  assert.match(migration, /revoke all on function public\.apply_supplier_subscription_opay_payment[\\s\\S]*from public,anon,authenticated/);
-  assert.match(migration, /grant execute on function public\.apply_supplier_subscription_opay_payment[\\s\\S]*to service_role/);
+  assert.match(migration, /revoke all on function public\.apply_supplier_subscription_opay_payment[\s\S]*from public,anon,authenticated/);
+  assert.match(migration, /grant execute on function public\.apply_supplier_subscription_opay_payment[\s\S]*to service_role/);
 });
 
 test('B2B OPay payment creation uses server totals, requires accepted orders and separate sandbox secrets', () => {
@@ -45,7 +45,7 @@ test('B2B OPay payment creation uses server totals, requires accepted orders and
   assert.match(createApi, /Number\(order\.subtotal\)/);
   assert.match(createApi, /Number\(plan\.monthly_fee\)/);
   assert.doesNotMatch(createApi, /body\.(amount|total|price|currency)/);
-  assert.doesNotMatch(createApi, /process\\.env\\.OPAY_PRIVATE_KEY|process\\.env\\.OPAY_MERCHANT_ID|process\\.env\\.OPAY_CREATE_URL/);
+  assert.doesNotMatch(createApi, /process\.env\.OPAY_PRIVATE_KEY|process\.env\.OPAY_MERCHANT_ID|process\.env\.OPAY_CREATE_URL/);
 });
 
 test('OPay callbacks require the documented signature and independent status verification', () => {
