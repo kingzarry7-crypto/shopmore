@@ -222,7 +222,8 @@ test('homepage hero photo covers its clipped edges without exposing a white hair
 });
 
 test('homepage head does not render a literal escaped newline marker above the page body',()=>{
- const literalSlashN='\\\\n';
- assert.equal(html.includes('</style>'+literalSlashN+'</head>'),false);
- assert.ok(html.includes('</style>\\n</head>'));
+ const escapedNewline='</style>'+String.fromCharCode(92)+'n</head>';
+ const realNewline='</style>'+String.fromCharCode(10)+'</head>';
+ assert.equal(html.includes(escapedNewline),false);
+ assert.ok(html.includes(realNewline));
 });
