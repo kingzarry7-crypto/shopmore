@@ -24,7 +24,8 @@ test('B2B finance report is admin-only and GET-only', () => {
 
 test('report queries include only finance-safe B2B fields and exclude bank/payment references', () => {
   assert.match(api, /supplier_b2b_commission_ledger\?select=id,order_id,supplier_id,plan_id,gross_amount,commission_rate,commission_amount,supplier_net/);
-  assert.match(api, /supplier_b2b_orders\?select=id,status,payment_status,paid_at,delivered_at,disputed_at,dispute_deadline,created_at/);
+  assert.match(api, /fetchByIds\\('supplier_b2b_orders'/);
+  assert.match(api, /'id,status,payment_status,paid_at,delivered_at,disputed_at,dispute_deadline,created_at'/);
   assert.match(api, /seller_accounts.*select=.*user_id,business_name/);
   assert.match(api, /supplier_b2b_settlement_reviews/);
   assert.doesNotMatch(api, /select=[^'\`]*(?:bank_account|account_number|payment_reference|provider_reference)/i);
@@ -37,7 +38,7 @@ test('ledger pagination is stable, bounded and marks capped reports incomplete',
   assert.match(api, /const MAX_LEDGER_ROWS = 5000/);
   assert.match(api, /order=created_at\.asc,id\.asc/);
   assert.match(api, /&limit=' \+ PAGE_SIZE \+ '&offset=' \+ offset/);
-  assert.match(api, /truncated: ledgerResult\.truncated/);
+  assert.match(admin, /if \\(data\\.truncated\\) return msg/);
   assert.match(api, /if \(data\.truncated\)/);
 });
 
