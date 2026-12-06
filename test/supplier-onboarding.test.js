@@ -60,6 +60,15 @@ test('supplier application API routes and standalone page are registered for Nod
   assert.match(cloudflareBuild, /supplier-application\.html/);
 });
 
+test('supplier sign-in returns to the application and the account callout has readable contrast', () => {
+  const index = read('index.html');
+  assert.match(page, /href="\/account\?returnTo=%2Fsupplier-application"/);
+  assert.match(index, /function redirectAfterSupplierAuth\(\)/);
+  assert.match(index, /target==="\/supplier-application"/);
+  assert.match(index, /background:linear-gradient\(135deg,#fbf7ed,#fffdf7\)/);
+  assert.match(index, /color:#182522/);
+});
+
 test('supplier application page inline JavaScript parses successfully', () => {
   const scripts = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)];
   assert.equal(scripts.length, 1);
