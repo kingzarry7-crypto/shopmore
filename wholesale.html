@@ -171,6 +171,7 @@ function renderOrders(){
   var rejection=o.rejected_reason?'<small>Supplier response: '+esc(o.rejected_reason)+'</small>':'';
   var actions=[];
   if(o.payment_status==='not_started'&&['requested','accepted'].includes(o.status))actions.push('<button class="btn secondary" data-cancel="'+esc(o.id)+'" type="button">Cancel request</button>');
+  if(o.status==='accepted'&&o.payment_status!=='paid')actions.push('<button class="btn primary" data-pay-opay="'+esc(o.id)+'" type="button">Pay with OPay</button>');
   if(o.status==='shipped'&&o.payment_status==='paid')actions.push('<button class="btn primary" data-confirm-delivery="'+esc(o.id)+'" type="button">Confirm received</button>');
   var deadline=o.dispute_deadline?Date.parse(o.dispute_deadline):NaN;
   if(o.status==='delivered'&&Number.isFinite(deadline)&&deadline>Date.now())actions.push('<button class="btn secondary" data-open-dispute="'+esc(o.id)+'" type="button">Open a dispute</button>');
@@ -199,7 +200,7 @@ function renderOrders(){
 async function loadAll(){showError('catalogue-error','');showError('order-error','');await Promise.all([loadCatalogue(),loadOrders()])}
 $('search').addEventListener('input',renderCatalogue);$('category').addEventListener('change',renderCatalogue);
 $('refresh-orders').addEventListener('click',function(){loadOrders().catch(function(error){showError('order-error',error.message)})});
-(async function(){try{await setup();if(!session){$('auth-panel').classList.remove('hidden');return}$('workspace').classList.remove('hidden');await loadAll()}catch(error){$('auth-panel').classList.remove('hidden');showError('catalogue-error',error.message)}})();
+(async function(){try{await setup();if(!session){$('auth-panel').classList.remove('hidden');return}$('workspace').classList.remove('hidden');await loadAll();var params=new URLSearchParams(window.location.search),returnedOrder=params.get('order');if(params.get('payment')==='return'&&returnedOrder){try{var payment=await api('/api/b2b/opay/status?type=order&id='+encodeURIComponent(returnedOrder),undefined,'GET');showError('order-error',payment.paid?'OPay payment verified. Your wholesale order is now paid.':'OPay has not confirmed this payment yet. Refresh shortly; do not pay again.');await loadOrders()}catch(paymentError){showError('order-error',paymentError.message)}}}catch(error){$('auth-panel').classList.remove('hidden');showError('catalogue-error',error.message)}})();
 })();
 </script>
 </body>
