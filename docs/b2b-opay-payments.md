@@ -18,8 +18,8 @@ Set these as private Railway service variables on the ShopMore backend (never in
 | `B2B_OPAY_ENABLED` | `false` until sandbox verification is complete |
 | `B2B_OPAY_PRIVATE_KEY` | OPay sandbox private key |
 | `B2B_OPAY_MERCHANT_ID` | OPay sandbox merchant ID |
-| `B2B_OPAY_CREATE_URL` | `https://sandboxapi.opaycheckout.com/api/v1/international/payment/create` |
-| `B2B_OPAY_STATUS_URL` | `https://sandboxapi.opaycheckout.com/api/v1/international/cashier/status` |
+| `B2B_OPAY_CREATE_URL` | `https://testapi.opaycheckout.com/api/v1/international/payment/create` |
+| `B2B_OPAY_STATUS_URL` | `https://testapi.opaycheckout.com/api/v1/international/cashier/status` |
 | `B2B_OPAY_COUNTRY` | `NG` |
 | `B2B_OPAY_MINOR_UNIT` | `100` (NGN amount conversion used by the current ShopMore OPay integration) |
 | `B2B_OPAY_PAY_METHOD` | `OpayWalletNgQR` or a payment method enabled for the merchant |
