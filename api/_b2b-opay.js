@@ -30,12 +30,19 @@ function statusSignature(payload, secret) {
 function opayEndpoint(value) {
   let parsed;
   try { parsed = new URL(String(value || '')); } catch (_) { throw new Error('B2B OPay endpoint is invalid'); }
-  const allowedPaths = ['/api/v1/international/payment/create', '/api/v1/international/cashier/status'];
+  const allowedPaths = ['/api/v1/international/payment/create', '/api/v1/international/cashier/status', '/api/v1/international/payment/close'];
   if (parsed.protocol !== 'https:' || !['testapi.opaycheckout.com', 'liveapi.opaycheckout.com'].includes(parsed.hostname) ||
       parsed.username || parsed.password || parsed.port || parsed.search || parsed.hash || !allowedPaths.includes(parsed.pathname)) {
     throw new Error('B2B OPay endpoint must use an approved HTTPS OPay endpoint');
   }
   return parsed.toString();
+}
+function opayCloseEndpoint() {
+  const endpoint = new URL(opayEndpoint(process.env.B2B_OPAY_CREATE_URL));
+  endpoint.pathname = '/api/v1/international/payment/close';
+  endpoint.search = '';
+  endpoint.hash = '';
+  return opayEndpoint(endpoint.toString());
 }
 function opayQrCode(value) {
   if (typeof value !== 'string' || !value.trim()) throw new Error('OPay did not return a QR code');
@@ -52,6 +59,7 @@ function b2bPaymentsEnabled() {
   try {
     const createHost = new URL(opayEndpoint(process.env.B2B_OPAY_CREATE_URL)).hostname;
     const statusHost = new URL(opayEndpoint(process.env.B2B_OPAY_STATUS_URL)).hostname;
+    opayCloseEndpoint();
     const payMethod = String(process.env.B2B_OPAY_PAY_METHOD || 'OpayWalletNgQR');
     return createHost === statusHost && payMethod === 'OpayWalletNgQR' &&
       String(process.env.B2B_OPAY_COUNTRY || 'NG') === 'NG' && minorUnit() === 100;
@@ -79,11 +87,47 @@ async function queryPaymentStatus(reference, orderNo) {
     body: JSON.stringify(payload)
   });
   const result = await response.json().catch(() => ({}));
+  if (String(result.code) === '02006') return { reference: String(reference), notFound: true, status: 'NOT_FOUND' };
   if (!response.ok || String(result.code) !== '00000') throw new Error(result.message || 'Could not verify payment with OPay');
   const data = result.data || {};
   if (String(data.reference || '') !== String(reference)) throw new Error('OPay status reference does not match the requested payment');
   if (orderNo && String(data.orderNo || '') !== String(orderNo)) throw new Error('OPay status order number does not match the requested payment');
   return data;
+}
+async function closePayment(reference) {
+  const secret = process.env.B2B_OPAY_PRIVATE_KEY, merchant = process.env.B2B_OPAY_MERCHANT_ID;
+  if (!secret || !merchant) throw new Error('OPay is not configured');
+  const payload = { country: 'NG', reference: String(reference) };
+  const endpoint = opayCloseEndpoint();
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: 'Bearer ' + statusSignature(payload, secret), MerchantId: merchant },
+    body: JSON.stringify(payload)
+  });
+  const result = await response.json().catch(() => ({}));
+  if (String(result.code) === '02006') return { status: 'NOT_FOUND', data: null };
+  if (!response.ok || String(result.code) !== '00000') throw new Error(result.message || 'OPay could not close the unpaid payment session');
+  const data = result.data || {};
+  if (String(data.reference || '') !== String(reference)) throw new Error('OPay close response reference does not match the payment');
+  if (String(data.orderStatus || '').toUpperCase() === 'SUCCESS') return { status: 'SUCCESS', data };
+  const status = String(data.orderStatus || '').toUpperCase();
+  if (!['CLOSE', 'FAIL'].includes(status)) throw new Error('OPay did not confirm that the payment session was closed');
+  return { status, data };
+}
+async function closeUnpaidPayment(reference, orderNo) {
+  const current = await queryPaymentStatus(reference, orderNo);
+  let status = String(current.status || '').toUpperCase();
+  if (current.notFound) return { status: 'NOT_FOUND', data: current };
+  if (status === 'SUCCESS') return { status, data: current };
+  if (['CLOSE', 'FAIL'].includes(status)) return { status, data: current };
+  const closed = await closePayment(reference);
+  if (closed.status === 'SUCCESS') {
+    const verified = await queryPaymentStatus(reference, orderNo);
+    if (String(verified.status || '').toUpperCase() !== 'SUCCESS') throw new Error('OPay reported a completed payment while closing; final status needs review');
+    return { status: 'SUCCESS', data: verified };
+  }
+  if (['CLOSE', 'FAIL', 'NOT_FOUND'].includes(closed.status)) return closed;
+  throw new Error('OPay did not confirm that the payment session was closed');
 }
 async function applyVerifiedPayment(reference, data) {
   const status = String(data.status || '').toUpperCase();
@@ -141,4 +185,4 @@ async function applyVerifiedPayment(reference, data) {
   return { applied: result.applied === true, paid: true, type: 'supplier_subscription', result };
 }
 
-module.exports = { callbackSignature, timingSafeHexEqual, createSignature, queryPaymentStatus, applyVerifiedPayment, minorUnit, b2bPaymentsEnabled, opayEndpoint, opayQrCode, truthyProviderFlag };
+module.exports = { callbackSignature, timingSafeHexEqual, createSignature, queryPaymentStatus, closePayment, closeUnpaidPayment, applyVerifiedPayment, minorUnit, b2bPaymentsEnabled, opayEndpoint, opayQrCode, opayCloseEndpoint, truthyProviderFlag };
