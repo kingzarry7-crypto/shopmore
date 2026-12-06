@@ -78,6 +78,9 @@ alter table public.supplier_subscription_plans enable row level security;
 revoke all on public.supplier_subscription_plans from public, anon, authenticated;
 grant select (id,name,description,monthly_fee,commission_rate,billing_interval,requires_sales_contact,features,sort_order,active)
   on public.supplier_subscription_plans to anon, authenticated;
+drop policy if exists supplier_plans_public_read on public.supplier_subscription_plans;
+create policy supplier_plans_public_read on public.supplier_subscription_plans
+  for select to anon,authenticated using (active=true);
 grant all on public.supplier_subscription_plans to service_role;
 
 create or replace function public.submit_supplier_application(
