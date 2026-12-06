@@ -1,7 +1,7 @@
 'use strict';
 const crypto = require('crypto');
 const { json, requireUser, supa } = require('../../_supabase');
-const { minorUnit, createSignature, opayEndpoint, opayQrCode } = require('../../_b2b-opay');
+const { minorUnit, createSignature, opayEndpoint, opayQrCode, b2bPaymentsEnabled } = require('../../_b2b-opay');
 
 function parseBody(req) {
   if (typeof req.body === 'string') return JSON.parse(req.body);
@@ -127,8 +127,7 @@ module.exports = async function(req, res) {
   if (req.method !== 'POST') return json(res, 405, { error: 'Method not allowed' });
   try {
     const secret = process.env.B2B_OPAY_PRIVATE_KEY, merchant = process.env.B2B_OPAY_MERCHANT_ID;
-    if (String(process.env.B2B_OPAY_ENABLED || '').toLowerCase() !== 'true') return json(res, 503, { error: 'B2B OPay payments are not enabled yet' });
-    if (!secret || !merchant || !process.env.B2B_OPAY_CREATE_URL || !process.env.B2B_OPAY_STATUS_URL) return json(res, 503, { error: 'B2B OPay sandbox credentials and endpoints are not configured' });
+    if (!b2bPaymentsEnabled() || !secret || !merchant) return json(res, 503, { error: 'B2B OPay is disabled or its private sandbox configuration is incomplete' });
     const endpoint = opayEndpoint(process.env.B2B_OPAY_CREATE_URL);
     const statusEndpoint = opayEndpoint(process.env.B2B_OPAY_STATUS_URL);
     if (new URL(endpoint).hostname !== new URL(statusEndpoint).hostname) throw new Error('B2B OPay create and status URLs must use the same environment');
@@ -149,7 +148,9 @@ module.exports = async function(req, res) {
       });
     }
     if (!Number.isFinite(details.amount) || details.amount <= 0) throw new Error('The payable amount is invalid');
-    const amountTotal = Math.round(details.amount * minorUnit());
+    const unit = minorUnit();
+    if (unit !== 100) throw new Error('ShopMore B2B OPay requires the NGN minor-unit setting to be 100');
+    const amountTotal = Math.round(details.amount * unit);
     if (!Number.isSafeInteger(amountTotal) || amountTotal <= 0) throw new Error('The payable amount is outside OPay limits');
     const payMethod = String(process.env.B2B_OPAY_PAY_METHOD || 'OpayWalletNgQR');
     if (payMethod !== 'OpayWalletNgQR') throw new Error('This ShopMore B2B checkout currently supports OPay Wallet QR only');
