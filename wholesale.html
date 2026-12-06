@@ -68,6 +68,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 .foot{padding:15px 0 30px;text-align:center;color:var(--muted);font-size:11px}
 @media(max-width:700px){.products{grid-template-columns:1fr}.filters{grid-template-columns:1fr}.top-inner{min-height:54px}.supplier-head{padding:13px}.products{padding:10px}.panel{padding:14px}}
 @media(max-width:390px){.wrap{width:calc(100% - 20px)}.product{padding:10px}.product-top{grid-template-columns:66px minmax(0,1fr);gap:9px}.product img,.image-empty{width:66px;height:66px}.buy-row{grid-template-columns:minmax(0,1fr) minmax(90px,.8fr)}.supplier-actions{align-items:stretch}.supplier-actions .btn{width:100%}.links{gap:9px}.links a{font-size:12px}}
+.timeline{border-top:1px solid var(--line);margin-top:11px;padding-top:10px}.timeline-title{font-size:11px;font-weight:800;color:#355a4c;margin-bottom:6px}.timeline-item{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:11px;color:var(--muted)}.timeline-item strong{color:var(--ink);font-size:11px}.order-note{font-size:11px;color:var(--muted);margin:8px 0 0}.order-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.order-actions .btn{min-height:38px}.dispute-reason{font-size:12px;color:#8c3d2d;background:#fff5f1;padding:9px 10px;border-radius:8px;margin-top:9px;overflow-wrap:anywhere}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -152,10 +153,46 @@ async function loadCatalogue(){
 async function loadOrders(){
  var data=await api('/api/b2b/orders',undefined,'GET');orders=Array.isArray(data.orders)?data.orders:[];renderOrders();
 }
+function timelineHtml(events){
+ if(!Array.isArray(events)||!events.length)return '';
+ return '<div class="timeline"><div class="timeline-title">Order activity</div>'+events.map(function(event){
+  const when=event.created_at?new Date(event.created_at).toLocaleString('en-NG'):'';
+  const detail=event.note?'<div>'+esc(event.note)+'</div>':'';
+  return '<div class="timeline-item"><div><strong>'+esc(String(event.event_type||'update').replace(/_/g,' '))+'</strong>'+detail+'</div><span>'+esc(when)+'</span></div>';
+ }).join('')+'</div>';
+}
 function renderOrders(){
- var root=$('orders');if(!orders.length){root.innerHTML='<div class="empty">You have not sent any wholesale order requests yet.</div>';return}
- root.innerHTML=orders.map(function(o){var supplier=o.supplier&&o.supplier.business_name||'ShopMore supplier';var lines=(o.items||[]).map(function(i){return esc(i.title_snapshot)+' × '+Number(i.quantity).toLocaleString('en-NG')}).join(', ');var actions=o.payment_status==='not_started'&&['requested','accepted'].includes(o.status)?'<div class="order-actions"><button class="btn secondary" data-cancel="'+esc(o.id)+'" type="button">Cancel request</button></div>':'';return '<article class="order"><div><strong>'+esc(supplier)+'</strong><small>Request '+esc(String(o.id).slice(0,8).toUpperCase())+' · '+new Date(o.created_at).toLocaleString('en-NG')+'</small><small>'+lines+'</small><small>Estimated request total: '+money(o.subtotal)+' · Payment: '+esc(o.payment_status)+'</small></div><span class="state">'+esc(String(o.status).replace(/_/g,' '))+'</span>'+actions+'</article>'}).join('');
+ var root=$('orders');
+ if(!orders.length){root.innerHTML='<div class="empty">You have not sent any wholesale order requests yet.</div>';return}
+ root.innerHTML=orders.map(function(o){
+  var supplier=o.supplier&&o.supplier.business_name||'ShopMore supplier';
+  var lines=(o.items||[]).map(function(i){return esc(i.title_snapshot)+' × '+Number(i.quantity).toLocaleString('en-NG')}).join(', ');
+  var actions=[];
+  if(o.payment_status==='not_started'&&['requested','accepted'].includes(o.status))actions.push('<button class="btn secondary" data-cancel="'+esc(o.id)+'" type="button">Cancel request</button>');
+  if(o.status==='shipped'&&o.payment_status==='paid')actions.push('<button class="btn primary" data-confirm-delivery="'+esc(o.id)+'" type="button">Confirm received</button>');
+  var deadline=o.dispute_deadline?Date.parse(o.dispute_deadline):NaN;
+  if(o.status==='delivered'&&Number.isFinite(deadline)&&deadline>Date.now())actions.push('<button class="btn secondary" data-open-dispute="'+esc(o.id)+'" type="button">Open a dispute</button>');
+  var disputeWindow=o.status==='delivered'&&o.dispute_deadline
+    ?'<small class="order-note">Dispute window closes '+new Date(o.dispute_deadline).toLocaleString('en-NG')+'.</small>':'';
+  if(o.status==='delivered'&&o.dispute_deadline&&deadline<=Date.now())disputeWindow='<small class="order-note">The seven-day dispute window has closed.</small>';
+  var dispute=o.dispute_reason?'<div class="dispute-reason"><strong>Dispute details:</strong> '+esc(o.dispute_reason)+'</div>':'';
+  var confirmHelp=o.status==='shipped'&&o.payment_status==='paid'?'<small class="order-note">Confirm receipt only after your goods arrive. Confirmation starts a seven-day dispute period.</small>':'';
+  return '<article class="order"><div><strong>'+esc(supplier)+'</strong><small>Request '+esc(String(o.id).slice(0,8).toUpperCase())+' · '+new Date(o.created_at).toLocaleString('en-NG')+'</small><small>'+lines+'</small><small>Estimated request total: '+money(o.subtotal)+' · Payment: '+esc(o.payment_status)+'</small></div><span class="state">'+esc(String(o.status).replace(/_/g,' '))+'</span>'+confirmHelp+disputeWindow+dispute+(actions.length?'<div class="order-actions">'+actions.join('')+'</div>':'')+timelineHtml(o.events)+'</article>';
+ }).join('');
  root.querySelectorAll('[data-cancel]').forEach(function(button){button.addEventListener('click',async function(){button.disabled=true;try{await api('/api/b2b/orders',{orderId:button.getAttribute('data-cancel'),action:'cancel'},'PATCH');await loadOrders()}catch(error){showError('order-error',error.message);button.disabled=false}})});
+ root.querySelectorAll('[data-confirm-delivery]').forEach(function(button){button.addEventListener('click',async function(){
+  if(!window.confirm('Confirm that you have received this wholesale order? This starts a seven-day period for opening a dispute.'))return;
+  button.disabled=true;
+  try{await api('/api/b2b/orders',{orderId:button.getAttribute('data-confirm-delivery'),action:'confirm_delivery'},'PATCH');await loadOrders()}
+  catch(error){showError('order-error',error.message);button.disabled=false}
+ })});
+ root.querySelectorAll('[data-open-dispute]').forEach(function(button){button.addEventListener('click',async function(){
+  const reason=String(window.prompt('Describe the problem with this delivered order (10–1,000 characters).')||'').trim();
+  if(reason.length<10||reason.length>1000){showError('order-error','Enter a dispute description between 10 and 1,000 characters.');return}
+  button.disabled=true;
+  try{await api('/api/b2b/orders',{orderId:button.getAttribute('data-open-dispute'),action:'open_dispute',reason},'PATCH');await loadOrders()}
+  catch(error){showError('order-error',error.message);button.disabled=false}
+ })});
 }
 async function loadAll(){showError('catalogue-error','');showError('order-error','');await Promise.all([loadCatalogue(),loadOrders()])}
 $('search').addEventListener('input',renderCatalogue);$('category').addEventListener('change',renderCatalogue);
