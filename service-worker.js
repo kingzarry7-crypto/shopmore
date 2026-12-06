@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME = "shopmore-pwa-v27-notification-bell";
+const CACHE_NAME = "shopmore-pwa-v28-category-hub";
 const APP_SHELL = [
   "/",
   "/index.html",
