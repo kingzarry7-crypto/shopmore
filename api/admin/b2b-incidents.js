@@ -187,6 +187,102 @@ function getIncidentAttentionSummary(incidents, now = Date.now()) {
   }, { active: 0, overdue: 0, unassigned: 0, critical: 0 });
 }
 
+
+const INCIDENT_ANALYTICS_PAGE_SIZE = 500;
+const INCIDENT_ANALYTICS_MAX_RECORDS = 5000;
+
+function getIncidentWeekStartWAT(value) {
+  const timestamp = value instanceof Date ? value.getTime() : Date.parse(value);
+  if (!Number.isFinite(timestamp)) return '';
+  // Nigeria uses WAT (UTC+1) year-round; shift the instant before reading its UTC calendar date.
+  const wat = new Date(timestamp + 60 * 60 * 1000);
+  const dateKey = [
+    wat.getUTCFullYear(),
+    String(wat.getUTCMonth() + 1).padStart(2, '0'),
+    String(wat.getUTCDate()).padStart(2, '0')
+  ].join('-');
+  const date = new Date(dateKey + 'T00:00:00.000Z');
+  date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7));
+  return date.toISOString().slice(0, 10);
+}
+
+function getIncidentAnalyticsSummary(incidents, now = new Date(), truncated = false) {
+  const rows = Array.isArray(incidents) ? incidents : [];
+  const statusCounts = Object.fromEntries(Array.from(STATUSES, value => [value, 0]));
+  const severityCounts = Object.fromEntries(Array.from(SEVERITIES, value => [value, 0]));
+  const categoryCounts = Object.fromEntries(Array.from(CATEGORIES, value => [value, 0]));
+  for (const incident of rows) {
+    if (Object.prototype.hasOwnProperty.call(statusCounts, incident.status)) statusCounts[incident.status] += 1;
+    if (Object.prototype.hasOwnProperty.call(severityCounts, incident.severity)) severityCounts[incident.severity] += 1;
+    if (Object.prototype.hasOwnProperty.call(categoryCounts, incident.category)) categoryCounts[incident.category] += 1;
+  }
+
+  const currentWeekStart = getIncidentWeekStartWAT(now);
+  const currentWeek = new Date(currentWeekStart + 'T00:00:00.000Z');
+  const trend = [];
+  const trendCounts = new Map();
+  for (let offset = 7; offset >= 0; offset -= 1) {
+    const week = new Date(currentWeek);
+    week.setUTCDate(week.getUTCDate() - (offset * 7));
+    const key = week.toISOString().slice(0, 10);
+    trend.push({ week_start: key, count: 0 });
+    trendCounts.set(key, trend.length - 1);
+  }
+  for (const incident of rows) {
+    const key = getIncidentWeekStartWAT(incident.created_at);
+    const index = trendCounts.get(key);
+    if (index !== undefined) trend[index].count += 1;
+  }
+
+  const attention = getIncidentAttentionSummary(rows, now.getTime());
+  return {
+    generated_at: now.toISOString(),
+    records_analyzed: rows.length,
+    truncated: Boolean(truncated),
+    complete: !truncated,
+    metrics: {
+      total: rows.length,
+      active: attention.active,
+      overdue: attention.overdue,
+      unassigned: attention.unassigned,
+      critical: attention.critical
+    },
+    status_counts: statusCounts,
+    severity_counts: severityCounts,
+    category_counts: categoryCounts,
+    weekly_trend: trend
+  };
+}
+
+async function loadIncidentAnalytics(baseFilters, now) {
+  const incidents = [];
+  let cursorFilter = '';
+  let truncated = false;
+  while (incidents.length < INCIDENT_ANALYTICS_MAX_RECORDS) {
+    const remaining = INCIDENT_ANALYTICS_MAX_RECORDS - incidents.length;
+    const pageLimit = Math.min(INCIDENT_ANALYTICS_PAGE_SIZE + 1, remaining + 1);
+    const response = await supa(
+      '/rest/v1/supplier_b2b_incidents?select=id,created_at,status,severity,category,assigned_admin_id,next_update_at&order=created_at.desc,id.desc&limit=' +
+        pageLimit + baseFilters + cursorFilter,
+      {}, true
+    );
+    if (!response.ok) throw new Error('B2B incident analytics could not be loaded.');
+    const fetched = await response.json();
+    if (!Array.isArray(fetched)) throw new Error('B2B incident analytics returned invalid data.');
+    const page = fetched.slice(0, Math.min(INCIDENT_ANALYTICS_PAGE_SIZE, remaining));
+    incidents.push(...page);
+    const hasMore = fetched.length > page.length;
+    if (incidents.length >= INCIDENT_ANALYTICS_MAX_RECORDS) {
+      truncated = hasMore;
+      break;
+    }
+    if (!hasMore || !page.length) break;
+    const last = page[page.length - 1];
+    cursorFilter = getIncidentCursorFilter(last.created_at, last.id);
+  }
+  return getIncidentAnalyticsSummary(incidents, now, truncated);
+}
+
 module.exports = async function(req, res) {
   const admin = await requireAdmin(req, res);
   if (!admin) return;
@@ -264,6 +360,20 @@ module.exports = async function(req, res) {
       const severityFilter = severity && severity !== 'all' ? '&severity=eq.' + encodeURIComponent(severity) : '';
       const categoryFilter = category && category !== 'all' ? '&category=eq.' + encodeURIComponent(category) : '';
       const overdueFilter = overdueOnly ? '&next_update_at=lte.' + encodeURIComponent(now.toISOString()) : '';
+      if (queryValue(req, 'summary') === 'true') {
+        const analytics = await loadIncidentAnalytics(
+          statusFilter + severityFilter + categoryFilter + overdueFilter + assignedFilter + createdAtFilter,
+          now
+        );
+        return json(res, 200, {
+          analytics,
+          money_actions_enabled: false,
+          note: analytics.truncated
+            ? 'Partial report: at least 5,000 matching incidents exist. Narrow the filters before relying on these counts.'
+            : 'Complete report for all incidents matching the active filters.'
+        });
+      }
+
       const response = await supa(
         '/rest/v1/supplier_b2b_incidents?select=*&order=created_at.desc,id.desc&limit=101' +
           statusFilter + severityFilter + categoryFilter + overdueFilter + assignedFilter + createdAtFilter + cursorFilter,
@@ -402,3 +512,5 @@ module.exports.getIncidentCursorFilter = getIncidentCursorFilter;
 module.exports.getIncidentCreatedAtFilter = getIncidentCreatedAtFilter;
 module.exports.getIncidentAttention = getIncidentAttention;
 module.exports.getIncidentAttentionSummary = getIncidentAttentionSummary;
+module.exports.getIncidentAnalyticsSummary = getIncidentAnalyticsSummary;
+module.exports.getIncidentWeekStartWAT = getIncidentWeekStartWAT;
