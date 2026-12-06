@@ -63,3 +63,10 @@ test('product requests are deduplicated while a catalogue request is already run
   assert.match(html, /function loadProducts\(\)\{if\(productLoadPromise\)return productLoadPromise/);
   assert.match(html, /productLoadPromise=request\(0\)\.finally\(function\(\)\{productLoadPromise=null\}\)/);
 });
+
+test('unknown product routes show a product-specific message and a browse-products recovery link', () => {
+  assert.match(html, /function notFound\\(\\)\\{var isMissingProduct=!!\\(route&&route\\.route==="product"\\)/);
+  assert.match(html, /Product not found/);
+  assert.match(html, /href="\\/shop">Browse products/);
+  assert.match(html, /Page not found/);
+});
