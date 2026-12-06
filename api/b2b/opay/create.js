@@ -125,7 +125,7 @@ module.exports = async function(req, res) {
     const amountTotal = Math.round(details.amount * minorUnit());
     if (!Number.isSafeInteger(amountTotal) || amountTotal <= 0) throw new Error('The payable amount is outside OPay limits');
     const origin = String(process.env.SITE_URL || ('https://' + req.headers.host)).replace(/\/$/, '');
-    const expires = Math.max(5, Math.min(60, Number(process.env.OPAY_EXPIRE_MINUTES || 30)));
+    const expires = Math.max(5, Math.min(60, Number(process.env.B2B_OPAY_EXPIRE_MINUTES || 30)));
     const payload = {
       country: process.env.B2B_OPAY_COUNTRY || 'NG',
       reference: details.reference,
