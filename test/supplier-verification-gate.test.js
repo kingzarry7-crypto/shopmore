@@ -30,8 +30,8 @@ test('verification audit history is private and does not store raw identity or b
   assert.doesNotMatch(migration, /bank_account_number|identity_document_image|national_identity_number/i);
 });
 
-test('marketplace selling remains disabled until later rollout phases', () => {
+test('retail checkout excludes supplier-owned listings while seller access requires paid approval', () => {
   const sellerTest = read('test/seller-marketplace.test.js');
-  assert.match(sellerTest, /seller pages and API routes are no longer exposed/);
+  assert.match(sellerTest, /supplier dashboard is exposed while legacy seller routes remain disabled/);
   assert.match(sellerTest, /public catalog and checkout exclude seller-owned products/);
 });
