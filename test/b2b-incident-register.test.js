@@ -67,6 +67,21 @@ test('incident queue pages use an immutable creation-time cursor and expose next
   assert.doesNotMatch(api, /offset=/);
 });
 
+test('single-incident audit history uses strict stable cursor pagination and explicit page metadata', () => {
+  assert.match(api, /before_created_at/);
+  assert.match(api, /before_id/);
+  assert.ok(api.includes("order=created_at.desc,id.desc&limit=101"));
+  assert.ok(api.includes('has_more: hasMoreEvents'));
+  assert.ok(api.includes('next_cursor: nextEventCursor'));
+  assert.ok(api.includes('page_size: 100'));
+  assert.ok(!api.includes("order=created_at.desc&limit=200"));
+  assert.ok(!api.includes("order=created_at.desc&limit=500"));
+  assert.match(admin, /b2bIncidentHistoryMarkup/);
+  assert.match(admin, /data-b2b-incident-history-load/);
+  assert.match(admin, /Load older history/);
+  assert.match(admin, /b2bIncidentState\.history/);
+});
+
 test('incident tables are restricted to the service role and keep a separate event history', () => {
   assert.match(migration, /create table if not exists public\.supplier_b2b_incidents/i);
   assert.match(migration, /create table if not exists public\.supplier_b2b_incident_events/i);
