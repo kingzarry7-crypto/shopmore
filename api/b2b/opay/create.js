@@ -11,14 +11,7 @@ function makeReference() {
   return ('SMB2B' + Date.now().toString(36).toUpperCase() + crypto.randomBytes(7).toString('hex').toUpperCase()).slice(0, 32);
 }
 function siteOrigin() {
-  let parsed;
-  try { parsed = new URL(String(process.env.SITE_URL || 'https://shopmore.best')); }
-  catch (_) { throw new Error('ShopMore public site URL is invalid'); }
-  if (parsed.protocol !== 'https:' || !['shopmore.best', 'www.shopmore.best'].includes(parsed.hostname) ||
-      parsed.username || parsed.password || parsed.port || (parsed.pathname !== '/' && parsed.pathname !== '') || parsed.search || parsed.hash) {
-    throw new Error('ShopMore public site URL must use https://shopmore.best');
-  }
-  return parsed.origin;
+  return 'https://shopmore.best';
 }
 async function startOrderPayment(session, orderId) {
   const lookup = await supa('/rest/v1/supplier_b2b_orders?id=eq.' + encodeURIComponent(orderId) +
