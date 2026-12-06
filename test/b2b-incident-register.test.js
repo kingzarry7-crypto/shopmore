@@ -210,3 +210,27 @@ test('overdue-only endpoint and admin filter use explicit next-update timestamps
   assert.match(admin, /Follow-up overdue/);
   assert.match(admin, /Unassigned on this page/);
 });
+
+test('incident CSV export is limited to the visible filtered page and protects spreadsheet formulas', () => {
+  assert.ok(admin.includes('Export current page CSV'));
+  assert.ok(admin.includes('CSV contains only this filtered page'));
+  assert.ok(admin.includes('Older incidents to export another page'));
+  assert.ok(admin.includes('const incidents=Array.isArray(b2bIncidentState.incidents)'));
+  assert.ok(admin.includes('related_b2b_order_id'));
+  assert.ok(admin.includes('related_supplier_id'));
+  assert.ok(admin.includes('b2bIncidentCsvCell'));
+
+  const helperStart = admin.indexOf('function b2bIncidentCsvCell(value){');
+  const helperEnd = admin.indexOf('\n}', helperStart);
+  assert.ok(helperStart >= 0 && helperEnd > helperStart, 'CSV cell helper should be present');
+  const helperBody = admin.slice(helperStart + 'function b2bIncidentCsvCell(value){'.length, helperEnd);
+  const csvCell = new Function('value', helperBody);
+  assert.equal(csvCell('=HYPERLINK("https://example.invalid")'), "\"'=HYPERLINK(\"\"https://example.invalid\"\")\"");
+  assert.equal(csvCell('line, one\nline "two"'), '"line, one\nline ""two"""');
+
+  const exportStart = admin.indexOf('function exportB2bIncidentPageCsv(){');
+  const exportEnd = admin.indexOf('\nfunction ', exportStart + 1);
+  const exportBody = admin.slice(exportStart, exportEnd > exportStart ? exportEnd : undefined);
+  assert.doesNotMatch(exportBody, /incident\.description|event\.note|metadata/);
+  assert.ok(exportBody.includes('b2bIncidentState.incidents'));
+});
