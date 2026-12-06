@@ -1,6 +1,6 @@
 'use strict';
 
-const { json, requireAdmin, supa } = require('../_supabase');
+const { json, requireAdmin, supa, adminEmails } = require('../_supabase');
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const STATUSES = new Set(['open','investigating','monitoring','resolved','closed']);
@@ -36,8 +36,46 @@ function optionalIsoDate(value) {
   return date.toISOString();
 }
 
+function getConfiguredIncidentAssignees(rows, configuredEmails = adminEmails()) {
+  const allowedEmails = new Set((Array.isArray(configuredEmails) ? configuredEmails : [])
+    .map(email => String(email || '').trim().toLowerCase())
+    .filter(Boolean));
+  const seenIds = new Set();
+  const assignees = [];
+  for (const row of Array.isArray(rows) ? rows : []) {
+    const id = String(row && row.user_id || '').trim();
+    const email = String(row && row.email || '').trim().toLowerCase();
+    if (!UUID_RE.test(id) || !email || !allowedEmails.has(email) || seenIds.has(id)) continue;
+    seenIds.add(id);
+    assignees.push({ id, email });
+  }
+  return assignees.sort((left, right) => left.email.localeCompare(right.email));
+}
+
+async function loadConfiguredIncidentAssignees() {
+  const response = await supa('/rest/v1/admin_allowlist?select=user_id,email&order=email.asc', {}, true);
+  if (!response.ok) {
+    const error = new Error('Configured administrator list could not be loaded.');
+    error.status = response.status >= 500 ? 503 : 409;
+    throw error;
+  }
+  const rows = await response.json();
+  if (!Array.isArray(rows)) throw new Error('Configured administrator list returned invalid data.');
+  return getConfiguredIncidentAssignees(rows);
+}
+
+async function assertConfiguredIncidentAssignee(userId) {
+  if (!userId) return;
+  const assignees = await loadConfiguredIncidentAssignees();
+  if (!assignees.some(assignee => assignee.id === userId)) {
+    const error = new Error('Select an administrator from the current ShopMore admin allowlist.');
+    error.status = 400;
+    throw error;
+  }
+}
+
 function validErrorStatus(message) {
-  return /not found/i.test(message) ? 404 : /required|valid|between|characters|cannot be reopened|unsupported|incident field|severity|category/i.test(message) ? 400 : 409;
+  return /not found/i.test(message) ? 404 : /required|valid|between|characters|cannot be reopened|unsupported|incident field|severity|category|allowlist|administrator/i.test(message) ? 400 : 409;
 }
 
 const ACTIVE_STATUSES = new Set(['open','investigating','monitoring']);
@@ -96,6 +134,7 @@ module.exports = async function(req, res) {
         });
       }
 
+      const assignees = await loadConfiguredIncidentAssignees();
       const status = queryValue(req, 'status');
       const severity = queryValue(req, 'severity');
       const overdueOnly = queryValue(req, 'overdue_only') === 'true';
@@ -126,7 +165,7 @@ module.exports = async function(req, res) {
       const incidents = fetched.slice(0, 100);
       if (!incidents.length) {
         return json(res, 200, {
-          incidents: [], events: [], has_more: false, money_actions_enabled: false,
+          incidents: [], events: [], assignees, has_more: false, money_actions_enabled: false,
           generated_at: now.toISOString(),
           attention_summary: { active: 0, overdue: 0, unassigned: 0, critical: 0 }
         });
@@ -147,6 +186,7 @@ module.exports = async function(req, res) {
       return json(res, 200, {
         incidents: monitoredIncidents,
         events: await eventsResponse.json(),
+        assignees,
         has_more: fetched.length > 100,
         generated_at: now.toISOString(),
         attention_summary: getIncidentAttentionSummary(incidents, now.getTime()),
@@ -166,6 +206,7 @@ module.exports = async function(req, res) {
       const relatedOrderId = optionalUuid(body.related_order_id, 'Related order ID');
       const relatedSupplierId = optionalUuid(body.related_supplier_id, 'Related supplier ID');
       const assignedAdminId = optionalUuid(body.assigned_admin_id, 'Assigned administrator ID');
+      await assertConfiguredIncidentAssignee(assignedAdminId);
       const nextUpdateAt = optionalIsoDate(body.next_update_at);
 
       if (title.length < 5 || title.length > 180) return json(res, 400, { error: 'Incident title must contain 5 to 180 characters.' });
@@ -217,6 +258,9 @@ module.exports = async function(req, res) {
         else changes[key] = value;
       }
       if (!Object.keys(changes).length) return json(res, 400, { error: 'Select at least one field to update.' });
+      if (Object.prototype.hasOwnProperty.call(changes, 'assigned_admin_id')) {
+        await assertConfiguredIncidentAssignee(changes.assigned_admin_id);
+      }
 
       const response = await supa('/rest/v1/rpc/update_supplier_b2b_incident', {
         method: 'POST',
@@ -240,9 +284,10 @@ module.exports = async function(req, res) {
 
     return json(res, 405, { error: 'Method not allowed' });
   } catch (error) {
-    return json(res, 400, { error: error.message || 'B2B incident request failed.' });
+    return json(res, Number.isInteger(error.status) ? error.status : 400, { error: error.message || 'B2B incident request failed.' });
   }
 };
 
+module.exports.getConfiguredIncidentAssignees = getConfiguredIncidentAssignees;
 module.exports.getIncidentAttention = getIncidentAttention;
 module.exports.getIncidentAttentionSummary = getIncidentAttentionSummary;
