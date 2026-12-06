@@ -344,5 +344,6 @@ test('incident analytics is admin-only, read-only and reuses active filters with
   assert.ok(admin.includes('By category'));
   assert.ok(admin.includes('By status'));
   assert.ok(admin.includes('5,000 matching records'));
+  assert.ok(admin.includes('report.total_matching'));
   assert.ok(admin.includes('resetB2bIncidentAnalytics()'));
 });
