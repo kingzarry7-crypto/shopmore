@@ -1,6 +1,6 @@
 'use strict';
 const { json, supa } = require('../../_supabase');
-const { callbackSignature, timingSafeHexEqual, queryPaymentStatus, applyVerifiedPayment, b2bPaymentsEnabled, truthyProviderFlag } = require('../../_b2b-opay');
+const { callbackSignature, timingSafeHexEqual, queryPaymentStatus, applyVerifiedPayment, b2bPaymentsConfigured, truthyProviderFlag } = require('../../_b2b-opay');
 
 function parseBody(req) {
   if (typeof req.body === 'string') return JSON.parse(req.body);
@@ -11,7 +11,7 @@ module.exports = async function(req, res) {
   if (req.method !== 'POST') return json(res, 405, { error: 'Method not allowed' });
   try {
     const secret = process.env.B2B_OPAY_PRIVATE_KEY;
-    if (!b2bPaymentsEnabled()) return json(res, 503, { error: 'B2B OPay payments are disabled or not fully configured' });
+    if (!b2bPaymentsConfigured()) return json(res, 503, { error: 'B2B OPay callback reconciliation is not configured' });
     if (!secret) return json(res, 503, { error: 'OPay is not configured' });
     const body = parseBody(req);
     const payload = body.payload || {};
