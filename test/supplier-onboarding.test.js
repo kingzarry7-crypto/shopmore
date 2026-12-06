@@ -56,7 +56,7 @@ test('supplier subscription checkout is restricted to approved suppliers and use
   const subscriptionApi = read('api/supplier/subscription.js');
   const paymentHelper = read('api/_supplier-subscription-payments.js');
   const webhook = read('api/flutterwave/webhook.js');
-  const billingMigration = read('supabase/migrations/20261206192000_supplier_subscription_billing.sql');
+  const billingMigration = read('supabase/migrations/20261206182454_supplier_subscription_billing.sql');
   assert.match(subscriptionApi, /requireUser\(req, res\)/);
   assert.match(subscriptionApi, /verification_status !== 'verified'/);
   assert.match(subscriptionApi, /payment_options: 'card, banktransfer'/);
