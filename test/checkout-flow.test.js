@@ -368,7 +368,7 @@ test('loaded product details render immediately without showing the zigzag navig
   assert.ok(start >= 0 && end > start, 'route renderer should exist');
   const renderer = source.slice(start, end);
 
-  assert.match(renderer, /var productDataReady=route\.route==="product"&&productsLoaded/);
+  assert.match(renderer, /var productDataReady=\(route\.route==="product"\|\|route\.route==="categories"\)&&productsLoaded/);
   assert.match(renderer, /route\.route==="product"\?\(productDataReady\?Promise\.resolve\(detail\(\)\):new Promise/);
   assert.match(renderer, /setNavigationLoading\(isAsyncRoute&&!productDataReady\)/);
   assert.match(renderer, /navigationRenderId!==renderId/);
