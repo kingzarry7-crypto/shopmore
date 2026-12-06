@@ -909,6 +909,8 @@ async function loadB2bIncidents(){
     b2bIncidentState.incidents=Array.isArray(data.incidents)?data.incidents:[];
     b2bIncidentState.events=Array.isArray(data.events)?data.events:[];
     b2bIncidentState.assignees=Array.isArray(data.assignees)?data.assignees:[];
+    const createAssignee=$("#b2b-incident-assignee");
+    if(createAssignee)createAssignee.innerHTML=b2bIncidentAssigneeOptions("");
     b2bIncidentState.attentionSummary=data.attention_summary||{active:0,overdue:0,unassigned:0,critical:0};
     renderB2bIncidents();
     const note=$("#b2b-incident-note");
