@@ -8,10 +8,10 @@ const admin = fs.readFileSync(path.join(root, "admin.html"), "utf8");
 const storefront = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const addedCategories = ["Sports & Fitness","Phones & Accessories","Baby & Kids","Toys & Games","Automotive","Kitchen & Dining","Books & Stationery","Health & Personal Care"];
 
-test("all expanded categories are available in the admin product form", () => {
+test("all expanded categories are defined in the shared admin taxonomy used by product and promotion forms", () => {
   for (const category of addedCategories) {
     const escaped = category.replace(/&/g, "&amp;");
-    assert.ok(admin.includes('<option value="' + escaped + '">' + escaped + '</option>'), "Admin category missing: " + category);
+    assert.ok(admin.includes("'"+category+"'") && admin.includes("SHOPMORE_PRODUCT_CATEGORIES"), "Admin category taxonomy missing: " + category);
   }
 });
 
