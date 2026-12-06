@@ -1,7 +1,7 @@
 'use strict';
 
 const { json, requireAdmin, supa } = require('../_supabase');
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{3}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const REVIEW_STATUSES = new Set(['open','under_review','resolved_buyer','resolved_supplier','closed_no_action']);
 const DECISIONS = new Set(['start_review','resolve_buyer','resolve_supplier','close_no_action']);
 
@@ -57,7 +57,7 @@ module.exports = async function(req, res) {
       const reviewIds = [...new Set(reviews.map(row => String(row.id)))];
       const reviewFilter = encodeURIComponent(idFilter(reviewIds));
       const [ordersResponse, eventsResponse] = await Promise.all([
-        supa('/rest/v1/supplier_b2b_orders?select=id,buyer_user_id,supplier_id,status,payment_status,currency,subtotal,carrier,tracking_reference,delivered_at,disputed_at,dispute_deadline,dispute_reason,created_at& id=in.(' + orderFilter + ')', {}, true),
+        supa('/rest/v1/supplier_b2b_orders?select=id,buyer_user_id,supplier_id,status,payment_status,currency,subtotal,carrier,tracking_reference,delivered_at,disputed_at,dispute_deadline,dispute_reason,created_at&id=in.(' + orderFilter + ')', {}, true),
         supa('/rest/v1/supplier_b2b_dispute_review_events?select=id,review_id,order_id,actor_user_id,event_type,from_status,to_status,note,created_at&review_id=in.(' + reviewFilter + ')&order=created_at.asc', {}, true)
       ]);
       if (!ordersResponse.ok || !eventsResponse.ok) throw new Error('B2B dispute details could not be loaded.');
