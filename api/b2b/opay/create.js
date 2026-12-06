@@ -1,7 +1,7 @@
 'use strict';
 const crypto = require('crypto');
 const { json, requireUser, supa } = require('../_supabase');
-const { minorUnit } = require('../_b2b-opay');
+const { minorUnit, createSignature } = require('../_b2b-opay');
 
 function parseBody(req) {
   if (typeof req.body === 'string') return JSON.parse(req.body);
@@ -140,7 +140,7 @@ module.exports = async function(req, res) {
       payMethod: process.env.OPAY_PAY_METHOD || 'OpayWalletNgQR'
     };
     const endpoint = process.env.OPAY_CREATE_URL || 'https://liveapi.opaycheckout.com/api/v1/international/payment/create';
-    const signature = crypto.createHmac('sha512', secret).update(JSON.stringify(payload)).digest('hex');
+    const signature = createSignature(payload, secret);
     const response = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + signature, MerchantId: merchant },
