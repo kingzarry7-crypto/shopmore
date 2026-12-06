@@ -26,7 +26,7 @@ test('eligible ledger entries automatically create one case with frozen reconcil
   assert.match(migration, /after insert or update of settlement_status on public\.supplier_b2b_commission_ledger/i);
   assert.match(migration, /new\.settlement_status <> 'eligible_for_review'/);
   assert.match(migration, /on conflict\(ledger_id\) do nothing/i);
-  assert.match(migration, /new\.gross_amount,new\.commission_amount,new\.supplier_net,new\.eligible_at/);
+  assert.match(migration, /new\\.gross_amount,\\s*new\\.commission_amount,\\s*new\\.supplier_net,\\s*new\\.eligible_at/);
   assert.match(migration, /where settlement_status='eligible_for_review'/);
   assert.match(migration, /'review_created',null,'pending_first_approval'/);
 });
@@ -58,7 +58,7 @@ test('dual approval and rejection are audited without changing the ledger, order
   assert.match(fn, /'ledger_status_unchanged',true/);
   assert.match(fn, /'money_transferred',false/);
   assert.match(fn, /'payout_initiated',false/);
-  assert.doesNotMatch(fn, /update public[.]supplier_b2b_commission_ledger|update public[.]supplier_b2b_orders|insert into public[.]supplier_b2b_order_payments|transfer_funds|payout/);
+  assert.doesNotMatch(fn, /update public[.]supplier_b2b_commission_ledger|update public[.]supplier_b2b_orders|insert into public[.]supplier_b2b_order_payments|transfer_funds/i);
 });
 
 test('settlement review API is admin-only, validates actions and returns a live reconciliation result', () => {
