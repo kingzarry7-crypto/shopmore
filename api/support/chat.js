@@ -77,7 +77,7 @@ async function contextFor(message, verifiedOrder) {
   const settings=settingsR.ok?(await settingsR.json())[0]||{}:{};
   return {products,productCatalogCount:allProducts.length,productCategoryCounts:categoryCounts,faqs,settings,verifiedOrder};
 }
-const PRODUCT_INTENT_PATTERN = /\\b(?:products?|iphones?|ipads?|phones?|smartphones?|laptops?|computers?|tablets?|televisions?|tvs?|headphones?|earbuds?|blenders?|air\\s*conditioners?|shoes?|bags?|watches?|cameras?|electronics?|furniture|appliances?|catalog(?:ue)?)\\b|\\b(?:show me|find me|looking for|recommend|compare|what do you (?:have|sell)|how much is|price of|in stock)\\b/i;
+const PRODUCT_INTENT_PATTERN = /\b(?:products?|iphones?|ipads?|phones?|smartphones?|laptops?|computers?|tablets?|televisions?|tvs?|headphones?|earbuds?|blenders?|air\s*conditioners?|shoes?|bags?|watches?|cameras?|electronics?|furniture|appliances?|catalog(?:ue)?)\b|\b(?:show me|find me|looking for|recommend|compare|what do you (?:have|sell)|how much is|price of|in stock)\b/i;
 function buildProductCards(message, answer, products) {
   if (!PRODUCT_INTENT_PATTERN.test(String(message || ''))) return [];
   const candidates = Array.isArray(products) ? products : [];
