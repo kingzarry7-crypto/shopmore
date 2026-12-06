@@ -868,9 +868,9 @@ async function loadB2bIncidents(){
   const overdue=$("#b2b-incident-overdue-filter");
   const create=$("#b2b-incident-create-form");
   if(refresh)refresh.onclick=loadB2bIncidents;
-  if(status)status.onchange=loadB2bIncidents;
+  if(status)status.onchange=()=>{if(overdue&&overdue.value==='overdue'&&['resolved','closed'].includes(status.value))overdue.value='all';loadB2bIncidents();};
   if(severity)severity.onchange=loadB2bIncidents;
-  if(overdue)overdue.onchange=loadB2bIncidents;
+  if(overdue)overdue.onchange=()=>{if(overdue.value==='overdue'&&status&&['resolved','closed'].includes(status.value))status.value='all';loadB2bIncidents();};
   if(create)create.onsubmit=async event=>{
     event.preventDefault();
     const button=create.querySelector('button[type="submit"]');
@@ -899,9 +899,10 @@ async function loadB2bIncidents(){
     b2bIncidentState.attentionSummary=data.attention_summary||{active:0,overdue:0,unassigned:0,critical:0};
     renderB2bIncidents();
     const note=$("#b2b-incident-note");
-    if(note)note.textContent=(data.has_more?'Showing the latest 100 incidents. ':'Showing all incidents matching these filters. ')+String(data.note||'');
+    if(note)note.textContent=(data.has_more?'Showing the latest 100 incidents. ':'Showing all incidents matching these filters. ')+String(data.note||'')+(data.generated_at?' Checked '+b2bIncidentDisplayDate(data.generated_at)+'.':'');
   }catch(error){
     root.textContent=error.message||'Could not load B2B incidents.';
+    ["active","critical","overdue","unassigned"].forEach(key=>{const node=$("#b2b-incident-"+key);if(node)node.textContent="—";});
     const note=$("#b2b-incident-note");if(note)note.textContent='The incident register could not be verified. Do not assume an incident is closed or assigned.';
   }
 }
