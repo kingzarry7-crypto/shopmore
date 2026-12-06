@@ -135,7 +135,7 @@ begin
   end if;
   for v_tier in select value from jsonb_array_elements(v_tiers) loop
     v_index := v_index + 1;
-    if jsonb_typeof(v_tier) <> 'object' then raise exception 'Each wholesale tier must be an object'; end if;
+    if jsonb_typeof(v_tier) is distinct from 'object' then raise exception 'Each wholesale tier must be an object'; end if;
     begin
       v_qty := (v_tier->>'minimum_quantity')::integer;
       v_price := (v_tier->>'unit_price')::numeric;
