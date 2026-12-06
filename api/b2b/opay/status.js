@@ -1,6 +1,6 @@
 'use strict';
 const { json, requireUser, supa } = require('../../_supabase');
-const { queryPaymentStatus, applyVerifiedPayment, b2bPaymentsEnabled } = require('../../_b2b-opay');
+const { queryPaymentStatus, closeUnpaidPayment, applyVerifiedPayment, b2bPaymentsEnabled } = require('../../_b2b-opay');
 
 module.exports = async function(req, res) {
   const session = await requireUser(req, res);
@@ -27,13 +27,44 @@ module.exports = async function(req, res) {
     } else {
       const lookup = await supa('/rest/v1/supplier_subscription_invoices?id=eq.' + encodeURIComponent(id) +
         '&supplier_id=eq.' + encodeURIComponent(session.user.id) +
-        '&select=provider_reference,opay_order_no,status&limit=1', {}, true);
+        '&select=provider_reference,opay_order_no,opay_qr_code,status,expires_at&limit=1', {}, true);
       if (!lookup.ok) throw new Error('Could not load the supplier subscription invoice');
       const row = (await lookup.json())[0];
       if (!row) return json(res, 404, { error: 'Supplier subscription invoice not found' });
       if (row.status === 'successful') return json(res, 200, { paid: true, status: 'SUCCESS', type });
       reference = row.provider_reference;
       orderNo = row.opay_order_no;
+      const expiryMs = Date.parse(row.expires_at || '');
+      if (!Number.isFinite(expiryMs) || expiryMs <= Date.now()) {
+        if (!row.opay_order_no || !row.opay_qr_code) {
+          return json(res, 409, { error: 'The subscription invoice has expired but its OPay session is not fully recorded. Contact ShopMore support; do not pay again.' });
+        }
+        const closed = await closeUnpaidPayment(reference, orderNo);
+        if (closed.status === 'SUCCESS') {
+          const applied = await applyVerifiedPayment(reference, closed.data);
+          return json(res, 200, { paid: applied.paid === true, status: 'SUCCESS', type, reference });
+        }
+        if (!['CLOSE','FAIL','NOT_FOUND'].includes(closed.status)) {
+          return json(res, 409, { error: 'OPay has not confirmed that this expired payment session is closed. Do not pay again.' });
+        }
+        const nextStatus = closed.status === 'FAIL' ? 'failed' : 'expired';
+        const update = await supa('/rest/v1/supplier_subscription_invoices?id=eq.' + encodeURIComponent(id) +
+          '&supplier_id=eq.' + encodeURIComponent(session.user.id) + '&status=eq.pending', {
+            method: 'PATCH', headers: { Prefer: 'return=representation' },
+            body: JSON.stringify({ status: nextStatus })
+          }, true);
+        if (!update.ok) throw new Error('OPay closed the payment but ShopMore could not update the invoice');
+        const rows = await update.json().catch(() => []);
+        if (!rows.length) {
+          const check = await supa('/rest/v1/supplier_subscription_invoices?id=eq.' + encodeURIComponent(id) +
+            '&supplier_id=eq.' + encodeURIComponent(session.user.id) + '&select=status&limit=1', {}, true);
+          if (!check.ok) throw new Error('Could not verify the expired supplier invoice');
+          const state = (await check.json())[0];
+          if (state && state.status === 'successful') return json(res, 200, { paid: true, status: 'SUCCESS', type, reference });
+          if (!state || state.status === 'pending') throw new Error('ShopMore could not safely mark the closed invoice as expired');
+        }
+        return json(res, 200, { paid: false, status: nextStatus.toUpperCase(), type, reference });
+      }
     }
     if (!reference) throw new Error('No OPay reference is recorded for this payment');
     const verified = await queryPaymentStatus(reference, orderNo);
