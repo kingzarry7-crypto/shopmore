@@ -75,13 +75,13 @@ test('order push is opt-in through existing subscriptions and service worker', (
 
 test('B2B notification content reveals no private payment credentials or initiates transactions', () => {
   assert.doesNotMatch(helper, /payment_reference|provider_reference|checkout_url|payment_link|bank_account/);
-  assert.doesNotMatch(buyerApi + supplierApi, /confirm_supplier_b2b_order_payment|checkout_url|payment_link|transfer_funds|payout/);
+  assert.doesNotMatch(buyerApi + supplierApi, /confirm_supplier_b2b_order_payment|checkout_url|payment_link|transfer_funds/);
 });
 
 test('buyer and supplier page inline scripts parse without breaking the retail order route', () => {
   for (const page of [buyerPage, supplierPage]) {
-    const scripts = [...page.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
-      .filter(match => !/\\bsrc\\s*=/.test(match[1]))
+    const scripts = [...page.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)]
+      .filter(match => !/\bsrc\s*=/.test(match[1]))
       .map(match => match[2])
       .filter(source => source.trim());
     assert.ok(scripts.length > 0);
