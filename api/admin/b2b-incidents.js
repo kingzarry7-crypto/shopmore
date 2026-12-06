@@ -94,6 +94,47 @@ function getIncidentAssigneeFilter(value, currentAdminId, assignees) {
   return '&assigned_admin_id=eq.' + encodeURIComponent(filter);
 }
 
+function getIncidentCreatedAtFilter(fromValue, toValue) {
+  const from = String(fromValue || '').trim();
+  const to = String(toValue || '').trim();
+  const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+  const validate = (value, label) => {
+    if (!value) return '';
+    if (!datePattern.test(value)) {
+      const error = new Error(label + ' must use YYYY-MM-DD format.');
+      error.status = 400;
+      throw error;
+    }
+    const calendarDate = new Date(value + 'T00:00:00.000Z');
+    if (!Number.isFinite(calendarDate.getTime()) || calendarDate.toISOString().slice(0, 10) !== value) {
+      const error = new Error(label + ' is not a valid calendar date.');
+      error.status = 400;
+      throw error;
+    }
+    return value;
+  };
+  const startDate = validate(from, 'Opened-from date');
+  const endDate = validate(to, 'Opened-to date');
+  if (!startDate && !endDate) return '';
+  if (startDate && endDate && startDate > endDate) {
+    const error = new Error('Opened-from date cannot be after opened-to date.');
+    error.status = 400;
+    throw error;
+  }
+  const conditions = [];
+  if (startDate) {
+    const startAtWAT = new Date(startDate + 'T00:00:00+01:00').toISOString();
+    conditions.push('created_at.gte.' + startAtWAT);
+  }
+  if (endDate) {
+    const nextCalendarDay = new Date(Date.parse(endDate + 'T00:00:00.000Z') + 86400000)
+      .toISOString().slice(0, 10);
+    const endExclusiveWAT = new Date(nextCalendarDay + 'T00:00:00+01:00').toISOString();
+    conditions.push('created_at.lt.' + endExclusiveWAT);
+  }
+  return '&and=' + encodeURIComponent('(' + conditions.join(',') + ')');
+}
+
 function getIncidentCursorFilter(createdAtValue, idValue) {
   const createdAt = String(createdAtValue || '').trim();
   const id = String(idValue || '').trim();
@@ -194,6 +235,10 @@ module.exports = async function(req, res) {
       const severity = queryValue(req, 'severity');
       const overdueOnly = queryValue(req, 'overdue_only') === 'true';
       const assignedFilter = getIncidentAssigneeFilter(queryValue(req, 'assigned_to'), admin.user.id, assignees);
+      const createdAtFilter = getIncidentCreatedAtFilter(
+        queryValue(req, 'opened_from'),
+        queryValue(req, 'opened_to')
+      );
       const cursorFilter = getIncidentCursorFilter(
         queryValue(req, 'before_created_at'),
         queryValue(req, 'before_id')
@@ -216,7 +261,7 @@ module.exports = async function(req, res) {
       const overdueFilter = overdueOnly ? '&next_update_at=lte.' + encodeURIComponent(now.toISOString()) : '';
       const response = await supa(
         '/rest/v1/supplier_b2b_incidents?select=*&order=created_at.desc,id.desc&limit=101' +
-          statusFilter + severityFilter + overdueFilter + assignedFilter + cursorFilter,
+          statusFilter + severityFilter + overdueFilter + assignedFilter + createdAtFilter + cursorFilter,
         {}, true
       );
       if (!response.ok) throw new Error('B2B incident register could not be loaded.');
@@ -349,5 +394,6 @@ module.exports = async function(req, res) {
 module.exports.getConfiguredIncidentAssignees = getConfiguredIncidentAssignees;
 module.exports.getIncidentAssigneeFilter = getIncidentAssigneeFilter;
 module.exports.getIncidentCursorFilter = getIncidentCursorFilter;
+module.exports.getIncidentCreatedAtFilter = getIncidentCreatedAtFilter;
 module.exports.getIncidentAttention = getIncidentAttention;
 module.exports.getIncidentAttentionSummary = getIncidentAttentionSummary;
