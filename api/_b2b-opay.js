@@ -80,8 +80,9 @@ function paidAt(value) {
 async function queryPaymentStatus(reference, orderNo) {
   const secret = process.env.B2B_OPAY_PRIVATE_KEY, merchant = process.env.B2B_OPAY_MERCHANT_ID;
   if (!secret || !merchant) throw new Error('OPay is not configured');
+  // OPay accepts exactly one lookup key: merchant reference OR OPay orderNo.
+  // ShopMore always has the merchant reference; verify the returned orderNo below.
   const payload = { country: process.env.B2B_OPAY_COUNTRY || 'NG', reference };
-  if (orderNo) payload.orderNo = orderNo;
   const endpoint = opayEndpoint(process.env.B2B_OPAY_STATUS_URL);
   const response = await fetch(endpoint, {
     method: 'POST',
