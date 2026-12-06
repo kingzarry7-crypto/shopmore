@@ -89,7 +89,7 @@ async function queryPaymentStatus(reference, orderNo) {
     body: JSON.stringify(payload)
   });
   const result = await response.json().catch(() => ({}));
-  if (String(result.code) === '02006') return { reference: String(reference), notFound: true, status: 'NOT_FOUND' };
+  if (['02006', '00012', '02812'].includes(String(result.code))) return { reference: String(reference), notFound: true, status: 'NOT_FOUND' };
   if (!response.ok || String(result.code) !== '00000') throw new Error(result.message || 'Could not verify payment with OPay');
   const data = result.data || {};
   if (String(data.reference || '') !== String(reference)) throw new Error('OPay status reference does not match the requested payment');
@@ -107,7 +107,7 @@ async function closePayment(reference) {
     body: JSON.stringify(payload)
   });
   const result = await response.json().catch(() => ({}));
-  if (String(result.code) === '02006') return { status: 'NOT_FOUND', data: null };
+  if (['02006', '00012', '02812'].includes(String(result.code))) return { status: 'NOT_FOUND', data: null };
   if (!response.ok || String(result.code) !== '00000') throw new Error(result.message || 'OPay could not close the unpaid payment session');
   const data = result.data || {};
   if (String(data.reference || '') !== String(reference)) throw new Error('OPay close response reference does not match the payment');
