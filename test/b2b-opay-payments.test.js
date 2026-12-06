@@ -34,6 +34,8 @@ test('B2B subscription invoices and payments are private, separate and idempoten
   assert.match(helper, /function b2bPaymentsConfigured\(\)/);
   assert.match(helper, /return String\(process\.env\.B2B_OPAY_ENABLED/);
   assert.match(createApi, /closeUnpaidPayment\(pendingInvoice\.provider_reference/);
+  assert.match(createApi, /const sameAmount = Number\(pendingInvoice\.amount\) === Number\(plan\.monthly_fee\)/);
+  assert.match(createApi, /!samePlan \|\| !sameAmount/);
   assert.match(createApi, /OPay has not confirmed that the earlier payment is closed/);
   assert.match(supplierPlanApi, /closeUnpaidPayment\(invoice\.provider_reference/);
   assert.match(supplierPlanApi, /OPay has not confirmed that the existing payment session is closed/);
