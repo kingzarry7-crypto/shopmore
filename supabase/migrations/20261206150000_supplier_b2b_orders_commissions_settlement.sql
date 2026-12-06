@@ -103,7 +103,7 @@ create table if not exists public.supplier_b2b_order_events (
   actor_user_id uuid references public.profiles(id) on delete set null,
   event_type text not null check (event_type in (
     'requested','accepted','rejected','cancelled','payment_verified','processing',
-    'shipped','delivery_confirmed','dispute_opened'
+    'shipped','delivery_confirmed','dispute_opened','settlement_eligible'
   )),
   from_status text,
   to_status text not null,
@@ -297,7 +297,7 @@ begin
   where id=p_order_id;
 
   insert into public.supplier_b2b_order_events(order_id,actor_user_id,event_type,from_status,to_status,note)
-  values(p_order_id,p_supplier_id,p_action,v_order.status,v_next,v_note);
+  values(p_order_id,p_supplier_id,case when p_action='reject' then 'rejected' else p_action end,v_order.status,v_next,v_note);
   return jsonb_build_object('order_id',p_order_id,'status',v_next,'payment_status',v_order.payment_status);
 end;
 $$;
@@ -489,16 +489,25 @@ as $$
 declare
   v_count integer := 0;
 begin
-  update public.supplier_b2b_commission_ledger ledger
-     set settlement_status='eligible_for_review',updated_at=now()
-   where ledger.settlement_status='dispute_window'
-     and ledger.eligible_at is not null
-     and ledger.eligible_at<=coalesce(p_checked_at,now())
-     and exists(
-       select 1 from public.supplier_b2b_orders o
-        where o.id=ledger.order_id and o.status='delivered' and o.payment_status='paid'
-          and o.disputed_at is null
-     );
+  with eligible_entries as (
+    update public.supplier_b2b_commission_ledger ledger
+       set settlement_status='eligible_for_review',updated_at=now()
+     where ledger.settlement_status='dispute_window'
+       and ledger.eligible_at is not null
+       and ledger.eligible_at<=coalesce(p_checked_at,now())
+       and exists(
+         select 1 from public.supplier_b2b_orders o
+          where o.id=ledger.order_id and o.status='delivered' and o.payment_status='paid'
+            and o.disputed_at is null
+       )
+     returning ledger.order_id
+  ), eligible_orders as (
+    select distinct order_id from eligible_entries
+  )
+  insert into public.supplier_b2b_order_events(order_id,actor_user_id,event_type,from_status,to_status,note)
+  select order_id,null,'settlement_eligible','delivered','delivered',
+    'Seven-day dispute window expired; commission ledger is eligible for manual review only'
+  from eligible_orders;
   get diagnostics v_count = row_count;
   return jsonb_build_object('updated',v_count,'money_transferred',false);
 end;
