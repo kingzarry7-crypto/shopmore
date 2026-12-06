@@ -121,7 +121,7 @@ test('Android homepage assistant launcher and greeting fit narrow phone widths w
  assert.ok(css.includes('width:42px!important'));
  assert.ok(css.includes('html.shopmore-android .sm-chat-greeting'));
  assert.ok(css.includes('max-width:min(154px,calc(100vw - 66px))!important'));
- assert.match(css,/max-width:350px/);
+ assert.match(css,/@media\\s*\\(max-width:\\s*350px\\)/);
  assert.ok(html.includes('support-chat.css?v=20261206-android-fit1'));
 });
 
