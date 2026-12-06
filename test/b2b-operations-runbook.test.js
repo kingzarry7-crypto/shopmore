@@ -29,7 +29,7 @@ test('runbook defines real supplier verification and private listing moderation 
   assert.match(admin, /Supplier product moderation/);
   assert.match(supplierVerification, /needs_information/);
   assert.match(supplierVerification, /verification_status/);
-  assert.match(supplierListings, /wholesale_tiers/);
+  assert.match(supplierListings, /price_tiers/);
   assert.match(supplierListings, /needs_information/);
 });
 
