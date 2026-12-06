@@ -88,9 +88,10 @@ async function startSubscriptionPayment(session) {
   const usableInvoices = [];
   for (const pendingInvoice of pendingInvoices) {
     const samePlan = String(pendingInvoice.plan_id) === String(plan.id);
+    const sameAmount = Number(pendingInvoice.amount) === Number(plan.monthly_fee);
     const expiresAtMs = Date.parse(pendingInvoice.expires_at || '');
     const isExpired = !Number.isFinite(expiresAtMs) || expiresAtMs <= invoiceNowMs;
-    if (samePlan && !isExpired) {
+    if (samePlan && sameAmount && !isExpired) {
       usableInvoices.push(pendingInvoice);
       continue;
     }
@@ -102,8 +103,8 @@ async function startSubscriptionPayment(session) {
     }
     const closed = await closeUnpaidPayment(pendingInvoice.provider_reference, pendingInvoice.opay_order_no);
     if (closed.status === 'SUCCESS') {
-      if (!samePlan) {
-        throw new Error('An earlier payment for a previous supplier plan has completed. Contact ShopMore support before changing or paying for another plan.');
+      if (!samePlan || !sameAmount) {
+        throw new Error('An earlier supplier payment for a previous plan or price has completed. Contact ShopMore support before changing or paying for another plan.');
       }
       await applyVerifiedPayment(pendingInvoice.provider_reference, closed.data);
       throw new Error('Your existing supplier subscription payment has been verified. Refresh the page; do not pay again.');
