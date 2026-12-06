@@ -1,6 +1,8 @@
 -- OPay-backed billing for the isolated B2B supplier marketplace.
 -- This does not touch the retail orders/payment tables or initiate supplier payouts.
 
+alter table public.supplier_b2b_orders add column if not exists opay_order_no text;
+
 create table if not exists public.supplier_subscription_invoices (
   id uuid primary key default gen_random_uuid(),
   supplier_id uuid not null references public.seller_accounts(user_id) on delete restrict,
