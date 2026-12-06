@@ -9,7 +9,7 @@ It does **not** initiate supplier payouts, transfers, refunds, escrow, split set
 
 ## Required configuration
 
-The integration is disabled unless `B2B_OPAY_ENABLED=true`. Keep it `false` by default. After separate sandbox credentials and staging endpoints are installed, set it to `true` only for a controlled sandbox rehearsal. Turn it back to `false` when the rehearsal is complete. Never run sandbox tests with live credentials or production endpoints.
+New B2B OPay payment creation is disabled unless `B2B_OPAY_ENABLED=true`. Keep it `false` by default. After separate sandbox credentials and staging endpoints are installed, set it to `true` only for a controlled sandbox rehearsal. Turn it back to `false` when the rehearsal is complete. Existing signed callbacks, authenticated status checks and expired-session cleanup continue to reconcile already-created sessions while the separate B2B credentials remain configured. Do not remove those credentials until all sandbox QR sessions are terminal and their callbacks have been reconciled. Never run sandbox tests with live credentials or production endpoints.
 
 Set these as private Railway service variables on the ShopMore backend (never in browser code or Git):
 
