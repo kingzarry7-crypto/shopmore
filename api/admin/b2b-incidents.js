@@ -162,15 +162,29 @@ module.exports = async function(req, res) {
         if (!response.ok) throw new Error('B2B incident could not be loaded.');
         const incident = (await response.json())[0];
         if (!incident) return json(res, 404, { error: 'B2B incident was not found.' });
+        const eventCursorFilter = getIncidentCursorFilter(
+          queryValue(req, 'before_created_at'),
+          queryValue(req, 'before_id')
+        );
         const eventsResponse = await supa(
           '/rest/v1/supplier_b2b_incident_events?select=id,incident_id,actor_user_id,event_type,from_status,to_status,note,metadata,created_at&incident_id=eq.' +
-            encodeURIComponent(incidentId) + '&order=created_at.desc&limit=200',
+            encodeURIComponent(incidentId) + '&order=created_at.desc,id.desc&limit=101' + eventCursorFilter,
           {}, true
         );
         if (!eventsResponse.ok) throw new Error('B2B incident history could not be loaded.');
+        const fetchedEvents = await eventsResponse.json();
+        if (!Array.isArray(fetchedEvents)) throw new Error('B2B incident history returned invalid data.');
+        const events = fetchedEvents.slice(0, 100);
+        const hasMoreEvents = fetchedEvents.length > 100;
+        const nextEventCursor = hasMoreEvents && events.length
+          ? { created_at: events[events.length - 1].created_at, id: events[events.length - 1].id }
+          : null;
         return json(res, 200, {
           incident,
-          events: await eventsResponse.json(),
+          events,
+          has_more: hasMoreEvents,
+          next_cursor: nextEventCursor,
+          page_size: 100,
           money_actions_enabled: false
         });
       }
@@ -221,21 +235,13 @@ module.exports = async function(req, res) {
         });
       }
 
-      const ids = incidents.map(row => String(row.id));
-      const idFilter = encodeURIComponent('(' + ids.map(id => '"' + id + '"').join(',') + ')');
-      const eventsResponse = await supa(
-        '/rest/v1/supplier_b2b_incident_events?select=id,incident_id,actor_user_id,event_type,from_status,to_status,note,metadata,created_at&incident_id=in.' +
-          idFilter + '&order=created_at.desc&limit=500',
-        {}, true
-      );
-      if (!eventsResponse.ok) throw new Error('B2B incident event history could not be loaded.');
       const monitoredIncidents = incidents.map(incident => ({
         ...incident,
         attention: getIncidentAttention(incident, now.getTime())
       }));
       return json(res, 200, {
         incidents: monitoredIncidents,
-        events: await eventsResponse.json(),
+        events: [],
         assignees,
         has_more: hasMore,
         next_cursor: nextCursor,
