@@ -6,6 +6,7 @@ const path = require('node:path');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
 const migration = read('supabase/migrations/20261206141321_supplier_catalogue_wholesale_pricing.sql');
+const imageMigration = read('supabase/migrations/20261206203858_supplier_product_image_uploads.sql');
 const supplierApi = read('api/supplier/listings.js');
 const adminApi = read('api/admin/supplier-listings.js');
 const supplierPage = read('supplier-listings.html');
@@ -104,6 +105,28 @@ test('supplier listing page makes no payment calls and its inline JavaScript par
   const scripts = [...supplierPage.matchAll(/<script>([\s\S]*?)<\/script>/g)];
   assert.equal(scripts.length, 1);
   assert.doesNotThrow(() => new vm.Script(scripts[0][1]));
+});
+
+test('supplier product images upload from device with previews and owner-scoped storage access', () => {
+  assert.ok(supplierPage.includes('accept="image/jpeg,image/png,image/webp,image/avif"'));
+  assert.ok(supplierPage.includes('id="additional-image-files"'));
+  assert.ok(supplierPage.includes('multiple><div id="additional-images-preview"'));
+  assert.ok(supplierPage.includes('MAX_ADDITIONAL_IMAGES=8'));
+  assert.ok(supplierPage.includes('MAX_IMAGE_BYTES=5*1024*1024'));
+  assert.ok(supplierPage.includes('URL.createObjectURL'));
+  assert.ok(supplierPage.includes('data-remove-main'));
+  assert.ok(supplierPage.includes('data-remove-additional'));
+  assert.ok(supplierPage.includes('client.storage.from(IMAGE_BUCKET).upload'));
+  assert.ok(supplierPage.includes('getPublicUrl(path)'));
+  assert.ok(supplierPage.includes("return 'suppliers/'+session.user.id+'/'+id+'.'"));
+  assert.ok(imageMigration.includes('create policy supplier_product_images_insert'));
+  assert.ok(imageMigration.includes("bucket_id = 'product-images'"));
+  assert.ok(imageMigration.includes('(storage.foldername(name))[2] = (select auth.uid())::text'));
+  assert.ok(imageMigration.includes('create or replace function private.is_shopmore_supplier()'));
+  assert.ok(imageMigration.includes('private.is_shopmore_supplier()'));
+  assert.ok(imageMigration.includes('between 1 and 5242880'));
+  assert.ok(imageMigration.includes('image/webp'));
+  assert.ok(imageMigration.includes('create policy supplier_product_images_delete'));
 });
 
 test('supplier product approval does not publish into the retail products table or enable checkout', () => {
