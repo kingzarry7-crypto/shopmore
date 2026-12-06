@@ -176,6 +176,26 @@ function getIncidentAttention(incident, now = Date.now()) {
   };
 }
 
+function getIncidentActiveAgeBuckets(incidents, now = new Date()) {
+  const buckets = [
+    { key: 'under_1_day', label: 'Under 1 day', count: 0 },
+    { key: '1_to_3_days', label: '1–3 days', count: 0 },
+    { key: '3_to_7_days', label: '3–7 days', count: 0 },
+    { key: '7_to_30_days', label: '7–30 days', count: 0 },
+    { key: 'over_30_days', label: 'Over 30 days', count: 0 }
+  ];
+  const nowMs = now instanceof Date ? now.getTime() : Number(now);
+  for (const incident of Array.isArray(incidents) ? incidents : []) {
+    if (!getIncidentAttention(incident, nowMs).is_active) continue;
+    const createdAt = Date.parse(incident && incident.created_at || '');
+    if (!Number.isFinite(createdAt) || createdAt > nowMs) continue;
+    const ageDays = (nowMs - createdAt) / 86400000;
+    const bucket = ageDays < 1 ? buckets[0] : ageDays < 3 ? buckets[1] : ageDays < 7 ? buckets[2] : ageDays < 30 ? buckets[3] : buckets[4];
+    bucket.count += 1;
+  }
+  return buckets;
+}
+
 function getIncidentAttentionSummary(incidents, now = Date.now()) {
   return incidents.reduce((summary, incident) => {
     const attention = getIncidentAttention(incident, now);
@@ -256,6 +276,7 @@ function getIncidentAnalyticsSummary(incidents, now = new Date(), truncated = fa
     if (index !== undefined) trend[index].count += 1;
   }
 
+  const activeAgeBuckets = getIncidentActiveAgeBuckets(rows, now);
   const attention = getIncidentAttentionSummary(rows, now.getTime());
   let unassignedActive = 0;
   for (const incident of rows) {
@@ -292,6 +313,7 @@ function getIncidentAnalyticsSummary(incidents, now = new Date(), truncated = fa
     category_counts: categoryCounts,
     assignee_workload: assigneeWorkload,
     workload_distribution: workloadDistribution,
+    active_age_buckets: activeAgeBuckets,
     weekly_trend: trend
   };
 }
