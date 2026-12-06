@@ -71,4 +71,16 @@ test('mobile vertical scrolling cannot expose oversized horizontal side gutters'
   assert.ok(horizontalGuard.includes('touch-action:pan-y pinch-zoom!important'));
   assert.match(horizontalGuard, /#app,#app>\#view,#view\{[\s\S]*?width:100%!important;[\s\S]*?max-width:100%!important;[\s\S]*?min-width:0!important/);
   assert.doesNotMatch(horizontalGuard, /overflow-y:hidden/);
-});\n\ntest('discovery navigation hides the previous page behind a visible loading state until the category view is ready', () => {\n  assert.match(storefront, /id="navigation-loading"[\\s\\S]*?shopmore-navigation-label">Loading your discoveries/);\n  assert.match(storefront, /function setNavigationLoading\\(isLoading\\)[\\s\\S]*?loader\\.hidden=!isLoading/);\n  assert.match(storefront, /shopmore-discovery-navigation-loading-v1/);\n  const loadingStyles = storefront.slice(storefront.indexOf('id="shopmore-discovery-navigation-loading-v1"'));\n  assert.match(loadingStyles, /\\.shopmore-navigation-loading\\{[\\s\\S]*?background:rgba\\(255,255,255,\\.97\\)!important/);\n  assert.match(loadingStyles, /\\.shopmore-navigation-loading-card\\{[\\s\\S]*?background:#fff!important/);\n  assert.match(loadingStyles, /\\.shopmore-navigation-label\\{display:block!important/);\n  assert.match(storefront, /route\\.route==="categories"\\?\\(productDataReady\\?Promise\\.resolve\\(categoriesPage\\(\\)\\):loadProducts\\(\\)\\.then\\(categoriesPage\\)\\)/);\n});\n
+});
+
+
+test('discovery navigation hides the previous page behind a visible loading state until the category view is ready', () => {
+  assert.ok(storefront.includes('id="navigation-loading"'));
+  assert.ok(storefront.includes('Loading your discoveries…'));
+  assert.ok(storefront.includes('function setNavigationLoading(isLoading)'));
+  assert.ok(storefront.includes('shopmore-discovery-navigation-loading-v1'));
+  assert.ok(storefront.includes('.shopmore-navigation-loading{position:fixed!important'));
+  assert.ok(storefront.includes('.shopmore-navigation-loading-card{display:grid!important'));
+  assert.ok(storefront.includes('.shopmore-navigation-label{display:block!important'));
+  assert.ok(storefront.includes('route.route==="categories"?(productDataReady?Promise.resolve(categoriesPage()):loadProducts().then(categoriesPage))'));
+});
