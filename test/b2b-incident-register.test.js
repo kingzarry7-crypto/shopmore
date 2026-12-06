@@ -25,6 +25,18 @@ test('incident assignees are limited to valid accounts on the configured adminis
   assert.deepEqual(result, [{ id: allowed, email: 'owner@example.com' }]);
 });
 
+test('incident assignment queue filters scope to self, unassigned or an authorized administrator', () => {
+  const ownId = '11111111-1111-4111-8111-111111111111';
+  const otherId = '22222222-2222-4222-8222-222222222222';
+  const assignees = [{ id: otherId, email: 'admin@example.com' }];
+  assert.equal(incidentApi.getIncidentAssigneeFilter('all', ownId, assignees), '');
+  assert.equal(incidentApi.getIncidentAssigneeFilter('me', ownId, assignees), '&assigned_admin_id=eq.' + ownId);
+  assert.equal(incidentApi.getIncidentAssigneeFilter('unassigned', ownId, assignees), '&assigned_admin_id=is.null');
+  assert.equal(incidentApi.getIncidentAssigneeFilter(otherId, ownId, assignees), '&assigned_admin_id=eq.' + otherId);
+  assert.throws(() => incidentApi.getIncidentAssigneeFilter('33333333-3333-4333-8333-333333333333', ownId, assignees), /current ShopMore allowlist/);
+  assert.throws(() => incidentApi.getIncidentAssigneeFilter('me', 'invalid-id', assignees), /administrator ID is not valid/);
+});
+
 test('incident tables are restricted to the service role and keep a separate event history', () => {
   assert.match(migration, /create table if not exists public\.supplier_b2b_incidents/i);
   assert.match(migration, /create table if not exists public\.supplier_b2b_incident_events/i);
@@ -131,6 +143,16 @@ test('follow-up summary counts active, overdue, unassigned and critical incident
     { status: 'closed', severity: 'p0', next_update_at: '2026-12-06T10:00:00.000Z' }
   ], now);
   assert.deepEqual(summary, { active: 3, overdue: 2, unassigned: 1, critical: 2 });
+});
+
+test('assignee filter is connected to the admin queue and server-side PostgREST query', () => {
+  assert.match(api, /assigned_to/);
+  assert.match(api, /getIncidentAssigneeFilter/);
+  assert.match(api, /assigned_admin_id=is\\.null/);
+  assert.match(admin, /b2b-incident-assignee-filter/);
+  assert.match(admin, /Assigned to me/);
+  assert.match(admin, /All assignments/);
+  assert.match(admin, /params\\.set\\('assigned_to'/);
 });
 
 test('overdue-only endpoint and admin filter use explicit next-update timestamps', () => {
