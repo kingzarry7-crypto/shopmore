@@ -20,6 +20,10 @@ test("bottom navigation opens Categories after Home while top product search rem
 test("category route supports selected departments and renders the new hub", () => {
   assert.match(html, /parts\[0\]==="categories"\)return\{route:"categories",category:q\.get\("category"\)\|\|"For you"\}/);
   assert.match(html, /route\.route==="categories"\?categoriesPage\(\)/);
+  assert.match(html, /route\.route==="categories"\|\|/);
+  assert.match(html, /var productDataReady=\(route\.route==="product"\|\|route\.route==="categories"\)&&productsLoaded/);
+  assert.match(html, /route\.route==="categories"\?\(productDataReady\?Promise\.resolve\(categoriesPage\(\)\):loadProducts\(\)\.then\(categoriesPage\)\)/);
+  assert.match(html, /categories:"Loading categories and products…"/);
   assert.match(html, /function categoriesPage\(\)/);
   assert.match(html, /shopmore-category-sidebar/);
   assert.match(html, /shopmore-category-tiles/);
@@ -52,5 +56,5 @@ test("category hub stays inside the viewport on phones and expands on larger scr
 
 test("the PWA shell cache is bumped for the category navigation release", () => {
   const worker = fs.readFileSync(path.join(root, "service-worker.js"), "utf8");
-  assert.match(worker, /shopmore-pwa-v31-category-grid-search/);
+  assert.match(worker, /shopmore-pwa-v32-category-products-ready/);
 });
