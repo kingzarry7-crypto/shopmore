@@ -131,7 +131,7 @@ async function closeUnpaidPayment(reference, orderNo) {
   if (['CLOSE', 'FAIL', 'NOT_FOUND'].includes(closed.status)) return closed;
   throw new Error('OPay did not confirm that the payment session was closed');
 }
-async function applyVerifiedPayment(reference, data) {
+async function applyVerifiedPayment(reference, data, trustedTransactionTime) {
   const status = String(data.status || '').toUpperCase();
   if (truthyProviderFlag(data.refunded) || truthyProviderFlag(data.isVoided)) throw new Error('OPay refunded or voided payments cannot be applied');
   if (status !== 'SUCCESS') return { applied: false, paid: false, status: status || 'PENDING' };
@@ -143,7 +143,7 @@ async function applyVerifiedPayment(reference, data) {
   const amount = minor / minorUnit();
   const minorPrecision = Math.round(amount * 100);
   if (!Number.isSafeInteger(minorPrecision) || Math.abs(amount - minorPrecision / 100) > 1e-9) throw new Error('OPay payment amount precision is invalid');
-  const timestamp = paidAt(data.updateTime || data.updated_at);
+  const timestamp = paidAt(trustedTransactionTime || data.paidAt || data.updateTime || data.updated_at);
   const orderLookup = await supa('/rest/v1/supplier_b2b_orders?payment_reference=eq.' + encodeURIComponent(reference) + '&payment_provider=eq.opay&select=id,subtotal,currency,payment_status,status&limit=1', {}, true);
   if (!orderLookup.ok) throw new Error('Could not locate the B2B order for this OPay payment');
   const orders = await orderLookup.json();
