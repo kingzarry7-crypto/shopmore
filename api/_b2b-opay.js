@@ -25,7 +25,7 @@ function statusSignature(payload, secret) {
   return crypto.createHmac('sha512', secret).update(JSON.stringify(stable(payload))).digest('hex');
 }
 function minorUnit() {
-  const value = Number(process.env.OPAY_MINOR_UNIT || 100);
+  const value = Number(process.env.B2B_OPAY_MINOR_UNIT || 100);
   if (!Number.isSafeInteger(value) || value < 1) throw new Error('OPAY_MINOR_UNIT must be a positive integer');
   return value;
 }
@@ -35,11 +35,12 @@ function paidAt(value) {
   return parsed.toISOString();
 }
 async function queryPaymentStatus(reference, orderNo) {
-  const secret = process.env.OPAY_PRIVATE_KEY, merchant = process.env.OPAY_MERCHANT_ID;
+  const secret = process.env.B2B_OPAY_PRIVATE_KEY, merchant = process.env.B2B_OPAY_MERCHANT_ID;
   if (!secret || !merchant) throw new Error('OPay is not configured');
-  const payload = { country: process.env.OPAY_COUNTRY || 'NG', reference };
+  const payload = { country: process.env.B2B_OPAY_COUNTRY || 'NG', reference };
   if (orderNo) payload.orderNo = orderNo;
-  const endpoint = process.env.OPAY_STATUS_URL || 'https://liveapi.opaycheckout.com/api/v1/international/cashier/status';
+  const endpoint = process.env.B2B_OPAY_STATUS_URL;
+  if (!endpoint || !/^https:\/\//i.test(endpoint)) throw new Error('B2B OPay status endpoint is not configured');
   const response = await fetch(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: 'Bearer ' + statusSignature(payload, secret), MerchantId: merchant },
