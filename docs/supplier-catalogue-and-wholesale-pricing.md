@@ -32,5 +32,5 @@ No payment gateway is called, no payment link or subscription charge is created,
 - `supplier-listings.html`: responsive supplier product draft and wholesale tier editor.
 - `api/supplier/listings.js`: authenticated supplier listing API.
 - `api/admin/supplier-listings.js`: admin-only moderation API.
-- `supabase/migrations/20261206140000_supplier_catalogue_wholesale_pricing.sql`: private listing, pricing-tier, audit and moderation RPC schema.
+- `supabase/migrations/20261206141321_supplier_catalogue_wholesale_pricing.sql`: private listing, pricing-tier, audit and moderation RPC schema.
 - `admin.html`: supplier product moderation panel in the existing Supplier verification tab.

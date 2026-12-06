@@ -5,11 +5,11 @@ const vm = require('node:vm');
 const path = require('node:path');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
-const migration = read('supabase/migrations/20261206170000_supplier_b2b_admin_dispute_review.sql');
+const migration = read('supabase/migrations/20261206141325_supplier_b2b_admin_dispute_review.sql');
 const api = read('api/admin/b2b-disputes.js');
 const adminPage = read('admin.html');
 const server = read('server.js');
-const orderMigration = read('supabase/migrations/20261206150000_supplier_b2b_orders_commissions_settlement.sql');
+const orderMigration = read('supabase/migrations/20261206141323_supplier_b2b_orders_commissions_settlement.sql');
 const buyerApi = read('api/b2b/orders.js');
 const supplierApi = read('api/supplier/orders.js');
 

@@ -31,4 +31,4 @@ No live or sandbox payment request is generated in this phase. No actual money m
 - `api/supplier/plans.js`: public read-only plan catalogue.
 - `api/supplier/application.js`: authenticated application create/read.
 - `api/supplier/plan.js`: authenticated plan selection.
-- `supabase/migrations/20261206130000_supplier_onboarding_and_plans.sql`: plan catalogue and atomic application/plan-selection RPCs.
+- `supabase/migrations/20261206141320_supplier_onboarding_and_plans.sql`: plan catalogue and atomic application/plan-selection RPCs.
