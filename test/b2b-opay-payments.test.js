@@ -137,7 +137,7 @@ test('OPay callbacks require the documented signature and independent status ver
   assert.match(helper, /apply_supplier_subscription_opay_payment/);
   assert.match(statusApi, /requireUser\(req, res\)/);
   assert.match(statusApi, /b2bPaymentsConfigured\(\)/);
-  assert.match(supplierPlanApi, /b2bPaymentsEnabled\(\)/);
+  assert.match(supplierPlanApi, /b2bPaymentsConfigured\(\)/);
   assert.match(callbackApi, /b2bPaymentsConfigured\(\)/);
 });
 
