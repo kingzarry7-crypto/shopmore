@@ -38,6 +38,6 @@ test('product links use native clean URLs and direct product routes show the zig
   assert.ok(!html.includes('href="#/product/'));
   assert.ok(!html.includes('a[href^="/product/"]'));
   assert.match(html, /if\(clean\[0\]==="product"\)return\{route:"product",slug:safeDecodeRoutePart\(clean\.slice\(1\)\.join\("\/"\)\)\}/);
-  assert.match(html, /route\.route==="product"\|\|route\.route==="orders"/);
+  assert.match(html, /route\.route==="product"\|\|route\.route==="categories"\|\|route\.route==="orders"/);
   assert.match(html, /product:"Loading product details…"/);
 });
