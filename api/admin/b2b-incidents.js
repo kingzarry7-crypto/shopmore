@@ -257,6 +257,24 @@ function getIncidentAnalyticsSummary(incidents, now = new Date(), truncated = fa
   }
 
   const attention = getIncidentAttentionSummary(rows, now.getTime());
+  let unassignedActive = 0;
+  for (const incident of rows) {
+    if (!String(incident && incident.assigned_admin_id || '').trim() && getIncidentAttention(incident, now.getTime()).is_active) {
+      unassignedActive += 1;
+    }
+  }
+  const configuredAdminCount = assigneeWorkload.length;
+  const activeAdminCount = assigneeWorkload.filter(item => item.active > 0).length;
+  const activeWorkloadTotal = assigneeWorkload.reduce((total, item) => total + item.active, 0);
+  const busiestAdmin = assigneeWorkload[0] || null;
+  const workloadDistribution = {
+    configured_admins: configuredAdminCount,
+    admins_with_active: activeAdminCount,
+    average_active_per_admin: configuredAdminCount ? Number((activeWorkloadTotal / configuredAdminCount).toFixed(2)) : 0,
+    max_active: busiestAdmin ? busiestAdmin.active : 0,
+    busiest_admin_email: busiestAdmin && busiestAdmin.active > 0 ? busiestAdmin.email : null,
+    unassigned_active: unassignedActive
+  };
   return {
     generated_at: now.toISOString(),
     records_analyzed: rows.length,
@@ -273,6 +291,7 @@ function getIncidentAnalyticsSummary(incidents, now = new Date(), truncated = fa
     severity_counts: severityCounts,
     category_counts: categoryCounts,
     assignee_workload: assigneeWorkload,
+    workload_distribution: workloadDistribution,
     weekly_trend: trend
   };
 }
