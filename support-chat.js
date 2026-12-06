@@ -84,14 +84,14 @@ function appendProductCard(messageEl,attachment){
  if(imageUrl){const img=document.createElement('img');img.src=imageUrl;img.alt=String(p.title)+' product photo';img.loading='lazy';img.decoding='async';img.addEventListener('error',function(){img.remove();imageWrap.classList.add('is-empty');fallback.hidden=false},{once:true});imageWrap.appendChild(img)}else imageWrap.classList.add('is-empty');
  imageWrap.appendChild(fallback);
  const content=document.createElement('div');content.className='sm-chat-product-content';
- const title=document.createElement('a');title.className='sm-chat-product-title';title.href='/product/'+encodeURIComponent(String(p.slug||''));title.textContent=String(p.title);content.appendChild(title);
+ const title=document.createElement('a');title.className='sm-chat-product-title';title.href='/product/'+encodeURIComponent(String(p.slug||''));title.textContent=String(p.title);title.addEventListener('click',function(){closeAssistant(false)});content.appendChild(title);
  const priceRow=document.createElement('div');priceRow.className='sm-chat-product-price-row';
  const price=document.createElement('strong');price.textContent=new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(Number(p.price)||0);priceRow.appendChild(price);
  const oldPrice=Number(p.old_price)||0;if(oldPrice>Number(p.price||0)){const old=document.createElement('del');old.textContent=new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(oldPrice);priceRow.appendChild(old)}
  content.appendChild(priceRow);
  const stock=document.createElement('span');stock.className='sm-chat-product-stock';stock.textContent=Number(p.stock)>0?Number(p.stock).toLocaleString('en-NG')+' in stock':'Check availability';content.appendChild(stock);
  const actions=document.createElement('div');actions.className='sm-chat-product-actions';
- const view=document.createElement('a');view.className='sm-chat-product-view';view.href='/product/'+encodeURIComponent(String(p.slug||''));view.textContent='View product';actions.appendChild(view);
+ const view=document.createElement('a');view.className='sm-chat-product-view';view.href='/product/'+encodeURIComponent(String(p.slug||''));view.textContent='View product';view.addEventListener('click',function(){closeAssistant(false)});actions.appendChild(view);
  const addButton=document.createElement('button');addButton.type='button';addButton.className='sm-chat-product-add';addButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h2l2 11h12l2-8H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg><span>Add to cart</span>';
  addButton.addEventListener('click',function(){
   if(typeof window.add!=='function'){window.location.href=view.href;return}
@@ -150,7 +150,7 @@ fileInput.addEventListener('change',async()=>{const file=fileInput.files?.[0];if
 async function openAssistant(){panel.classList.add('is-open');launch.hidden=true;input.focus();if(!state.id){try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');state.id=saved.id||'';state.guestToken=saved.guestToken||'';await start(false)}catch(e){addMessage(e.message,'assistant')}}beginPolling()}
 launch.addEventListener('click',openAssistant);
 document.addEventListener('click',function(e){const trigger=e.target&&e.target.closest?e.target.closest('[data-open-support-chat]'):null;if(!trigger)return;e.preventDefault();openAssistant()});
-function closeAssistant(){panel.classList.remove('is-open');if(pollTimer){clearInterval(pollTimer);pollTimer=null}launch.hidden=false;launch.focus()}
+function closeAssistant(restoreFocus){panel.classList.remove('is-open');if(pollTimer){clearInterval(pollTimer);pollTimer=null}launch.hidden=false;if(restoreFocus!==false)launch.focus()}
 root.querySelector('#sm-chat-close').addEventListener('click',closeAssistant);
 root.querySelector('#sm-chat-avatar-toggle').addEventListener('click',closeAssistant);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('is-open'))closeAssistant()});
