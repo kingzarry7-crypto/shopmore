@@ -243,8 +243,8 @@ test('finance handoff and notifications remain scoped without changing retail ch
   assert.match(financeApi, /first_approved_by !== review\.second_approved_by/);
   assert.match(financeApi, /bank_details_included: false/);
   assert.match(financeApi, /payment_references_included: false/);
-  assert.match(disputeApi, /money_transferred:false|money_transferred: false/);
-  assert.match(settlementApi, /money_moved:false|money_moved: false/);
+  assert.match(disputeApi, /money_moved: false/);
+  assert.match(settlementApi, /money_moved: false/);
   assert.match(notificationHelper, /recipientRole === 'supplier' \? '\/supplier-orders\.html' : '\/wholesale\.html#orders'/);
   assert.match(retailOrdersApi, /seller_id=is\.null/);
 });
