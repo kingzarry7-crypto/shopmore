@@ -70,6 +70,9 @@ test('B2B OPay payment creation uses server totals, requires accepted orders and
 
 test('OPay callbacks require the documented signature and independent status verification', () => {
   assert.match(helper, /createHmac\('sha3-512'/);
+  assert.match(helper, /truthyProviderFlag\(data\.refunded\)/);
+  assert.match(helper, /truthyProviderFlag\(data\.isVoided\)/);
+  assert.match(callbackApi, /payload\.refunded/);
   assert.match(helper, /createHmac\('sha512'/);
   assert.match(callbackApi, /timingSafeHexEqual/);
   assert.match(callbackApi, /queryPaymentStatus\(reference, orderNo\)/);
