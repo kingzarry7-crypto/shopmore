@@ -3,7 +3,7 @@ const {json,requireUser,supa}=require('../_supabase');
 module.exports=async function(req,res){
  const session=await requireUser(req,res);if(!session)return;
  if(req.method!=='POST')return json(res,405,{error:'Method not allowed'});
- let txRef='',orderId='',userId=session.user.id,claimed=false;
+ let txRef='',orderId='',userId=session.user.id,claimed=false,releaseReservation=false;
  try{
   const secret=process.env.FLW_SECRET_KEY||process.env.FLUTTERWAVE_SECRET_KEY;
   if(!secret)return json(res,503,{error:'Flutterwave is not configured on the payment server. Set FLUTTERWAVE_SECRET_KEY in production.'});
@@ -30,6 +30,9 @@ module.exports=async function(req,res){
   const response=await fetch('https://api.flutterwave.com/v3/payments',{method:'POST',headers:{Authorization:'Bearer '+secret,'Content-Type':'application/json'},body:JSON.stringify(payload)});
   const result=await response.json().catch(()=>({}));
   if(!response.ok||result.status!=='success'||!result.data?.link){
+   // Release only on a definitive client rejection. A network/5xx failure can be ambiguous,
+   // so retain the reference rather than risk creating a second payment session.
+   releaseReservation=response.status>=400&&response.status<500;
    const authFailure=response.status===401||/invalid authorization key|authorization required|unauthori[sz]ed/i.test(String(result.message||''));
    if(authFailure){
     const error=new Error('Flutterwave rejected ShopMore’s server key. Update FLUTTERWAVE_SECRET_KEY in Railway with the current LIVE secret key from Flutterwave Dashboard → Settings → API Keys.');
@@ -41,7 +44,7 @@ module.exports=async function(req,res){
   return json(res,200,{paymentLink:result.data.link,txRef});
  }catch(e){
   // A failed upstream request must release the reserved reference so the customer can retry safely.
-  if(claimed&&txRef&&orderId){
+  if(claimed&&releaseReservation&&txRef&&orderId){
    try{
     await supa('/rest/v1/orders?id=eq.'+encodeURIComponent(orderId)+'&user_id=eq.'+encodeURIComponent(userId)+'&payment_status=eq.pending&flutterwave_tx_ref=eq.'+encodeURIComponent(txRef),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({flutterwave_tx_ref:null})},true);
    }catch(cleanupError){console.error('ShopMore Flutterwave retry reservation cleanup failed:',cleanupError.message);}
