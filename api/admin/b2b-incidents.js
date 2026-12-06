@@ -103,13 +103,14 @@ function getIncidentCursorFilter(createdAtValue, idValue) {
     error.status = 400;
     throw error;
   }
-  const parsed = new Date(createdAt);
-  if (!Number.isFinite(parsed.getTime())) {
+  const timestampPattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/;
+  if (!timestampPattern.test(createdAt) || !Number.isFinite(Date.parse(createdAt))) {
     const error = new Error('The incident page cursor timestamp is invalid.');
     error.status = 400;
     throw error;
   }
-  const timestamp = parsed.toISOString();
+  // Preserve the exact Postgres timestamp, including microseconds and its timezone.
+  const timestamp = createdAt;
   const expression = '(created_at.lt.' + timestamp + ',and(created_at.eq.' + timestamp + ',id.lt.' + id + '))';
   return '&or=' + encodeURIComponent(expression);
 }
