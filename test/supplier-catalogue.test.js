@@ -122,7 +122,8 @@ test('supplier product images upload from device with previews and owner-scoped 
   assert.ok(imageMigration.includes('create policy supplier_product_images_insert'));
   assert.ok(imageMigration.includes("bucket_id = 'product-images'"));
   assert.ok(imageMigration.includes('(storage.foldername(name))[2] = (select auth.uid())::text'));
-  assert.ok(imageMigration.includes('from public.seller_accounts sa'));
+  assert.ok(imageMigration.includes('create or replace function private.is_shopmore_supplier()'));
+  assert.ok(imageMigration.includes('private.is_shopmore_supplier()'));
   assert.ok(imageMigration.includes('between 1 and 5242880'));
   assert.ok(imageMigration.includes('image/webp'));
   assert.ok(imageMigration.includes('create policy supplier_product_images_delete'));
