@@ -89,9 +89,10 @@ function fallback(message, context) {
   if(/account problem|login problem|sign.?in|password|otp/.test(text)) return 'I can help with account access. Please describe the error you see. Never share your password or one-time verification code with anyone, including support.';
   if(/payment|checkout|card|flutterwave|pay/.test(text)) return 'For payment or checkout problems, please tell me the order number (if one was created), the payment method, and the error you saw. Please do not share your card number, PIN, CVV or OTP.';
   if(/delivery|shipping|dispatch/.test(text)) return settings.delivery_policy || 'Delivery information depends on the destination and order. Tell me your city/state or ask me to connect you to a support agent for confirmation.';
-  if(/product|price|stock|available/.test(text)) {
-    const matches=(context.products||[]).filter(p=>(String(p.title)+' '+String(p.category)).toLowerCase().split(/\s+/).some(w=>w.length>3&&text.includes(w)));
-    if(matches.length) return matches.slice(0,4).map(p=>p.title+' — ₦'+Number(p.price).toLocaleString('en-NG')+'; '+(Number(p.stock)>0?'in stock':'stock currently unavailable')).join('\n');
+  if(/product|price|stock|available|catalogue|catalog|what.*sell|what.*have/.test(text)) {
+    const matches=context.products||[];
+    if(matches.length) return 'I found '+context.productCatalogCount+' active products across the ShopMore catalogue. Here are the closest matches:\\n'+matches.slice(0,10).map(p=>p.title+' — ₦'+Number(p.price).toLocaleString('en-NG')+'; '+(Number(p.stock)>0?'in stock':'stock currently unavailable')).join('\\n');
+    if(context.productCatalogCount>0)return 'ShopMore currently has '+context.productCatalogCount+' active products, but I could not find a close match. Tell me a product name or category and I will search again.';
   }
   return 'Thanks for contacting SHOPMORE. I can help with orders, products, payments, delivery, returns and account access. You can choose one of the options below or select “Speak to a Human” and I’ll pass your issue to our support team.';
 }
@@ -108,7 +109,9 @@ async function askAI(message, history, context) {
     'Use only the supplied live product, FAQ and policy context. If information is missing, say you cannot confirm it and offer human support.',
     'Never request card numbers, CVV, PINs, passwords or one-time passcodes. Never claim to have performed an action you did not perform.',
     'VERIFIED_ORDER_CONTEXT: '+JSON.stringify(context.verifiedOrder||null),
-    'LIVE_PRODUCT_CATALOG: '+JSON.stringify({totalActiveProducts:context.productCatalogCount,categoryCounts:context.productCategoryCounts,matchingProducts:context.products}),\n    'Search the matchingProducts list for product questions. It is retrieved from the full active storefront catalogue for this customer message. If there are no matches, say you could not find a matching active listing and ask for a product name, category or link; do not invent products.',\n    'STORE_CONTEXT: '+JSON.stringify({faqs:context.faqs,settings:context.settings})
+    'LIVE_PRODUCT_CATALOG: '+JSON.stringify({totalActiveProducts:context.productCatalogCount,categoryCounts:context.productCategoryCounts,matchingProducts:context.products}),
+    'Search matchingProducts for product questions. It is retrieved from the full active storefront catalogue for this customer message. If there are no matches, say you could not find a matching active listing and ask for a product name, category or link; do not invent products.',
+    'STORE_CONTEXT: '+JSON.stringify({faqs:context.faqs,settings:context.settings})
   ].join('\n');
   const messages=[{role:'system',content:system},...(history||[]).slice(-8).map(m=>({role:m.sender_type==='customer'?'user':'assistant',content:m.body})),{role:'user',content:message}];
   const response=await fetch(base+'/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model,messages,temperature:0.2,max_tokens:450})});
