@@ -1,0 +1,74 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+
+const migration = read('supabase/migrations/20261206130000_supplier_onboarding_and_plans.sql');
+const applicationApi = read('api/supplier/application.js');
+const plansApi = read('api/supplier/plans.js');
+const planApi = read('api/supplier/plan.js');
+const page = read('supplier-application.html');
+const server = read('server.js');
+const cloudflareBuild = read('scripts/build-cloudflare.js');
+
+test('supplier plan catalogue contains the published tiers and pricing, without enabling checkout', () => {
+  assert.match(migration, /'starter','Starter'.*10000,0\.05/s);
+  assert.match(migration, /'professional','Professional'.*25000,0\.035/s);
+  assert.match(migration, /'enterprise','Enterprise'.*null,null/s);
+  assert.match(plansApi, /payment_enabled: false/);
+  assert.match(page, /No payment is collected at this stage/);
+});
+
+test('supplier application requires a ShopMore user session and validates its business details', () => {
+  assert.match(applicationApi, /requireUser\(req, res\)/);
+  assert.match(applicationApi, /businessName\.length < 2/);
+  assert.match(applicationApi, /contactPhone\.length < 7/);
+  assert.match(applicationApi, /registrationType === 'registered'/);
+  assert.match(applicationApi, /termsAccepted/);
+  assert.match(migration, /p_terms_accepted/);
+  assert.match(migration, /CAC registration number/);
+});
+
+test('supplier application submission is idempotent while an application is already under review', () => {
+  assert.match(migration, /verification_status not in \('not_submitted','rejected','needs_information'\)/);
+  assert.match(migration, /already_submitted/);
+  assert.match(applicationApi, /already_submitted/);
+});
+
+test('plan changes are authenticated and blocked for a currently active paid subscription', () => {
+  assert.match(planApi, /requireUser\(req, res\)/);
+  assert.match(planApi, /select_supplier_subscription_plan/);
+  assert.match(migration, /subscription_status='active'/);
+  assert.match(migration, /Contact ShopMore support to change an active supplier subscription/);
+});
+
+test('no subscription checkout, payment link, live charge or payout is initiated in this phase', () => {
+  assert.match(applicationApi, /payment_enabled: false/);
+  assert.match(planApi, /payment_enabled: false/);
+  assert.match(planApi, /No payment has been taken/);
+  assert.doesNotMatch(applicationApi + plansApi + planApi, /api\.flutterwave\.com|api\.paystack\.co|FLW_SECRET_KEY|PAYSTACK_SECRET_KEY|payment_link/i);
+  assert.doesNotMatch(page, /window\.open\([^)]*payment|checkout_url|paymentLink/i);
+});
+
+test('supplier application API routes and standalone page are registered for Node and Cloudflare', () => {
+  assert.match(server, /'\/api\/supplier\/plans': '\.\/api\/supplier\/plans\.js'/);
+  assert.match(server, /'\/api\/supplier\/application': '\.\/api\/supplier\/application\.js'/);
+  assert.match(server, /'\/api\/supplier\/plan': '\.\/api\/supplier\/plan\.js'/);
+  assert.match(server, /'supplier-application\.html'/);
+  assert.match(cloudflareBuild, /supplier-application\.html/);
+});
+
+test('supplier application page inline JavaScript parses successfully', () => {
+  const scripts = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+  assert.equal(scripts.length, 1);
+  assert.doesNotThrow(() => new vm.Script(scripts[0][1]));
+});
+
+test('existing customer catalogue and checkout still exclude seller products', () => {
+  const protections = read('test/seller-marketplace.test.js');
+  assert.match(protections, /public catalog and checkout exclude seller-owned products/);
+  assert.match(read('api/products.js'), /seller_id=is\.null/);
+  assert.match(read('api/orders.js'), /seller_id=is\.null/);
+});
