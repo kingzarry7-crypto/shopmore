@@ -97,13 +97,29 @@ create index if not exists supplier_b2b_commission_ledger_due_idx
   on public.supplier_b2b_commission_ledger(eligible_at)
   where settlement_status='dispute_window';
 
+create table if not exists public.supplier_b2b_settlement_events (
+  id uuid primary key default gen_random_uuid(),
+  ledger_id uuid not null references public.supplier_b2b_commission_ledger(id) on delete restrict,
+  order_id uuid not null references public.supplier_b2b_orders(id) on delete restrict,
+  supplier_id uuid not null references public.seller_accounts(user_id) on delete restrict,
+  actor_user_id uuid references public.profiles(id) on delete set null,
+  event_type text not null check (event_type in ('commission_created','dispute_window_started','dispute_opened','eligible_for_review')),
+  from_status text,
+  to_status text not null,
+  note text not null default '' check (char_length(note)<=500),
+  created_at timestamptz not null default now()
+);
+create index if not exists supplier_b2b_settlement_events_ledger_idx
+  on public.supplier_b2b_settlement_events(ledger_id,created_at desc);
+
+
 create table if not exists public.supplier_b2b_order_events (
   id uuid primary key default gen_random_uuid(),
   order_id uuid not null references public.supplier_b2b_orders(id) on delete cascade,
   actor_user_id uuid references public.profiles(id) on delete set null,
   event_type text not null check (event_type in (
     'requested','accepted','rejected','cancelled','payment_verified','processing',
-    'shipped','delivery_confirmed','dispute_opened','settlement_eligible'
+    'shipped','delivery_confirmed','dispute_opened'
   )),
   from_status text,
   to_status text not null,
@@ -118,12 +134,13 @@ alter table public.supplier_b2b_order_items enable row level security;
 alter table public.supplier_b2b_order_payments enable row level security;
 alter table public.supplier_b2b_commission_ledger enable row level security;
 alter table public.supplier_b2b_order_events enable row level security;
+alter table public.supplier_b2b_settlement_events enable row level security;
 revoke all on public.supplier_b2b_orders, public.supplier_b2b_order_items,
   public.supplier_b2b_order_payments, public.supplier_b2b_commission_ledger,
-  public.supplier_b2b_order_events from public, anon, authenticated;
+  public.supplier_b2b_order_events, public.supplier_b2b_settlement_events from public, anon, authenticated;
 grant all on public.supplier_b2b_orders, public.supplier_b2b_order_items,
   public.supplier_b2b_order_payments, public.supplier_b2b_commission_ledger,
-  public.supplier_b2b_order_events to service_role;
+  public.supplier_b2b_order_events, public.supplier_b2b_settlement_events to service_role;
 
 drop trigger if exists supplier_b2b_orders_updated_at on public.supplier_b2b_orders;
 create trigger supplier_b2b_orders_updated_at before update on public.supplier_b2b_orders
@@ -381,13 +398,20 @@ begin
     payment_provider=p_provider,paid_at=p_paid_at,updated_at=now()
   where id=p_order_id;
 
-  insert into public.supplier_b2b_commission_ledger(
-    order_id,order_item_id,supplier_id,plan_id,gross_amount,commission_rate,commission_amount,supplier_net,settlement_status
+  with new_ledger as (
+    insert into public.supplier_b2b_commission_ledger(
+      order_id,order_item_id,supplier_id,plan_id,gross_amount,commission_rate,commission_amount,supplier_net,settlement_status
+    )
+    select oi.order_id,oi.id,v_order.supplier_id,v_plan_id,oi.line_total,v_rate,
+      round(oi.line_total*v_rate,2),round(oi.line_total-round(oi.line_total*v_rate,2),2),'awaiting_delivery'
+    from public.supplier_b2b_order_items oi where oi.order_id=p_order_id
+    on conflict(order_item_id) do nothing
+    returning id,order_id,supplier_id,settlement_status
   )
-  select oi.order_id,oi.id,v_order.supplier_id,v_plan_id,oi.line_total,v_rate,
-    round(oi.line_total*v_rate,2),round(oi.line_total-round(oi.line_total*v_rate,2),2),'awaiting_delivery'
-  from public.supplier_b2b_order_items oi where oi.order_id=p_order_id
-  on conflict(order_item_id) do nothing;
+  insert into public.supplier_b2b_settlement_events(ledger_id,order_id,supplier_id,event_type,from_status,to_status,note)
+  select id,order_id,supplier_id,'commission_created',null,settlement_status,
+    'Commission recorded after independent payment verification'
+  from new_ledger;
 
   insert into public.supplier_b2b_order_events(order_id,actor_user_id,event_type,from_status,to_status,note)
   values(p_order_id,null,'payment_verified','accepted','paid','Payment independently verified by trusted provider integration');
@@ -416,9 +440,16 @@ begin
   v_deadline := now()+interval '7 days';
   update public.supplier_b2b_orders set status='delivered',delivered_at=now(),dispute_deadline=v_deadline,updated_at=now()
    where id=p_order_id;
-  update public.supplier_b2b_commission_ledger set
-    settlement_status='dispute_window',delivered_at=now(),eligible_at=v_deadline,updated_at=now()
-   where order_id=p_order_id and settlement_status='awaiting_delivery';
+  with changed_entries as (
+    update public.supplier_b2b_commission_ledger set
+      settlement_status='dispute_window',delivered_at=now(),eligible_at=v_deadline,updated_at=now()
+     where order_id=p_order_id and settlement_status='awaiting_delivery'
+     returning id,order_id,supplier_id
+  )
+  insert into public.supplier_b2b_settlement_events(ledger_id,order_id,supplier_id,actor_user_id,event_type,from_status,to_status,note)
+  select id,order_id,supplier_id,p_buyer_id,'dispute_window_started','awaiting_delivery','dispute_window',
+    'Buyer confirmed receipt; seven-day dispute period started'
+  from changed_entries;
   insert into public.supplier_b2b_order_events(order_id,actor_user_id,event_type,from_status,to_status,note)
   values(p_order_id,p_buyer_id,'delivery_confirmed','shipped','delivered','Buyer confirmed receipt; 7-day dispute window started');
   return jsonb_build_object('order_id',p_order_id,'status','delivered','dispute_deadline',v_deadline,'settlement_status','dispute_window');
@@ -447,8 +478,14 @@ begin
   end if;
   update public.supplier_b2b_orders set status='disputed',disputed_at=now(),dispute_reason=v_note,updated_at=now()
    where id=p_order_id;
-  update public.supplier_b2b_commission_ledger set settlement_status='held_dispute',updated_at=now()
-   where order_id=p_order_id and settlement_status='dispute_window';
+  with held_entries as (
+    update public.supplier_b2b_commission_ledger set settlement_status='held_dispute',updated_at=now()
+     where order_id=p_order_id and settlement_status='dispute_window'
+     returning id,order_id,supplier_id
+  )
+  insert into public.supplier_b2b_settlement_events(ledger_id,order_id,supplier_id,actor_user_id,event_type,from_status,to_status,note)
+  select id,order_id,supplier_id,p_buyer_id,'dispute_opened','dispute_window','held_dispute',v_note
+  from held_entries;
   insert into public.supplier_b2b_order_events(order_id,actor_user_id,event_type,from_status,to_status,note)
   values(p_order_id,p_buyer_id,'dispute_opened','delivered','disputed',v_note);
   return jsonb_build_object('order_id',p_order_id,'status','disputed','settlement_status','held_dispute');
@@ -500,15 +537,15 @@ begin
           where o.id=ledger.order_id and o.status='delivered' and o.payment_status='paid'
             and o.disputed_at is null
        )
-     returning ledger.order_id
-  ), eligible_orders as (
-    select distinct order_id from eligible_entries
+     returning ledger.id,ledger.order_id,ledger.supplier_id
+  ), logged_events as (
+    insert into public.supplier_b2b_settlement_events(ledger_id,order_id,supplier_id,event_type,from_status,to_status,note)
+    select id,order_id,supplier_id,'eligible_for_review','dispute_window','eligible_for_review',
+      'Seven-day dispute window expired; entry is eligible for manual settlement review only'
+    from eligible_entries
+    returning id
   )
-  insert into public.supplier_b2b_order_events(order_id,actor_user_id,event_type,from_status,to_status,note)
-  select order_id,null,'settlement_eligible','delivered','delivered',
-    'Seven-day dispute window expired; commission ledger is eligible for manual review only'
-  from eligible_orders;
-  get diagnostics v_count = row_count;
+  select count(*) into v_count from eligible_entries;
   return jsonb_build_object('updated',v_count,'money_transferred',false);
 end;
 $$;
