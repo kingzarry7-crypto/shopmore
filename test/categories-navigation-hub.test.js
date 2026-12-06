@@ -22,7 +22,7 @@ test("category route supports selected departments and renders the new hub", () 
   assert.match(html, /shopmore-category-sidebar/);
   assert.match(html, /shopmore-category-tiles/);
   assert.match(html, /shopmore-category-inspiration/);
-  assert.match(html, /CATS\.map\(categoryHubTile\)/);
+  assert.match(html, /CATS\.map\(categoryHubTile\)/);\n  assert.doesNotMatch(html, /<div class="filters">/);
 });
 
 test("category hub uses existing product data for circular recommendations and category listings", () => {
@@ -39,7 +39,7 @@ test("category hub stays inside the viewport on phones and expands on larger scr
   assert.match(css, /@media\(min-width:760px\)/);
   assert.match(css, /@media\(max-width:359px\)/);
   assert.match(css, /min-width:0/);
-  assert.match(css, /max-width:100%/);
+  assert.match(css, /max-width:100%/);\n  assert.ok(css.includes("#app .lux-header>.lux-cats{display:none!important}"));\n  assert.ok(css.includes("data-shopmore-route=\\"categories\\"") && css.includes(".lux-footer{display:none!important}"));
 });
 
 test("the PWA shell cache is bumped for the category navigation release", () => {
