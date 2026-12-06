@@ -20,7 +20,7 @@
 <section class="hero"><div class="eyebrow">Supplier workspace</div><h1>Wholesale order requests</h1><p>Review requests from buyers, accept or reject them, and manage dispatch after payment is independently verified.</p></section>
 <section id="auth-panel" class="panel hidden"><h2>Sign in to continue</h2><p class="sub">Use your existing ShopMore account.</p><div class="actions"><a class="btn primary" href="/account">Open ShopMore sign in</a><a class="btn secondary" href="/">Back to store</a></div></section>
 <section id="workspace" class="hidden">
-<div class="notice">Payment collection is not enabled in this supplier order workspace. Accepting a request does not take payment or reserve stock. A supplier cannot process or dispatch an order until a future trusted payment integration verifies the full amount. Order alerts are opt-in; enable ShopMore push notifications from Account → Inbox.</div>
+<div class="notice">Accepting a wholesale request does not take payment or reserve stock. After acceptance, the buyer can pay through OPay only when B2B payments are enabled. Do not dispatch until ShopMore shows the verified paid status. Supplier payouts remain manual and are not initiated from this workspace. Order alerts are opt-in; enable ShopMore push notifications from Account → Inbox.</div>
 <section class="panel" id="billing-panel"><div class="order-head"><div><h2>Supplier subscription</h2><p class="sub">Pay your selected monthly ShopMore supplier plan securely with OPay.</p></div><span id="billing-status" class="status">Loading…</span></div><div id="billing-details" class="small">Loading supplier billing…</div><div id="billing-actions" class="actions"></div><div id="billing-error" class="error" role="alert"></div></section>
 <section class="panel"><div class="order-head"><div><h2>Your orders</h2><p class="sub">Buyer requests and their payment, delivery and dispute status.</p></div><button id="refresh" class="btn secondary" type="button">Refresh</button></div><div id="order-list"><p class="muted">Loading supplier orders…</p></div></section>
 </section>
@@ -75,7 +75,9 @@ function renderBilling(){
  }else if(active){
   const note=document.createElement('span');note.className='small';note.textContent='Your subscription is active. Subscription payment does not replace the separate supplier verification approval.';actions.appendChild(note);
  }else{
-  const note=document.createElement('span');note.className='small';note.textContent=plan.requires_sales_contact?'Contact ShopMore for your Enterprise subscription.':'Select a supplier plan in your supplier application before paying.';actions.appendChild(note);
+  const note=document.createElement('span');note.className='small';
+  note.textContent=plan.requires_sales_contact?'Contact ShopMore for your Enterprise subscription.':(plan.id?'OPay subscription payments are not enabled yet. Do not send a manual transfer for this invoice.':'Select a supplier plan in your supplier application before paying.');
+  actions.appendChild(note);
  }
 }
 async function loadBilling(){try{billing=await api('/api/supplier/billing',undefined,'GET');renderBilling()}catch(error){$('billing-details').textContent=error.message;$('billing-status').textContent='Unavailable'}}
