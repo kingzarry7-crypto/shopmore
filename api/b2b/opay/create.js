@@ -171,7 +171,7 @@ module.exports = async function(req, res) {
       currency: 'NGN',
       status: data.status || 'PENDING',
       action,
-      paymentUrl: action && (action.url || action.redirectUrl || action.cashierUrl) || (typeof action === 'string' ? action : null),
+      paymentUrl: actionUrl(action) || data.cashierUrl || data.paymentUrl || data.url || null,
       message: 'Payment session created. ShopMore will only confirm payment after OPay server verification.'
     });
   } catch (error) {
