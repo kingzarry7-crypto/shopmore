@@ -80,7 +80,7 @@ test('support assistant launcher restores the human avatar, opens on tap, and sh
  assert.match(css,/sm-chat-launch-fallback\{display:none!important/);
  assert.match(css,/sm-chat-greeting/);
  assert.match(html,/support-chat\.js\?v=20261205-inbox-chat1/);
- assert.match(html,/support-chat\.css\?v=20261206-android-fit1/);
+ assert.match(html,/support-chat\.css\?v=20261206-android-fit2/);
 });
 
 test('assistant profile avatar toggles the dashboard closed and supports Escape',()=>{
@@ -108,21 +108,19 @@ test('mobile assistant greeting stays beside the bottom-right launcher avatar', 
   assert.match(css, /\.sm-chat-greeting\{position:absolute;right:70px;bottom:8px;/);
   assert.match(css, /@media\(max-width:767px\)\{\.sm-chat-greeting\{right:58px;bottom:5px;/);
   assert.doesNotMatch(css, /position:fixed!important;top:calc\(env\(safe-area-inset-top,0px\) \+ 162px\)!important/);
-  assert.ok(html.includes('support-chat.css?v=20261206-android-fit1'));
+  assert.ok(html.includes('support-chat.css?v=20261206-android-fit2'));
 });
 
 
 test('Android homepage assistant launcher and greeting fit narrow phone widths without horizontal overflow',()=>{
  const css=fs.readFileSync(path.join(root,'support-chat.css'),'utf8');
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
- assert.ok(css.includes('html.shopmore-android #shopmore-support-root'));
- assert.ok(css.includes('max-width:calc(100vw - 16px)!important'));
- assert.ok(css.includes('html.shopmore-android #shopmore-support-launch'));
- assert.ok(css.includes('width:42px!important'));
- assert.ok(css.includes('html.shopmore-android .sm-chat-greeting'));
+ assert.ok(css.includes('Android WebView does not add a shopmore-android class'));
+ assert.match(css, /@media \(max-width: 430px\)\{[\s\S]*?#shopmore-support-root\{[\s\S]*?display:block!important/);
+ assert.match(css, /#shopmore-support-launch\{[\s\S]*?width:42px!important/);
  assert.ok(css.includes('max-width:min(154px,calc(100vw - 66px))!important'));
  assert.ok(css.includes('@media (max-width: 350px)'));
- assert.ok(html.includes('support-chat.css?v=20261206-android-fit1'));
+ assert.ok(html.includes('support-chat.css?v=20261206-android-fit2'));
 });
 
 test('iOS assistant panel remains viewport-fixed instead of being trapped by a transformed launcher root',()=>{
