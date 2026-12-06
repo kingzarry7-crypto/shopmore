@@ -26,7 +26,7 @@ test('eligible ledger entries automatically create one case with frozen reconcil
   assert.match(migration, /after insert or update of settlement_status on public\.supplier_b2b_commission_ledger/i);
   assert.match(migration, /new\.settlement_status <> 'eligible_for_review'/);
   assert.match(migration, /on conflict\(ledger_id\) do nothing/i);
-  assert.match(migration, /new\\.gross_amount,\\s*new\\.commission_amount,\\s*new\\.supplier_net,\\s*new\\.eligible_at/);
+  assert.match(migration, /new\.gross_amount,\s*new\.commission_amount,\s*new\.supplier_net,\s*new\.eligible_at/);
   assert.match(migration, /where settlement_status='eligible_for_review'/);
   assert.match(migration, /'review_created',null,'pending_first_approval'/);
 });
