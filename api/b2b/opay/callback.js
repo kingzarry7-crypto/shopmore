@@ -37,7 +37,12 @@ module.exports = async function(req, res) {
     }
     const verified = await queryPaymentStatus(reference, orderNo);
     if (String(verified.status || '').toUpperCase() !== 'SUCCESS') return json(res, 200, { ok: true, ignored: true, status: verified.status || 'PENDING' });
-    const applied = await applyVerifiedPayment(reference, verified);
+    const transactionTime = String(payload.timestamp || '');
+    const transactionDate = new Date(transactionTime);
+    if (!transactionTime || !Number.isFinite(transactionDate.getTime()) || transactionDate.getTime() > Date.now() + 5 * 60 * 1000) {
+      return json(res, 400, { error: 'OPay callback transaction timestamp is invalid' });
+    }
+    const applied = await applyVerifiedPayment(reference, verified, transactionTime);
     return json(res, 200, { ok: true, paid: applied.paid === true, type: applied.type || null });
   } catch (error) {
     return json(res, 500, { error: error.message || 'OPay callback processing failed' });
