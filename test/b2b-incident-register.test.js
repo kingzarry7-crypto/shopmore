@@ -382,6 +382,6 @@ test('incident analytics CSV exports aggregate metrics and weekly trends with fo
   assert.doesNotMatch(csv, /private incident description|restricted audit note|incident_id/);
   assert.ok(admin.includes('b2b-incident-analytics-export'));
   assert.ok(admin.includes('exportB2bIncidentAnalyticsCsv'));
-  assert.ok(admin.includes('analyticsExportButton.disabled=true'));
+  assert.ok(admin.includes('if(exportButton)exportButton.disabled=true'));
   assert.ok(admin.includes('exportButton.disabled=false'));
 });
