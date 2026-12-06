@@ -43,7 +43,7 @@ test('B2B subscription invoices and payments are private, separate and idempoten
   assert.match(createApi, /OPay has not confirmed that the earlier payment is closed/);
   assert.match(supplierPlanApi, /closeUnpaidPayment\(invoice\.provider_reference/);
   assert.match(supplierPlanApi, /OPay has not confirmed that the existing payment session is closed/);
-  assert.match(statusApi, /closeUnpaidPayment\(reference, orderNo\)/);
+  assert.match(statusApi, /closeUnpaidPayment\(reference, orderNo \|\| null\)/);
   assert.match(statusApi, /row\.opay_expires_at/);
   assert.match(statusApi, /row\.payment_status === 'not_started'/);
   assert.match(statusApi, /status: 'EXPIRED', retry: true/);
@@ -59,7 +59,7 @@ test('supplier plan changes cannot replace an OPay QR until OPay confirms a term
   assert.ok(supplierPlanApi.indexOf('closeUnpaidPayment(invoice.provider_reference') < supplierPlanApi.indexOf('select_supplier_subscription_plan'));
   assert.match(createApi, /closeUnpaidPayment\(pendingInvoice\.provider_reference/);
   assert.match(statusApi, /expires_at/);
-  assert.match(statusApi, /closeUnpaidPayment\(reference, orderNo\)/);
+  assert.match(statusApi, /closeUnpaidPayment\(reference, orderNo \|\| null\)/);
 });
 
 test('expired subscription and wholesale QR sessions are reconciled by the backend cleanup loop', () => {
