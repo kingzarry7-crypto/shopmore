@@ -195,7 +195,7 @@ test('assistant renders live catalogue product recommendations as photo cards wi
  assert.ok(widget.includes("a&&a.type==='shopmore_product'&&a.product"));
  assert.ok(widget.includes('window.add(String(p.id),1,addButton)'));
  assert.ok(widget.includes('window.products.push'));
- assert.ok(widget.includes("textContent='Add to cart'"));
+ assert.ok(widget.includes('<span>Add to cart</span>'));
  assert.ok(css.includes('.sm-chat-product-card{'));
  assert.ok(css.includes('.sm-chat-product-image img{'));
  assert.ok(css.includes('.sm-chat-product-add{'));
