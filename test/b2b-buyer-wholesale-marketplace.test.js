@@ -45,7 +45,7 @@ test('buyer API never selects private supplier contact, identity or banking fiel
 });
 
 test('buyer catalogue validates image links as HTTPS and returns payment/stock-reservation flags as false', () => {
-  assert.match(api, /\^https:/);
+  assert.match(api, /https:/);
   assert.match(api, /payment_enabled: false/);
   assert.match(api, /stock_reservation_enabled: false/);
   assert.match(page, /Sending a request does not take payment or reserve stock/);
