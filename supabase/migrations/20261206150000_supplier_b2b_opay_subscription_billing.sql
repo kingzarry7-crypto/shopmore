@@ -86,7 +86,7 @@ begin
     end if;
     raise exception 'Subscription invoice is already closed';
   end if;
-  if v_invoice.status<>'pending' or v_invoice.expires_at<=now() then
+  if v_invoice.status<>'pending' or p_paid_at>v_invoice.expires_at then
     raise exception 'Supplier subscription invoice is no longer payable';
   end if;
   if round(p_paid_amount,2)<>v_invoice.amount or upper(p_currency)<>v_invoice.currency then
