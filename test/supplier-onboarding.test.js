@@ -67,6 +67,10 @@ test('supplier sign-in returns to the application and the account callout has re
   assert.match(page, /client\.auth\.signInWithOtp/);
   assert.match(page, /client\.auth\.verifyOtp/);
   assert.match(page, /shouldCreateUser:false/);
+  assert.match(page, /async function configAndAuth\(\)[\s\S]*?var fallback=\{supabaseUrl:/);
+  assert.match(page, /await configAndAuth\(\);\s*hide\('loading'\);\s*if\(!session\)/);
+  assert.ok(page.indexOf('await configAndAuth();') < page.indexOf('await loadAccount();', page.indexOf('(async function init')));
+  assert.match(page, /if\(!client\|\|!client\.auth\)/);
   assert.match(index, /background:linear-gradient\(135deg,#fbf7ed,#fffdf7\)/);
   assert.match(index, /color:#182522/);
 });
