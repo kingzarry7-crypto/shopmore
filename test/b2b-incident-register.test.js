@@ -429,6 +429,23 @@ test('incident analytics groups active incidents into creation-age buckets', () 
   assert.ok(admin.includes('active_age_buckets'));
 });
 
+test('incident analytics groups active incidents by time since last recorded update', () => {
+  const now = new Date('2026-12-06T12:00:00.000Z');
+  const report = incidentApi.getIncidentAnalyticsSummary([
+    { status: 'open', created_at: '2026-12-01T12:00:00.000Z', updated_at: '2026-12-06T11:30:00.000Z' },
+    { status: 'open', created_at: '2026-12-01T12:00:00.000Z', updated_at: '2026-12-04T12:00:00.000Z' },
+    { status: 'investigating', created_at: '2026-12-01T12:00:00.000Z', updated_at: '2026-12-02T12:00:00.000Z' },
+    { status: 'monitoring', created_at: '2026-12-01T12:00:00.000Z', updated_at: '2026-11-28T12:00:00.000Z' },
+    { status: 'open', created_at: '2026-12-01T12:00:00.000Z', updated_at: '2026-12-07T12:00:00.000Z' },
+    { status: 'closed', created_at: '2026-12-01T12:00:00.000Z', updated_at: '2026-11-01T12:00:00.000Z' },
+    { status: 'open', created_at: '2026-12-01T12:00:00.000Z', updated_at: 'invalid-date' }
+  ], now);
+  assert.deepEqual(report.update_freshness_buckets.map(item => item.count), [1, 1, 1, 1, 2]);
+  assert.ok(admin.includes('Update freshness'));
+  assert.ok(admin.includes('update_freshness_buckets'));
+  assert.ok(api.includes('created_at,updated_at,status'));
+});
+
 test('incident analytics reads exact PostgREST counts to detect server-side row caps', () => {
   const response = { headers: { get: name => name === 'content-range' ? '0-499/5342' : null } };
   assert.equal(incidentApi.getIncidentCountRangeTotal(response), 5342);
