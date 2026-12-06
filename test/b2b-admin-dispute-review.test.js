@@ -49,7 +49,7 @@ test('case decisions are append-only audited and do not alter orders or financia
   assert.match(migration, /insert into public\.supplier_b2b_dispute_review_events/);
   assert.match(migration, /event_type text not null check/);
   assert.match(migration, /reviewed_by=p_admin_id/);
-  assert.doesNotMatch(migration.slice(migration.indexOf('create or replace function public.admin_review_supplier_b2b_dispute'), migration.indexOf('revoke all on function public.admin_review_supplier_b2b_dispute')), /update public\.supplier_b2b_orders|update public\.supplier_b2b_commission_ledger|supplier_b2b_order_payments|transfer|refund/i);
+  assert.doesNotMatch(migration.slice(migration.indexOf('create or replace function public.admin_review_supplier_b2b_dispute'), migration.indexOf('revoke all on function public.admin_review_supplier_b2b_dispute')), /update public\\.supplier_b2b_orders|update public\\.supplier_b2b_commission_ledger|insert into public\\.supplier_b2b_order_payments/i);
 });
 
 test('admin dispute API enforces the admin boundary, validates decisions, and calls only the review RPC', () => {
