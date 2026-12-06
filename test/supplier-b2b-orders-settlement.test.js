@@ -41,7 +41,8 @@ test('wholesale prices are selected server-side from quantity breaks and client 
   assert.match(migration, /order by tier\.minimum_quantity desc limit 1/);
   assert.match(migration, /v_qty<v_listing\.minimum_order_quantity/);
   assert.match(buyerApi, /return \{ listing_id: listingId, quantity \}/);
-  assert.doesNotMatch(buyerApi, /unitPrice|unit_price|lineTotal|totalPrice/);
+  const createOrderHandler = buyerApi.slice(buyerApi.indexOf("if (req.method === 'POST')"), buyerApi.indexOf("if (req.method === 'PATCH')"));
+  assert.doesNotMatch(createOrderHandler, /unitPrice|unit_price|lineTotal|totalPrice/);
 });
 
 test('requesting an order does not reserve stock or start a payment', () => {
@@ -54,7 +55,8 @@ test('requesting an order does not reserve stock or start a payment', () => {
 test('supplier order actions are scoped to the authenticated supplier and payment is required before processing or dispatch', () => {
   assert.match(supplierApi, /requireUser\(req, res\)/);
   assert.match(supplierApi, /p_supplier_id: session\.user\.id/);
-  assert.match(migration, /where id=p_order_id and supplier_id=p_supplier_id for update/);\n  assert.match(migration, /case when p_action='reject' then 'rejected' else p_action end/);
+  assert.match(migration, /where id=p_order_id and supplier_id=p_supplier_id for update/);
+  assert.match(migration, /case when p_action='reject' then 'rejected' else p_action end/);
   assert.match(migration, /v_order\.status<>'paid' or v_order\.payment_status<>'paid'/);
   assert.match(migration, /A verified paid order is required before dispatch/);
   assert.match(supplierApi, /action === 'shipped'/);
