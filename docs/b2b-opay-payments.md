@@ -31,7 +31,7 @@ Configure the OPay sandbox webhook/callback destination as:
 
 `https://shopmore.best/api/b2b/opay/callback`
 
-The API supplies this callback URL with each Wallet Payment request. ShopMore uses a fixed `https://shopmore.best` public origin rather than trusting the incoming Host header. Confirm the callback format and payment-status API are enabled for the sandbox merchant before testing.
+The API supplies this callback URL with each Wallet Payment request. ShopMore uses a fixed `https://shopmore.best` public origin rather than trusting the incoming Host header. The signed payment-close URL is derived from the configured create host at `/api/v1/international/payment/close`; no additional environment variable is needed. Confirm the callback, status-query and close operations are enabled for the sandbox merchant before testing.
 
 ## Payment safety
 
@@ -41,9 +41,9 @@ The API supplies this callback URL with each Wallet Payment request. ShopMore us
 4. The callback signature is checked using OPay's documented SHA3-512 callback format.
 5. The server independently queries OPay's payment-status API, verifies the response reference and (when supplied) OPay order number, then checks SUCCESS, NGN and exact amount before applying payment. Subscription invoice expiry uses OPay's payment update time when present, otherwise the server's verification time; OPay `createTime` is deliberately not treated as payment completion.
 6. Before a subscription invoice is expired or a supplier changes plans, ShopMore queries OPay and calls the signed `/api/v1/international/payment/close` operation for any unpaid QR session. ShopMore changes the local invoice only after OPay reports a terminal closed/failed/not-found state. If OPay reports SUCCESS, ShopMore applies or flags the verified payment instead of replacing it; if the provider cannot confirm the outcome, plan changes and replacement invoices are blocked.
-6. The database RPC applies B2B order payment and commission ledger rows atomically; duplicate references are rejected/idempotent.
-7. Subscription activation updates only subscription dates/status. It does not approve supplier verification or reactivate a suspended supplier.
-8. The order and subscription records are private service-role-only tables/APIs. The retail `orders` and `order_items` tables are not used.
+7. The database RPC applies B2B order payment and commission ledger rows atomically; duplicate references are rejected/idempotent.
+8. Subscription activation updates only subscription dates/status. It does not approve supplier verification or reactivate a suspended supplier.
+9. The order and subscription records are private service-role-only tables/APIs. The retail `orders` and `order_items` tables are not used.
 
 ## Sandbox acceptance checklist
 
