@@ -5,16 +5,17 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('admin can configure daily appearance limits for popup and flash overlay', () => {
+test('admin configures popup frequency while Flash Sale text has no daily display cap', () => {
   const admin = read('assets/admin-store-settings.js');
   const settings = read('api/_store-settings.js');
   const api = read('api/admin/store-settings.js');
   assert.ok(admin.includes('popup_max_per_day'));
-  assert.ok(admin.includes('flash_text_max_per_day'));
+  assert.ok(!admin.includes('flash_text_max_per_day'));
+  assert.ok(admin.includes('Enable Flash Sale rotating text'));
   assert.ok(settings.includes('popup_max_per_day: 1'));
   assert.ok(settings.includes('flash_text_max_per_day: 1'));
   assert.ok(api.includes('popup_max_per_day'));
-  assert.ok(api.includes('flash_text_max_per_day'));
+  assert.ok(api.includes('flash_text_max_per_day')); // retained for backward-compatible stored settings
   assert.ok(api.includes('value < min || value > max'));
 });
 
