@@ -67,6 +67,7 @@ module.exports = async function(req, res) {
       const row = (await lookup.json())[0];
       if (!row) return json(res, 404, { error: 'Supplier subscription invoice not found' });
       if (row.status === 'successful') return json(res, 200, { paid: true, status: 'SUCCESS', type });
+      if (row.status !== 'pending') return json(res, 200, { paid: false, status: String(row.status || 'expired').toUpperCase(), retry: true, type, reference: row.provider_reference });
       reference = row.provider_reference;
       orderNo = row.opay_order_no;
       const expiryMs = Date.parse(row.expires_at || '');
