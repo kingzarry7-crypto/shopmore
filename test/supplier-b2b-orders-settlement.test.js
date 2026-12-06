@@ -41,6 +41,8 @@ test('wholesale prices are selected server-side from quantity breaks and client 
   assert.match(migration, /order by tier\.minimum_quantity desc limit 1/);
   assert.match(migration, /v_qty<v_listing\.minimum_order_quantity/);
   assert.match(buyerApi, /return \{ listing_id: listingId, quantity \}/);
+  const createOrderHandler = buyerApi.slice(buyerApi.indexOf(\"if (req.method === 'POST')\"), buyerApi.indexOf(\"if (req.method === 'PATCH')\"));
+  assert.doesNotMatch(createOrderHandler, /unitPrice|unit_price|lineTotal|totalPrice/);
   const createOrderHandler = buyerApi.slice(buyerApi.indexOf("if (req.method === 'POST')"), buyerApi.indexOf("if (req.method === 'PATCH')"));
   assert.doesNotMatch(createOrderHandler, /unitPrice|unit_price|lineTotal|totalPrice/);
 });
@@ -103,6 +105,11 @@ test('settlement eligibility changes only after the dispute deadline and never t
   assert.match(migration, /'money_transferred',false/);
   assert.match(adminApi, /payout_enabled:false/);
   assert.match(adminApi, /No escrow, automatic payout or bank transfer/);
+});
+
+test('buyer responses do not disclose supplier commission or net payout data', () => {
+  assert.doesNotMatch(buyerApi, /supplier_b2b_commission_ledger|commission_rate|commission_amount|supplier_net/);
+  assert.match(supplierPage, /Your net/);
 });
 
 test('buyer, supplier and admin APIs enforce their own session or allowlist boundary', () => {
