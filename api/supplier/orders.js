@@ -1,6 +1,7 @@
 'use strict';
 
 const { json, requireUser, supa } = require('../_supabase');
+const { notifyB2bOrderParticipant } = require('../_b2b-notifications');
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 module.exports = async function(req, res) {
@@ -29,18 +30,20 @@ module.exports = async function(req, res) {
       const ids = orders.map(order => '"' + String(order.id) + '"').join(',');
       const buyerIds = [...new Set(orders.map(order => String(order.buyer_user_id)))];
       const buyerFilter = buyerIds.map(id => '"' + id.replace(/"/g, '') + '"').join(',');
-      const [itemsResponse, buyersResponse, ledgerResponse] = await Promise.all([
+      const [itemsResponse, buyersResponse, ledgerResponse, eventsResponse] = await Promise.all([
         supa('/rest/v1/supplier_b2b_order_items?select=id,order_id,listing_id,title_snapshot,sku_snapshot,quantity,unit_price,line_total&order_id=in.(' + encodeURIComponent(ids) + ')&order=created_at.asc', {}, true),
         supa('/rest/v1/profiles?select=id,email,full_name,phone&id=in.(' + encodeURIComponent(buyerFilter) + ')', {}, true),
-        supa('/rest/v1/supplier_b2b_commission_ledger?select=id,order_id,gross_amount,commission_rate,commission_amount,supplier_net,settlement_status,delivered_at,eligible_at&order_id=in.(' + encodeURIComponent(ids) + ')', {}, true)
+        supa('/rest/v1/supplier_b2b_commission_ledger?select=id,order_id,gross_amount,commission_rate,commission_amount,supplier_net,settlement_status,delivered_at,eligible_at&order_id=in.(' + encodeURIComponent(ids) + ')', {}, true),
+        supa('/rest/v1/supplier_b2b_order_events?select=id,order_id,event_type,from_status,to_status,note,created_at&order_id=in.(' + encodeURIComponent(ids) + ')&order=created_at.asc', {}, true)
       ]);
-      if (!itemsResponse.ok || !buyersResponse.ok || !ledgerResponse.ok) throw new Error('Could not load supplier order details.');
+      if (!itemsResponse.ok || !buyersResponse.ok || !ledgerResponse.ok || !eventsResponse.ok) throw new Error('Could not load supplier order details.');
       const items = await itemsResponse.json(), buyers = new Map((await buyersResponse.json()).map(row => [String(row.id),row]));
-      const ledger = await ledgerResponse.json(), itemMap=new Map(), ledgerMap=new Map();
+      const ledger = await ledgerResponse.json(), events = await eventsResponse.json(), itemMap=new Map(), ledgerMap=new Map(), eventMap=new Map();
       items.forEach(item=>{const list=itemMap.get(item.order_id)||[];list.push(item);itemMap.set(item.order_id,list)});
       ledger.forEach(item=>{const list=ledgerMap.get(item.order_id)||[];list.push(item);ledgerMap.set(item.order_id,list)});
+      events.forEach(item=>{const list=eventMap.get(item.order_id)||[];list.push(item);eventMap.set(item.order_id,list)});
       return json(res,200,{
-        orders:orders.map(order=>({...order,buyer:buyers.get(String(order.buyer_user_id))||null,items:itemMap.get(order.id)||[],commission_ledger:ledgerMap.get(order.id)||[]})),
+        orders:orders.map(order=>({...order,buyer:buyers.get(String(order.buyer_user_id))||null,items:itemMap.get(order.id)||[],commission_ledger:ledgerMap.get(order.id)||[],events:eventMap.get(order.id)||[]})),
         supplier:account,
         payment_enabled:false
       });
@@ -83,8 +86,16 @@ module.exports = async function(req, res) {
       const status = /not found/i.test(detail) ? 404 : /only requested|payment must be verified|verified paid order/i.test(detail) ? 409 : 400;
       return json(res, status, { error: detail || 'Supplier order update failed.' });
     }
+    const result = await response.json();
+    const notices = {
+      accept: { title: 'Supplier accepted your wholesale request', body: 'Your supplier accepted the order request. Payment is not available yet.', tag: 'accepted' },
+      reject: { title: 'Supplier declined your wholesale request', body: 'Your supplier declined the order request. Open ShopMore wholesale orders for details.', tag: 'rejected' },
+      processing: { title: 'Your wholesale order is being prepared', body: 'The supplier has started processing your order.', tag: 'processing' },
+      shipped: { title: 'Your wholesale order has shipped', body: 'The supplier marked your order as dispatched. Open ShopMore to view delivery details.', tag: 'shipped' }
+    };
+    await notifyB2bOrderParticipant(orderId, 'buyer', notices[action]);
     return json(res, 200, {
-      result: await response.json(),
+      result,
       payment_enabled: false,
       message: 'Supplier order status updated. No payment or payout was initiated.'
     });

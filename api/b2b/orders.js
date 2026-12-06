@@ -1,6 +1,7 @@
 'use strict';
 
 const { json, requireUser, supa } = require('../_supabase');
+const { notifyB2bOrderParticipant } = require('../_b2b-notifications');
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function parseBody(req) {
@@ -26,20 +27,24 @@ module.exports = async function(req, res) {
       const ids = orders.map(order => '"' + String(order.id) + '"').join(',');
       const supplierIds = [...new Set(orders.map(order => String(order.supplier_id)))];
       const supplierFilter = supplierIds.map(id => '"' + id.replace(/"/g, '') + '"').join(',');
-      const [itemsResponse, supplierResponse] = await Promise.all([
+      const [itemsResponse, supplierResponse, eventsResponse] = await Promise.all([
         supa('/rest/v1/supplier_b2b_order_items?select=id,order_id,listing_id,title_snapshot,sku_snapshot,quantity,unit_price,line_total&order_id=in.(' + encodeURIComponent(ids) + ')&order=created_at.asc', {}, true),
-        supa('/rest/v1/seller_accounts?select=user_id,business_name&user_id=in.(' + encodeURIComponent(supplierFilter) + ')', {}, true)
+        supa('/rest/v1/seller_accounts?select=user_id,business_name&user_id=in.(' + encodeURIComponent(supplierFilter) + ')', {}, true),
+        supa('/rest/v1/supplier_b2b_order_events?select=id,order_id,event_type,from_status,to_status,note,created_at&order_id=in.(' + encodeURIComponent(ids) + ')&order=created_at.asc', {}, true)
       ]);
-      if (!itemsResponse.ok || !supplierResponse.ok) throw new Error('Could not load supplier order details.');
+      if (!itemsResponse.ok || !supplierResponse.ok || !eventsResponse.ok) throw new Error('Could not load supplier order details.');
       const items = await itemsResponse.json();
       const suppliers = new Map((await supplierResponse.json()).map(row => [String(row.user_id), row]));
-      const itemMap = new Map();
+      const events = await eventsResponse.json();
+      const itemMap = new Map(), eventMap = new Map();
       items.forEach(item => { const list=itemMap.get(item.order_id)||[]; list.push(item); itemMap.set(item.order_id,list); });
+      events.forEach(event => { const list=eventMap.get(event.order_id)||[]; list.push(event); eventMap.set(event.order_id,list); });
       return json(res, 200, {
         orders: orders.map(order => ({
           ...order,
           supplier: suppliers.get(String(order.supplier_id)) || null,
-          items: itemMap.get(order.id) || []
+          items: itemMap.get(order.id) || [],
+          events: eventMap.get(order.id) || []
         })),
         payment_enabled: false
       });
@@ -83,6 +88,13 @@ module.exports = async function(req, res) {
         return json(res, status, { error: detail || 'Could not create supplier order request.' });
       }
       const result = await response.json();
+      const created = Array.isArray(result) ? result[0] : result;
+      const createdOrderId = created && (created.order_id || created.id);
+      if (createdOrderId) await notifyB2bOrderParticipant(createdOrderId, 'supplier', {
+        title: 'New wholesale order request',
+        body: 'A buyer has sent you a wholesale order request. Review it in your supplier workspace.',
+        tag: 'requested'
+      });
       return json(res, 201, {
         order: result,
         payment_enabled: false,
@@ -122,7 +134,14 @@ module.exports = async function(req, res) {
         const status = /not found/i.test(detail) ? 404 : /outside the dispute window|only an unpaid|only a verified|only an accepted/i.test(detail) ? 409 : 400;
         return json(res, status, { error: detail || 'Could not update supplier order.' });
       }
-      return json(res, 200, { result: await response.json(), payment_enabled: false });
+      const result = await response.json();
+      const notices = {
+        cancel: { title: 'Wholesale order cancelled', body: 'The buyer cancelled this unpaid wholesale order request.', tag: 'cancelled' },
+        confirm_delivery: { title: 'Delivery confirmed', body: 'The buyer confirmed receipt. The seven-day dispute period has started.', tag: 'delivered' },
+        open_dispute: { title: 'Wholesale order dispute opened', body: 'The buyer opened a dispute. Review the order details in your supplier workspace.', tag: 'disputed' }
+      };
+      await notifyB2bOrderParticipant(orderId, 'supplier', notices[action]);
+      return json(res, 200, { result, payment_enabled: false });
     }
 
     return json(res, 405, { error: 'Method not allowed' });
