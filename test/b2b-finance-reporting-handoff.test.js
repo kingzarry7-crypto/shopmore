@@ -7,6 +7,7 @@ const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
 const api = read('api/admin/b2b-finance-report.js');
 const admin = read('admin.html');
+const supplierView = admin.slice(admin.indexOf('function supplierVerificationView()'), admin.indexOf('async function loadSupplierVerification()'));
 const server = read('server.js');
 const settlementApi = read('api/admin/supplier-settlements.js');
 const settlementReviewApi = read('api/admin/b2b-settlement-reviews.js');
@@ -94,6 +95,9 @@ test('admin dashboard exposes period filters, supplier rollups, exceptions and s
   assert.match(admin, /loadB2bFinanceReport\(\)/);
   assert.match(admin, /exportB2bFinanceCsv\(true\)/);
   assert.match(admin, /data\.entries\.filter\(row => row\.handoff_ready\)/);
+  assert.match(supplierView, /Loading settlement reviews…<\\/p><\\/div><\\/section>' \\+\\s*'<section/);
+  assert.match(supplierView, /B2B finance report & manual handoff register/);
+  assert.doesNotMatch(supplierView, /Loading settlement reviews…<\\/p><\\/div><\\/section>';\\s*\\+/);
 });
 
 test('report UI disables export when the API indicates the 5,000-row cap was reached', () => {
