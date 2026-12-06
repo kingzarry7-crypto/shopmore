@@ -10,7 +10,7 @@ const output = process.env.CLOUDFLARE_OUTPUT_DIR
 async function build() {
   fs.rmSync(output, { recursive: true, force: true });
   fs.mkdirSync(output, { recursive: true });
-  for (const file of ['index.html', 'storefront-settings.js', 'support-chat.js', 'support-chat.css', 'shopmore-assistant-avatar.jpg', 'shopmore-assistant-avatar.svg', 'manifest.webmanifest', 'service-worker.js', 'robots.txt', 'privacy.html', 'terms.html', 'shipping.html', 'supplier-application.html', 'supplier-listings.html']) fs.copyFileSync(path.join(root, file), path.join(output, file));
+  for (const file of ['index.html', 'storefront-settings.js', 'support-chat.js', 'support-chat.css', 'shopmore-assistant-avatar.jpg', 'shopmore-assistant-avatar.svg', 'manifest.webmanifest', 'service-worker.js', 'robots.txt', 'privacy.html', 'terms.html', 'shipping.html', 'supplier-application.html', 'supplier-listings.html', 'supplier-orders.html']) fs.copyFileSync(path.join(root, file), path.join(output, file));
   fs.cpSync(path.join(root, 'assets'), path.join(output, 'assets'), { recursive: true });
   // Keep the legacy public logo filename available for clients and build checks.
   fs.copyFileSync(path.join(output, 'assets', 'shop-more-mark.svg'), path.join(output, 'assets', 'shop-more-logo.svg'));
