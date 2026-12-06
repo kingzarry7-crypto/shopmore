@@ -79,8 +79,8 @@ test('support assistant launcher restores the human avatar, opens on tap, and sh
  assert.match(css,/#shopmore-support-launch \.sm-chat-launch-avatar\{display:block!important/);
  assert.match(css,/sm-chat-launch-fallback\{display:none!important/);
  assert.match(css,/sm-chat-greeting/);
- assert.match(html,/support-chat\.js\?v=20261205-inbox-chat1/);
- assert.match(html,/support-chat\.css\?v=20261206-android-fit2/);
+ assert.match(html,/support-chat\.js\?v=20261206-product-cards1/);
+ assert.match(html,/support-chat\.css\?v=20261206-product-cards1/);
 });
 
 test('assistant profile avatar toggles the dashboard closed and supports Escape',()=>{
@@ -108,7 +108,7 @@ test('mobile assistant greeting stays beside the bottom-right launcher avatar', 
   assert.match(css, /\.sm-chat-greeting\{position:absolute;right:70px;bottom:8px;/);
   assert.match(css, /@media\(max-width:767px\)\{\.sm-chat-greeting\{right:58px;bottom:5px;/);
   assert.doesNotMatch(css, /position:fixed!important;top:calc\(env\(safe-area-inset-top,0px\) \+ 162px\)!important/);
-  assert.ok(html.includes('support-chat.css?v=20261206-android-fit2'));
+  assert.ok(html.includes('support-chat.css?v=20261206-product-cards1'));
 });
 
 
@@ -120,7 +120,7 @@ test('Android homepage assistant launcher and greeting fit narrow phone widths w
  assert.match(css, /#shopmore-support-launch\{[\s\S]*?width:42px!important/);
  assert.ok(css.includes('max-width:min(154px,calc(100vw - 66px))!important'));
  assert.ok(css.includes('@media (max-width: 350px)'));
- assert.ok(html.includes('support-chat.css?v=20261206-android-fit2'));
+ assert.ok(html.includes('support-chat.css?v=20261206-product-cards1'));
 });
 
 test('iOS assistant panel remains viewport-fixed instead of being trapped by a transformed launcher root',()=>{
@@ -187,30 +187,30 @@ test('assistant renders live catalogue product recommendations as photo cards wi
  const widget=fs.readFileSync(path.join(root,'support-chat.js'),'utf8');
  const chat=fs.readFileSync(path.join(root,'api/support/chat.js'),'utf8');
  const css=fs.readFileSync(path.join(root,'support-chat.css'),'utf8');
- assert.match(chat,/image_url,images,stock&active=eq\\.true/);
- assert.match(chat,/function buildProductCards\\(message, answer, products\\)/);
- assert.match(chat,/type: 'shopmore_product'/);
- assert.match(chat,/const productAttachments=buildProductCards\\(message,answer,context\\.products\\)/);
- assert.match(widget,/function appendProductCard\\(messageEl,attachment\\)/);
- assert.match(widget,/a&&a\\.type==='shopmore_product'&&a\\.product/);
- assert.match(widget,/window\\.add\\(String\\(p\\.id\\),1,addButton\\)/);
- assert.match(widget,/window\\.products\\.push/);
- assert.match(widget,/textContent='Add to cart'/);
- assert.match(css,/\\.sm-chat-product-card\\{/);
- assert.match(css,/\\.sm-chat-product-image img\\{/);
- assert.match(css,/\\.sm-chat-product-add\\{/);
+ assert.ok(chat.includes('image_url,images,stock&active=eq.true'));
+ assert.ok(chat.includes('function buildProductCards(message, answer, products)'));
+ assert.ok(chat.includes("type: 'shopmore_product'"));
+ assert.ok(chat.includes('const productAttachments=buildProductCards(message,answer,context.products)'));
+ assert.ok(widget.includes('function appendProductCard(messageEl,attachment)'));
+ assert.ok(widget.includes("a&&a.type==='shopmore_product'&&a.product"));
+ assert.ok(widget.includes('window.add(String(p.id),1,addButton)'));
+ assert.ok(widget.includes('window.products.push'));
+ assert.ok(widget.includes("textContent='Add to cart'"));
+ assert.ok(css.includes('.sm-chat-product-card{'));
+ assert.ok(css.includes('.sm-chat-product-image img{'));
+ assert.ok(css.includes('.sm-chat-product-add{'));
 });
 
 test('ShopMore assistant always exposes a store shortcut and preserves product cards in saved chat history',()=>{
  const widget=fs.readFileSync(path.join(root,'support-chat.js'),'utf8');
  const css=fs.readFileSync(path.join(root,'support-chat.css'),'utf8');
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
- assert.match(widget,/id="sm-chat-store" href="\\/shop"/);
- assert.match(widget,/aria-label="Browse ShopMore store"/);
- assert.match(widget,/m\\.created_at,m\\.attachments,m\\.id/);
- assert.match(widget,/function addMessage\\(text,who,at,attachments,id\\)/);
- assert.match(css,/\\.sm-chat-icon\\.sm-chat-store-link/);
- assert.match(css,/@media\\(max-width:380px\\)/);
+ assert.ok(widget.includes('id="sm-chat-store" href="/shop"'));
+ assert.ok(widget.includes('aria-label="Browse ShopMore store"'));
+ assert.ok(widget.includes('m.created_at,m.attachments,m.id'));
+ assert.ok(widget.includes('function addMessage(text,who,at,attachments,id)'));
+ assert.ok(css.includes('.sm-chat-icon.sm-chat-store-link'));
+ assert.ok(css.includes('@media(max-width:380px)'));
  assert.ok(html.includes('support-chat.js?v=20261206-product-cards1'));
  assert.ok(html.includes('support-chat.css?v=20261206-product-cards1'));
 });
