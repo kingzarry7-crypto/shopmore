@@ -17,6 +17,16 @@ test("all expanded categories are defined in the shared admin taxonomy used by p
 
 });
 
+test("admin department names exactly match the storefront category taxonomy", () => {
+  const adminBlock = admin.match(/const SHOPMORE_PRODUCT_CATEGORIES = Object\.freeze\(\[([\s\S]*?)\]\);/);
+  const storefrontBlock = storefront.match(/var CATS=\[([\s\S]*?)\];/);
+  assert.ok(adminBlock, "Admin category taxonomy is missing");
+  assert.ok(storefrontBlock, "Storefront category taxonomy is missing");
+  const adminNames = Array.from(adminBlock[1].matchAll(/'([^']+)'/g), match => match[1]);
+  const storefrontNames = Array.from(storefrontBlock[1].matchAll(/\["([^"]+)"/g), match => match[1]);
+  assert.deepEqual(adminNames, storefrontNames, "Admin and storefront department names/order must stay identical");
+});
+
 test("expanded categories are present in storefront navigation and shop filtering", () => {
   for (const category of addedCategories) {
     assert.ok(storefront.includes('["' + category + '"'), "Storefront category missing: " + category);
