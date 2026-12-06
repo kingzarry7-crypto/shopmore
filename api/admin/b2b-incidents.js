@@ -40,6 +40,33 @@ function validErrorStatus(message) {
   return /not found/i.test(message) ? 404 : /required|valid|between|characters|cannot be reopened|unsupported|incident field|severity|category/i.test(message) ? 400 : 409;
 }
 
+const ACTIVE_STATUSES = new Set(['open','investigating','monitoring']);
+
+function getIncidentAttention(incident, now = Date.now()) {
+  const active = ACTIVE_STATUSES.has(String(incident && incident.status || ''));
+  const dueAt = Date.parse(incident && incident.next_update_at || '');
+  const hasDueDate = Number.isFinite(dueAt);
+  const assigned = Boolean(String(incident && incident.assigned_admin_id || '').trim());
+  const overdue = active && hasDueDate && dueAt <= Number(now);
+  return {
+    is_active: active,
+    is_overdue: overdue,
+    is_unassigned: active && !assigned,
+    is_critical: active && ['p0','p1'].includes(String(incident && incident.severity || '').toLowerCase())
+  };
+}
+
+function getIncidentAttentionSummary(incidents, now = Date.now()) {
+  return incidents.reduce((summary, incident) => {
+    const attention = getIncidentAttention(incident, now);
+    if (attention.is_active) summary.active += 1;
+    if (attention.is_overdue) summary.overdue += 1;
+    if (attention.is_unassigned) summary.unassigned += 1;
+    if (attention.is_critical) summary.critical += 1;
+    return summary;
+  }, { active: 0, overdue: 0, unassigned: 0, critical: 0 });
+}
+
 module.exports = async function(req, res) {
   const admin = await requireAdmin(req, res);
   if (!admin) return;
@@ -71,17 +98,26 @@ module.exports = async function(req, res) {
 
       const status = queryValue(req, 'status');
       const severity = queryValue(req, 'severity');
+      const overdueOnly = queryValue(req, 'overdue_only') === 'true';
+      const now = new Date();
       if (status && status !== 'all' && !STATUSES.has(status)) {
         return json(res, 400, { error: 'Choose a valid incident status.' });
       }
       if (severity && severity !== 'all' && !SEVERITIES.has(severity)) {
         return json(res, 400, { error: 'Choose a valid incident severity.' });
       }
+      if (overdueOnly && status && status !== 'all' && !ACTIVE_STATUSES.has(status)) {
+        return json(res, 400, { error: 'Overdue follow-ups only apply to active incidents.' });
+      }
 
-      const filter = (status && status !== 'all' ? '&status=eq.' + encodeURIComponent(status) : '') +
-        (severity && severity !== 'all' ? '&severity=eq.' + encodeURIComponent(severity) : '');
+      const statusFilter = overdueOnly
+        ? '&status=in.' + encodeURIComponent('("open","investigating","monitoring")')
+        : (status && status !== 'all' ? '&status=eq.' + encodeURIComponent(status) : '');
+      const severityFilter = severity && severity !== 'all' ? '&severity=eq.' + encodeURIComponent(severity) : '';
+      const overdueFilter = overdueOnly ? '&next_update_at=lte.' + encodeURIComponent(now.toISOString()) : '';
       const response = await supa(
-        '/rest/v1/supplier_b2b_incidents?select=*&order=updated_at.desc&limit=101' + filter,
+        '/rest/v1/supplier_b2b_incidents?select=*&order=updated_at.desc&limit=101' +
+          statusFilter + severityFilter + overdueFilter,
         {}, true
       );
       if (!response.ok) throw new Error('B2B incident register could not be loaded.');
@@ -90,7 +126,9 @@ module.exports = async function(req, res) {
       const incidents = fetched.slice(0, 100);
       if (!incidents.length) {
         return json(res, 200, {
-          incidents: [], events: [], has_more: false, money_actions_enabled: false
+          incidents: [], events: [], has_more: false, money_actions_enabled: false,
+          generated_at: now.toISOString(),
+          attention_summary: { active: 0, overdue: 0, unassigned: 0, critical: 0 }
         });
       }
 
@@ -102,12 +140,20 @@ module.exports = async function(req, res) {
         {}, true
       );
       if (!eventsResponse.ok) throw new Error('B2B incident event history could not be loaded.');
+      const monitoredIncidents = incidents.map(incident => ({
+        ...incident,
+        attention: getIncidentAttention(incident, now.getTime())
+      }));
       return json(res, 200, {
-        incidents,
+        incidents: monitoredIncidents,
         events: await eventsResponse.json(),
         has_more: fetched.length > 100,
+        generated_at: now.toISOString(),
+        attention_summary: getIncidentAttentionSummary(incidents, now.getTime()),
         money_actions_enabled: false,
-        note: 'Admin-only B2B incident tracking. This register does not change order, payment, dispute or settlement state.'
+        note: overdueOnly
+          ? 'Showing active incidents whose explicitly scheduled next update is due or overdue.'
+          : 'Admin-only B2B incident tracking. Follow-up metrics describe this filtered result; no automatic SLA or external notification is generated.'
       });
     }
 
@@ -197,3 +243,6 @@ module.exports = async function(req, res) {
     return json(res, 400, { error: error.message || 'B2B incident request failed.' });
   }
 };
+
+module.exports.getIncidentAttention = getIncidentAttention;
+module.exports.getIncidentAttentionSummary = getIncidentAttentionSummary;
