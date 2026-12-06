@@ -51,7 +51,7 @@ function rankProducts(products,message){
 async function loadActiveProducts(){
   const all=[];
   for(let offset=0;offset<50000;offset+=PRODUCT_PAGE_SIZE){
-    const response=await supa('/rest/v1/products?select=id,slug,title,category,brand,price,old_price,description,stock,image_url,images&active=eq.true&seller_id=is.null&order=created_at.desc',{
+    const response=await supa('/rest/v1/products?select=id,slug,title,category,brand,price,old_price,description,options,colors,stock&active=eq.true&seller_id=is.null&order=created_at.desc',{
       headers:{Range:offset+'-'+(offset+PRODUCT_PAGE_SIZE-1),'Range-Unit':'items'}
     },true);
     if(!response.ok)throw new Error('Could not load the ShopMore product catalogue');
@@ -68,7 +68,7 @@ async function contextFor(message, verifiedOrder) {
     supa('/rest/v1/support_settings?id=eq.1&select=assistant_name,system_instructions,whatsapp_number,support_email,business_hours,delivery_policy,returns_policy,payment_methods,ai_enabled&limit=1',{},true)
   ]);
   if(!productsResult.ok)console.warn('ShopMore assistant product catalogue unavailable:',productsResult.error.message);
-  const allProducts=productsResult.ok?productsResult.products.map(product=>({...product,category:mapShopMoreCategory(product.category,product.title,product.description)})):[];
+  const allProducts=productsResult.ok?productsResult.products.map(product=>({...product,description:String(product.description||'').slice(0,500),category:mapShopMoreCategory(product.category,product.title,product.description)})):[];
   const categoryCounts={};
   allProducts.forEach(product=>{const category=String(product.category||'Other');categoryCounts[category]=(categoryCounts[category]||0)+1;});
   const products=rankProducts(allProducts,message);
