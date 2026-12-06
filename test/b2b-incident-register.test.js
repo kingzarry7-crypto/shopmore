@@ -303,6 +303,16 @@ test('incident analytics summarizes status, category, severity and eight WAT wee
   assert.equal(report.truncated, false);
 });
 
+test('incident analytics reads exact PostgREST counts to detect server-side row caps', () => {
+  const response = { headers: { get: name => name === 'content-range' ? '0-499/5342' : null } };
+  assert.equal(incidentApi.getIncidentCountRangeTotal(response), 5342);
+  assert.equal(incidentApi.getIncidentCountRangeTotal({ headers: { get: () => '0-99/*' } }), null);
+  assert.equal(incidentApi.getIncidentCountRangeTotal({ headers: { get: () => null } }), null);
+  assert.ok(api.includes("headers: { Prefer: 'count=exact' }"));
+  assert.ok(api.includes('matchingTotal !== null && incidents.length < matchingTotal'));
+  assert.ok(api.includes('total_matching: matchingTotal'));
+});
+
 test('incident analytics marks a capped report as partial', () => {
   const report = incidentApi.getIncidentAnalyticsSummary(
     [{ status: 'open', severity: 'p2', category: 'platform', created_at: '2026-12-01T00:00:00Z' }],
