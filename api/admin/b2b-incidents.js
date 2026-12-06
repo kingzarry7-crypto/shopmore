@@ -196,6 +196,29 @@ function getIncidentActiveAgeBuckets(incidents, now = new Date()) {
   return buckets;
 }
 
+function getIncidentUpdateFreshnessBuckets(incidents, now = new Date()) {
+  const buckets = [
+    { key: 'under_1_day', label: 'Updated within 1 day', count: 0 },
+    { key: '1_to_3_days', label: 'No update for 1–3 days', count: 0 },
+    { key: '3_to_7_days', label: 'No update for 3–7 days', count: 0 },
+    { key: 'over_7_days', label: 'No update for over 7 days', count: 0 },
+    { key: 'unknown_or_future', label: 'Unknown / future update time', count: 0 }
+  ];
+  const nowMs = now instanceof Date ? now.getTime() : Number(now);
+  for (const incident of Array.isArray(incidents) ? incidents : []) {
+    if (!getIncidentAttention(incident, nowMs).is_active) continue;
+    const updatedAt = Date.parse(incident && incident.updated_at || '');
+    if (!Number.isFinite(updatedAt) || updatedAt > nowMs) {
+      buckets[4].count += 1;
+      continue;
+    }
+    const ageDays = (nowMs - updatedAt) / 86400000;
+    const bucket = ageDays < 1 ? buckets[0] : ageDays < 3 ? buckets[1] : ageDays < 7 ? buckets[2] : buckets[3];
+    bucket.count += 1;
+  }
+  return buckets;
+}
+
 function getIncidentAttentionSummary(incidents, now = Date.now()) {
   return incidents.reduce((summary, incident) => {
     const attention = getIncidentAttention(incident, now);
@@ -277,6 +300,7 @@ function getIncidentAnalyticsSummary(incidents, now = new Date(), truncated = fa
   }
 
   const activeAgeBuckets = getIncidentActiveAgeBuckets(rows, now);
+  const updateFreshnessBuckets = getIncidentUpdateFreshnessBuckets(rows, now);
   const attention = getIncidentAttentionSummary(rows, now.getTime());
   let unassignedActive = 0;
   for (const incident of rows) {
@@ -314,6 +338,7 @@ function getIncidentAnalyticsSummary(incidents, now = new Date(), truncated = fa
     assignee_workload: assigneeWorkload,
     workload_distribution: workloadDistribution,
     active_age_buckets: activeAgeBuckets,
+    update_freshness_buckets: updateFreshnessBuckets,
     weekly_trend: trend
   };
 }
@@ -336,7 +361,7 @@ async function loadIncidentAnalytics(baseFilters, now, assignees = []) {
     const remaining = INCIDENT_ANALYTICS_MAX_RECORDS - incidents.length;
     const pageLimit = Math.min(INCIDENT_ANALYTICS_PAGE_SIZE + 1, remaining + 1);
     const response = await supa(
-      '/rest/v1/supplier_b2b_incidents?select=id,created_at,status,severity,category,assigned_admin_id,next_update_at&order=created_at.desc,id.desc&limit=' +
+      '/rest/v1/supplier_b2b_incidents?select=id,created_at,updated_at,status,severity,category,assigned_admin_id,next_update_at&order=created_at.desc,id.desc&limit=' +
         pageLimit + baseFilters + cursorFilter,
       { headers: { Prefer: 'count=exact' } }, true
     );
