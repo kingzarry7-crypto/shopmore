@@ -26,7 +26,7 @@ module.exports = async function(req, res) {
 
   if (req.method === 'GET') {
     const requested = queryValue(req, 'status') || 'open,under_review';
-    const statuses = requested.split(',').map(value => value.trim()).filter(Boolean);
+    const statuses = requested === 'all' ? [] : requested.split(',').map(value => value.trim()).filter(Boolean);
     if (statuses.length > 5 || statuses.some(value => !REVIEW_STATUSES.has(value))) {
       return json(res, 400, { error: 'Choose valid dispute review statuses.' });
     }
