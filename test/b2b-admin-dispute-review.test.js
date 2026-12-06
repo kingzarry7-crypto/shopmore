@@ -20,7 +20,7 @@ test('dispute reviews and decision history are private service-role tables', () 
   assert.match(migration, /alter table public\.supplier_b2b_dispute_review_events enable row level security/);
   assert.match(migration, /revoke all on public\.supplier_b2b_dispute_reviews, public\.supplier_b2b_dispute_review_events\s+from public, anon, authenticated/i);
   assert.match(migration, /grant all on public\.supplier_b2b_dispute_reviews, public\.supplier_b2b_dispute_review_events\s+to service_role/i);
-  assert.match(migration, /unique,/);
+  assert.match(migration, /order_id uuid not null unique references/);
 });
 
 test('every newly opened dispute automatically creates one review case and audit entry', () => {
