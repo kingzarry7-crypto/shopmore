@@ -15,7 +15,7 @@ const server = read('server.js');
 const cloudflareBuild = read('scripts/build-cloudflare.js');
 
 test('B2B order, payment, commission, and event records are separate private tables', () => {
-  for (const name of ['supplier_b2b_orders','supplier_b2b_order_items','supplier_b2b_order_payments','supplier_b2b_commission_ledger','supplier_b2b_order_events']) {
+  for (const name of ['supplier_b2b_orders','supplier_b2b_order_items','supplier_b2b_order_payments','supplier_b2b_commission_ledger','supplier_b2b_order_events','supplier_b2b_settlement_events']) {
     assert.match(migration, new RegExp('create table if not exists public\\.' + name));
     assert.match(migration, new RegExp('alter table public\\.' + name + ' enable row level security'));
   }
@@ -89,6 +89,8 @@ test('buyer receipt confirmation starts a seven-day dispute period and disputes 
   assert.match(migration, /settlement_status='dispute_window'/);
   assert.match(migration, /v_order\.dispute_deadline/);
   assert.match(migration, /settlement_status='held_dispute'/);
+  assert.match(migration, /supplier_b2b_settlement_events/);
+  assert.match(migration, /'eligible_for_review','dispute_window','eligible_for_review'/);
   assert.match(migration, /The order is outside the dispute window/);
 });
 
