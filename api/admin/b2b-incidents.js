@@ -208,16 +208,36 @@ function getIncidentWeekStartWAT(value) {
   return date.toISOString().slice(0, 10);
 }
 
-function getIncidentAnalyticsSummary(incidents, now = new Date(), truncated = false) {
+function getIncidentAnalyticsSummary(incidents, now = new Date(), truncated = false, assignees = []) {
   const rows = Array.isArray(incidents) ? incidents : [];
   const statusCounts = Object.fromEntries(Array.from(STATUSES, value => [value, 0]));
   const severityCounts = Object.fromEntries(Array.from(SEVERITIES, value => [value, 0]));
   const categoryCounts = Object.fromEntries(Array.from(CATEGORIES, value => [value, 0]));
+  const workloadById = new Map();
+  const workloadByEmail = new Map();
+  for (const assignee of Array.isArray(assignees) ? assignees : []) {
+    const id = String(assignee && assignee.id || '').trim();
+    const email = String(assignee && assignee.email || '').trim().toLowerCase();
+    if (!UUID_RE.test(id) || !email || workloadById.has(id)) continue;
+    const workload = { email, active: 0, overdue: 0, critical: 0 };
+    workloadById.set(id, workload);
+    workloadByEmail.set(email, workload);
+  }
   for (const incident of rows) {
     if (Object.prototype.hasOwnProperty.call(statusCounts, incident.status)) statusCounts[incident.status] += 1;
     if (Object.prototype.hasOwnProperty.call(severityCounts, incident.severity)) severityCounts[incident.severity] += 1;
     if (Object.prototype.hasOwnProperty.call(categoryCounts, incident.category)) categoryCounts[incident.category] += 1;
+    const assigneeId = String(incident && incident.assigned_admin_id || '').trim();
+    const workload = workloadById.get(assigneeId);
+    if (workload) {
+      const attention = getIncidentAttention(incident, now.getTime());
+      if (attention.is_active) workload.active += 1;
+      if (attention.is_overdue) workload.overdue += 1;
+      if (attention.is_critical) workload.critical += 1;
+    }
   }
+  const assigneeWorkload = Array.from(workloadByEmail.values())
+    .sort((left, right) => right.active - left.active || right.overdue - left.overdue || left.email.localeCompare(right.email));
 
   const currentWeekStart = getIncidentWeekStartWAT(now);
   const currentWeek = new Date(currentWeekStart + 'T00:00:00.000Z');
@@ -252,6 +272,7 @@ function getIncidentAnalyticsSummary(incidents, now = new Date(), truncated = fa
     status_counts: statusCounts,
     severity_counts: severityCounts,
     category_counts: categoryCounts,
+    assignee_workload: assigneeWorkload,
     weekly_trend: trend
   };
 }
@@ -265,7 +286,7 @@ function getIncidentCountRangeTotal(response) {
   return Number.isSafeInteger(total) ? total : null;
 }
 
-async function loadIncidentAnalytics(baseFilters, now) {
+async function loadIncidentAnalytics(baseFilters, now, assignees = []) {
   const incidents = [];
   let cursorFilter = '';
   let truncated = false;
@@ -298,7 +319,7 @@ async function loadIncidentAnalytics(baseFilters, now) {
     const last = page[page.length - 1];
     cursorFilter = getIncidentCursorFilter(last.created_at, last.id);
   }
-  return { ...getIncidentAnalyticsSummary(incidents, now, truncated), total_matching: matchingTotal };
+  return { ...getIncidentAnalyticsSummary(incidents, now, truncated, assignees), total_matching: matchingTotal };
 }
 
 
@@ -454,7 +475,8 @@ module.exports = async function(req, res) {
       if (queryValue(req, 'summary') === 'true') {
         const analytics = await loadIncidentAnalytics(
           statusFilter + severityFilter + categoryFilter + overdueFilter + assignedFilter + createdAtFilter,
-          now
+          now,
+          assignees
         );
         return json(res, 200, {
           analytics,
