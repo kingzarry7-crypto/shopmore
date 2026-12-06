@@ -39,6 +39,9 @@ const API_ROUTES = {
   '/api/unsubscribe': './api/unsubscribe.js',
   '/api/orders': './api/orders.js',
   '/api/track-order': './api/track-order.js',
+  '/api/supplier/plans': './api/supplier/plans.js',
+  '/api/supplier/application': './api/supplier/application.js',
+  '/api/supplier/plan': './api/supplier/plan.js',
   '/api/products': './api/products.js',
   '/api/reviews': './api/reviews.js',
   '/api/admin/reviews': './api/admin/reviews.js',
@@ -232,7 +235,7 @@ async function handle(req, res) {
     'index.html', 'storefront-settings.js', 'support-chat.js', 'support-chat.css',
     'shopmore-assistant-avatar.jpg', 'shopmore-assistant-avatar.svg',
     'manifest.webmanifest', 'service-worker.js', 'robots.txt',
-    'privacy.html', 'terms.html', 'shipping.html'
+    'privacy.html', 'terms.html', 'shipping.html', 'supplier-application.html'
   ]);
   const allowedAssetExtensions = new Set([
     '.html', '.css', '.js', '.json', '.svg', '.png', '.jpg', '.jpeg',
