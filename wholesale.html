@@ -76,7 +76,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 <header class="top"><div class="wrap top-inner"><div class="brand">Shop<span>More</span> Wholesale</div><nav class="links"><a href="/">Retail store</a><a href="#my-requests">My requests</a><a href="/supplier-application.html">Become a supplier</a></nav></div></header>
 <main class="wrap">
 <section class="hero"><div class="eyebrow">ShopMore business marketplace</div><h1>Wholesale buying, made simpler.</h1><p>Discover approved suppliers, compare quantity-based prices and send a direct order request. Product availability and final prices are checked again by ShopMore when your request is submitted.</p></section>
-<div class="notice">Pilot marketplace: only manually verified suppliers with an active subscription and approved, available products are shown. Sending a request does not take payment or reserve stock. Payments and supplier payouts are disabled.</div>
+<div class="notice">Pilot marketplace: only manually verified suppliers with an active subscription and approved, available products are shown. Sending a request does not take payment or reserve stock. Payments and supplier payouts are disabled. Order alerts are opt-in; enable ShopMore push notifications from Account → Inbox.</div>
 <section id="auth-panel" class="panel hidden"><h2>Sign in to browse wholesale</h2><p class="sub">Use your existing ShopMore account. Wholesale order requests are available to signed-in buyers.</p><div class="auth-actions"><a class="btn primary" href="/account">Open ShopMore sign in</a><a class="btn secondary" href="/">Back to retail store</a></div></section>
 <section id="workspace" class="hidden">
 <section class="panel"><div class="eyebrow">Supplier directory</div><h2>Find wholesale products</h2><p class="sub">Search supplier names, product names, brands and categories.</p><div class="filters"><input id="search" type="search" placeholder="Search products or suppliers" autocomplete="off"><select id="category"><option value="">All categories</option></select></div><p id="result-count" class="sub" style="margin-top:10px">Loading approved products…</p><div id="catalogue-error" class="error" role="alert"></div></section>
@@ -167,6 +167,8 @@ function renderOrders(){
  root.innerHTML=orders.map(function(o){
   var supplier=o.supplier&&o.supplier.business_name||'ShopMore supplier';
   var lines=(o.items||[]).map(function(i){return esc(i.title_snapshot)+' × '+Number(i.quantity).toLocaleString('en-NG')}).join(', ');
+  var delivery=(o.carrier||o.tracking_reference)?'<small>Courier: '+esc(o.carrier||'Not supplied')+' · Tracking: '+esc(o.tracking_reference||'Not supplied')+'</small>':'';
+  var rejection=o.rejected_reason?'<small>Supplier response: '+esc(o.rejected_reason)+'</small>':'';
   var actions=[];
   if(o.payment_status==='not_started'&&['requested','accepted'].includes(o.status))actions.push('<button class="btn secondary" data-cancel="'+esc(o.id)+'" type="button">Cancel request</button>');
   if(o.status==='shipped'&&o.payment_status==='paid')actions.push('<button class="btn primary" data-confirm-delivery="'+esc(o.id)+'" type="button">Confirm received</button>');
@@ -177,7 +179,7 @@ function renderOrders(){
   if(o.status==='delivered'&&o.dispute_deadline&&deadline<=Date.now())disputeWindow='<small class="order-note">The seven-day dispute window has closed.</small>';
   var dispute=o.dispute_reason?'<div class="dispute-reason"><strong>Dispute details:</strong> '+esc(o.dispute_reason)+'</div>':'';
   var confirmHelp=o.status==='shipped'&&o.payment_status==='paid'?'<small class="order-note">Confirm receipt only after your goods arrive. Confirmation starts a seven-day dispute period.</small>':'';
-  return '<article class="order"><div><strong>'+esc(supplier)+'</strong><small>Request '+esc(String(o.id).slice(0,8).toUpperCase())+' · '+new Date(o.created_at).toLocaleString('en-NG')+'</small><small>'+lines+'</small><small>Estimated request total: '+money(o.subtotal)+' · Payment: '+esc(o.payment_status)+'</small></div><span class="state">'+esc(String(o.status).replace(/_/g,' '))+'</span>'+confirmHelp+disputeWindow+dispute+(actions.length?'<div class="order-actions">'+actions.join('')+'</div>':'')+timelineHtml(o.events)+'</article>';
+  return '<article class="order"><div><strong>'+esc(supplier)+'</strong><small>Request '+esc(String(o.id).slice(0,8).toUpperCase())+' · '+new Date(o.created_at).toLocaleString('en-NG')+'</small><small>'+lines+'</small>'+delivery+rejection+'<small>Estimated request total: '+money(o.subtotal)+' · Payment: '+esc(o.payment_status)+'</small></div><span class="state">'+esc(String(o.status).replace(/_/g,' '))+'</span>'+confirmHelp+disputeWindow+dispute+(actions.length?'<div class="order-actions">'+actions.join('')+'</div>':'')+timelineHtml(o.events)+'</article>';
  }).join('');
  root.querySelectorAll('[data-cancel]').forEach(function(button){button.addEventListener('click',async function(){button.disabled=true;try{await api('/api/b2b/orders',{orderId:button.getAttribute('data-cancel'),action:'cancel'},'PATCH');await loadOrders()}catch(error){showError('order-error',error.message);button.disabled=false}})});
  root.querySelectorAll('[data-confirm-delivery]').forEach(function(button){button.addEventListener('click',async function(){
