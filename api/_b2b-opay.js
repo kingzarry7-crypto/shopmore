@@ -1,0 +1,103 @@
+'use strict';
+const crypto = require('crypto');
+const { supa } = require('./_supabase');
+
+function stable(value) {
+  if (Array.isArray(value)) return value.map(stable);
+  if (value && typeof value === 'object') {
+    return Object.keys(value).sort().reduce((out, key) => { out[key] = stable(value[key]); return out; }, {});
+  }
+  return value;
+}
+function timingSafeHexEqual(a, b) {
+  const left = String(a || '').toLowerCase(), right = String(b || '').toLowerCase();
+  if (!/^[a-f0-9]{128}$/.test(left) || !/^[a-f0-9]{128}$/.test(right)) return false;
+  return crypto.timingSafeEqual(Buffer.from(left, 'hex'), Buffer.from(right, 'hex'));
+}
+function callbackSignature(payload, secret) {
+  const text = `{Amount:"${payload.amount || ''}",Currency:"${payload.currency || ''}",Reference:"${payload.reference || ''}",Refunded:${payload.refunded ? 't' : 'f'},Status:"${payload.status || ''}",Timestamp:"${payload.timestamp || ''}",Token:"${payload.token || ''}",TransactionID:"${payload.transactionId || ''}"}}`;
+  return crypto.createHmac('sha3-512', secret).update(text).digest('hex');
+}
+function statusSignature(payload, secret) {
+  return crypto.createHmac('sha512', secret).update(JSON.stringify(stable(payload))).digest('hex');
+}
+function minorUnit() {
+  const value = Number(process.env.OPAY_MINOR_UNIT || 100);
+  if (!Number.isSafeInteger(value) || value < 1) throw new Error('OPAY_MINOR_UNIT must be a positive integer');
+  return value;
+}
+function paidAt(value) {
+  const parsed = value ? new Date(value) : new Date();
+  if (!Number.isFinite(parsed.getTime()) || parsed.getTime() > Date.now() + 5 * 60 * 1000) return new Date().toISOString();
+  return parsed.toISOString();
+}
+async function queryPaymentStatus(reference, orderNo) {
+  const secret = process.env.OPAY_PRIVATE_KEY, merchant = process.env.OPAY_MERCHANT_ID;
+  if (!secret || !merchant) throw new Error('OPay is not configured');
+  const payload = { country: process.env.OPAY_COUNTRY || 'NG', reference };
+  if (orderNo) payload.orderNo = orderNo;
+  const endpoint = process.env.OPAY_STATUS_URL || 'https://liveapi.opaycheckout.com/api/v1/international/cashier/status';
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: 'Bearer ' + statusSignature(payload, secret), MerchantId: merchant },
+    body: JSON.stringify(payload)
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || String(result.code) !== '00000') throw new Error(result.message || 'Could not verify payment with OPay');
+  return result.data || {};
+}
+async function applyVerifiedPayment(reference, data) {
+  const status = String(data.status || '').toUpperCase();
+  if (status !== 'SUCCESS') return { applied: false, paid: false, status: status || 'PENDING' };
+  const currency = String((data.amount && data.amount.currency) || data.currency || '').toUpperCase();
+  const minor = Number(data.amount && data.amount.total != null ? data.amount.total : data.amount);
+  if (currency !== 'NGN' || !Number.isSafeInteger(minor) || minor <= 0) {
+    throw new Error('OPay payment currency or amount is invalid');
+  }
+  const amount = minor / minorUnit();
+  if (!Number.isFinite(amount) || Math.round(amount * 100) !== amount * 100) throw new Error('OPay payment amount precision is invalid');
+  const timestamp = paidAt(data.timestamp || data.updated_at);
+  const orderLookup = await supa('/rest/v1/supplier_b2b_orders?payment_reference=eq.' + encodeURIComponent(reference) + '&payment_provider=eq.opay&select=id,subtotal,currency,payment_status,status&limit=1', {}, true);
+  if (!orderLookup.ok) throw new Error('Could not locate the B2B order for this OPay payment');
+  const orders = await orderLookup.json();
+  if (orders.length) {
+    const order = orders[0];
+    if (Number(order.subtotal) !== amount || String(order.currency).toUpperCase() !== 'NGN') throw new Error('OPay amount does not match the B2B order');
+    const applied = await supa('/rest/v1/rpc/confirm_supplier_b2b_order_payment', {
+      method: 'POST',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({
+        p_order_id: order.id,
+        p_provider: 'opay',
+        p_provider_reference: reference,
+        p_paid_amount: amount,
+        p_paid_at: timestamp
+      })
+    }, true);
+    if (!applied.ok) throw new Error('Could not apply verified B2B order payment: ' + (await applied.text()).slice(0, 250));
+    const result = await applied.json().catch(() => ({}));
+    return { applied: result.applied === true, paid: true, type: 'b2b_order', orderId: order.id, result };
+  }
+
+  const invoiceLookup = await supa('/rest/v1/supplier_subscription_invoices?provider_reference=eq.' + encodeURIComponent(reference) + '&select=id,amount,currency,status&limit=1', {}, true);
+  if (!invoiceLookup.ok) throw new Error('Could not locate the supplier subscription invoice');
+  const invoices = await invoiceLookup.json();
+  if (!invoices.length) throw new Error('Unknown ShopMore B2B OPay reference');
+  if (Number(invoices[0].amount) !== amount || String(invoices[0].currency).toUpperCase() !== 'NGN') throw new Error('OPay amount does not match the supplier subscription invoice');
+  const applied = await supa('/rest/v1/rpc/apply_supplier_subscription_opay_payment', {
+    method: 'POST',
+    headers: { Prefer: 'return=representation' },
+    body: JSON.stringify({
+      p_provider_reference: reference,
+      p_paid_amount: amount,
+      p_currency: currency,
+      p_paid_at: timestamp,
+      p_transaction_id: String(data.transactionId || data.orderNo || '')
+    })
+  }, true);
+  if (!applied.ok) throw new Error('Could not apply verified supplier subscription payment: ' + (await applied.text()).slice(0, 250));
+  const result = await applied.json().catch(() => ({}));
+  return { applied: result.applied === true, paid: true, type: 'supplier_subscription', result };
+}
+
+module.exports = { callbackSignature, timingSafeHexEqual, queryPaymentStatus, applyVerifiedPayment, minorUnit };
