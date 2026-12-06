@@ -235,6 +235,64 @@ test('incident CSV export is limited to the visible filtered page and protects s
   assert.ok(exportBody.includes('b2bIncidentState.incidents'));
 });
 
+
+test('all-matching incident export is admin-only, stable-cursor paginated and capped at 5,000 safe fields', () => {
+  assert.ok(api.includes("queryValue(req, 'export') === 'true'"));
+  assert.ok(api.includes('loadIncidentRegisterExport('));
+  assert.ok(api.includes('INCIDENT_EXPORT_PAGE_SIZE = 500'));
+  assert.ok(api.includes('INCIDENT_EXPORT_MAX_RECORDS = 5000'));
+  const exportStart = api.indexOf('async function loadIncidentRegisterExport');
+  const exportEnd = api.indexOf('\nmodule.exports = async function', exportStart);
+  assert.ok(exportStart >= 0 && exportEnd > exportStart);
+  const source = api.slice(exportStart, exportEnd);
+  assert.ok(source.includes('Prefer: \'count=exact\''));
+  assert.ok(source.includes('getIncidentCursorFilter(last.created_at, last.id)'));
+  assert.ok(source.includes('total_matching: matchingTotal'));
+  assert.ok(source.includes('complete: !truncated'));
+  assert.match(source, /select=id,title,category,severity,status,assigned_admin_id,next_update_at,related_order_id,related_supplier_id,created_at,updated_at/);
+  assert.doesNotMatch(source, /description|supplier_b2b_incident_events|rpc\(/i);
+  assert.ok(api.includes('Partial export: the first 5,000 matching incidents were included'));
+});
+
+test('all-matching incident CSV records completeness, protects formulas and excludes descriptions and audit notes', () => {
+  const cellStart = admin.indexOf('function b2bIncidentCsvCell(value){');
+  const builderStart = admin.indexOf('function buildB2bIncidentRegisterExportCsv(result){');
+  const exportStart = admin.indexOf('async function exportB2bIncidentFilteredCsv(){');
+  assert.ok(cellStart >= 0 && builderStart > cellStart && exportStart > builderStart);
+  const cellEnd = admin.indexOf('\n}', cellStart);
+  const cellBody = admin.slice(cellStart + 'function b2bIncidentCsvCell(value){'.length, cellEnd);
+  const builderBody = admin.slice(builderStart, exportStart);
+  const csvCell = new Function('value', cellBody);
+  const buildCsv = new Function('b2bIncidentCsvCell', builderBody + '; return buildB2bIncidentRegisterExportCsv;')(csvCell);
+  const csv = buildCsv({
+    complete: false, truncated: true, records_exported: 5000, total_matching: 5342,
+    generated_at: '2026-12-06T12:00:00.000Z',
+    incidents: [{
+      id: '11111111-1111-4111-8111-111111111111',
+      title: '=HYPERLINK("https://example.invalid")', category: 'supplier',
+      severity: 'p1', status: 'open', assigned_admin_id: null,
+      next_update_at: '2026-12-06T11:00:00.000Z',
+      related_order_id: '22222222-2222-4222-8222-222222222222',
+      related_supplier_id: null, created_at: '2026-12-06T10:00:00.000Z',
+      updated_at: '2026-12-06T11:00:00.000Z',
+      attention: { is_overdue: true, is_unassigned: true },
+      description: 'private incident description', note: 'restricted audit note'
+    }]
+  });
+  assert.ok(csv.startsWith('\uFEFF'));
+  assert.match(csv, /metadata.*partial/s);
+  assert.match(csv, /5000/);
+  assert.match(csv, /5342/);
+  assert.match(csv, /'=HYPERLINK/);
+  assert.match(csv, /incident/);
+  assert.match(csv, /yes.*yes/s);
+  assert.doesNotMatch(csv, /private incident description|restricted audit note/);
+  assert.ok(admin.includes('Export all matching CSV (max 5,000)'));
+  assert.ok(admin.includes('params.set(\'export\',\'true\')'));
+  assert.ok(admin.includes('Preparing export…'));
+  assert.ok(admin.includes('exportB2bIncidentFilteredCsv'));
+});
+
 test('incident creation-date filters validate calendar dates and use inclusive WAT date boundaries', () => {
   const range = incidentApi.getIncidentCreatedAtFilter('2026-12-01', '2026-12-02');
   const decoded = decodeURIComponent(range.slice('&and='.length));
