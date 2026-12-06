@@ -22,24 +22,24 @@ Set these as private Railway service variables on the ShopMore backend (never in
 | `B2B_OPAY_STATUS_URL` | `https://testapi.opaycheckout.com/api/v1/international/cashier/status` |
 | `B2B_OPAY_COUNTRY` | `NG` |
 | `B2B_OPAY_MINOR_UNIT` | `100` (NGN amount conversion used by the current ShopMore OPay integration) |
-| `B2B_OPAY_PAY_METHOD` | `OpayWalletNgQR` or a payment method enabled for the merchant |
-| `B2B_OPAY_EXPIRE_MINUTES` | `30` |
+| `B2B_OPAY_PAY_METHOD` | `OpayWalletNgQR` (the currently supported ShopMore B2B method) |
+| `B2B_OPAY_EXPIRE_MINUTES` | `30` (supplier subscription invoice lifetime, clamped to 5–60 minutes; not sent as an OPay Wallet API field) |
 
-The B2B integration intentionally does not fall back to the retail `OPAY_*` credentials or endpoints. A sandbox merchant key must be explicitly configured.
+The B2B integration intentionally does not fall back to the retail `OPAY_*` credentials or endpoints. A sandbox merchant key must be explicitly configured. The create endpoint uses OPay Wallet Payment (`/api/v1/international/payment/create`) and only the documented request fields: NGN amount, callback URL, country, `OpayWalletNgQR`, product name and unique reference. ShopMore does not add Cashier-only fields such as `returnUrl`, `userInfo` or `expireAt` to this Wallet request.
 
 Configure the OPay sandbox webhook/callback destination as:
 
 `https://shopmore.best/api/b2b/opay/callback`
 
-The API also supplies this callback URL when it creates each payment session. Confirm the callback format and payment-status API are enabled for the sandbox merchant before testing.
+The API supplies this callback URL with each Wallet Payment request. ShopMore uses a fixed `https://shopmore.best` public origin rather than trusting the incoming Host header. Confirm the callback format and payment-status API are enabled for the sandbox merchant before testing.
 
 ## Payment safety
 
 1. The buyer cannot submit the amount, price, supplier identity or payment status. The server reads the accepted B2B order total or selected subscription plan from Supabase.
 2. A B2B order must be accepted before OPay checkout can be created.
-3. Payment references are reserved against the specific B2B order or subscription invoice.
+3. Payment references are reserved against the specific B2B order or subscription invoice. OPay's returned reference and order number are checked; the QR session is stored privately so a page refresh resumes the existing session instead of creating a duplicate payment.
 4. The callback signature is checked using OPay's documented SHA3-512 callback format.
-5. The server independently queries OPay's payment-status API and checks SUCCESS, NGN and exact amount before applying payment.
+5. The server independently queries OPay's payment-status API, verifies the response reference and (when supplied) OPay order number, then checks SUCCESS, NGN and exact amount before applying payment.
 6. The database RPC applies B2B order payment and commission ledger rows atomically; duplicate references are rejected/idempotent.
 7. Subscription activation updates only subscription dates/status. It does not approve supplier verification or reactivate a suspended supplier.
 8. The order and subscription records are private service-role-only tables/APIs. The retail `orders` and `order_items` tables are not used.
