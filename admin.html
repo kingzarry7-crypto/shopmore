@@ -650,7 +650,7 @@ async function loadB2bDisputes(){
   if(status)status.onchange=loadB2bDisputes;
   try{
     const params=new URLSearchParams();
-    if(status&&status.value&&status.value!=='all')params.set('status',status.value);
+    if(status&&status.value)params.set('status',status.value);
     const data=await api('/api/admin/b2b-disputes'+(params.toString()?'?'+params.toString():''),undefined,'GET');
     b2bDisputeReviewState.disputes=Array.isArray(data.disputes)?data.disputes:[];
     b2bDisputeReviewState.summary=data.summary||{};
