@@ -983,6 +983,19 @@ function b2bIncidentAnalyticsRows(counts){
     '<div class="row" style="justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--border,#e5e7eb)"><span>'+escapeHtml(b2bIncidentViewLabel(key))+'</span><strong>'+Number(value||0).toLocaleString('en-NG')+'</strong></div>'
   ).join('')||'<p class="muted small">No matching incidents.</p>';
 }
+
+function b2bIncidentAssigneeWorkloadRows(rows){
+  const items=Array.isArray(rows)?rows:[];
+  if(!items.length)return '<p class="muted small">No configured administrators to report.</p>';
+  return items.map(item=>{
+    const email=escapeHtml(item.email||'Administrator');
+    const active=Number(item.active||0);
+    const overdue=Number(item.overdue||0);
+    const critical=Number(item.critical||0);
+    return '<div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--border,#e5e7eb)"><span style="min-width:0;overflow-wrap:anywhere">'+email+'</span><strong class="small" style="text-align:right">'+active+' active · '+overdue+' overdue · '+critical+' critical</strong></div>';
+  }).join('');
+}
+
 function renderB2bIncidentAnalytics(report){
   if(!report)return '<p class="muted small">No analytics report loaded.</p>';
   const metrics=report.metrics||{};
@@ -1001,7 +1014,7 @@ function renderB2bIncidentAnalytics(report){
     ?'<div class="notice">Partial report:'+partialDetail+' The breakdowns below cover the 5,000 most recent records analyzed, not the full queue. Narrow the filters before relying on these counts.</div>'
     :'<p class="muted small">Complete for all incidents matching the active filters. These figures cover the full filtered result, not only the visible queue page.</p>';
   const stat=(id,label)=>'<div class="stat"><b>'+Number(metrics[id]||0).toLocaleString('en-NG')+'</b><span>'+label+'</span></div>';
-  return notice+'<div class="stats" style="margin:12px 0">'+stat('total','Records analyzed')+stat('active','Active')+stat('overdue','Overdue')+stat('unassigned','Unassigned')+stat('critical','P0 / P1 active')+'</div><div class="grid2" style="gap:16px"><section><h4>By status</h4>'+b2bIncidentAnalyticsRows(report.status_counts)+'</section><section><h4>By category</h4>'+b2bIncidentAnalyticsRows(report.category_counts)+'</section><section><h4>By severity</h4>'+b2bIncidentAnalyticsRows(report.severity_counts)+'</section><section><h4>Weekly trend (WAT)</h4>'+(trendRows||'<p class="muted small">No weekly activity.</p>')+'</section></div><p class="muted small" style="margin-top:10px">Generated '+escapeHtml(b2bIncidentDisplayDate(report.generated_at))+' · Last eight Monday-to-Sunday weeks · Up to 5,000 records per report</p>';
+  return notice+'<div class="stats" style="margin:12px 0">'+stat('total','Records analyzed')+stat('active','Active')+stat('overdue','Overdue')+stat('unassigned','Unassigned')+stat('critical','P0 / P1 active')+'</div><div class="grid2" style="gap:16px"><section><h4>By status</h4>'+b2bIncidentAnalyticsRows(report.status_counts)+'</section><section><h4>By category</h4>'+b2bIncidentAnalyticsRows(report.category_counts)+'</section><section><h4>By severity</h4>'+b2bIncidentAnalyticsRows(report.severity_counts)+'</section><section><h4>Weekly trend (WAT)</h4>'+(trendRows||'<p class="muted small">No weekly activity.</p>')+'</section></div><section style="margin-top:14px"><h4>Active workload by administrator</h4><p class="muted small">Counts include active incidents in this filtered report. No incident descriptions or audit notes are shown.</p>'+b2bIncidentAssigneeWorkloadRows(report.assignee_workload)+'</section><p class="muted small" style="margin-top:10px">Generated '+escapeHtml(b2bIncidentDisplayDate(report.generated_at))+' · Last eight Monday-to-Sunday weeks · Up to 5,000 records per report</p>';
 }
 
 function buildB2bIncidentAnalyticsCsv(report,filters){
@@ -1023,6 +1036,7 @@ function buildB2bIncidentAnalyticsCsv(report,filters){
   Object.entries(report.category_counts||{}).forEach(([key,value])=>add('category',key,Number(value||0)));
   Object.entries(report.severity_counts||{}).forEach(([key,value])=>add('severity',key,Number(value||0)));
   (Array.isArray(report.weekly_trend)?report.weekly_trend:[]).forEach(item=>add('weekly_opened',item.week_start||'',Number(item.count||0),'Week starts Monday in WAT'));
+  (Array.isArray(report.assignee_workload)?report.assignee_workload:[]).forEach(item=>add('assignee_workload',item.email||'Administrator',Number(item.active||0),'overdue='+Number(item.overdue||0)+'; critical='+Number(item.critical||0)));
   return '\uFEFF'+rows.map(row=>row.join(',')).join('\r\n');
 }
 function exportB2bIncidentAnalyticsCsv(){
