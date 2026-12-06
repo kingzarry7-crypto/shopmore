@@ -278,3 +278,61 @@ test('incident category filters accept only known categories and apply before cu
   for (const value of values) assert.ok(api.includes("'" + value + "'"));
   assert.ok(!api.includes("category = queryValue(req, 'category') &&"));
 });
+
+test('incident analytics summarizes status, category, severity and eight WAT weeks', () => {
+  const now = new Date('2026-12-06T10:00:00.000Z');
+  const rows = [
+    { id: '1', status: 'open', severity: 'p0', category: 'supplier', assigned_admin_id: null, next_update_at: '2026-12-06T09:00:00.000Z', created_at: '2026-11-30T00:00:00.000Z' },
+    { id: '2', status: 'investigating', severity: 'p1', category: 'security', assigned_admin_id: 'admin-1', next_update_at: '2026-12-06T11:00:00.000Z', created_at: '2026-12-01T00:00:00.000Z' },
+    { id: '3', status: 'resolved', severity: 'p2', category: 'supplier', assigned_admin_id: null, next_update_at: null, created_at: '2026-11-24T00:00:00.000Z' },
+    { id: '4', status: 'closed', severity: 'p3', category: 'platform', assigned_admin_id: null, next_update_at: null, created_at: '2026-10-01T00:00:00.000Z' }
+  ];
+  const report = incidentApi.getIncidentAnalyticsSummary(rows, now, false);
+  assert.deepEqual(report.metrics, { total: 4, active: 2, overdue: 1, unassigned: 1, critical: 2 });
+  assert.equal(report.status_counts.open, 1);
+  assert.equal(report.status_counts.investigating, 1);
+  assert.equal(report.status_counts.resolved, 1);
+  assert.equal(report.status_counts.closed, 1);
+  assert.equal(report.category_counts.supplier, 2);
+  assert.equal(report.category_counts.security, 1);
+  assert.equal(report.severity_counts.p1, 1);
+  assert.equal(report.weekly_trend.length, 8);
+  assert.equal(report.weekly_trend.find(item => item.week_start === '2026-11-30').count, 2);
+  assert.equal(report.weekly_trend.find(item => item.week_start === '2026-11-23').count, 1);
+  assert.equal(report.complete, true);
+  assert.equal(report.truncated, false);
+});
+
+test('incident analytics marks a capped report as partial', () => {
+  const report = incidentApi.getIncidentAnalyticsSummary(
+    [{ status: 'open', severity: 'p2', category: 'platform', created_at: '2026-12-01T00:00:00Z' }],
+    new Date('2026-12-06T10:00:00Z'),
+    true
+  );
+  assert.equal(report.records_analyzed, 1);
+  assert.equal(report.truncated, true);
+  assert.equal(report.complete, false);
+  assert.ok(api.includes('INCIDENT_ANALYTICS_MAX_RECORDS = 5000'));
+  assert.ok(api.includes('INCIDENT_ANALYTICS_PAGE_SIZE = 500'));
+  assert.ok(api.includes('at least 5,000 matching incidents exist'));
+});
+
+test('incident analytics is admin-only, read-only and reuses active filters without visible page cursor', () => {
+  assert.ok(api.includes('const admin = await requireAdmin(req, res)'));
+  assert.ok(api.includes("queryValue(req, 'summary') === 'true'"));
+  assert.ok(api.includes('loadIncidentAnalytics('));
+  assert.ok(api.includes('statusFilter + severityFilter + categoryFilter + overdueFilter + assignedFilter + createdAtFilter'));
+  assert.ok(api.includes('select=id,created_at,status,severity,category,assigned_admin_id,next_update_at'));
+  const analyticsSource = api.slice(api.indexOf('async function loadIncidentAnalytics'), api.indexOf('module.exports = async function'));
+  assert.ok(!analyticsSource.includes('supplier_b2b_incident_events'));
+  assert.ok(!analyticsSource.includes('method:'));
+  assert.ok(!analyticsSource.includes('rpc('));
+  assert.ok(admin.includes('Load analytics'));
+  assert.ok(admin.includes('b2bIncidentCurrentFilterParams()'));
+  assert.ok(admin.includes('Refresh analytics'));
+  assert.ok(admin.includes('weekly_trend'));
+  assert.ok(admin.includes('By category'));
+  assert.ok(admin.includes('By status'));
+  assert.ok(admin.includes('5,000 matching records'));
+  assert.ok(admin.includes('resetB2bIncidentAnalytics()'));
+});
