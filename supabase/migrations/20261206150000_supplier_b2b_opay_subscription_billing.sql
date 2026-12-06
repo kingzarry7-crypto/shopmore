@@ -2,6 +2,7 @@
 -- This does not touch the retail orders/payment tables or initiate supplier payouts.
 
 alter table public.supplier_b2b_orders add column if not exists opay_order_no text;
+alter table public.supplier_b2b_orders add column if not exists opay_qr_code text;
 create unique index if not exists supplier_b2b_orders_opay_reference_uidx
   on public.supplier_b2b_orders(payment_reference)
   where payment_provider='opay' and payment_reference is not null;
@@ -13,6 +14,7 @@ create table if not exists public.supplier_subscription_invoices (
   provider text not null default 'opay' check (provider='opay'),
   provider_reference text not null unique,
   opay_order_no text,
+  opay_qr_code text,
   amount numeric(12,2) not null check (amount>0),
   currency text not null default 'NGN' check (currency='NGN'),
   status text not null default 'pending' check (status in ('pending','successful','failed','expired')),
