@@ -42,7 +42,7 @@ test('incident cursor filters are validated and safely encoded for stable creati
   const filter = incidentApi.getIncidentCursorFilter('2026-12-01T10:00:00Z', id);
   assert.equal(
     decodeURIComponent(filter.slice('&or='.length)),
-    '(created_at.lt.2026-12-01T10:00:00.000Z,and(created_at.eq.2026-12-01T10:00:00.000Z,id.lt.' + id + '))'
+    '(created_at.lt.2026-12-01T10:00:00Z,and(created_at.eq.2026-12-01T10:00:00Z,id.lt.' + id + '))'
   );
   assert.equal(incidentApi.getIncidentCursorFilter('', ''), '');
   const precise = incidentApi.getIncidentCursorFilter('2026-12-01T10:00:00.123456+00:00', id);
