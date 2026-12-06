@@ -33,7 +33,7 @@ test('incident creation and updates write administrator-attributed audit events'
 });
 
 test('incident API requires an authenticated admin and only accepts the incident field allowlist', () => {
-  assert.match(api, /requireAdmin\(req,res\)/);
+  assert.match(api, /requireAdmin\(req,\s*res\)/);
   assert.match(api, /req\.method === 'GET'/);
   assert.match(api, /req\.method === 'POST'/);
   assert.match(api, /req\.method === 'PATCH'/);
