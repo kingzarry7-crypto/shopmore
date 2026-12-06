@@ -80,7 +80,7 @@ test('support assistant launcher restores the human avatar, opens on tap, and sh
  assert.match(css,/sm-chat-launch-fallback\{display:none!important/);
  assert.match(css,/sm-chat-greeting/);
  assert.match(html,/support-chat\.js\?v=20261205-inbox-chat1/);
- assert.match(html,/support-chat\.css\?v=20261205-inbox-chat1/);
+ assert.match(html,/support-chat\.css\?v=20261206-android-fit1/);
 });
 
 test('assistant profile avatar toggles the dashboard closed and supports Escape',()=>{
@@ -121,7 +121,7 @@ test('Android homepage assistant launcher and greeting fit narrow phone widths w
  assert.ok(css.includes('width:42px!important'));
  assert.ok(css.includes('html.shopmore-android .sm-chat-greeting'));
  assert.ok(css.includes('max-width:min(154px,calc(100vw - 66px))!important'));
- assert.match(css,/@media\\s*\\(max-width:\\s*350px\\)/);
+ assert.ok(css.includes('@media (max-width: 350px)'));
  assert.ok(html.includes('support-chat.css?v=20261206-android-fit1'));
 });
 
