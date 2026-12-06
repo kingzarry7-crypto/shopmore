@@ -108,23 +108,24 @@ test('supplier listing page makes no payment calls and its inline JavaScript par
 });
 
 test('supplier product images upload from device with previews and owner-scoped storage access', () => {
-  assert.match(supplierPage, /type="file" accept="image\\/jpeg,image\\/png,image\\/webp,image\\/avif"/);
-  assert.match(supplierPage, /id="additional-image-files"[^>]*multiple/);
-  assert.match(supplierPage, /MAX_ADDITIONAL_IMAGES=8/);
-  assert.match(supplierPage, /MAX_IMAGE_BYTES=5\\*1024\\*1024/);
-  assert.match(supplierPage, /URL\\.createObjectURL/);
-  assert.match(supplierPage, /data-remove-main/);
-  assert.match(supplierPage, /data-remove-additional/);
-  assert.match(supplierPage, /client\\.storage\\.from\\(IMAGE_BUCKET\\)\\.upload/);
-  assert.match(supplierPage, /getPublicUrl\\(path\\)/);
-  assert.match(supplierPage, /suppliers\\/'+session\\.user\\.id\\+'/);
-  assert.match(imageMigration, /create policy supplier_product_images_insert/);
-  assert.match(imageMigration, /bucket_id = 'product-images'/);
-  assert.match(imageMigration, /storage\\.foldername\\(name\\)\\)\\[2\\] = \\(select auth\\.uid\\(\\)\\)::text/);
-  assert.match(imageMigration, /from public\\.seller_accounts sa/);
-  assert.match(imageMigration, /between 1 and 5242880/);
-  assert.match(imageMigration, /image\\/webp/);
-  assert.match(imageMigration, /create policy supplier_product_images_delete/);
+  assert.ok(supplierPage.includes('accept="image/jpeg,image/png,image/webp,image/avif"'));
+  assert.ok(supplierPage.includes('id="additional-image-files"'));
+  assert.ok(supplierPage.includes('multiple><div id="additional-images-preview"'));
+  assert.ok(supplierPage.includes('MAX_ADDITIONAL_IMAGES=8'));
+  assert.ok(supplierPage.includes('MAX_IMAGE_BYTES=5*1024*1024'));
+  assert.ok(supplierPage.includes('URL.createObjectURL'));
+  assert.ok(supplierPage.includes('data-remove-main'));
+  assert.ok(supplierPage.includes('data-remove-additional'));
+  assert.ok(supplierPage.includes('client.storage.from(IMAGE_BUCKET).upload'));
+  assert.ok(supplierPage.includes('getPublicUrl(path)'));
+  assert.ok(supplierPage.includes("return 'suppliers/'+session.user.id+'/'+id+'.'"));
+  assert.ok(imageMigration.includes('create policy supplier_product_images_insert'));
+  assert.ok(imageMigration.includes("bucket_id = 'product-images'"));
+  assert.ok(imageMigration.includes('(storage.foldername(name))[2] = (select auth.uid())::text'));
+  assert.ok(imageMigration.includes('from public.seller_accounts sa'));
+  assert.ok(imageMigration.includes('between 1 and 5242880'));
+  assert.ok(imageMigration.includes('image/webp'));
+  assert.ok(imageMigration.includes('create policy supplier_product_images_delete'));
 });
 
 test('supplier product approval does not publish into the retail products table or enable checkout', () => {
