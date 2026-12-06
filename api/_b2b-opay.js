@@ -18,7 +18,7 @@ function callbackSignature(payload, secret) {
   const text = `{Amount:"${payload.amount || ''}",Currency:"${payload.currency || ''}",Reference:"${payload.reference || ''}",Refunded:${payload.refunded ? 't' : 'f'},Status:"${payload.status || ''}",Timestamp:"${payload.timestamp || ''}",Token:"${payload.token || ''}",TransactionID:"${payload.transactionId || ''}"}}`;
   return crypto.createHmac('sha3-512', secret).update(text).digest('hex');
 }
-function statusSignature(payload, secret) {
+function createSignature(payload, secret) {\n  return crypto.createHmac('sha512', secret).update(JSON.stringify(stable(payload))).digest('hex');\n}\nfunction statusSignature(payload, secret) {
   return crypto.createHmac('sha512', secret).update(JSON.stringify(stable(payload))).digest('hex');
 }
 function minorUnit() {
@@ -100,4 +100,4 @@ async function applyVerifiedPayment(reference, data) {
   return { applied: result.applied === true, paid: true, type: 'supplier_subscription', result };
 }
 
-module.exports = { callbackSignature, timingSafeHexEqual, queryPaymentStatus, applyVerifiedPayment, minorUnit };
+module.exports = { callbackSignature, timingSafeHexEqual, createSignature, queryPaymentStatus, applyVerifiedPayment, minorUnit };
