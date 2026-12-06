@@ -104,7 +104,7 @@ module.exports = async function(req, res) {
       const supplierIds = [...new Set(reviews.map(row => String(row.supplier_id)))];
       const reviewIds = [...new Set(reviews.map(row => String(row.id)))];
       const [ledgerResponse, ordersResponse, suppliersResponse, eventsResponse] = await Promise.all([
-        supa('/rest/v1/supplier_b2b_commission_ledger?select=id,order_id,supplier_id,gross_amount,commission_amount,supplier_net,settlement_status,delivered_at,eligible_at& id=in.(' + encodeURIComponent(idFilter(ledgerIds)) + ')', {}, true),
+        supa('/rest/v1/supplier_b2b_commission_ledger?select=id,order_id,supplier_id,gross_amount,commission_amount,supplier_net,settlement_status,delivered_at,eligible_at&id=in.(' + encodeURIComponent(idFilter(ledgerIds)) + ')', {}, true),
         supa('/rest/v1/supplier_b2b_orders?select=id,status,payment_status,disputed_at,delivered_at,dispute_deadline,subtotal,created_at&id=in.(' + encodeURIComponent(idFilter(orderIds)) + ')', {}, true),
         supa('/rest/v1/seller_accounts?select=user_id,business_name&user_id=in.(' + encodeURIComponent(idFilter(supplierIds)) + ')', {}, true),
         supa('/rest/v1/supplier_b2b_settlement_review_events?select=id,review_id,ledger_id,order_id,actor_user_id,event_type,from_status,to_status,note,gross_amount_snapshot,commission_amount_snapshot,supplier_net_snapshot,created_at&review_id=in.(' + encodeURIComponent(idFilter(reviewIds)) + ')&order=created_at.asc', {}, true)
