@@ -6,6 +6,7 @@ module.exports = async function(req, res) {
   const session = await requireUser(req, res);
   if (!session) return;
   if (req.method !== 'GET') return json(res, 405, { error: 'Method not allowed' });
+  if (String(process.env.B2B_OPAY_ENABLED || '').toLowerCase() !== 'true') return json(res, 503, { error: 'B2B OPay payments are not enabled yet' });
   try {
     const type = String(req.query.type || '');
     const id = String(req.query.id || '').trim();
