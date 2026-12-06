@@ -87,7 +87,7 @@
 <script>
 (function(){
 'use strict';
-var client=null,session=null,plans=[],application=null,selectedPlanId='',formMode='application';
+var client=null,session=null,plans=[],application=null,selectedPlanId='',formMode='application',subscriptionInfo={payment_enabled:false,latest_invoice:null,selected_plan:null},paymentReturnMessage='';
 var $=function(id){return document.getElementById(id)};
 function esc(value){return String(value==null?'':value).replace(/[&<>'"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])})}
 function money(value){return new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(Number(value)||0)}
@@ -167,18 +167,48 @@ function renderPlans(){
  }).join('');
 }
 function renderStatus(){
- var state=String(application.verification_status||'pending'),title='Application status: '+state.replace(/_/g,' ');
- var detail=state==='pending'?'Your application is awaiting manual review by ShopMore. You cannot list products or receive supplier orders yet.':
+ var state=String(application.verification_status||'pending');
+ var approved=state==='verified';
+ var subActive=application.subscription_status==='active'&&application.current_period_end&&Date.parse(application.current_period_end)>Date.now();
+ var title=approved?'Supplier application approved':state==='pending'?'Application awaiting review':'Application status: '+state.replace(/_/g,' ');
+ var detail=approved?(subActive?'Your business has been approved and your subscription is active. Your seller workspace is ready.':'Your business has been approved. Complete your subscription payment to unlock supplier product submissions and wholesale orders.'):
+ state==='pending'?'Your application is awaiting manual review by ShopMore. You cannot submit products or receive supplier orders yet.':
  state==='under_review'?'A ShopMore administrator is reviewing your business details.':
- state==='needs_information'?'ShopMore needs additional information. Please contact support and provide only the requested evidence through the secure channel.':
+ state==='needs_information'?'ShopMore needs additional information. Please review the note below and update your application.':
  state==='rejected'?'Your supplier application was not approved. You may submit a revised application with corrected information.':
- state==='verified'?'Your business verification is complete. Selling will remain disabled until a subscription is active and the supplier programme is enabled.':
  'Your supplier application details are saved.';
- var plan=plans.find(function(p){return p.id===application.selected_plan_id});
- $('status-card').innerHTML='<h3>'+esc(title)+'</h3><p>'+esc(detail)+'</p><p style="margin-top:10px">Selected plan: <strong>'+esc(plan?plan.name:'Not selected')+'</strong></p><p>Subscription: <strong>'+esc(application.subscription_status||'inactive')+'</strong>. Payment: <strong>Not collected.</strong></p>'+(application.verification_rejection_reason?'<p style="margin-top:9px">Review note: '+esc(application.verification_rejection_reason)+'</p>':'');
- $('change-plan').classList.toggle('hidden',application.subscription_status==='active');
+ var plan=subscriptionInfo.selected_plan||plans.find(function(p){return p.id===application.selected_plan_id});
+ var invoice=subscriptionInfo.latest_invoice||null;
+ var paymentPending=invoice&&invoice.status==='pending';
+ var paymentText=invoice?String(invoice.status).replace(/_/g,' '):'Not paid';
+ var planPrice=plan&&!plan.requires_sales_contact?money(plan.monthly_fee)+' / month':(plan?'Contact ShopMore for pricing':'Not selected');
+ var approvedDate=approved&&application.verification_reviewed_at?new Date(application.verification_reviewed_at).toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'}):'Not yet approved';
+ var paymentAction=approved&&!subActive&&subscriptionInfo.payment_enabled&&plan&&!plan.requires_sales_contact?
+  '<button id="start-subscription-payment" class="btn primary" type="button">'+(paymentPending?'Continue subscription payment':'Pay subscription')+'</button>':
+  approved&&!subActive&&plan&&plan.requires_sales_contact?'<a class="btn primary" href="/contact">Contact ShopMore about Enterprise</a>':'';
+ var dashboardAction=approved?'<a class="btn secondary" href="/seller-dashboard.html">Open seller dashboard</a>':'';
+ var invoiceNote=paymentPending?'<p style="margin-top:9px;color:#76570e">A payment is awaiting confirmation. Continue the existing checkout; do not create another payment.</p>':
+  invoice&&invoice.status==='successful'?'<p style="margin-top:9px;color:#087f67">Your subscription payment has been confirmed.</p>':'';
+ $('status-card').innerHTML='<h3>'+esc(title)+'</h3><p>'+esc(detail)+'</p><p style="margin-top:10px">Selected plan: <strong>'+esc(plan?plan.name:'Not selected')+'</strong> · <strong>'+esc(planPrice)+'</strong></p><p>Verification: <strong>'+esc(approved?'Approved':state.replace(/_/g,' '))+'</strong> · Approved on: <strong>'+esc(approvedDate)+'</strong></p><p>Subscription: <strong>'+esc(subActive?'active':application.subscription_status||'inactive')+'</strong> · Payment: <strong>'+esc(paymentText)+'</strong></p>'+(paymentPending?'<p>Pending payment amount: <strong>'+esc(money(invoice.amount))+'</strong></p>':'')+invoiceNote+(paymentReturnMessage?'<p class="notice" role="status">'+esc(paymentReturnMessage)+'</p>':'')+(application.verification_rejection_reason?'<p style="margin-top:9px">Review note: '+esc(application.verification_rejection_reason)+'</p>':'')+'<div class="actions" style="margin-top:14px">'+dashboardAction+paymentAction+'</div>';
+ $('change-plan').classList.toggle('hidden',application.subscription_status==='active'||!!paymentPending||approved);
  $('update-application').classList.toggle('hidden',!['rejected','needs_information'].includes(state));
+ var payButton=$('start-subscription-payment');
+ if(payButton)payButton.addEventListener('click',startSubscriptionPayment);
  show('application-status');hide('application-form');
+}
+async function startSubscriptionPayment(){
+ var button=$('start-subscription-payment');
+ if(!button||button.disabled)return;
+ button.disabled=true;button.textContent='Preparing secure checkout…';
+ try{
+  var result=await api('/api/supplier/subscription',{},'POST');
+  if(!result.paymentLink)throw new Error('Flutterwave did not return a payment page. Please try again.');
+  window.location.assign(result.paymentLink);
+ }catch(error){
+  button.disabled=false;button.textContent='Pay subscription';
+  paymentReturnMessage=error.message||'Could not start subscription payment.';
+  renderStatus();
+ }
 }
 function populateApplicationForm(){
  if(!application)return;
@@ -198,6 +228,27 @@ async function loadAccount(){
  if(!plans.length)await loadPlans();
  var data=await api('/api/supplier/application',undefined,'GET');
  application=data.application;
+ if(application){
+  subscriptionInfo=await api('/api/supplier/subscription',undefined,'GET').catch(function(error){return {payment_enabled:false,latest_invoice:null,selected_plan:null,error:error.message}});
+  if(subscriptionInfo.application)application=Object.assign({},application,subscriptionInfo.application);
+  var params=new URLSearchParams(window.location.search),transactionId=params.get('transaction_id')||'',txRef=params.get('tx_ref')||'';
+  if(transactionId&&txRef){
+   try{
+    var verified=await api('/api/supplier/subscription?transaction_id='+encodeURIComponent(transactionId)+'&tx_ref='+encodeURIComponent(txRef),undefined,'GET');
+    if(verified.paid){
+     paymentReturnMessage='Payment confirmed. Your supplier subscription is now active.';
+     subscriptionInfo=await api('/api/supplier/subscription',undefined,'GET');
+     if(subscriptionInfo.application)application=Object.assign({},application,subscriptionInfo.application);
+    }else paymentReturnMessage='Payment is not confirmed yet. Do not pay again; refresh this page while Flutterwave completes the bank or card confirmation.';
+   }catch(paymentError){
+    paymentReturnMessage=paymentError.message||'Payment verification is still pending. Do not pay again.';
+   }
+   window.history.replaceState({},document.title,'/supplier-application.html');
+  }else if(params.get('status')==='cancelled'||params.get('status')==='failed'){
+   paymentReturnMessage='The payment was not completed. Your supplier approval remains in place; you can retry when ready.';
+   window.history.replaceState({},document.title,'/supplier-application.html');
+  }
+ }
  var state=application&&String(application.verification_status||'not_submitted');
  hide('auth-panel');
  if(application&&state!=='not_submitted'){
