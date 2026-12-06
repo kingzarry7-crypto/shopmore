@@ -16,7 +16,7 @@ const retailOrdersApi = read('api/orders.js');
 test('buyer wholesale catalogue requires an authenticated ShopMore buyer session', () => {
   assert.match(api, /requireUser\(req, res\)/);
   assert.ok(api.indexOf('requireUser(req, res)') < api.indexOf("if (req.method !== 'GET')"));
-  assert.match(api, /Login required/);
+  assert.match(api, /if \(!session\) return;/);
 });
 
 test('only currently verified, active, subscribed suppliers on active plans are eligible', () => {
