@@ -56,8 +56,8 @@ test('incident queue pages use an immutable creation-time cursor and expose next
   assert.match(api, /before_created_at/);
   assert.match(api, /before_id/);
   assert.match(api, /order=created_at.desc,id.desc&limit=101/);
-  assert.match(api, /next_cursor:s*nextCursor/);
-  assert.match(api, /page_size:s*100/);
+  assert.ok(api.includes('next_cursor: nextCursor'));
+  assert.ok(api.includes('page_size: 100'));
   assert.match(admin, /b2b-incident-pagination/);
   assert.match(admin, /Older incidents/);
   assert.match(admin, /Newer incidents/);
