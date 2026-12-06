@@ -12,6 +12,7 @@ const statusApi = read('api/b2b/opay/status.js');
 const callbackApi = read('api/b2b/opay/callback.js');
 const billingApi = read('api/supplier/billing.js');
 const supplierPlanApi = read('api/supplier/plan.js');
+const cleanupApi = read('api/_cleanup.js');
 const server = read('server.js');
 const buyerPage = read('wholesale.html');
 const supplierPage = read('supplier-orders.html');
@@ -30,6 +31,8 @@ test('B2B subscription invoices and payments are private, separate and idempoten
   assert.match(migration, /invoice_id uuid not null unique/);
   assert.match(helper, /async function closePayment\(/);
   assert.match(helper, /async function closeUnpaidPayment\(/);
+  assert.match(helper, /function b2bPaymentsConfigured\(\)/);
+  assert.match(helper, /return String\(process\.env\.B2B_OPAY_ENABLED/);
   assert.match(createApi, /closeUnpaidPayment\(pendingInvoice\.provider_reference/);
   assert.match(createApi, /OPay has not confirmed that the earlier payment is closed/);
   assert.match(supplierPlanApi, /closeUnpaidPayment\(invoice\.provider_reference/);
@@ -46,6 +49,16 @@ test('supplier plan changes cannot replace an OPay QR until OPay confirms a term
   assert.match(createApi, /closeUnpaidPayment\(pendingInvoice\.provider_reference/);
   assert.match(statusApi, /expires_at/);
   assert.match(statusApi, /closeUnpaidPayment\(reference, orderNo\)/);
+});
+
+test('expired subscription QR sessions are reconciled by the backend cleanup loop', () => {
+  assert.match(cleanupApi, /cleanupExpiredSupplierSubscriptionInvoices/);
+  assert.match(cleanupApi, /b2bPaymentsConfigured\(\)/);
+  assert.match(cleanupApi, /closeUnpaidPayment\(invoice\.provider_reference/);
+  assert.match(cleanupApi, /applyVerifiedPayment\(invoice\.provider_reference, result\.data\)/);
+  assert.match(cleanupApi, /expires_at=lte\./);
+  assert.match(server, /cleanupExpiredSupplierSubscriptionInvoices\(\)/);
+  assert.match(cleanupApi, /Do not mark the invoice expired when the provider result is uncertain/);
 });
 
 test('subscription payment requires exact NGN amount and never bypasses supplier verification', () => {
@@ -136,7 +149,7 @@ test('supplier workspace can pay selected subscription and verify return status'
 });
 
 test('all new JavaScript and page scripts parse without executing payments', () => {
-  for (const file of ['api/_b2b-opay.js','api/b2b/opay/create.js','api/b2b/opay/status.js','api/b2b/opay/callback.js','api/supplier/billing.js','api/supplier/plan.js']) {
+  for (const file of ['api/_b2b-opay.js','api/b2b/opay/create.js','api/b2b/opay/status.js','api/b2b/opay/callback.js','api/supplier/billing.js','api/supplier/plan.js','api/_cleanup.js']) {
     assert.doesNotThrow(() => new vm.Script(read(file)), file);
   }
   for (const file of ['wholesale.html','supplier-orders.html']) {
