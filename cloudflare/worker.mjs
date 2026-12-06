@@ -529,7 +529,7 @@ export default {
       // Cloudflare's auto-trailing-slash handling redirects their .html URLs to
       // clean paths, so let Static Assets resolve those clean paths back to the
       // matching HTML files instead of serving the storefront index shell.
-      const isBusinessPage = ['/supplier-application', '/supplier-listings', '/supplier-orders', '/wholesale'].includes(url.pathname);
+      const isBusinessPage = ['/supplier-application', '/seller-dashboard', '/supplier-listings', '/supplier-orders', '/wholesale'].includes(url.pathname);
       // Route clean storefront URLs through the SPA shell while leaving real assets and B2B pages untouched.
       const isAppRoute = !isTrustPage && !isBusinessPage && !url.pathname.startsWith('/assets/') && !url.pathname.startsWith('/api/') && !/\.[a-z0-9]{2,8}$/i.test(url.pathname);
       // Request the canonical root URL for SPA routes. Cloudflare Static Assets
