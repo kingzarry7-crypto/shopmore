@@ -27,16 +27,54 @@ async function saveMessage(conversationId, senderType, senderId, body, attachmen
   if (!r.ok) throw new Error('Could not save support message');
   const rows=await r.json(); return rows[0];
 }
+const PRODUCT_PAGE_SIZE=500;
+const PRODUCT_CONTEXT_LIMIT=40;
+const STOP_WORDS=new Set(['the','and','for','with','from','that','this','have','what','which','show','tell','about','product','products','item','items','shopmore','please','available','availability','price','prices','stock','cost','much','does','are','you','your','can','could','want','looking','find','search','need','some','all']);
+function productTokens(value){
+  return String(value||'').toLowerCase().split(/[^a-z0-9]+/).filter(word=>word.length>2&&!STOP_WORDS.has(word));
+}
+function rankProducts(products,message){
+  const terms=[...new Set(productTokens(message))];
+  if(!terms.length)return products.slice(0,PRODUCT_CONTEXT_LIMIT);
+  return products.map((product,index)=>{
+    const title=productTokens(product.title),category=productTokens(product.category),brand=productTokens(product.brand),description=productTokens(product.description);
+    const score=terms.reduce((sum,term)=>{
+      if(title.includes(term))return sum+8;
+      if(brand.includes(term))return sum+6;
+      if(category.includes(term))return sum+4;
+      if(description.includes(term))return sum+1;
+      return sum;
+    },0);
+    return {product,index,score};
+  }).filter(item=>item.score>0).sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,PRODUCT_CONTEXT_LIMIT).map(item=>item.product);
+}
+async function loadActiveProducts(){
+  const all=[];
+  for(let offset=0;offset<50000;offset+=PRODUCT_PAGE_SIZE){
+    const response=await supa('/rest/v1/products?select=id,slug,title,category,brand,price,old_price,description,options,colors,stock&active=eq.true&seller_id=is.null&order=created_at.desc',{
+      headers:{Range:offset+'-'+(offset+PRODUCT_PAGE_SIZE-1),'Range-Unit':'items'}
+    },true);
+    if(!response.ok)throw new Error('Could not load the ShopMore product catalogue');
+    const page=await response.json();
+    all.push(...page);
+    if(page.length<PRODUCT_PAGE_SIZE)break;
+  }
+  return all;
+}
 async function contextFor(message, verifiedOrder) {
-  const [productsR, faqsR, settingsR] = await Promise.all([
-    supa('/rest/v1/products?active=eq.true&select=title,category,price,description,stock&order=created_at.desc&limit=15',{},true),
+  const [productsResult, faqsR, settingsR] = await Promise.all([
+    loadActiveProducts().then(products=>({ok:true,products})).catch(error=>({ok:false,error})),
     supa('/rest/v1/support_faqs?active=eq.true&select=question,answer,category&order=sort_order.asc&limit=40',{},true),
     supa('/rest/v1/support_settings?id=eq.1&select=assistant_name,system_instructions,whatsapp_number,support_email,business_hours,delivery_policy,returns_policy,payment_methods,ai_enabled&limit=1',{},true)
   ]);
-  const products=productsR.ok?await productsR.json():[];
+  if(!productsResult.ok)console.warn('ShopMore assistant product catalogue unavailable:',productsResult.error.message);
+  const allProducts=productsResult.ok?productsResult.products.map(product=>({...product,description:String(product.description||'').slice(0,500),category:mapShopMoreCategory(product.category,product.title,product.description)})):[];
+  const categoryCounts={};
+  allProducts.forEach(product=>{const category=String(product.category||'Other');categoryCounts[category]=(categoryCounts[category]||0)+1;});
+  const products=rankProducts(allProducts,message);
   const faqs=faqsR.ok?await faqsR.json():[];
   const settings=settingsR.ok?(await settingsR.json())[0]||{}:{};
-  return { products, faqs, settings, verifiedOrder };
+  return {products,productCatalogCount:allProducts.length,productCategoryCounts:categoryCounts,faqs,settings,verifiedOrder};
 }
 function fallback(message, context) {
   const text=String(message||'').toLowerCase(), order=context.verifiedOrder, settings=context.settings||{};
@@ -47,13 +85,14 @@ function fallback(message, context) {
   if(/track|where.*order|order.*arriv|delivery.*status/.test(text)) return 'I can help track it. Please sign in to the ShopMore account used at checkout, then share your order number or tracking code. For privacy, I can only show order details after verifying ownership.';
   if(/refund|return|damaged|wrong item|cancel/.test(text)) return 'I can help with that. Please share your order number and a short description of the issue. Refunds and cancellations are reviewed by our support team; I cannot approve them automatically.';
   if(/how to place|place an order|how do i buy/.test(text)) return 'To place an order, open the product you want, choose any available size or colour, tap Add to Cart or Buy Now, then complete your delivery details and select an available payment method at checkout. If checkout shows an error, send me the exact message and I can help troubleshoot.';
-  if(/product information|tell me about.*product/.test(text)) return 'Sure — tell me the product name or paste its link. I can check the live ShopMore product listing for its price, description and available stock.';
+  if(/product information|tell me about.*product/.test(text)) return context.products.length ? context.products.slice(0,8).map(p=>p.title+' — ₦'+Number(p.price).toLocaleString('en-NG')+'; '+(Number(p.stock)>0?'in stock':'stock currently unavailable')).join('\n') : 'I could not find a matching active listing in the ShopMore catalogue. Please share the product name, category or link and I will check again.';
   if(/account problem|login problem|sign.?in|password|otp/.test(text)) return 'I can help with account access. Please describe the error you see. Never share your password or one-time verification code with anyone, including support.';
   if(/payment|checkout|card|flutterwave|pay/.test(text)) return 'For payment or checkout problems, please tell me the order number (if one was created), the payment method, and the error you saw. Please do not share your card number, PIN, CVV or OTP.';
   if(/delivery|shipping|dispatch/.test(text)) return settings.delivery_policy || 'Delivery information depends on the destination and order. Tell me your city/state or ask me to connect you to a support agent for confirmation.';
-  if(/product|price|stock|available/.test(text)) {
-    const matches=(context.products||[]).filter(p=>(String(p.title)+' '+String(p.category)).toLowerCase().split(/\s+/).some(w=>w.length>3&&text.includes(w)));
-    if(matches.length) return matches.slice(0,4).map(p=>p.title+' — ₦'+Number(p.price).toLocaleString('en-NG')+'; '+(Number(p.stock)>0?'in stock':'stock currently unavailable')).join('\n');
+  if(/product|price|stock|available|catalogue|catalog|what.*sell|what.*have/.test(text)) {
+    const matches=context.products||[];
+    if(matches.length) return 'I found '+context.productCatalogCount+' active products across the ShopMore catalogue. Here are the closest matches:\n'+matches.slice(0,10).map(p=>p.title+' — ₦'+Number(p.price).toLocaleString('en-NG')+'; '+(Number(p.stock)>0?'in stock':'stock currently unavailable')).join('\n');
+    if(context.productCatalogCount>0)return 'ShopMore currently has '+context.productCatalogCount+' active products, but I could not find a close match. Tell me a product name or category and I will search again.';
   }
   return 'Thanks for contacting SHOPMORE. I can help with orders, products, payments, delivery, returns and account access. You can choose one of the options below or select “Speak to a Human” and I’ll pass your issue to our support team.';
 }
@@ -70,7 +109,9 @@ async function askAI(message, history, context) {
     'Use only the supplied live product, FAQ and policy context. If information is missing, say you cannot confirm it and offer human support.',
     'Never request card numbers, CVV, PINs, passwords or one-time passcodes. Never claim to have performed an action you did not perform.',
     'VERIFIED_ORDER_CONTEXT: '+JSON.stringify(context.verifiedOrder||null),
-    'STORE_CONTEXT: '+JSON.stringify({products:context.products,faqs:context.faqs,settings:context.settings})
+    'LIVE_PRODUCT_CATALOG: '+JSON.stringify({totalActiveProducts:context.productCatalogCount,categoryCounts:context.productCategoryCounts,matchingProducts:context.products}),
+    'Search matchingProducts for product questions. It is retrieved from the full active storefront catalogue for this customer message. If there are no matches, say you could not find a matching active listing and ask for a product name, category or link; do not invent products.',
+    'STORE_CONTEXT: '+JSON.stringify({faqs:context.faqs,settings:context.settings})
   ].join('\n');
   const messages=[{role:'system',content:system},...(history||[]).slice(-8).map(m=>({role:m.sender_type==='customer'?'user':'assistant',content:m.body})),{role:'user',content:message}];
   const response=await fetch(base+'/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model,messages,temperature:0.2,max_tokens:450})});
