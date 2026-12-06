@@ -99,7 +99,7 @@ test('admin API route is registered and original settlement ledger remains read-
   assert.match(oldLedger, /if \(req\.method !== 'GET'\)/);
   assert.match(oldLedger, /payout_enabled:false/);
   assert.match(ledgerMigration, /settlement_status in \('awaiting_delivery','dispute_window','eligible_for_review','held_dispute','reversed'\)/);
-  assert.match(disputeMigration, /settlement_status='held_dispute'/);
+  assert.match(ledgerMigration, /settlement_status='held_dispute'/);
 });
 
 test('settlement review API and all admin inline scripts parse successfully', () => {
