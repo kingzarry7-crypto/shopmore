@@ -66,7 +66,9 @@ test('expired subscription QR sessions are reconciled by the backend cleanup loo
 test('subscription payment requires exact NGN amount and never bypasses supplier verification', () => {
   assert.match(migration, /round\(p_paid_amount,2\)<>v_invoice\.amount/);
   assert.match(migration, /upper\(p_currency\)<>v_invoice\.currency/);
-  assert.doesNotMatch(migration, /p_paid_at>v_invoice\.expires_at/);
+  assert.match(migration, /p_paid_at>v_invoice\.expires_at/);
+  assert.match(callbackApi, /applyVerifiedPayment\(reference, verified, transactionTime\)/);
+  assert.match(helper, /applyVerifiedPayment\(reference, data, trustedTransactionTime\)/);
   assert.match(migration, /subscription_status='active'/);
   assert.match(migration, /v_seller\.selected_plan_id is distinct from v_invoice\.plan_id/);
   assert.match(migration, /supplier_status_unchanged/);
