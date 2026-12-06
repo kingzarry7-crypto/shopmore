@@ -45,6 +45,8 @@ test('B2B subscription invoices and payments are private, separate and idempoten
   assert.match(supplierPlanApi, /OPay has not confirmed that the existing payment session is closed/);
   assert.match(statusApi, /closeUnpaidPayment\(reference, orderNo\)/);
   assert.match(statusApi, /row\.opay_expires_at/);
+  assert.match(statusApi, /row\.payment_status === 'not_started'/);
+  assert.match(statusApi, /status: 'EXPIRED', retry: true/);
   assert.match(statusApi, /payment_status: 'not_started'/);
   assert.match(statusApi, /OPay closed the payment but ShopMore could not update the invoice/);
 });
@@ -62,6 +64,7 @@ test('supplier plan changes cannot replace an OPay QR until OPay confirms a term
 test('expired subscription QR sessions are reconciled by the backend cleanup loop', () => {
   assert.match(cleanupApi, /cleanupExpiredSupplierSubscriptionInvoices/);
   assert.match(cleanupApi, /cleanupExpiredSupplierB2BOrderPayments/);
+  assert.match(cleanupApi, /payment_status: 'not_started'/);
   assert.match(cleanupApi, /closeUnpaidPayment\(order\.payment_reference/);
   assert.match(cleanupApi, /opay_expires_at=lte\./);
   assert.match(cleanupApi, /b2bPaymentsConfigured\(\)/);
@@ -70,6 +73,7 @@ test('expired subscription QR sessions are reconciled by the backend cleanup loo
   assert.match(cleanupApi, /expires_at=lte\./);
   assert.match(server, /cleanupExpiredSupplierSubscriptionInvoices\(\)/);
   assert.match(server, /cleanupExpiredSupplierB2BOrderPayments\(\)/);
+  assert.match(wholesalePage, /status\.retry\|\|status\.status==='EXPIRED'/);
   assert.match(cleanupApi, /Do not mark the invoice expired when the provider result is uncertain/);
 });
 
@@ -132,9 +136,9 @@ test('OPay callbacks require the documented signature and independent status ver
   assert.match(helper, /confirm_supplier_b2b_order_payment/);
   assert.match(helper, /apply_supplier_subscription_opay_payment/);
   assert.match(statusApi, /requireUser\(req, res\)/);
-  assert.match(statusApi, /b2bPaymentsEnabled\(\)/);
+  assert.match(statusApi, /b2bPaymentsConfigured\(\)/);
   assert.match(supplierPlanApi, /b2bPaymentsEnabled\(\)/);
-  assert.match(callbackApi, /b2bPaymentsEnabled\(\)/);
+  assert.match(callbackApi, /b2bPaymentsConfigured\(\)/);
 });
 
 test('B2B OPay application never uses retail orders or retail payment endpoints', () => {
