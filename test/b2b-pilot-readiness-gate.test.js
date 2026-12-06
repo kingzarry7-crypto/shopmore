@@ -24,7 +24,7 @@ test('readiness audit reads only the B2B control tables and safe columns', () =>
     'supplier_b2b_settlement_reviews'
   ]) assert.ok(api.includes('/rest/v1/' + table), 'missing source table: ' + table);
   assert.doesNotMatch(api, /bank_account|account_number|payment_reference|provider_reference/i);
-  assert.match(api, /business_name is not returned/); // report intentionally omits private supplier profile data
+  assert.doesNotMatch(api, /business_name|full_name|email|bank_account_last4/);
 });
 
 test('all source scans are paged, bounded and fail closed when truncated', () => {
@@ -32,7 +32,7 @@ test('all source scans are paged, bounded and fail closed when truncated', () =>
   assert.match(api, /const MAX_ROWS = 5000/);
   assert.match(api, /limit=1&offset=/);
   assert.match(api, /truncatedSources/);
-  assert.match(api, /if \(truncatedSources\.length/);
+  assert.match(api, /const dataComplete = truncatedSources\.length === 0/);
   assert.match(api, /readiness_status: 'not_verified'/);
 });
 
