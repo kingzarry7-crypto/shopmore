@@ -37,7 +37,7 @@
 <h2>Your supplier application</h2>
 <p class="sub">Your application and subscription status are shown below.</p>
 <div id="status-card" class="status"></div>
-<div class="actions" style="margin-top:14px"><button id="change-plan" class="btn secondary" type="button">Change selected plan</button><a class="btn secondary" href="/">Back to ShopMore</a></div>
+<div class="actions" style="margin-top:14px"><button id="change-plan" class="btn secondary" type="button">Change selected plan</button><button id="update-application" class="btn secondary hidden" type="button">Update application details</button><a class="btn secondary" href="/">Back to ShopMore</a></div>
 </section>
 
 <form id="application-form" class="hidden">
@@ -70,7 +70,7 @@
 <script>
 (function(){
 'use strict';
-var client=null,session=null,plans=[],application=null,selectedPlanId='';
+var client=null,session=null,plans=[],application=null,selectedPlanId='',formMode='application';
 var $=function(id){return document.getElementById(id)};
 function esc(value){return String(value==null?'':value).replace(/[&<>'"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])})}
 function money(value){return new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(Number(value)||0)}
@@ -114,12 +114,13 @@ function renderStatus(){
  var plan=plans.find(function(p){return p.id===application.selected_plan_id});
  $('status-card').innerHTML='<h3>'+esc(title)+'</h3><p>'+esc(detail)+'</p><p style="margin-top:10px">Selected plan: <strong>'+esc(plan?plan.name:'Not selected')+'</strong></p><p>Subscription: <strong>'+esc(application.subscription_status||'inactive')+'</strong>. Payment: <strong>Not collected.</strong></p>'+(application.verification_rejection_reason?'<p style="margin-top:9px">Review note: '+esc(application.verification_rejection_reason)+'</p>':'');
  $('change-plan').classList.toggle('hidden',application.subscription_status==='active');
+ $('update-application').classList.toggle('hidden',!['rejected','needs_information'].includes(state));
  show('application-status');hide('application-form');
 }
 async function loadAccount(){
  var data=await api('/api/supplier/application',undefined,'GET');
  application=data.application;
- if(application){renderStatus();hide('auth-panel')}else{hide('application-status');show('application-form')}
+ if(application){renderStatus();hide('auth-panel')}else{formMode='application';hide('application-status');show('application-form')}
 }
 async function loadPlans(){
  var response=await fetch('/api/supplier/plans',{cache:'no-store'});
@@ -153,14 +154,13 @@ $('application-form').addEventListener('submit',async function(event){
  };
  button.disabled=true;button.innerHTML='<span class="spinner"></span>Submitting…';
  try{
-  var result=await api('/api/supplier/application',body,'POST');
-  application=Object.assign({},body,{
-   verification_status:result.verification_status,
-   seller_status:result.seller_status,
-   subscription_status:result.subscription_status,
-   selected_plan_id:result.selected_plan_id
-  });
-  renderStatus();
+  if(formMode==='plan'&&application){
+   await api('/api/supplier/plan',{planId:selected.value},'POST');
+   await loadAccount();
+  }else{
+   await api('/api/supplier/application',body,'POST');
+   await loadAccount();
+  }
  }catch(e){error(e.message||'Could not submit your application.');}
  finally{button.disabled=false;button.textContent='Submit supplier application'}
 });
@@ -169,7 +169,22 @@ $('change-plan').addEventListener('click',function(){
  hide('application-status');show('application-form');
  $('application-form').querySelectorAll('input,select,textarea').forEach(function(el){if(el.name==='businessName')el.value=application.business_name||'';if(el.name==='contactPhone')el.value=application.contact_phone||'';if(el.name==='registrationType')el.value=application.business_registration_type||'registered';if(el.name==='cacNumber')el.value=application.cac_registration_number||'';if(el.name==='businessAddress')el.value=application.business_address||'';if(el.name==='businessCategory')el.value=application.business_category||'';if(el.name==='businessDescription')el.value=application.business_description||'';});
  $('registration-type').dispatchEvent(new Event('change'));renderPlans();
- $('submit-application').textContent='Submit revised application';
+ formMode='plan';$('submit-application').textContent='Save selected plan';error('');
+});
+$('update-application').addEventListener('click',function(){
+ if(!application)return;
+ formMode='application';
+ $('business-name').value=application.business_name||'';
+ $('business-phone').value=application.contact_phone||'';
+ $('registration-type').value=application.business_registration_type||'registered';
+ $('cac-number').value=application.cac_registration_number||'';
+ $('business-address').value=application.business_address||'';
+ $('business-category').value=application.business_category||'';
+ $('business-description').value=application.business_description||'';
+ $('registration-type').dispatchEvent(new Event('change'));
+ selectedPlanId=application.selected_plan_id||selectedPlanId;renderPlans();
+ $('submit-application').textContent='Submit updated application';
+ hide('application-status');show('application-form');error('');
 });
 (async function init(){
  try{
