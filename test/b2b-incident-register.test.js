@@ -193,5 +193,5 @@ test('overdue-only endpoint and admin filter use explicit next-update timestamps
   assert.match(admin, /attention_summary/);
   assert.match(admin, /b2b-incident-overdue/);
   assert.match(admin, /Follow-up overdue/);
-  assert.match(admin, /Unassigned active/);
+  assert.match(admin, /Unassigned on this page/);
 });
