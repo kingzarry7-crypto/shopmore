@@ -21,9 +21,10 @@ test('invalid Flutterwave authorization is reported as a server configuration is
  assert.match(source,/Update FLUTTERWAVE_SECRET_KEY in Railway/);
 });
 
-test('failed Flutterwave initialization releases the reserved transaction reference for safe retry',()=>{
- assert.match(source,/let txRef='',orderId='',userId=session\.user\.id,claimed=false/);
- assert.match(source,/if\(claimed&&txRef&&orderId\)/);
+test('failed Flutterwave initialization releases the reserved transaction reference only after a definitive rejection',()=>{
+ assert.match(source,/let txRef='',orderId='',userId=session\.user\.id,claimed=false,releaseReservation=false/);
+ assert.match(source,/releaseReservation=response\.status>=400&&response\.status<500/);
+ assert.match(source,/if\(claimed&&releaseReservation&&txRef&&orderId\)/);
  assert.match(source,/flutterwave_tx_ref=eq\.'\+encodeURIComponent\(txRef\)/);
  assert.match(source,/JSON\.stringify\(\{flutterwave_tx_ref:null\}\)/);
  assert.match(source,/claimed=true/);
