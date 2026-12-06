@@ -20,7 +20,9 @@ module.exports = async function(req, res) {
     if (!timingSafeHexEqual(expected, supplied)) return json(res, 401, { error: 'Invalid OPay callback signature' });
     const reference = String(payload.reference || '').trim();
     if (!reference) return json(res, 400, { error: 'Missing OPay reference' });
-    if (String(payload.status || '').toUpperCase() !== 'SUCCESS') return json(res, 200, { ok: true, ignored: true });
+    if (String(payload.status || '').toUpperCase() !== 'SUCCESS' || String(payload.refunded).toLowerCase() === 'true' || payload.refunded === true) {
+      return json(res, 200, { ok: true, ignored: true, status: String(payload.status || 'UNKNOWN').toUpperCase() });
+    }
 
     // Do not trust a callback alone: independently query OPay's payment-status API.
     const lookup = await supa('/rest/v1/supplier_b2b_orders?payment_reference=eq.' + encodeURIComponent(reference) +
