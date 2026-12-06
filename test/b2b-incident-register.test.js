@@ -385,6 +385,32 @@ test('incident analytics reports active workload for configured admins without e
   assert.doesNotMatch(JSON.stringify(report.assignee_workload), new RegExp(first + '|' + second));
   assert.ok(admin.includes('Active workload by administrator'));
   assert.ok(admin.includes('b2bIncidentAssigneeWorkloadRows'));
+  assert.ok(admin.includes('Workload distribution'));
+  assert.ok(admin.includes('workload_distribution'));
+});
+
+
+test('incident analytics summarizes workload distribution and active unassigned incidents', () => {
+  const first = '11111111-1111-4111-8111-111111111111';
+  const second = '22222222-2222-4222-8222-222222222222';
+  const report = incidentApi.getIncidentAnalyticsSummary([
+    { status: 'open', severity: 'p0', assigned_admin_id: first, next_update_at: '2026-12-06T11:00:00.000Z' },
+    { status: 'investigating', severity: 'p2', assigned_admin_id: first, next_update_at: '2026-12-06T13:00:00.000Z' },
+    { status: 'monitoring', severity: 'p1', assigned_admin_id: second, next_update_at: '2026-12-06T10:00:00.000Z' },
+    { status: 'open', severity: 'p2', assigned_admin_id: null, next_update_at: '2026-12-06T11:00:00.000Z' }
+  ], new Date('2026-12-06T12:00:00.000Z'), false, [
+    { id: first, email: 'first-admin@example.com' },
+    { id: second, email: 'second-admin@example.com' },
+    { id: '33333333-3333-4333-8333-333333333333', email: 'zero-admin@example.com' }
+  ]);
+  assert.deepEqual(report.workload_distribution, {
+    configured_admins: 3,
+    admins_with_active: 2,
+    average_active_per_admin: 1,
+    max_active: 2,
+    busiest_admin_email: 'first-admin@example.com',
+    unassigned_active: 1
+  });
 });
 
 test('incident analytics reads exact PostgREST counts to detect server-side row caps', () => {
