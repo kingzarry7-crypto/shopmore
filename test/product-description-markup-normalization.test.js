@@ -47,7 +47,7 @@ test('homepage keeps its hero at the top while loading cached products immediate
   const backgroundRefresh = startup.indexOf('loadProducts().then(function(){render(false)})');
   assert.ok(cacheRestore >= 0 && cacheRestore < firstRender, 'cached products must be restored before the first homepage render');
   assert.ok(firstRender >= 0 && backgroundRefresh > firstRender, 'homepage must render before starting the background catalogue refresh');
-  assert.ok(!/await\\s+loadProducts\\s*\\(/.test(startup), 'initial homepage render must not await the product network request');
+  assert.ok(!/await\s+loadProducts\s*\(/.test(startup), 'initial homepage render must not await the product network request');
   assert.ok(sourceHtml.includes('cache:"default",priority:"high"'), 'product API fetch should use normal HTTP caching and high priority');
   assert.ok(sourceHtml.includes('products.slice(0,8).map(function(p,index){return card(p,index<4)})'));
   assert.ok(sourceHtml.includes("function media(p,priority)"));
