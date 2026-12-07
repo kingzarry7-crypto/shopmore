@@ -62,7 +62,7 @@ test('Cover picture changes are available only through the plus menu', () => {
   const account = html.slice(html.indexOf('return \'<div class="container page account-page"'), html.indexOf('function accountSectionPage(section)'));
   assert.match(account, /data-cover-menu-toggle[^>]*>\+</);
   assert.match(account, /id="account-cover-actions" hidden/);
-  assert.match(account, /data-cover-select>Select cover picture/);
+  assert.match(account, /data-cover-select>Select photo/);
   assert.match(account, /data-cover-remove[^>]*>Remove cover picture/);
   assert.match(html, /coverInput\.click\(\)/);
   assert.ok(html.includes('api("/api/profile",{cover_url:null},"PATCH")'));
