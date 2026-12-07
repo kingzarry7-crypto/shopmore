@@ -84,3 +84,14 @@ test('admins can enable push alerts and new customer orders notify configured ad
   assert.ok(orders.includes('shopmore-new-order-'));
   assert.ok(orders.includes('Order was placed but admin push notification failed'));
 });
+
+test('Android native launcher icon generation uses the exact supplied ShopMore logo', () => {
+  const packageJson = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const generator = fs.readFileSync(path.join(root, 'scripts/generate-android-icons.js'), 'utf8');
+  assert.match(packageJson.scripts['android:prepare'], /generate-android-icons\\.js/);
+  assert.match(packageJson.scripts['android:build:debug'], /generate-android-icons\\.js/);
+  assert.match(generator, /shopmore-exact-logo-192\\.png/);
+  assert.match(generator, /ic_launcher_foreground\\.png/);
+  assert.match(generator, /mipmap-anydpi-v26/);
+  assert.match(generator, /ic_launcher_round\\.xml/);
+});
