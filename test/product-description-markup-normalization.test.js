@@ -45,6 +45,31 @@ test('real CJ product payload with repeated escapes and markdown image links is 
   assert.ok(result.includes('<p>Packing list:</p>'), 'HTML-entity-encoded tags should be decoded');
 });
 
+
+test('Deal of the Day and Flash Sale product detail normalize escaped CJ entities and image URLs', () => {
+  const sourceHtml = readHtml();
+  const start = sourceHtml.indexOf('function normalizeProductDescriptionMarkup(input)');
+  const end = sourceHtml.indexOf('function productDescriptionForDisplay', start);
+  const normalize = vm.runInNewContext(sourceHtml.slice(start, end) + '\nnormalizeProductDescriptionMarkup');
+  const slash = String.fromCharCode(92);
+  const imageUrl = 'https://cf.cjdropshipping.com/17182368/2406130734050321600.jpg';
+  const source = [
+    slash + '<p>' + slash + '<b>Overview:' + slash + '</b>' + slash + '<br/>' + slash + '</p>',
+    slash + '<p>Color classification:' + slash + '&nbsp; English' + slash + '</p>',
+    slash + '<p>Product size: 162mm' + slash + '*16.2mm' + slash + '</p>',
+    '<img src="[' + imageUrl + '](' + imageUrl + ')" style="max-width:100%;"/>',
+    '&amp;lt;p&amp;gt;Packing list:&amp;lt;/p&amp;gt;'
+  ].join('');
+  const result = normalize(source);
+  assert.ok(result.includes('<p><b>Overview:</b><br/></p>'));
+  assert.ok(result.includes('<p>Color classification:&nbsp; English</p>'));
+  assert.ok(result.includes('<p>Product size: 162mm*16.2mm</p>'));
+  assert.ok(result.includes('src="' + imageUrl + '"'));
+  assert.ok(result.includes('<p>Packing list:</p>'));
+  assert.ok(!result.includes(slash + '&nbsp;'));
+  assert.ok(!result.includes('](' + imageUrl + ')'));
+});
+
 test('product descriptions allow only validated HTTPS supplier images', () => {
   const sourceHtml = readHtml();
   assert.ok(sourceHtml.includes('parseFromString(normalizeProductDescriptionMarkup(input),"text/html")'));
