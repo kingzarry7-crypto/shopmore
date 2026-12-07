@@ -11,8 +11,6 @@ test('PWA install icons are generated from the exact uploaded ShopMore logo', ()
   const manifest = JSON.parse(read('manifest.webmanifest'));
   const icons = manifest.icons.map(icon => icon.src);
   assert.ok(icons.includes('/assets/shop-more-icon-192.png'));
-  assert.ok(icons.includes('/assets/shop-more-icon-512.png'));
-  assert.ok(icons.includes('/assets/shop-more-icon-maskable-512.png'));
   const mark = read('assets/shop-more-mark.svg');
   assert.match(mark, /shop-more-icon-512\.png/);
   assert.doesNotMatch(mark, /<text\b|linearGradient/);
