@@ -98,7 +98,8 @@ test('storefront hides supplier colour and size lines only after real variant gr
   assert.ok(html.includes('hasSize&&/^\\s*size\\s*:/i'));
 });
 
-\ntest('CJ import captures only explicit original supplier prices and keeps current price separate', () => {
+
+test('CJ import captures only explicit original supplier prices and keeps current price separate', () => {
   const { originalSupplierPrice } = require('../api/admin/cjdropshipping/import');
   assert.equal(originalSupplierPrice({ variantSellPrice: '8.50', variantOriginalPrice: '15.00' }), 15);
   assert.equal(originalSupplierPrice({ originalPrice: 12, sellPrice: 8 }), 12);
