@@ -98,7 +98,7 @@ async function notifyOrderPayment({ orderId, event }) {
 }
 
 async function notifyOrderUpdate({ userId, adminId, orderId, title, body, eventKey }) {
-  if (!userId || !orderId || !title || !body) return { inbox: false, push: 0, email: false };
+  if (!userId || !orderId || !title || !body) return { inbox: false, push: 0 };
 
   let inbox = false;
   try {
@@ -160,7 +160,7 @@ async function notifyOrderUpdate({ userId, adminId, orderId, title, body, eventK
     console.warn('ShopMore delivery email failed:', error.message);
   }
 
-  return { inbox, push: push.sent || 0, pushConfigured: !!push.configured, email: !!email.sent };
+  return { inbox, push: push.sent || 0, pushConfigured: !!push.configured };
 }
 
 module.exports = { notifyOrderUpdate, notifyOrderPayment, sendShopMoreEmail };
