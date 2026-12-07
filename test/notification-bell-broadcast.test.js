@@ -9,7 +9,7 @@ test('storefront header keeps a separate animated notification bell beside cart 
   assert.match(html, /id="notification-bell"/);
   assert.match(html, /class="lux-notification-icon"/);
   assert.match(html, /id="notification-count"/);
-  assert.match(html, /href="#\\/account\\/inbox"/);
+  assert.ok(html.includes('href="#/account/inbox"'));
   assert.match(html, /data-notification-sound/);
   assert.match(html, /shopmoreBellShake/);
   assert.match(html, /id="profile-avatar-link"/);
