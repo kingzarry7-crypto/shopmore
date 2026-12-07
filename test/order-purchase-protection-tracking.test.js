@@ -18,7 +18,8 @@ test('tracking panel shows courier, location, history and honest proof-of-delive
   assert.match(source, /COURIER TRACKING REFERENCE/);
   assert.match(source, /Tracking history/);
   assert.match(source, /delivery photo or recipient signature is not available in the tracking record/);
-  assert.match(source, /Contact ShopMore support/);
+  assert.match(source, /Open ShopMore Agent Assistant/);
+  assert.match(source, /data-open-inbox-support/);
 });
 
 test('purchase protection links to ShopMore policies without promising automatic refunds', () => {
