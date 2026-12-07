@@ -6,6 +6,7 @@ const routePath = require.resolve('../api/orders');
 const originalLoad = Module._load;
 let calls = [];
 let configuredDeliveryAreas = [];
+let catalogPrice = 15000;
 let createResponse = {
   ok: true,
   async json() {
@@ -36,7 +37,7 @@ Module._load = function (request, parent, isMain) {
             }
           };
         }
-        if (path.startsWith('/rest/v1/products?id=in.(')) return { ok: true, async json() { return [{ id: 'p1', title: 'Bag', category: 'Fashion', price: 1000, stock: 10, seller_id: null }]; } };
+        if (path.startsWith('/rest/v1/products?id=in.(')) return { ok: true, async json() { return [{ id: 'p1', title: 'Bag', category: 'Fashion', price: catalogPrice, stock: 10, seller_id: null }]; } };
         if (path.startsWith('/rest/v1/product_variants?')) return { ok: true, async json() { return []; } };
         if (path === '/rest/v1/rpc/create_shopmore_order') return createResponse;
         if (path.startsWith('/rest/v1/abandoned_carts?') && options.method === 'PATCH') return { ok: true };
@@ -76,6 +77,17 @@ const orderBody = {
   discountAmount: 999999,
   total: 1
 };
+
+
+test('checkout rejects a server-priced cart below ₦15,000 and reports the exact remaining amount', async () => {
+  catalogPrice = 14999;
+  const result = await call(orderBody);
+  assert.equal(result.statusCode, 400);
+  assert.match(result.payload.error, /Order minimum is ₦15,000/);
+  assert.match(result.payload.error, /₦1 more/);
+  assert.equal(result.calls.some(call => call.path === '/rest/v1/rpc/create_shopmore_order'), false);
+  catalogPrice = 15000;
+});
 
 test('checkout sends only item identifiers and quantity to the atomic server-priced order RPC', async () => {
   createResponse = {
