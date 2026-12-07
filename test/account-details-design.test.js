@@ -50,7 +50,7 @@ test('Personal information, phone change, security and danger zone sections rema
 
 test('Account Details uses compact white panels, plain icons, green security and a white verification button', () => {
   assert.match(styles, /#account-details\.account-panel[^}]*background:#fff!important/);
-  assert.match(styles, /account-detail-heading-icon\.account-security-icon\{color:#198754/);
+  assert.match(styles, //account-detail-security \\\\.account-detail-heading-icon\\\{color:#198754//);
   assert.match(styles, /account-phone-send\{[^}]*background:#fff!important/);
   assert.match(styles, /account-detail-camera\{[^}]*background:#fff/);
   assert.match(styles, /account-danger-zone\{[^}]*background:#fff8f8/);
