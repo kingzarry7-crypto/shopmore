@@ -107,3 +107,33 @@ test('product SEO metadata uses normalized plain text instead of raw supplier HT
   const sourceHtml = readHtml();
   assert.ok(sourceHtml.includes('productDescriptionPlainText(p.description||("Buy "+p.title'));
 });
+
+
+test('Flash Sale diffuser CJ payload removes escaped tags, entities, and markdown image wrappers', () => {
+  const sourceHtml = readHtml();
+  const start = sourceHtml.indexOf('function normalizeProductDescriptionMarkup(input)');
+  const end = sourceHtml.indexOf('function productDescriptionForDisplay', start);
+  const normalize = vm.runInNewContext(sourceHtml.slice(start, end) + '\\nnormalizeProductDescriptionMarkup');
+  const slash = String.fromCharCode(92);
+  const imageUrls = [
+    'https://cf.cjdropshipping.com/e2b35411-99ce-476e-8da9-e34b354794b8.jpg',
+    'https://cf.cjdropshipping.com/22b12e78-6d26-4317-9a5e-53228fddf1c8.jpg',
+    'https://cf.cjdropshipping.com/b7be219e-4d63-4fcf-8604-8d0ad6a2e0fd.jpg'
+  ];
+  const source = [
+    slash + '<p>' + slash + '<span style="background-color: rgb(194, 79, 74);">The carriers that support self-pickup with official logistics waybills are: USPS, FedEx, UPS.' + slash + '<br/>' + slash + '<br/>' + slash + '&nbsp;official logistics waybill: generating a USPS waybill is charged according to the labeled price, while generating UPS or FedEx requires an additional $2.' + slash + '</span>' + slash + '</p>',
+    slash + '<p>Package size' + slash + '<br/>' + slash + '<br/>Length (cm): 20.4' + slash + '<br/>' + slash + '<br/>Width (cm): 10.4' + slash + '<br/>' + slash + '<br/>Height (cm): 12' + slash + '<br/>' + slash + '<br/>Weight (kg): 0.53' + slash,
+    ...imageUrls.map(url => '<img src="[' + url + '](' + url + ')" style="max-width:100%;" contenteditable="false"/>'),
+    slash + '</p>'
+  ].join('');
+  const result = normalize(source);
+  assert.ok(result.includes('<span style="background-color: rgb(194, 79, 74);">'));
+  assert.ok(result.includes('&nbsp;official logistics waybill:'));
+  assert.ok(result.includes('Length (cm): 20.4<br/>'));
+  for (const url of imageUrls) {
+    assert.ok(result.includes('src="' + url + '"'), 'supplier image src should be a plain HTTPS URL');
+  }
+  assert.ok(!result.includes(slash + '<'));
+  assert.ok(!result.includes(slash + '&nbsp;'));
+  assert.ok(!result.includes(']('));
+});
