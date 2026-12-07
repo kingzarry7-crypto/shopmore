@@ -12,7 +12,7 @@ test('ShopMore has branded app information, payment information and notification
   }
   assert.match(html, /Shop smarter\. Live better\./);
   assert.match(html, /Powered by Flutterwave/);
-  assert.match(html, /src="\/assets\/shop-more-mark\.svg" alt="ShopMore logo"/);
+  assert.match(html, /src="\/assets\/shopmore-owner-logo\.png" alt="ShopMore logo"/);
   const paymentStart = html.indexOf('function paymentInfoPage()');
   const paymentEnd = html.indexOf('function notificationsPage()', paymentStart);
   assert.ok(paymentStart >= 0 && paymentEnd > paymentStart, 'payment information renderer should exist');
