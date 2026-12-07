@@ -9,7 +9,7 @@ const styles = () => read('assets/premium.css');
 const checkout = () => {
   const source = html();
   const start = source.indexOf('async function checkout()');
-  const end = source.indexOf('\nfunction account()', start);
+  const end = source.indexOf('\ndocument.addEventListener("click",function(e){', start);
   assert.ok(start >= 0 && end > start, 'checkout renderer should exist');
   return source.slice(start, end);
 };
@@ -303,11 +303,13 @@ test("checkout reports saved-address fetch failures instead of silently hiding t
 
 test("order creation uses the shared zigzag loader and starts Flutterwave checkout", () => {
   const source = html();
-  assert.match(source, /btn\.innerHTML=shopmoreZigzagLoaderMarkup\("Creating secure order…"/);
-  assert.match(source, /api\("\/api\/flutterwave\/create"/);
-  assert.doesNotMatch(source, /Submitting payment reference|Loading secure payment instructions/);
+  const start = source.indexOf('async function placeOrder(form)');
+  const end = source.indexOf('\\ndocument.addEventListener("click",function(e){', start);
+  const handler = source.slice(start, end);
+  assert.match(handler, /btn\\.innerHTML=shopmoreZigzagLoaderMarkup\\("Creating secure order…"/);
+  assert.match(handler, /api\\("\\/api\\/flutterwave\\/create"/);
+  assert.doesNotMatch(handler, /Submitting payment reference|Loading secure payment instructions|paymentReference|transfer reference/i);
 });
-
 
 
 function productNavigationClickHandler() {
