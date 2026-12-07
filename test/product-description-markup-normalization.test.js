@@ -21,6 +21,30 @@ test('supplier descriptions normalize escaped HTML and markdown-wrapped image UR
   assert.ok(!result.includes('](https://'));
 });
 
+test('real CJ product payload with repeated escapes and markdown image links is normalized', () => {
+  const sourceHtml = readHtml();
+  const start = sourceHtml.indexOf('function normalizeProductDescriptionMarkup(input)');
+  const end = sourceHtml.indexOf('function productDescriptionForDisplay', start);
+  const normalize = vm.runInNewContext(sourceHtml.slice(start, end) + '\nnormalizeProductDescriptionMarkup');
+  const slash = String.fromCharCode(92);
+  const escapedTag = (tag) => slash + slash + '<' + tag + '>';
+  const escapedClose = (tag) => slash + slash + '</' + tag + '>';
+  const imageUrl = 'https://cf.cjdropshipping.com/17182368/2406130734050321600.jpg';
+  const source = [
+    escapedTag('p'), escapedTag('b') + 'Overview:' + escapedClose('b') + escapedTag('br/') + escapedClose('p'),
+    escapedTag('p') + 'Face import instrument' + escapedTag('br/') + 'IPL Rejuvenation/Sonic Vibration' + escapedClose('p'),
+    '<img src=' + slash + '"[' + imageUrl + '](' + imageUrl + ')' + slash + '" style=' + slash + '"max-width:100%;' + slash + '"/>',
+    '&lt;p&gt;Packing list:&lt;/p&gt;'
+  ].join('');
+  const result = normalize(source);
+  assert.ok(result.includes('<p><b>Overview:</b><br/></p>'), 'escaped tags and closing tags should become real markup');
+  assert.ok(result.includes('<p>Face import instrument<br/>IPL Rejuvenation/Sonic Vibration</p>'));
+  assert.ok(result.includes('src="' + imageUrl + '"'), 'markdown-wrapped supplier image URL should become a plain HTTPS src');
+  assert.ok(!result.includes(slash + '<'), 'repeated backslashes before tags should be removed');
+  assert.ok(!result.includes('](' + imageUrl + ')'), 'markdown link syntax must not leak into the image src');
+  assert.ok(result.includes('<p>Packing list:</p>'), 'HTML-entity-encoded tags should be decoded');
+});
+
 test('product descriptions allow only validated HTTPS supplier images', () => {
   const sourceHtml = readHtml();
   assert.ok(sourceHtml.includes('parseFromString(normalizeProductDescriptionMarkup(input),"text/html")'));
