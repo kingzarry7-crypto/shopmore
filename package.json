@@ -17,8 +17,7 @@
     "test:b2b-incidents": "node --test test/b2b-incident-register.test.js"
   },
   "dependencies": {
-    "web-push": "^3.6.7",
-    "sharp": "^0.34.5"
+    "web-push": "^3.6.7"
   },
   "devDependencies": {
     "@capacitor/android": "8.6.2",
