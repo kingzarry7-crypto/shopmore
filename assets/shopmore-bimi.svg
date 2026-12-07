@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" version="1.2" baseProfile="tiny-ps" viewBox="0 0 512 512">
-  <title>ShopMore</title>
-  <desc>ShopMore gold and teal monogram emblem.</desc>
-  <rect x="0" y="0" width="512" height="512" fill="#0b4055"/>
-  <circle cx="256" cy="256" r="222" fill="#164e63" stroke="#d9b875" stroke-width="14"/>
-  <circle cx="256" cy="256" r="202" fill="none" stroke="#f0d49a" stroke-width="4"/>
-  <path d="M326 143c-24-24-57-36-100-36-69 0-116 38-116 94 0 49 32 73 103 91l39 10c39 10 54 23 54 46 0 27-26 45-67 45-43 0-78-17-105-49l-43 48c35 42 87 65 150 65 78 0 131-41 131-104 0-52-33-79-108-98l-38-10c-36-9-50-20-50-40 0-21 21-35 54-35 31 0 58 10 79 29z" fill="#f0d49a"/>
-  <path d="M343 164l14 35 35 14-35 14-14 35-14-35-35-14 35-14z" fill="#d9b875"/>
-</svg>
