@@ -56,8 +56,8 @@ Use a verified sender/domain in your email provider. The admin dashboard is rest
 3. Railway will detect Node from `package.json` and run `npm start`, which starts `server.js`.
 4. Add the production variables from `.env.example` in the Railway service Variables tab. Keep secrets out of GitHub.
 5. Set the Railway healthcheck path to `/api/health`. Railway waits for a `2xx` response before activating the new deployment.
-6. Generate a Railway public domain after the first healthy deployment.
-7. Set `SITE_URL` to that public HTTPS URL and configure the Flutterwave webhook URL as `https://YOUR-DOMAIN/api/flutterwave/webhook` in the Flutterwave dashboard.
+6. Attach the official customer-facing domain `https://shopmore.best` to the production Cloudflare Worker.
+7. Keep customer-facing `SITE_URL` set to `https://shopmore.best` and configure the Flutterwave webhook URL as `https://shopmore.best/api/flutterwave/webhook` in the Flutterwave dashboard.
 
 Railway provides the `PORT` variable automatically; `server.js` listens on `0.0.0.0:$PORT`.
 
@@ -85,7 +85,7 @@ The public frontend is built into `dist/`; the build deliberately copies `index.
 2. Build the public site with `npm run build:cloudflare`.
 3. Configure the Worker variable `API_ORIGIN` as `https://shopmore-production-a2df.up.railway.app` (the current Shop More Railway service origin). Configure the Worker secret `ADMIN_PATH` to the exact same private path as Railway. Configure the same strong `CRON_SECRET` value as a Railway service variable and a Cloudflare Worker secret (`npx wrangler secret put CRON_SECRET`).
 4. Deploy with `npm run deploy:cloudflare`, then attach the desired public hostname to the Worker in Cloudflare.
-5. Set Railway `SITE_URL` to the public Cloudflare hostname. Configure the Flutterwave webhook URL as `https://YOUR-CLOUDFLARE-DOMAIN/api/flutterwave/webhook` in the Flutterwave dashboard.
+5. Set customer-facing `SITE_URL` to `https://shopmore.best`. Configure the Flutterwave webhook URL as `https://shopmore.best/api/flutterwave/webhook` in the Flutterwave dashboard. Never use a `workers.dev` or Railway-generated hostname in customer-facing links or callbacks.
 
 The Worker returns 503 for API calls until `API_ORIGIN` is configured. It also runs protected payment-expiry cleanup every five minutes; this scheduled task fails closed if the same strong `CRON_SECRET` is not set in both Railway and Cloudflare. The Worker also requires the same private `ADMIN_PATH` value configured on Railway. Do not switch production traffic or DNS until the branch tests, Cloudflare build, Supabase migration, and Flutterwave payment verification have all been verified.
 
