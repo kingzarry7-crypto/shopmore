@@ -59,7 +59,7 @@ test('Cloudflare output includes the manifest, service worker and Android icons'
     }
     const newIcon = fs.readFileSync(path.join(output, 'assets/shop-more-mark.svg'), 'utf8');
     assert.match(newIcon, /ShopMore official gold and teal Sm logo/);
-    assert.match(newIcon, /shop-more-icon-512\.png/);
+    assert.match(newIcon, /shop-more-icon-192\.png/);
     assert.doesNotMatch(newIcon, /<text\b|linearGradient/);
     const icon192 = fs.readFileSync(path.join(output, 'assets/shop-more-icon-192.png'));
     const icon512 = fs.readFileSync(path.join(output, 'assets/shop-more-icon-512.png'));
