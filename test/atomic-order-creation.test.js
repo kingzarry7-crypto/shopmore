@@ -59,3 +59,12 @@ test('client-supplied prices and totals are not sent to the order transaction', 
   assert.match(api, /variant_id:\s*variant\s*\?\s*String\(variant\.id\)\s*:\s*null/);
   assert.doesNotMatch(api, /price:\s*Number\(item\.|subtotal:\s*body\.|total:\s*body\./);
 });
+
+test('new Flutterwave customer orders cannot bypass the ₦15,000 database minimum', () => {
+  const migration = read('supabase/migrations/20261207150000_shopmore_cart_minimum_order.sql');
+  const api = read('api/orders.js');
+  assert.match(migration, /before insert on public\.orders/i);
+  assert.match(migration, /new\.subtotal[\s\S]*< 15000/i);
+  assert.match(api, /verifiedSubtotal[\s\S]*verifiedSubtotal < 15000/);
+  assert.match(api, /variant \? Number\(variant\.price\) : Number\(product && product\.price\)/);
+});
