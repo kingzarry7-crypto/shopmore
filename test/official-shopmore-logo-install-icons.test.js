@@ -24,9 +24,9 @@ test('storefront and private admin browser shortcuts use the exact generated Sho
   const storefront = read('index.html');
   const admin = read('admin.html');
   assert.match(storefront, /rel="icon" href="\/assets\/shop-more-icon-192\.png/);
-  assert.match(storefront, /rel="apple-touch-icon" sizes="512x512" href="\/assets\/shop-more-icon-192\.png/);
+  assert.match(storefront, /rel="apple-touch-icon" sizes="192x192" href="\/assets\/shop-more-icon-192\.png/);
   assert.match(admin, /rel="icon" href="\/assets\/shop-more-icon-192\.png/);
-  assert.match(admin, /rel="apple-touch-icon" sizes="512x512" href="\/assets\/shop-more-icon-192\.png/);
+  assert.match(admin, /rel="apple-touch-icon" sizes="192x192" href="\/assets\/shop-more-icon-192\.png/);
   assert.doesNotMatch(admin, /rel="manifest"/);
 });
 
