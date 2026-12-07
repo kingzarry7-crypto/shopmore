@@ -85,46 +85,27 @@ async function place(provider, configured, method = 'opay') {
   return { ...res, orderCreated };
 }
 
-test('unconfigured OPay transfer is rejected before creating an order', async () => {
-  const result = await place('opay', '');
+test('OPay and PalmPay customer checkout requests are rejected before creating an order', async () => {
+  for (const provider of ['opay', 'palmpay']) {
+    const result = await place(provider, provider);
+    assert.equal(result.statusCode, 400);
+    assert.match(result.payload.error, /Flutterwave is the only supported checkout payment provider/i);
+    assert.equal(result.orderCreated, false);
+  }
+});
+
+test('cash on delivery and any non-Flutterwave payment method are rejected', async () => {
+  const result = await place('flutterwave', '', 'cod');
   assert.equal(result.statusCode, 400);
-  assert.match(result.payload.error, /OPay.*not configured/i);
+  assert.match(result.payload.error, /Flutterwave is the only supported checkout payment provider/i);
   assert.equal(result.orderCreated, false);
 });
 
-test('unconfigured PalmPay transfer is rejected before creating an order', async () => {
-  const result = await place('palmpay', '');
-  assert.equal(result.statusCode, 400);
-  assert.match(result.payload.error, /PalmPay.*not configured/i);
-  assert.equal(result.orderCreated, false);
-});
-
-test('configured OPay transfer continues through the existing order creation path', async () => {
-  const result = await place('opay', 'opay');
-  assert.equal(result.statusCode, 201);
-  assert.equal(result.orderCreated, true);
-});
-
-
-test('configured PalmPay transfer continues through the existing order creation path', async () => {
-  const result = await place('palmpay', 'palmpay');
-  assert.equal(result.statusCode, 201);
-  assert.equal(result.orderCreated, true);
-});
-
-test('Cash on Delivery is rejected before creating an order', async () => {
-  const result = await place('opay', '', 'cod');
-  assert.equal(result.statusCode, 400);
-  assert.match(result.payload.error, /not configured|unsupported payment method/i);
-  assert.equal(result.orderCreated, false);
-});
-
-test('Flutterwave card payment is accepted without requiring a manual-transfer account', async () => {
+test('Flutterwave checkout is accepted without OPay or PalmPay account settings', async () => {
   const result = await place('flutterwave', '', 'flutterwave');
   assert.equal(result.statusCode, 201);
   assert.equal(result.orderCreated, true);
 });
-
 
 test('database schema baseline supports Flutterwave customer card orders', () => {
   const fs = require('node:fs');
@@ -133,4 +114,6 @@ test('database schema baseline supports Flutterwave customer card orders', () =>
   assert.match(schema, /payment_method text not null check \(payment_method in \('opay','cod','flutterwave'\)\)/);
   assert.match(schema, /payment_provider text check \(payment_provider is null or payment_provider in \('opay','palmpay','flutterwave'\)\)/);
   assert.match(schema, /flutterwave_tx_ref text/);
+  const migration = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '20261207100000_flutterwave_only_customer_checkout.sql'), 'utf8');
+  assert.match(migration, /enforce_flutterwave_only_customer_orders/);
 });
