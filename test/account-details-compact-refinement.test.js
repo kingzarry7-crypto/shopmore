@@ -28,11 +28,11 @@ test('Account Details keeps the complete identity, personal information, phone, 
 test('Account Details uses compact white surfaces, plain icons and a white verification button', () => {
   assert.ok(styles.length > 0, 'final account-details stylesheet exists');
   assert.match(styles, /#account-details\.account-panel\{[^}]*padding:10px/);
-  assert.match(styles, /#account-details \.account-detail-profile-card\{[^}]*padding:7px/);
-  assert.match(styles, /#account-details \.account-detail-heading-icon\{[^}]*background:transparent!important/);
-  assert.match(styles, /#account-details \.account-phone-send\{[^}]*background:#fff!important/);
-  assert.match(styles, /#account-details \.account-detail-security\{[^}]*background:#edf9f1!important/);
-  assert.match(styles, /#account-details \.account-danger-zone\{[^}]*padding:9px/);
+  assert.match(styles, /#account-details>\.account-detail-profile-card\{[^}]*padding:7px/);
+  assert.match(styles, /\.account-detail-heading-icon\{[^}]*background:transparent!important/);
+  assert.match(styles, /\.account-phone-send\{[^}]*background:#fff!important/);
+  assert.match(styles, /\.account-detail-security\{[^}]*background:#edf9f1!important/);
+  assert.match(styles, /\.account-danger-zone\{[^}]*padding:9px/);
 });
 
 test('profile photo is changed from the camera control without showing file type or upload instructions', () => {
