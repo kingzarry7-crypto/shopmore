@@ -2463,7 +2463,7 @@ document.addEventListener("click",function(e){
  var recommend=e.target.closest("[data-cart-recommend-add]");
  if(recommend){e.preventDefault();add(recommend.dataset.cartRecommendAdd,1,recommend);return}
  var checkoutLink=e.target.closest("a.cart-checkout"),whatsappLink=e.target.closest("a.cart-whatsapp");
- if((checkoutLink||whatsappLink)&&!canCheckoutCart()){e.preventDefault();toast("Add "+money(Math.max(0,SHOPMORE_CART_MINIMUM-sub()))+" more to reach the ₦15,000 minimum order.");return}
+ if((checkoutLink||whatsappLink)&&!canCheckoutCart()){e.preventDefault();e.stopImmediatePropagation();toast("Add "+money(Math.max(0,SHOPMORE_CART_MINIMUM-sub()))+" more to reach the ₦15,000 minimum order.");return}
 });
 document.addEventListener("click",function(e){
 var productLink=e.target&&e.target.closest?e.target.closest("a[href]"):null;
