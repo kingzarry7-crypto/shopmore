@@ -79,15 +79,15 @@ test('service worker is valid JavaScript and uses a fresh Account navigation rou
 
 test('ShopMore original gold and teal emblem is used in header and footer', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  const logo = fs.readFileSync(path.join(root, 'assets', 'shopmore-owner-logo.jpg'));
-  assert.ok(html.includes('/assets/shopmore-owner-logo.jpg?v=20261207-owner-logo'), 'header and footer use the uploaded owner logo');
+  const logo = fs.readFileSync(path.join(root, 'assets', 'shopmore-owner-logo.png'));
+  assert.ok(html.includes('/assets/shopmore-owner-logo.png?v=20261207-owner-logo'), 'header and footer use the uploaded owner logo');
   assert.match(html, /class="header-logo-symbol" src="\/assets\/shopmore-owner-logo\.jpg\?v=20261207-owner-logo"/);
   const footerLogo = html.indexOf('<span class="footer-copyright-brand">');
   const footerCopyright = html.indexOf('© 2026 Shop More', footerLogo);
   assert.ok(footerLogo >= 0 && footerCopyright > footerLogo, 'copyright logo must appear above the 2026 text');
-  assert.deepEqual(logo.subarray(0, 2), Buffer.from([0xff, 0xd8]));
+  assert.deepEqual(logo.subarray(0, 2), Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
   assert.ok(logo.length > 5000, 'owner-supplied logo image is present and non-empty');
-  assert.ok(html.includes('/assets/shopmore-owner-logo.jpg'), 'all storefront logo placements use the owner-supplied image');
+  assert.ok(html.includes('/assets/shopmore-owner-logo.png'), 'all storefront logo placements use the owner-supplied image');
 });
 
 test('assistant launcher supports touch dragging without pointer capture', () => {
