@@ -16,8 +16,8 @@ test('ShopMore exposes Android-compatible standalone manifest icons', () => {
   assert.equal(manifest.display, 'standalone');
   assert.equal(manifest.start_url, '/');
   assert.ok(manifest.icons.some(icon => icon.src.startsWith('/assets/shopmore-exact-logo-192.png') && icon.sizes === '192x192' && icon.type === 'image/png'));
-  assert.match(html, /rel="apple-touch-icon" sizes="192x192" href=".*shopmore-exact-logo-192\\.png/);
-  assert.match(html, /rel="icon" href=".*shopmore-exact-logo-192\\.png/);
+  assert.ok(html.includes('rel="apple-touch-icon" sizes="192x192" href="/assets/shopmore-exact-logo-192.png'));
+  assert.ok(html.includes('rel="icon" href="/assets/shopmore-exact-logo-192.png'));
   assert.equal(manifest.theme_color, '#ffffff');
   assert.equal(manifest.background_color, '#ffffff');
   assert.match(html, /rel="manifest" href="\/manifest\.webmanifest"/);
@@ -35,7 +35,7 @@ test('ShopMore offers a visible Android install path and native browser prompt',
 
 test('service worker caches install assets and never caches API requests', () => {
   assert.match(worker, /\/manifest\.webmanifest/);
-  assert.match(worker, /shopmore-exact-logo-192\\.png/);
+  assert.ok(worker.includes('/assets/shopmore-exact-logo-192.png'));
   const cacheName = worker.match(/const CACHE_NAME = "([^"]+)"/);
   assert.ok(cacheName, "service worker declares a cache name");
   assert.match(cacheName[1], /^shopmore-pwa-v\d+-[a-z0-9-]+$/);
@@ -59,7 +59,7 @@ test('Cloudflare output includes the manifest, service worker and Android icons'
     }
     const newIcon = fs.readFileSync(path.join(output, 'assets/shop-more-mark.svg'), 'utf8');
     assert.ok(newIcon.includes('data:image/png;base64,'));
-    assert.match(newIcon, /original ShopMore gold and deep teal Sm circular emblem/);
+    assert.ok(newIcon.includes('original ShopMore gold and deep teal Sm circular emblem'));
     assert.match(newIcon, /url\(#gold\)/);
     const icon192 = fs.readFileSync(path.join(output, 'assets/shop-more-icon-192.png'));
     const icon512 = fs.readFileSync(path.join(output, 'assets/shop-more-icon-512.png'));
@@ -87,10 +87,10 @@ test('admins can enable push alerts and new customer orders notify configured ad
 test('Android native launcher icon generation uses the exact supplied ShopMore logo', () => {
   const packageJson = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const generator = fs.readFileSync(path.join(root, 'scripts/generate-android-icons.js'), 'utf8');
-  assert.match(packageJson.scripts['android:prepare'], /generate-android-icons\\.js/);
-  assert.match(packageJson.scripts['android:build:debug'], /generate-android-icons\\.js/);
-  assert.match(generator, /shopmore-exact-logo-192\\.png/);
-  assert.match(generator, /ic_launcher_foreground\\.png/);
-  assert.match(generator, /mipmap-anydpi-v26/);
-  assert.match(generator, /ic_launcher_round\\.xml/);
+  assert.ok(packageJson.scripts['android:prepare'].includes('generate-android-icons.js'));
+  assert.ok(packageJson.scripts['android:build:debug'].includes('generate-android-icons.js'));
+  assert.ok(generator.includes('shopmore-exact-logo-192.png') && generator.includes('ic_launcher_foreground.png') && generator.includes('mipmap-anydpi-v26') && generator.includes('ic_launcher_round.xml'));
+  assert.ok(generator.includes('shopmore-exact-logo-192.png') && generator.includes('ic_launcher_foreground.png') && generator.includes('mipmap-anydpi-v26') && generator.includes('ic_launcher_round.xml'));
+  assert.ok(generator.includes('shopmore-exact-logo-192.png') && generator.includes('ic_launcher_foreground.png') && generator.includes('mipmap-anydpi-v26') && generator.includes('ic_launcher_round.xml'));
+  assert.ok(generator.includes('shopmore-exact-logo-192.png') && generator.includes('ic_launcher_foreground.png') && generator.includes('mipmap-anydpi-v26') && generator.includes('ic_launcher_round.xml'));
 });
