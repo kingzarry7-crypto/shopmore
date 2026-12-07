@@ -73,62 +73,87 @@ async function injectProductDetailStyles(response) {
 async function injectHomepageMetadata(response, request, env) {
   const url = new URL(request.url);
   const isShopRoute = url.pathname === '/shop';
-  if (url.pathname !== '/' && url.pathname !== '/index.html' && !isShopRoute) return response;
+  const isHomeRoute = url.pathname === '/' || url.pathname === '/index.html';
+  if (!isHomeRoute && !isShopRoute) return response;
   const contentType = response.headers.get('content-type') || '';
   if (!contentType.includes('text/html')) return response;
+
   const title = isShopRoute ? 'Shop Products in Nigeria | ShopMore' : 'ShopMore Nigeria | Shop Quality Products & Great Deals Online';
   const description = isShopRoute
     ? 'Browse products on ShopMore Nigeria. Compare clear naira prices, explore categories and find current deals across the store.'
-    : 'Shop quality products online in Nigeria with clear naira prices, product details, available deals and convenient shopping from ShopMore.';
+    : 'Shop quality products online in Nigeria. Browse real products, compare clear naira prices and discover deals at ShopMore.';
   const canonical = isShopRoute ? 'https://shopmore.best/shop' : 'https://shopmore.best/';
-  const escapeAttribute = value => String(value)
+  const escapeAttribute = value => String(value == null ? '' : value)
     .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
     .replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  let shopFallbackHtml = '';
-  if (isShopRoute) {
-    try {
-      const origin = getBackendOrigin(env && env.API_ORIGIN);
-      const feed = await fetch(new URL('/api/products', origin).toString(), {
-        headers: { Accept: 'application/json' }, cf: { cacheTtl: 60, cacheEverything: true }
-      });
-      if (feed.ok) {
-        const payload = await feed.json();
-        const allProducts = payload && Array.isArray(payload.products) ? payload.products : [];
-        const requestedCategory = String(url.searchParams.get('category') || 'All').trim();
-        const query = String(url.searchParams.get('q') || url.searchParams.get('search') || '').trim().toLowerCase();
-        const filtered = allProducts.filter(product => {
-          if (!product || !product.slug || !product.title) return false;
-          if (requestedCategory !== 'All' && String(product.category || '').toLowerCase() !== requestedCategory.toLowerCase()) return false;
-          if (query && !(String(product.title) + ' ' + String(product.description || '') + ' ' + String(product.category || '') + ' ' + String(product.brand || '')).toLowerCase().includes(query)) return false;
-          return true;
-        }).slice(0, 24);
-        const cards = filtered.map(product => {
-          const slug = String(product.slug || '');
-          const name = String(product.title || 'Shop product');
-          const images = Array.isArray(product.images) ? product.images : [];
-          const image = String(product.image_url || images[0] || product.image || '');
-          const price = Number(product.price);
-          const priceText = Number.isFinite(price) && price >= 0 ? '₦' + price.toLocaleString('en-NG', { maximumFractionDigits: 2 }) : 'View price';
-          const category = String(product.category || 'ShopMore product');
-          return '<article class="shopmore-seo-shop-card"><a href="/product/' + encodeURIComponent(slug) + '" aria-label="View ' + escapeAttribute(name) + '">' +
-            (image ? '<img src="' + escapeAttribute(image) + '" alt="' + escapeAttribute(name) + '" loading="lazy" decoding="async">' : '<span aria-hidden="true">🛍</span>') +
-            '<h2>' + escapeAttribute(name) + '</h2><p>' + escapeAttribute(category) + '</p><strong>' + priceText + '</strong></a></article>';
-        }).join('');
-        const categoryLinks = ['Fashion', 'Electronics', 'Home', 'Beauty', 'Accessories'].map(category => '<a href="/shop?category=' + encodeURIComponent(category) + '">' + escapeAttribute(category) + '</a>').join('');
-        const summary = query ? 'Search results for ' + query : requestedCategory === 'All' ? 'Browse quality products available from ShopMore Nigeria.' : 'Browse ' + requestedCategory + ' products available from ShopMore Nigeria.';
-        shopFallbackHtml = '<section class="shopmore-seo-shop-fallback" data-shopmore-shop-fallback="true" aria-label="Shop products">' +
-          '<header><p>ShopMore Nigeria</p><h1>Shop products in Nigeria</h1><p>' + escapeAttribute(summary) + '</p></header>' +
-          '<nav aria-label="Shop categories">' + categoryLinks + '</nav>' +
-          (cards ? '<div class="shopmore-seo-shop-grid">' + cards + '</div>' : '<p>No matching products are available right now. Browse all categories or return to the full shop.</p>') +
-          '<p>Showing ' + filtered.length + ' of ' + allProducts.length + ' available products.</p></section>';
-      }
-    } catch (error) {
-      console.log(JSON.stringify({ event: 'shop_seo_fallback_unavailable', message: String(error && error.message || error).slice(0, 180) }));
-    }
-    if (!shopFallbackHtml) shopFallbackHtml = '<section class="shopmore-seo-shop-fallback" data-shopmore-shop-fallback="true"><h1>Shop products in Nigeria</h1><p>Browse quality products, compare clear naira prices and explore our product categories.</p><nav aria-label="Shop categories"><a href="/shop?category=Fashion">Fashion</a><a href="/shop?category=Electronics">Electronics</a><a href="/shop?category=Home">Home</a></nav><p>Our product catalogue is loading. Please refresh shortly.</p></section>';
+
+  let catalogueHtml = '';
+  let catalogueJsonLd = '';
+  try {
+    const origin = getBackendOrigin(env && env.API_ORIGIN);
+    const feed = await fetch(new URL('/api/products', origin).toString(), {
+      headers: { Accept: 'application/json' },
+      cf: { cacheTtl: 60, cacheEverything: true }
+    });
+    if (!feed.ok) throw new Error('product_feed_http_' + feed.status);
+    const payload = await feed.json();
+    if (!payload || !Array.isArray(payload.products)) throw new Error('product_feed_invalid');
+    const allProducts = payload.products;
+    const requestedCategory = String(url.searchParams.get('category') || 'All').trim();
+    const query = String(url.searchParams.get('q') || url.searchParams.get('search') || '').trim().toLowerCase();
+    const filtered = allProducts.filter(product => {
+      if (!product || !isCanonicalProductSlug(product.slug) || !product.title) return false;
+      if (isShopRoute && requestedCategory !== 'All' && String(product.category || '').toLowerCase() !== requestedCategory.toLowerCase()) return false;
+      if (isShopRoute && query && !(String(product.title) + ' ' + String(product.description || '') + ' ' + String(product.category || '') + ' ' + String(product.brand || '')).toLowerCase().includes(query)) return false;
+      return true;
+    }).slice(0, isShopRoute ? 24 : 12);
+
+    const cards = filtered.map(product => {
+      const slug = String(product.slug);
+      const name = String(product.title || 'Shop product');
+      const images = Array.isArray(product.images) ? product.images : [];
+      const image = String(product.image_url || images[0] || product.image || '');
+      const price = Number(product.price);
+      const priceText = Number.isFinite(price) && price >= 0
+        ? '₦' + price.toLocaleString('en-NG', { maximumFractionDigits: 2 })
+        : 'Price available on product page';
+      const category = String(product.category || 'ShopMore product');
+      return '<article class="shopmore-seo-shop-card"><a href="/product/' + encodeURIComponent(slug) + '" aria-label="View ' + escapeAttribute(name) + '">' +
+        (image ? '<img src="' + escapeAttribute(image) + '" alt="' + escapeAttribute(name) + '" loading="lazy" decoding="async">' : '<span aria-hidden="true">🛍</span>') +
+        '<h2>' + escapeAttribute(name) + '</h2><p>' + escapeAttribute(category) + '</p><strong>' + priceText + '</strong></a></article>';
+    }).join('');
+
+    const categories = ['Fashion', 'Electronics', 'Home', 'Beauty', 'Accessories'];
+    const categoryLinks = categories.map(category => '<a href="/shop?category=' + encodeURIComponent(category) + '">' + escapeAttribute(category) + '</a>').join('');
+    const heading = isShopRoute ? 'Shop products in Nigeria' : 'Shop quality products in Nigeria';
+    const summary = isShopRoute
+      ? (query ? 'Search results for ' + query : requestedCategory === 'All' ? 'Browse quality products available from ShopMore Nigeria.' : 'Browse ' + requestedCategory + ' products available from ShopMore Nigeria.')
+      : 'Discover products, compare naira prices and shop current deals from ShopMore Nigeria.';
+    catalogueHtml = '<section class="shopmore-seo-shop-fallback" data-shopmore-shop-fallback="true" data-shopmore-home-catalogue="' + (isHomeRoute ? 'true' : 'false') + '" aria-label="Shop products">' +
+      '<header><p>ShopMore Nigeria</p><h1>' + heading + '</h1><p>' + escapeAttribute(summary) + '</p></header>' +
+      '<nav aria-label="Shop categories">' + categoryLinks + '</nav>' +
+      (cards ? '<div class="shopmore-seo-shop-grid">' + cards + '</div>' : '<p>No products are available right now. Please check back shortly.</p>') +
+      '<p>Showing ' + filtered.length + (isShopRoute ? ' of ' + allProducts.length : '') + ' available products.</p>' +
+      '<p><a href="/shop">Browse all products</a></p></section>';
+    const itemList = filtered.map((product, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      url: 'https://shopmore.best/product/' + encodeURIComponent(String(product.slug)),
+      name: String(product.title || 'Shop product')
+    }));
+    catalogueJsonLd = '<script id="shopmore-catalogue-jsonld" type="application/ld+json">' +
+      JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList', name: heading, itemListElement: itemList })
+        .replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026') +
+      '</script>';
+  } catch (error) {
+    console.log(JSON.stringify({ event: 'homepage_catalogue_fallback_unavailable', route: isShopRoute ? 'shop' : 'home', message: String(error && error.message || error).slice(0, 180) }));
+    catalogueHtml = '<section class="shopmore-seo-shop-fallback" data-shopmore-shop-fallback="true"><h1>' +
+      (isShopRoute ? 'Shop products in Nigeria' : 'Shop quality products in Nigeria') +
+      '</h1><p>Browse quality products and compare clear naira prices on ShopMore Nigeria. Our catalogue is temporarily unavailable; please refresh shortly.</p><p><a href="/shop">Browse the shop</a></p></section>';
   }
+
   return new HTMLRewriter()
-    .on('#app', { element(element) { if (isShopRoute && shopFallbackHtml) element.setInnerContent(shopFallbackHtml, { html: true }); } })
+    .on('#app', { element(element) { if (catalogueHtml) element.setInnerContent(catalogueHtml, { html: true }); } })
     .on('title', { element(element) { element.setInnerContent(title); } })
     .on('meta[name="description"]', { element(element) { element.setAttribute('content', description); } })
     .on('head', {
@@ -141,14 +166,14 @@ async function injectHomepageMetadata(response, request, env) {
           '<meta property="og:description" content="' + escapeAttribute(description) + '">' +
           '<meta property="og:url" content="' + canonical + '">' +
           '<meta property="og:locale" content="en_NG">' +
-          '<meta name="twitter:card" content="summary">',
+          '<meta name="twitter:card" content="summary">' +
+          '<style id="shopmore-crawlable-catalogue-styles">.shopmore-seo-shop-fallback{max-width:1180px;margin:28px auto;padding:20px;color:#17251c;font-family:system-ui,sans-serif}.shopmore-seo-shop-fallback header{margin-bottom:18px}.shopmore-seo-shop-fallback h1{font-size:clamp(26px,4vw,40px);margin:8px 0}.shopmore-seo-shop-fallback nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.shopmore-seo-shop-fallback nav a,.shopmore-seo-shop-fallback>p a{padding:8px 12px;border:1px solid #dce5df;border-radius:999px;text-decoration:none;color:#166534}.shopmore-seo-shop-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.shopmore-seo-shop-card{min-width:0;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;background:#fff}.shopmore-seo-shop-card a{display:flex;height:100%;flex-direction:column;color:#17251c;text-decoration:none;padding-bottom:12px}.shopmore-seo-shop-card img{width:100%;height:190px;object-fit:contain;background:#f8faf8}.shopmore-seo-shop-card h2{font-size:14px;line-height:1.4;margin:10px 12px 4px}.shopmore-seo-shop-card p{font-size:12px;color:#64748b;margin:0 12px 8px}.shopmore-seo-shop-card strong{font-size:16px;margin:auto 12px 0;color:#166534}@media(max-width:700px){.shopmore-seo-shop-fallback{padding:14px}.shopmore-seo-shop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.shopmore-seo-shop-card img{height:145px}}</style>' + catalogueJsonLd,
           { html: true }
         );
       }
     })
     .transform(response);
 }
-
 function normalizeProductSlug(value) {
   return String(value == null ? '' : value).trim().toLowerCase();
 }

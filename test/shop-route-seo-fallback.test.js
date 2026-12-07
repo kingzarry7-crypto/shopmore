@@ -11,10 +11,22 @@ test('Cloudflare renders a crawler-visible product listing for the /shop route',
   assert.match(worker, /new URL\('\/api\/products', origin\)/);
   assert.match(worker, /data-shopmore-shop-fallback/);
   assert.match(worker, /shopmore-seo-shop-grid/);
-  assert.match(worker, /element\.setInnerContent\(shopFallbackHtml, \{ html: true \}\)/);
+  assert.match(worker, /element\.setInnerContent\(catalogueHtml, \{ html: true \}\)/);
 });
 
 test('shop hydration preserves the server listing until the catalogue is loaded', () => {
   assert.match(storefront, /preserveServerShopFallback=route\.route==="shop"[^;]*&&!productsLoaded/);
   assert.match(storefront, /route\.route==="shop"\?\(preserveServerShopFallback\?currentView\.innerHTML:shop\(\)\)/);
+});
+
+test('homepage returns real product names, NGN prices and crawlable product links before hydration', () => {
+  assert.match(worker, /const isHomeRoute = url\.pathname === '\/' \|\| url\.pathname === '\/index\.html'/);
+  assert.match(worker, /new URL\('\/api\/products', origin\)/);
+  assert.match(worker, /data-shopmore-home-catalogue=/);
+  assert.match(worker, /price\.toLocaleString\('en-NG'/);
+  assert.match(worker, /href="\/product\/' \+ encodeURIComponent\(slug\)/);
+  assert.match(worker, /shopmore-catalogue-jsonld/);
+  assert.match(worker, /'@type': 'ItemList'/);
+  assert.match(worker, /element\.setInnerContent\(catalogueHtml, \{ html: true \}\)/);
+  assert.match(worker, /shopmore-crawlable-catalogue-styles/);
 });
