@@ -23,7 +23,7 @@ module.exports = async function handler(req, res) {
     try {
       const filter = statuses.map(value => '"' + value + '"').join(',');
       const response = await supa(
-        '/rest/v1/customer_referrals?select=id,referrer_id,referred_user_id,referral_code,status,created_at,qualified_at,verification_submitted_at,verification_reviewed_at,verification_reviewed_by,verification_rejection_reason,reward_coupon_code&status=in.(' +
+        '/rest/v1/customer_referrals?select=id,referrer_id,referred_user_id,referral_code,status,created_at,qualified_at,verification_submitted_at,verification_reviewed_at,verification_reviewed_by,verification_rejection_reason,reward_coupon_code,referred_coupon_code&status=in.(' +
           encodeURIComponent(filter) + ')&order=created_at.desc&limit=100',
         {},
         true
@@ -57,6 +57,7 @@ module.exports = async function handler(req, res) {
             verificationReviewedBy: row.verification_reviewed_by,
             rejectionReason: row.verification_rejection_reason || '',
             rewardCouponCode: row.reward_coupon_code || null,
+            referredCouponCode: row.referred_coupon_code || null,
             referredUser: {
               id: row.referred_user_id,
               name: String(referred.full_name || 'ShopMore member').slice(0, 120),
@@ -109,27 +110,39 @@ module.exports = async function handler(req, res) {
     if (decision === 'approve' && result && result.already_processed !== true) {
       const referrerId = result.referrer_id;
       const couponCode = result.reward_coupon_code;
+      const friendCouponCode = result.referred_coupon_code;
       if (referrerId && UUID_RE.test(String(referrerId))) {
         try {
-          await supa('/rest/v1/messages', {
-            method: 'POST',
-            headers: { Prefer: 'return=minimal' },
-            body: JSON.stringify({
+          const messages = [
+            {
               user_id: referrerId,
               title: 'Your ShopMore referral reward is ready',
               body: 'Your referred friend has been approved. Your 10% discount reward is ' + String(couponCode || '') + '. It is saved in your account and ready to use.',
               created_by: admin.user.id
-            })
+            },
+            {
+              user_id: result.referred_user_id,
+              title: 'Your ShopMore welcome discount is ready',
+              body: 'Your ShopMore account is approved. Use your personal 10% first-order discount code ' + String(friendCouponCode || '') + ' within 30 days. It can only be used from your account.',
+              created_by: admin.user.id
+            }
+          ].filter(message => UUID_RE.test(String(message.user_id || '')));
+          const inboxResponse = await supa('/rest/v1/messages', {
+            method: 'POST',
+            headers: { Prefer: 'return=minimal' },
+            body: JSON.stringify(messages)
           }, true);
+          if (!inboxResponse.ok) throw new Error('Inbox message insert failed (' + inboxResponse.status + ')');
         } catch (notificationError) {
           console.warn('ShopMore referral reward inbox notification failed:', notificationError.message);
         }
         try {
-          await notifyUsers([referrerId], {
+          const recipients = [referrerId, result.referred_user_id].filter(id => UUID_RE.test(String(id || '')));
+          await notifyUsers(recipients, {
             title: 'Your ShopMore referral reward is ready',
-            body: 'Your referred friend was approved. Your 10% reward is ready in your ShopMore account.',
+            body: 'Your referral was approved. Your personal 10% discount is ready in your ShopMore Inbox.',
             tag: 'shopmore-referral-reward-' + referralId,
-            url: '/#/account/referrals'
+            url: '/#/account/inbox'
           });
         } catch (notificationError) {
           console.warn('ShopMore referral reward push notification failed:', notificationError.message);
