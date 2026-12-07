@@ -112,14 +112,6 @@ module.exports = async function(req, res) {
       if (order.payment_status !== 'pending' || order.status !== 'pending') {
         return json(res, 200, { ok: true, ignored: true, reason: 'order_not_pending' });
       }
-      if (order.stock_reserved) {
-        const released = await supa('/rest/v1/rpc/release_order_stock', {
-          method: 'POST',
-          headers: { Prefer: 'return=minimal' },
-          body: JSON.stringify({ p_order_id: order.id })
-        }, true);
-        if (!released.ok) throw new Error('Could not release stock for failed payment');
-      }
       const failed = await supa(
         '/rest/v1/orders?id=eq.' + encodeURIComponent(order.id) + '&payment_status=eq.pending&status=eq.pending',
         { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ payment_status: 'failed', status: 'cancelled' }) },
@@ -128,6 +120,16 @@ module.exports = async function(req, res) {
       if (!failed.ok) throw new Error('Could not mark failed payment: ' + (await failed.text()).slice(0, 200));
       const failedRows = await failed.json();
       if (!failedRows.length) return json(res, 200, { ok: true, alreadyProcessed: true });
+      // Mark the order failed first; release_order_stock refuses to release stock
+      // after a concurrent successful payment has changed payment_status to paid.
+      if (order.stock_reserved) {
+        const released = await supa('/rest/v1/rpc/release_order_stock', {
+          method: 'POST',
+          headers: { Prefer: 'return=minimal' },
+          body: JSON.stringify({ p_order_id: order.id })
+        }, true);
+        if (!released.ok) console.warn('ShopMore failed-payment stock release needs retry:', (await released.text()).slice(0, 180));
+      }
       await notifyOrderPayment({ orderId: order.id, event: 'failed' });
       return json(res, 200, { ok: true, type: 'customer_order', orderId: order.id, failed: true });
     }
