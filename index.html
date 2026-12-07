@@ -1299,7 +1299,13 @@ function hydrate(t){return fetch("/api/me",{headers:{Authorization:"Bearer "+t}}
 function normalizeProductChoices(value){if(Array.isArray(value))return value.filter(function(item){return typeof item==="string"||typeof item==="number"}).map(String);if(typeof value!=="string"||!value.trim())return[];var raw=value.trim();try{var parsed=JSON.parse(raw);if(Array.isArray(parsed))return parsed.filter(function(item){return typeof item==="string"||typeof item==="number"}).map(String)}catch(e){}return raw.split(/[,\n]/).map(function(item){return item.trim()}).filter(Boolean)}
 var productLoadPromise=null;
 function normalizeProductDescriptionMarkup(input){
- var source=String(input||'').replace(/\\(?=<\/?[a-z])/gi,'');
+ var source=String(input||'');
+ source=source.replace(/\\+(?=<\/?[a-z])/gi,'');
+ source=source.replace(/\\(["'])/g,'$1');
+ for(var pass=0;pass<2;pass++){
+  source=source.replace(/&amp;(lt|gt|quot);/gi,'&$1;');
+  source=source.replace(/&lt;/gi,'<').replace(/&gt;/gi,'>').replace(/&quot;/gi,'"').replace(/&#0*39;|&apos;/gi,"'");
+ }
  source=source.replace(/(\bsrc\s*=\s*)(["'])\s*\[?(https:\/\/[^"'\]\s)]+)\]?\(https:\/\/[^)]+\)\s*\2/gi,'$1"$3"');
  return source;
 }
