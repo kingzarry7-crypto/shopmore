@@ -85,9 +85,9 @@ test('ShopMore original gold and teal emblem is used in header and footer', () =
   const footerLogo = html.indexOf('<span class="footer-copyright-brand">');
   const footerCopyright = html.indexOf('© 2026 Shop More', footerLogo);
   assert.ok(footerLogo >= 0 && footerCopyright > footerLogo, 'copyright logo must appear above the 2026 text');
-  assert.ok(logo.includes('data:image/png;base64,') && logo.includes('original ShopMore gold and deep teal Sm circular emblem'));
-  assert.ok(logo.includes('data:image/png;base64,'));
-  assert.match(html, /Reliable original gold-and-teal ShopMore identity/);
+  assert.deepEqual(logo.subarray(0, 2), Buffer.from([0xff, 0xd8]));
+  assert.ok(logo.length > 5000, 'owner-supplied logo image is present and non-empty');
+  assert.ok(html.includes('/assets/shopmore-owner-logo.jpg'), 'all storefront logo placements use the owner-supplied image');
 });
 
 test('assistant launcher supports touch dragging without pointer capture', () => {
