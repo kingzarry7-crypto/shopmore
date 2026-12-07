@@ -45,7 +45,7 @@ test('Android launcher icons are regenerated after Capacitor creates and syncs i
 
 test('service worker refreshes the icon cache for the new official logo release', () => {
   const sw = read('service-worker.js');
-  assert.match(sw, /shopmore-pwa-v34-official-logo-png/);
+  assert.match(sw, /shopmore-pwa-v35-owner-logo/);
   assert.match(sw, /shop-more-icon-maskable-512\.png/);
   assert.doesNotMatch(sw, /shop-more-logo-source\.jpg/);
 });
