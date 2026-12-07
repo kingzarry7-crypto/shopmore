@@ -64,7 +64,7 @@ test('Cover picture changes are available only through the plus menu', () => {
   assert.match(account, /data-cover-select>Select cover picture/);
   assert.match(account, /data-cover-remove[^>]*>Remove cover picture/);
   assert.match(html, /coverInput\.click\(\)/);
-  assert.match(html, /api\("\\/api\\/profile",\\{cover_url:null\\},"PATCH"\\)/);
+  assert.ok(html.includes('api("/api/profile",{cover_url:null},"PATCH")'));
   assert.match(html, /Account cover picture removed/);
   assert.doesNotMatch(account, /Change cover photo/);
 });
