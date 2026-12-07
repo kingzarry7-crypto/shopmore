@@ -13,6 +13,6 @@ test('customer About and payment information pages identify secure Flutterwave p
   assert.ok(html.includes('<h3>Secure payments</h3>'), 'About page should explain Flutterwave payment security');
   assert.ok(payment.includes('Powered by Flutterwave'));
   assert.ok(payment.includes('ATM/debit card or bank transfer'));
-  assert.ok(payment.includes('Flutterwave independently verifies'));
+  assert.ok(payment.includes('Flutterwave independently confirms'),);
   assert.doesNotMatch(payment, /OPay|PalmPay|manual transfer|VISA|Mastercard|Verve/i);
 });
