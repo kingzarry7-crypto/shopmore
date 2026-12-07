@@ -112,7 +112,7 @@ module.exports = async function (req, res) {
     const paymentExpiresAt = new Date(Date.now() + 20 * 60 * 1000).toISOString();
     const deliveryFee = resolveDeliveryFee(customer.city, customer.state, storeSettings);
     const orderPayload = {
-      payment_method: paymentProvider === 'flutterwave' ? 'flutterwave' : 'opay',
+      payment_method: 'flutterwave',
       payment_provider: paymentProvider,
       payment_expires_at: paymentExpiresAt,
       first_name: String(customer.firstName).slice(0, 80),
