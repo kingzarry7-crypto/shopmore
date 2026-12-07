@@ -81,6 +81,6 @@ test('cover picture removal clears the saved profile URL and removes only the si
  assert.match(html,/api\("\/api\/profile",\{cover_url:null\},"PATCH"\)/);
  assert.match(html,/sb\.storage\.from\("profile-avatars"\)\.remove\(\[objectPath\]\)/);
  assert.match(html,/objectPath\.indexOf\(userId\+"\/cover\."\)===0/);
- assert.match(html,/removeCoverButton\.hidden=true/);
+ assert.match(html,/coverRemoveButton\.hidden=true/);
  assert.match(readProfileApi(),/body\.cover_url===null\?'':String\(body\.cover_url\|\|'\)\.trim\(\)/);
 });
