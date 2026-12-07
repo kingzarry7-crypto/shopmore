@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME = "shopmore-pwa-v32-category-products-ready";
+const CACHE_NAME = "shopmore-pwa-v33-exact-brand-icons";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -7,6 +7,8 @@ const APP_SHELL = [
   "/assets/shop-more-mark.svg",
   "/assets/shop-more-icon-192.png",
   "/assets/shop-more-icon-512.png",
+  "/assets/shopmore-exact-logo-192.png",
+  "/admin.webmanifest",
   "/assets/inbox.js"
 ];
 self.addEventListener("message", event => {

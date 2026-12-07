@@ -15,19 +15,13 @@
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "/assets/shop-more-icon-192.png",
+      "src": "/assets/shopmore-exact-logo-192.png?v=20261207-exact-logo1",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/shop-more-icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/assets/shop-more-mark.svg",
+      "src": "/assets/shop-more-mark.svg?v=20261207-exact-logo1",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
