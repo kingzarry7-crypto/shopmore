@@ -3,18 +3,19 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-test('customer account overview keeps the saved avatar clean without a pencil overlay', () => {
+test('customer account uses the new cover banner and clean avatar without a camera overlay', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-  assert.ok(html.includes('shopmore-profile-hero'));
-  assert.ok(html.includes('<h1>Profile</h1>'));
-  assert.ok(html.includes('prof.avatar_url||""'));
+  assert.ok(html.includes('sm-account-profile'));
+  assert.ok(html.includes('sm-account-cover-image'));
+  assert.ok(html.includes('prof.cover_url'));
+  assert.ok(html.includes('prof.avatar_url'));
   assert.ok(html.includes('esc(fullName||firstName)'));
-  assert.ok(html.includes('🇳🇬</span> NG'));
-  assert.ok(html.includes('aria-label="Edit account details"'));
-  assert.ok(html.includes('shopmore-customer-profile-header-v1'));
-  assert.equal(html.includes('class="shopmore-profile-edit"'), false);
-  assert.equal(html.includes('#app .shopmore-profile-edit{'), false);
-  assert.ok(html.includes('shopmore-profile-avatar-link'));
+  assert.ok(html.includes('🇳🇬 Nigeria'));
+  assert.ok(html.includes('sm-account-cover-action'));
+  assert.ok(html.includes('sm-account-seller-badge'));
+  assert.ok(html.includes('background:#dcfce7;color:#08743b'));
+  assert.equal(html.includes('aria-label="Change profile photo"'), false);
+  assert.equal(html.includes('shopmore-profile-hero" aria-label="Customer profile"'), false);
 });
 
 test('Android account menu wraps into visible cards instead of a clipped horizontal strip', () => {
