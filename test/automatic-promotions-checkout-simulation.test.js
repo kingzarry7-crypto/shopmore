@@ -38,11 +38,10 @@ Module._load = function (request, parent, isMain) {
     if (request === './_push') return { async notifyUsers() {} };
     if (request === './_store-settings') return {
       async loadStoreSettings() {
-        return { shipping_fee: 1500, free_shipping_from: 75000, delivery_areas: [], opay_account_name: 'ShopMore', opay_account_number: '1234567890' };
+        return { shipping_fee: 1500, free_shipping_from: 75000, delivery_areas: [] };
       },
       isDeliveryAreaSupported() { return true; },
       resolveDeliveryFee(city, state, settings) { return Number(settings.shipping_fee || 0); },
-      isPaymentMethodConfigured() { return true; }
     };
   }
   return originalLoad.call(this, request, parent, isMain);
@@ -71,8 +70,8 @@ async function checkout(overrides = {}) {
     body: {
       items: [{ id: 'p1', qty: 2 }],
       customer: { firstName: 'Test', lastName: 'Buyer', phone: '08000000000', email: 'buyer@example.test', address: '1 Test Road', city: 'Lagos', state: 'Lagos' },
-      paymentMethod: 'opay',
-      paymentProvider: 'opay',
+      paymentMethod: 'flutterwave',
+      paymentProvider: 'flutterwave',
       ...overrides
     }
   };
