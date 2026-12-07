@@ -25,6 +25,7 @@ const API_ROUTES = {
   '/api/account': './api/account.js',
   '/api/referrals': './api/referrals.js',
   '/api/preferences': './api/preferences.js',
+  '/api/security/login-alert': './api/security/login-alert.js',
   '/api/addresses': './api/addresses.js',
   '/api/messages': './api/messages.js',
   '/api/support/chat': './api/support/chat.js',
