@@ -47,7 +47,7 @@ test('profile photo is changed from the camera control without showing file type
 test('cover plus reveals Select photo and Remove cover picture options only from the menu', () => {
   assert.match(html, /data-cover-menu-toggle aria-label="Cover picture options" aria-expanded="false">\+/);
   assert.match(html, /id="account-cover-actions" hidden/);
-  assert.match(html, /data-cover-select>Select photo<\/button>/);
+  assert.match(html, /data-cover-select>Select cover picture<\/button>/);
   assert.match(html, /data-cover-remove [^>]*>Remove cover picture<\/button>/);
   assert.match(html, /coverMenuToggle\.onclick=function\(e\)[\s\S]*?coverMenu\.hidden=!coverMenu\.hidden/);
   assert.match(html, /if\(coverSelect\)coverSelect\.onclick=function\(\)[\s\S]*?coverMenu\.hidden=true[\s\S]*?coverInput\.click\(\)/);
