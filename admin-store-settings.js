@@ -29,7 +29,7 @@
     button.className = 'tab';
     button.dataset.tab = 'settings'; // data-tab = 'settings'
     button.textContent = 'Store settings';
-    tabs.appendChild(button);
+    tabs.insertBefore(button, tabs.children[1] || null);
   }
   function render() {
     const view = document.querySelector('#admin-view');
