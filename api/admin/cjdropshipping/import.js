@@ -9,6 +9,15 @@ const MAX_RAW_DATA = 30000;
 function availableInventory(inventoryData, variantId, countryCode) {
   return verifiedInventoryForVariant(inventoryData, variantId, countryCode);
 }
+function originalSupplierPrice(item) {
+  if (!item || typeof item !== 'object') return 0;
+  const fields = ['variantOriginalPrice', 'variantRetailPrice', 'variantCompareAtPrice', 'originalPrice', 'retailPrice', 'compareAtPrice', 'listPrice', 'marketPrice'];
+  for (const field of fields) {
+    const value = Number(item[field]);
+    if (item[field] != null && item[field] !== '' && Number.isFinite(value) && value > 0) return value;
+  }
+  return 0;
+}
 module.exports = async function(req,res) {
   const admin=await requireAdmin(req,res); if(!admin)return;
   if(req.method!=='POST')return json(res,405,{error:'Method not allowed'});
@@ -55,7 +64,7 @@ module.exports = async function(req,res) {
       category:String(product.categoryName||'General').slice(0,60),
       brand:String(product.brandName||product.brand||'').trim().slice(0,80),
       image_url:variant.variantImage||product.bigImage||'',
-      source_cost:sourceCost,shipping_cost:0,quoted_shipping_cost:shippingUsd,stock,currency:'USD',
+      source_cost:sourceCost,source_original_price:originalSupplierPrice(variant)||originalSupplierPrice(product)||0,shipping_cost:0,quoted_shipping_cost:shippingUsd,stock,currency:'USD',
       product_id:String(pid+':'+vid).slice(0,180),cj_product_id:pid,variant_id:vid,product_sku:String(product.productSku||''),variant_sku:String(variant.variantSku||''),
       origin_country:origin,destination_country:destination,destination_postcode:String(body.destination_postcode||'').trim().slice(0,32),
       inventory_request_id:liveInventory.request_id,
@@ -69,7 +78,7 @@ module.exports = async function(req,res) {
         const available=verifiedInventoryForVariant(liveInventory.inventory,item.vid,origin);
         const cost=Number(item.variantSellPrice||product.sellPrice);
         return {id:String(item.vid||''),sku:String(item.variantSku||item.vid||''),title:label,attributes,
-          source_cost:Number.isFinite(cost)&&cost>0?cost:null,currency:'USD',stock:available===null?0:available,
+          source_cost:Number.isFinite(cost)&&cost>0?cost:null,original_source_cost:originalSupplierPrice(item)||originalSupplierPrice(product)||0,currency:'USD',stock:available===null?0:available,
           image_url:item.variantImage||product.bigImage||''};
       }).filter(item=>item.id&&Number.isFinite(item.source_cost)&&item.source_cost>0)
     };
@@ -98,3 +107,4 @@ module.exports = async function(req,res) {
   } catch(error) { return json(res,502,{error:error.message||'Could not import the CJ product.'}); }
 };
 module.exports.availableInventory=availableInventory;
+module.exports.originalSupplierPrice=originalSupplierPrice;

@@ -78,7 +78,8 @@ test('published vest has an admin-only live CJ variant refresh with verified sto
   assert.match(endpoint, /sourceCost \* exchangeRate \* 1\.5/);
   assert.match(endpoint, /TARGET_SLUG/);
   assert.match(endpoint, /stock, active: true, sort_order: index/);
-  assert.match(endpoint, /old_price: 0/);
+  assert.match(endpoint, /old_price: oldPrice > price \? oldPrice : 0/);
+  assert.match(endpoint, /original_source_cost: originalSourceCost/);
   assert.match(endpoint, /in_stock_variants/);
   assert.match(endpoint, /draftVariants\.push/);
   assert.match(endpoint, /source_stock: productUpdate\.stock/);
@@ -95,4 +96,21 @@ test('storefront hides supplier colour and size lines only after real variant gr
   assert.match(html, /productDescriptionForDisplay\(p\.description,p\)/);
   assert.ok(html.includes('hasColor&&/^\\s*colou?r\\s*:/i'));
   assert.ok(html.includes('hasSize&&/^\\s*size\\s*:/i'));
+});
+
+
+test('CJ import captures only explicit original supplier prices and keeps current price separate', () => {
+  const { originalSupplierPrice } = require('../api/admin/cjdropshipping/import');
+  assert.equal(originalSupplierPrice({ variantSellPrice: '8.50', variantOriginalPrice: '15.00' }), 15);
+  assert.equal(originalSupplierPrice({ originalPrice: 12, sellPrice: 8 }), 12);
+  assert.equal(originalSupplierPrice({ variantSellPrice: 8, sellPrice: 9 }), 0);
+});
+
+test('CJ live variant refresh calculates old price only from a genuine original supplier price', () => {
+  const { originalSupplierPrice } = require('../api/admin/cjdropshipping/sync-variants');
+  const current = 8, exchangeRate = 1500;
+  const original = originalSupplierPrice({ variantSellPrice: 8, variantOriginalPrice: 12 });
+  assert.equal(Math.ceil(original * exchangeRate * 1.5), 27000);
+  assert.equal(originalSupplierPrice({ variantSellPrice: 8 }), 0);
+  assert.equal(original > current, true);
 });

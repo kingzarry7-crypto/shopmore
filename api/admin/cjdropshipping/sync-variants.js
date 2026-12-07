@@ -7,6 +7,16 @@ const { parseCjVariantAttributes, stripVariantOptionLines } = require('../../../
 
 const TARGET_SLUG = '14-pockets-summer-new-men-us-tactical-hiking-fishing-vest-mens-photographer-waistcoat-mesh-cargo-sle-e1b729';
 
+function originalSupplierPrice(item) {
+  if (!item || typeof item !== 'object') return 0;
+  const fields = ['variantOriginalPrice', 'variantRetailPrice', 'variantCompareAtPrice', 'originalPrice', 'retailPrice', 'compareAtPrice', 'listPrice', 'marketPrice'];
+  for (const field of fields) {
+    const value = Number(item[field]);
+    if (item[field] != null && item[field] !== '' && Number.isFinite(value) && value > 0) return value;
+  }
+  return 0;
+}
+
 function uniqueImages(product) {
   const description = String(product.description || '');
   const embedded = Array.from(description.matchAll(/<img\b[^>]*\bsrc\s*=\s*\\?["'](https:\/\/[^"'\\\s>]+)\\?["']/gi), match => match[1]);
@@ -81,17 +91,20 @@ module.exports = async function(req, res) {
       seenAttributes.add(signature);
       const verifiedStock = verifiedInventoryForVariant(inventory.inventory, id, origin);
       const stock = verifiedStock === null ? 0 : verifiedStock;
+      const originalSourceCost = originalSupplierPrice(variant) || originalSupplierPrice(supplierProduct);
       const price = Math.round(sourceCost * exchangeRate * 1.5 * 100) / 100;
+      const oldPrice = originalSourceCost > sourceCost
+        ? Math.ceil(originalSourceCost * exchangeRate * 1.5) : 0;
       if (!Number.isFinite(price) || price <= 0 || price > 999999999) {
         return json(res, 409, { error: 'A CJ variant price is outside ShopMore supported limits. No variants were written.' });
       }
       payload.push({
-        product_id: productId, sku, attributes, price, old_price: 0,
+        product_id: productId, sku, attributes, price, old_price: oldPrice > price ? oldPrice : 0,
         stock, active: true, sort_order: index
       });
       draftVariants.push({
         id, sku, title: String(variant.variantNameEn || variant.variantKey || sku),
-        attributes, source_cost: sourceCost, currency: 'USD', stock,
+        attributes, source_cost: sourceCost, original_source_cost: originalSourceCost, currency: 'USD', stock,
         image_url: String(variant.variantImage || '')
       });
     }
@@ -159,5 +172,6 @@ module.exports = async function(req, res) {
   }
 };
 
+module.exports.originalSupplierPrice = originalSupplierPrice;
 module.exports.uniqueImages = uniqueImages;
 module.exports.attributeKey = attributeKey;
