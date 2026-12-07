@@ -3,6 +3,8 @@ const { notifyUsers } = require('./_push');
 const { cleanupExpiredOrders } = require('./_cleanup');
 const { loadStoreSettings, isDeliveryAreaSupported, resolveDeliveryFee } = require('./_store-settings');
 
+const MINIMUM_ORDER_SUBTOTAL = 15000;
+
 async function loadCheckoutProducts(items) {
   const ids = Array.from(new Set(items.map(function (item) { return String(item.id || '').trim(); }).filter(Boolean)));
   if (!ids.length) throw new Error('Invalid cart item');
@@ -108,6 +110,18 @@ module.exports = async function (req, res) {
         color: String(item.color || '').slice(0, 40)
       };
     });
+
+    // Enforce the customer-facing minimum against server-authoritative catalog
+    // and selected-variant prices, never the client-submitted cart amounts.
+    const cartSubtotal = items.reduce(function (sum, item) {
+      const product = productMap.get(String(item.id || '').trim());
+      const variant = item.variantId ? variantMap.get(String(item.variantId)) : null;
+      const unitPrice = variant && variant.price != null ? Number(variant.price) : Number(product && product.price || 0);
+      return sum + unitPrice * Number(item.qty || 0);
+    }, 0);
+    if (!Number.isFinite(cartSubtotal) || cartSubtotal < MINIMUM_ORDER_SUBTOTAL) {
+      throw new Error('Order minimum is ₦15,000. Add ₦' + Math.max(0, MINIMUM_ORDER_SUBTOTAL - cartSubtotal).toLocaleString('en-NG') + ' more to your cart to continue.');
+    }
 
     const paymentExpiresAt = new Date(Date.now() + 20 * 60 * 1000).toISOString();
     const deliveryFee = resolveDeliveryFee(customer.city, customer.state, storeSettings);
