@@ -5,7 +5,7 @@ const path = require('node:path');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
 const migration = read('supabase/migrations/20261207130000_shopmore_referral_admin_approval.sql');
-const repairMigration = read('supabase/migrations/20261207200000_fix_shopmore_referral_verification_upsert_alias.sql');
+const repairMigration = read('supabase/migrations/20261207202232_fix_shopmore_referral_verification_upsert_alias.sql');
 const triggerStart = migration.indexOf('create or replace function private.process_shopmore_verified_referral()');
 const reviewStart = migration.indexOf('create or replace function public.admin_review_customer_referral(');
 const triggerSql = migration.slice(triggerStart, reviewStart);
