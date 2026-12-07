@@ -17,7 +17,7 @@ test('ShopMore exposes Android-compatible standalone manifest icons', () => {
   assert.equal(manifest.start_url, '/');
   assert.ok(manifest.icons.some(icon => icon.src.startsWith('/assets/shop-more-icon-192.png') && icon.sizes === '192x192' && icon.type === 'image/png'));
   assert.match(html, /rel="apple-touch-icon" sizes="192x192" href=".*shop-more-icon-192\.png/);
-  assert.match(html, /rel="icon" href=".*shop-more-mark\.svg/);
+  assert.match(html, /rel="icon" href=".*shop-more-icon-192\.png/);
   assert.equal(manifest.theme_color, '#ffffff');
   assert.equal(manifest.background_color, '#ffffff');
   assert.match(html, /rel="manifest" href="\/manifest\.webmanifest"/);
@@ -54,19 +54,20 @@ test('Cloudflare output includes the manifest, service worker and Android icons'
       cwd: root,
       env: { ...process.env, CLOUDFLARE_OUTPUT_DIR: output }
     });
-    for (const file of ['manifest.webmanifest', 'service-worker.js', 'assets/shop-more-mark.svg', 'assets/shop-more-icon-192.png', 'assets/shop-more-icon-512.png']) {
+    for (const file of ['manifest.webmanifest', 'service-worker.js', 'assets/shop-more-mark.svg', 'assets/shop-more-icon-192.png', 'assets/shop-more-icon-512.png', 'assets/shop-more-icon-maskable-512.png']) {
       assert.ok(fs.existsSync(path.join(output, file)), 'missing Cloudflare PWA output: ' + file);
     }
     const newIcon = fs.readFileSync(path.join(output, 'assets/shop-more-mark.svg'), 'utf8');
-    assert.match(newIcon, /ShopMore gold and teal SM emblem/);
-    assert.match(newIcon, /linearGradient id="gold"/);
-    assert.match(newIcon, /linearGradient id="teal"/);
-    assert.match(newIcon, /url\(#gold\)/);
+    assert.match(newIcon, /ShopMore official gold and teal Sm logo/);
+    assert.match(newIcon, /shop-more-icon-512\.png/);
+    assert.doesNotMatch(newIcon, /<text\b|linearGradient/);
     const icon192 = fs.readFileSync(path.join(output, 'assets/shop-more-icon-192.png'));
     const icon512 = fs.readFileSync(path.join(output, 'assets/shop-more-icon-512.png'));
+    const iconMaskable = fs.readFileSync(path.join(output, 'assets/shop-more-icon-maskable-512.png'));
     const pngSignature = Buffer.from([137,80,78,71,13,10,26,10]);
     assert.deepEqual(icon192.subarray(0,8), pngSignature);
     assert.deepEqual(icon512.subarray(0,8), pngSignature);
+    assert.deepEqual(iconMaskable.subarray(0,8), pngSignature);
   } finally {
     fs.rmSync(output, { recursive: true, force: true });
   }
