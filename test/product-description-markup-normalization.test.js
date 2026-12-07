@@ -36,6 +36,10 @@ test('homepage waits for product data and places product listings before the her
   const home = sourceHtml.slice(homeStart, homeEnd);
   assert.ok(home.indexOf('Popular right now') < home.indexOf("'+heroMarkup+'"), 'popular products must precede the hero in document order');
   assert.ok(sourceHtml.includes('if(route.route==="home"){loadProducts().then(function(){render(true)})}else{render(true)}'));
+  assert.ok(sourceHtml.includes('products.slice(0,8).map(function(p,index){return card(p,index<4)})'));
+  assert.ok(sourceHtml.includes("function media(p,priority)"));
+  assert.ok(sourceHtml.includes('fetchpriority="low"'));
+  assert.ok(!sourceHtml.includes('background-image:url("https://images.pexels.com/photos/5585793'));
 });
 
 test('product SEO metadata uses normalized plain text instead of raw supplier HTML', () => {
