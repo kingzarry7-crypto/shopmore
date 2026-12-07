@@ -325,6 +325,24 @@ html,body,#dashboard,#admin-view,.main,.wrap{
   }
 }
 #toast-root{position:static!important;z-index:auto!important;pointer-events:none!important}.shopmore-toast-notice{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:24px!important;transform:translate(-50%,14px)!important;z-index:2147483647!important;display:flex!important;align-items:center!important;gap:12px!important;width:max-content!important;max-width:min(560px,calc(100vw - 28px))!important;min-width:0!important;max-height:calc(100dvh - 120px)!important;overflow:auto!important;box-sizing:border-box!important;padding:13px 20px!important;border:1px solid #dce9df!important;border-radius:999px!important;background:#fff!important;color:#172b25!important;box-shadow:0 12px 34px rgba(0,0,0,.18)!important;font:650 14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif!important;text-align:left!important;white-space:normal!important;overflow-wrap:anywhere!important;pointer-events:none!important;opacity:0!important;visibility:hidden!important;transition:opacity .18s ease,transform .18s ease,visibility .18s ease!important}.shopmore-toast-notice.is-visible{opacity:1!important;visibility:visible!important;transform:translate(-50%,0)!important}.shopmore-toast-icon{display:grid!important;place-items:center!important;flex:0 0 28px!important;width:28px!important;height:28px!important;border-radius:50%!important;background:#e8f7ed!important;color:#147a5a!important;font-size:17px!important;font-weight:900!important}.shopmore-toast-text{display:block!important;min-width:0!important;color:#172b25!important;font-size:14px!important;font-weight:700!important;line-height:1.4!important}.shopmore-toast-notice.is-error{border-color:#f1cccc!important}.shopmore-toast-notice.is-error .shopmore-toast-icon{background:#fff0f0!important;color:#b42318!important}.shopmore-toast-notice.is-warning{border-color:#f0dfb8!important}.shopmore-toast-notice.is-warning .shopmore-toast-icon{background:#fff6df!important;color:#9a6700!important}@media(max-width:767px){.shopmore-toast-notice{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;max-width:calc(100vw - 24px)!important;padding:11px 16px!important;gap:10px!important}.shopmore-toast-icon{flex-basis:26px!important;width:26px!important;height:26px!important}.shopmore-toast-text{font-size:13px!important}}@media(prefers-reduced-motion:reduce){.shopmore-toast-notice{transition:none!important}}
+
+/* shopmore-admin-keyboard-stability: keep mobile admin form focus at a stable scale */
+@media (max-width: 900px) {
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { -webkit-text-size-adjust: 100%; }
+  input, textarea, select, button, [contenteditable="true"] {
+    font-size: 16px !important;
+  }
+  input, textarea, select, [contenteditable="true"] {
+    scroll-margin-block: 96px;
+    touch-action: manipulation;
+  }
+}
+@media (max-width: 900px) and (pointer: coarse) {
+  input, textarea, select, [contenteditable="true"] {
+    max-width: 100%;
+  }
+}
 </style>
 <style id="shopmore-compact-variant-editor">
 .variant-editor-row{padding:9px!important;margin:6px 0!important;border-radius:10px!important}
