@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const { json, supa } = require('../_supabase');
 const { applySupplierSubscriptionPayment } = require('../_supplier-subscription-payments');
 const { notifyUsers } = require('../_push');
+const { notifyOrderPayment } = require('../_order-notifications');
 
 function timingSafeStringEqual(a, b) {
   const left = Buffer.from(String(a || ''), 'utf8');
@@ -86,16 +87,13 @@ module.exports = async function(req, res) {
 
     // Keep the retail order payment flow isolated from supplier subscriptions.
     const tx = await verifyTransaction(secret, data.id);
-    if (String(tx.status).toLowerCase() !== 'successful' ||
-        String(tx.currency).toUpperCase() !== 'NGN') {
-      return json(res, 200, { ok: true, ignored: true });
-    }
     const retailRef = String(tx.tx_ref || ref || '');
     if (!/^SMORD_/.test(retailRef)) return json(res, 200, { ok: true, ignored: true });
+    if (String(tx.currency).toUpperCase() !== 'NGN') return json(res, 200, { ok: true, ignored: true, reason: 'currency_mismatch' });
 
     const orderResponse = await supa(
       '/rest/v1/orders?flutterwave_tx_ref=eq.' + encodeURIComponent(retailRef) +
-        '&payment_provider=eq.flutterwave&select=id,total,payment_status,status',
+        '&payment_provider=eq.flutterwave&select=id,total,payment_status,status,stock_reserved',
       {},
       true
     );
@@ -105,12 +103,42 @@ module.exports = async function(req, res) {
     if (String(tx.tx_ref || '') !== retailRef || Number(tx.amount) !== Number(order.total)) {
       return json(res, 200, { ok: true, ignored: true, reason: 'payment_mismatch' });
     }
+
+    const txStatus = String(tx.status || '').toLowerCase();
+    if (txStatus === 'failed' || txStatus === 'cancelled') {
+      if (order.payment_status === 'failed' || order.status === 'cancelled') {
+        return json(res, 200, { ok: true, alreadyFailed: true });
+      }
+      if (order.payment_status !== 'pending' || order.status !== 'pending') {
+        return json(res, 200, { ok: true, ignored: true, reason: 'order_not_pending' });
+      }
+      if (order.stock_reserved) {
+        const released = await supa('/rest/v1/rpc/release_order_stock', {
+          method: 'POST',
+          headers: { Prefer: 'return=minimal' },
+          body: JSON.stringify({ p_order_id: order.id })
+        }, true);
+        if (!released.ok) throw new Error('Could not release stock for failed payment');
+      }
+      const failed = await supa(
+        '/rest/v1/orders?id=eq.' + encodeURIComponent(order.id) + '&payment_status=eq.pending&status=eq.pending',
+        { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ payment_status: 'failed', status: 'cancelled' }) },
+        true
+      );
+      if (!failed.ok) throw new Error('Could not mark failed payment: ' + (await failed.text()).slice(0, 200));
+      const failedRows = await failed.json();
+      if (!failedRows.length) return json(res, 200, { ok: true, alreadyProcessed: true });
+      await notifyOrderPayment({ orderId: order.id, event: 'failed' });
+      return json(res, 200, { ok: true, type: 'customer_order', orderId: order.id, failed: true });
+    }
+
+    if (txStatus !== 'successful') return json(res, 200, { ok: true, ignored: true, reason: 'payment_not_final' });
     if (order.payment_status === 'paid') return json(res, 200, { ok: true, alreadyPaid: true });
     if (order.payment_status !== 'pending' || order.status !== 'pending') {
       return json(res, 200, { ok: true, ignored: true, reason: 'order_not_pending' });
     }
     const paid = await supa(
-      '/rest/v1/orders?id=eq.' + encodeURIComponent(order.id) + '&payment_status=eq.pending',
+      '/rest/v1/orders?id=eq.' + encodeURIComponent(order.id) + '&payment_status=eq.pending&status=eq.pending',
       {
         method: 'PATCH',
         headers: { Prefer: 'return=representation' },
@@ -119,6 +147,9 @@ module.exports = async function(req, res) {
       true
     );
     if (!paid.ok) throw new Error('Could not mark verified order payment: ' + (await paid.text()).slice(0, 200));
+    const paidRows = await paid.json();
+    if (!paidRows.length) return json(res, 200, { ok: true, alreadyProcessed: true });
+    await notifyOrderPayment({ orderId: order.id, event: 'success' });
     return json(res, 200, { ok: true, type: 'customer_order', orderId: order.id, paid: true });
   } catch (error) {
     return json(res, 500, { error: error.message || 'Webhook processing failed' });
