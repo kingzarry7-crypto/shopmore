@@ -1191,6 +1191,28 @@ html[data-shopmore-theme="dark"] #app .checkout-support{color:var(--sm-muted)!im
 #app .shopmore-search-suggestion-meta{overflow:hidden!important;max-width:100%!important;color:#aaa6a0!important;font-size:10px!important;white-space:nowrap!important;text-overflow:ellipsis!important}
 #app .shopmore-search-suggestion-price{color:#e7c47f!important;font-size:11px!important;font-weight:850!important}
 @media(max-width:767px){#app .shopmore-search-suggestions{max-height:40vh!important;padding:8px!important;border-radius:14px!important}#app .shopmore-search-suggestion{grid-template-columns:54px minmax(0,1fr)!important;min-height:66px!important;gap:9px!important;padding:6px!important}#app .shopmore-search-suggestion-image{width:54px!important;height:54px!important}}
+
+/* Keep ShopMore's mobile layout at its intended scale when the Android keyboard opens.
+   16px controls prevent focus-triggered viewport zoom; do not lock user pinch-zoom. */
+@media (max-width: 768px), (pointer: coarse) {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea,
+  [contenteditable="true"],
+  [role="textbox"] {
+    font-size: 16px !important;
+    line-height: 1.35;
+    max-width: 100%;
+  }
+  input[type="search"] {
+    font-size: 16px !important;
+  }
+}
+
 </style>
 </head>
 <body>
