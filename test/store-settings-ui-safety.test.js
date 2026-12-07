@@ -31,12 +31,13 @@ test('store settings migration denies browser roles and grants service-role acce
   assert.match(migration, /free_shipping_from numeric.*default 75000/i);
 });
 
-test('manual transfer instructions use configured account details and no longer embed old receiving accounts', () => {
+test('store settings no longer expose manual OPay or PalmPay receiving accounts', () => {
   const storefront = read('index.html');
-  assert.match(storefront, /api\/store-settings/);
-  assert.match(storefront, /settings\.palmpay_account_number/);
-  assert.match(storefront, /settings\.opay_account_number/);
-  assert.doesNotMatch(storefront, /8974622468|6111203561|chimezie promise nnawhihe/);
+  const settingsApi = read('api/_store-settings.js');
+  const adminSettings = read('admin-store-settings.js');
+  assert.doesNotMatch(storefront, /opay_account_number|palmpay_account_number|OPay transfer|PalmPay transfer/);
+  assert.doesNotMatch(settingsApi, /opay_account_name|opay_account_number|palmpay_account_name|palmpay_account_number/);
+  assert.doesNotMatch(adminSettings, /opay_account_name|opay_account_number|palmpay_account_name|palmpay_account_number/);
 });
 
 test('storefront announcement and shipping estimate use the public store settings', () => {
