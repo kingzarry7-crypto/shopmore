@@ -38,7 +38,7 @@ async function update(body, method = 'PATCH', overrides = {}) {
     tracking_code: 'SM-TRACK-123',
     payment_method: 'cod',
     payment_provider: null,
-    payment_status: 'pending',
+    payment_status: 'paid',
     delivery_status: 'not_started',
     ...overrides
   };
@@ -73,16 +73,15 @@ test('failed delivery requires a reason', async () => {
   assert.equal(result.rpc, null);
 });
 
-test('unpaid manual transfer cannot be dispatched', async () => {
-  order.payment_method = 'opay';
-  order.payment_provider = 'palmpay';
+test('an unpaid Flutterwave order cannot be dispatched', async () => {
   const result = await update({ deliveryStatus: 'dispatched', courier: 'Local courier' }, 'PATCH', {
-    payment_method: 'opay', payment_provider: 'palmpay', payment_status: 'pending'
+    payment_method: 'flutterwave', payment_provider: 'flutterwave', payment_status: 'pending'
   });
   assert.equal(result.statusCode, 409);
-  assert.match(result.payload.error, /verify.*transfer/i);
+  assert.match(result.payload.error, /Flutterwave must confirm the customer payment/i);
   assert.equal(result.rpc, null);
 });
+
 
 test('valid delivery updates call the atomic history RPC with the authenticated admin', async () => {
   const result = await update({
