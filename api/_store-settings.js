@@ -6,10 +6,6 @@ const DEFAULT_STORE_SETTINGS = Object.freeze({
   shipping_fee: 1500,
   free_shipping_from: 75000,
   delivery_areas: [],
-  opay_account_name: '',
-  opay_account_number: '',
-  palmpay_account_name: '',
-  palmpay_account_number: '',
   social_tiktok_url: '',
   social_instagram_url: '',
   social_x_url: '',
@@ -34,8 +30,6 @@ const DEFAULT_STORE_SETTINGS = Object.freeze({
 const PUBLIC_FIELDS = [
   'store_name', 'support_email', 'support_phone', 'announcement',
   'shipping_fee', 'free_shipping_from', 'delivery_areas',
-  'opay_account_name', 'opay_account_number',
-  'palmpay_account_name', 'palmpay_account_number',
   'social_tiktok_url', 'social_instagram_url', 'social_x_url', 'social_linkedin_url',
   'popup_enabled', 'popup_image_url', 'popup_eyebrow', 'popup_title',
   'popup_description', 'popup_button_label', 'popup_button_url',
@@ -57,12 +51,6 @@ async function loadStoreSettings(supa) {
   return normalizeStoreSettings(rows[0]);
 }
 
-function isPaymentMethodConfigured(settings, provider) {
-  const value = settings || {};
-  if (provider === 'opay') return Boolean(String(value.opay_account_name || '').trim() && String(value.opay_account_number || '').trim());
-  if (provider === 'palmpay') return Boolean(String(value.palmpay_account_name || '').trim() && String(value.palmpay_account_number || '').trim());
-  return false;
-}
 
 function normalizeDeliveryArea(value) {
   const parts = String(value == null ? '' : value).split(',');
@@ -107,6 +95,5 @@ function resolveDeliveryFee(city, state, settings) {
 
 module.exports = {
   DEFAULT_STORE_SETTINGS, PUBLIC_FIELDS, normalizeStoreSettings, loadStoreSettings,
-  normalizeDeliveryArea, normalizeNigerianState, NIGERIAN_STATES, isDeliveryAreaSupported, resolveDeliveryFee,
-  isPaymentMethodConfigured
+  normalizeDeliveryArea, normalizeNigerianState, NIGERIAN_STATES, isDeliveryAreaSupported, resolveDeliveryFee
 };

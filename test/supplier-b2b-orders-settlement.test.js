@@ -102,7 +102,7 @@ test('settlement eligibility changes only after the dispute deadline and never t
   assert.match(migration, /ledger\.settlement_status='dispute_window'/);
   assert.match(migration, /'money_transferred',false/);
   assert.match(adminApi, /payout_enabled:false/);
-  assert.match(adminApi, /No escrow, automatic payout or bank transfer/);
+  assert.match(adminApi, /Supplier settlement entries are ledger records only; payout is not enabled here/);
 });
 
 test('buyer responses do not disclose supplier commission or net payout data', () => {

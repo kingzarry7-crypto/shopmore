@@ -45,16 +45,15 @@ Module._load = function (request, parent, isMain) {
 const handler = require(ordersModulePath);
 Module._load = originalLoad;
 
-async function updateOrder(paymentMethod, status, paymentStatus = 'pending') {
+async function updateOrder(status, paymentStatus = 'pending') {
   currentOrder = {
     id: 'order-1',
     user_id: '33333333-3333-4333-8333-333333333333',
     tracking_code: 'SM-ORDER-1',
     status: 'pending',
     payment_status: paymentStatus,
-    payment_method: 'opay',
-    payment_provider: paymentMethod === 'opay' || paymentMethod === 'palmpay' ? paymentMethod : null,
-    payment_reference: 'customer-submitted-reference',
+    payment_method: 'flutterwave',
+    payment_provider: 'flutterwave',
     stock_reserved: false
   };
   capturedPatch = null;
@@ -70,26 +69,26 @@ async function updateOrder(paymentMethod, status, paymentStatus = 'pending') {
   return { statusCode: res.statusCode, payload: res.payload, patch: capturedPatch, rpc: capturedRpc, rpcPath: capturedRpcPath, orderNotification };
 }
 
-test('unpaid OPay manual transfer cannot enter processing', async () => {
-  const result = await updateOrder('opay', 'processing');
+test('an unpaid Flutterwave order cannot enter processing', async () => {
+  const result = await updateOrder('processing');
   assert.equal(result.statusCode, 400);
   assert.equal(result.patch, null);
 });
 
-test('unpaid PalmPay manual transfer cannot be shipped', async () => {
-  const result = await updateOrder('palmpay', 'shipped');
+test('an unpaid Flutterwave order cannot be shipped', async () => {
+  const result = await updateOrder('shipped');
   assert.equal(result.statusCode, 400);
   assert.equal(result.patch, null);
 });
 
 test('generic order update cannot mark an order paid', async () => {
-  const result = await updateOrder('opay', 'paid');
+  const result = await updateOrder('paid');
   assert.equal(result.statusCode, 400);
   assert.equal(result.patch, null);
 });
 
 test('fulfilment changes use an atomic history RPC with the authenticated admin identity', async () => {
-  const result = await updateOrder('opay', 'processing', 'paid');
+  const result = await updateOrder('processing', 'paid');
   assert.equal(result.statusCode, 200);
   assert.equal(result.rpcPath, '/rest/v1/rpc/update_order_fulfilment_with_history');
   assert.deepEqual(result.rpc, {

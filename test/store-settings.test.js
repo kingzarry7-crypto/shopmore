@@ -9,7 +9,7 @@ test('store settings preserve the current ShopMore shipping defaults when the ro
   assert.deepEqual(settings.delivery_areas, []);
 });
 
-test('store settings use persisted shipping and payment instructions without exposing extra columns', () => {
+test('store settings expose persisted shipping configuration but never manual receiving accounts', () => {
   const settings = normalizeStoreSettings({
     shipping_fee: 2200,
     free_shipping_from: 90000,
@@ -19,7 +19,8 @@ test('store settings use persisted shipping and payment instructions without exp
   });
   assert.equal(settings.shipping_fee, 2200);
   assert.equal(settings.free_shipping_from, 90000);
-  assert.equal(settings.opay_account_number, '0123456789');
+  assert.equal(Object.hasOwn(settings, 'opay_account_number'), false);
+  assert.equal(Object.hasOwn(settings, 'opay_account_name'), false);
   assert.equal(Object.hasOwn(settings, 'internal_note'), false);
   assert.equal(DEFAULT_STORE_SETTINGS.store_name, 'ShopMore');
 });

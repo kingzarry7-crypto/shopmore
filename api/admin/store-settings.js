@@ -78,15 +78,6 @@ function cleanSettings(body) {
       result[key] = value;
     }
   }
-  for (const key of ['opay_account_name', 'palmpay_account_name']) {
-    if (key in result) result[key] = String(result[key]).trim().slice(0, 120);
-  }
-  for (const key of ['opay_account_number', 'palmpay_account_number']) {
-    if (key in result) {
-      result[key] = String(result[key]).replace(/\s/g, '');
-      if (result[key] && !/^\d{10,20}$/.test(result[key])) throw new Error(key + ' must contain 10–20 digits');
-    }
-  }
   if ('delivery_areas' in result) {
     if (!Array.isArray(result.delivery_areas) || result.delivery_areas.length > 1000) throw new Error('delivery_areas must be a list of up to 1,000 locations');
     const normalized = result.delivery_areas.map(area => {
@@ -127,13 +118,6 @@ module.exports = async function (req, res) {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
     const updates = cleanSettings(body);
     if (!Object.keys(updates).length) return json(res, 400, { error: 'No valid settings supplied' });
-    const paymentAccountKeys = ['opay_account_name', 'opay_account_number', 'palmpay_account_name', 'palmpay_account_number'];
-    if (paymentAccountKeys.some(key => Object.prototype.hasOwnProperty.call(updates, key))) {
-      const now = new Date();
-      const pending = await supa('/rest/v1/orders?payment_provider=in.(opay,palmpay)&payment_status=eq.pending&status=eq.pending&payment_expires_at=gt.' + encodeURIComponent(now.toISOString()) + '&select=id&limit=1', {}, true);
-      if (!pending.ok) throw new Error('Could not verify pending transfer orders. Payment account details were not changed.');
-      if ((await pending.json()).length) return json(res, 409, { error: 'Payment account details cannot be changed while a customer transfer order is awaiting payment. Wait for the 20-minute payment window to expire or resolve the pending order first.' });
-    }
     const response = await supa('/rest/v1/store_settings?id=eq.1', {
       method: 'PATCH',
       headers: { Prefer: 'return=representation' },

@@ -87,8 +87,7 @@ module.exports = async function(req, res) {
     // Keep the retail order payment flow isolated from supplier subscriptions.
     const tx = await verifyTransaction(secret, data.id);
     if (String(tx.status).toLowerCase() !== 'successful' ||
-        String(tx.currency).toUpperCase() !== 'NGN' ||
-        String(tx.payment_type || '').toLowerCase() !== 'card') {
+        String(tx.currency).toUpperCase() !== 'NGN') {
       return json(res, 200, { ok: true, ignored: true });
     }
     const retailRef = String(tx.tx_ref || ref || '');

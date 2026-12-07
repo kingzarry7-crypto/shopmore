@@ -48,9 +48,9 @@ create table if not exists public.orders (
   id uuid primary key default gen_random_uuid(),
   user_id uuid references public.profiles(id) on delete set null,
   status text not null default 'pending' check (status in ('pending','paid','processing','shipped','delivered','cancelled')),
-  payment_method text not null check (payment_method in ('opay','cod','flutterwave')),
+  payment_method text not null default 'flutterwave' check (payment_method = 'flutterwave'),
   payment_status text not null default 'pending' check (payment_status in ('pending','paid','failed','refunded')),
-  payment_provider text check (payment_provider is null or payment_provider in ('opay','palmpay','flutterwave')),
+  payment_provider text not null default 'flutterwave' check (payment_provider = 'flutterwave'),
   payment_expires_at timestamptz,
   flutterwave_tx_ref text,
   payment_reference text,
@@ -71,6 +71,35 @@ create table if not exists public.orders (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+create or replace function public.enforce_flutterwave_only_customer_orders()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, public
+as $
+begin
+  if new.payment_method is distinct from 'flutterwave'
+     or new.payment_provider is distinct from 'flutterwave' then
+    raise exception 'Flutterwave is the only supported ShopMore customer checkout payment provider';
+  end if;
+  if tg_op = 'INSERT' then
+    new.status := 'pending';
+    new.payment_status := 'pending';
+    new.payment_reference := null;
+    new.payment_submitted_at := null;
+    new.opay_reference := null;
+    new.opay_order_no := null;
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists enforce_flutterwave_only_customer_orders on public.orders;
+create trigger enforce_flutterwave_only_customer_orders
+before insert or update of payment_method, payment_provider
+on public.orders
+for each row
+execute function public.enforce_flutterwave_only_customer_orders();
 
 create table if not exists public.order_items (
   id uuid primary key default gen_random_uuid(),

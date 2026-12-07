@@ -1,6 +1,6 @@
 # Shop More — Real Store Starter
 
-Shop More is a production-oriented ecommerce store for Nigeria. It contains the customer storefront, customer authentication, secure server-side order creation, Flutterwave card checkout, OPay and PalmPay transfer checkout, an admin dashboard, product image uploads, in-app customer messaging, and email broadcasting hooks.
+Shop More is a production-oriented ecommerce store for Nigeria. It contains the customer storefront, customer authentication, secure server-side order creation, Flutterwave-only customer checkout, an admin dashboard, product image uploads, in-app customer messaging, and email broadcasting hooks.
 
 ## Included
 
@@ -8,8 +8,8 @@ Shop More is a production-oriented ecommerce store for Nigeria. It contains the 
 - Customer login with email/password or phone SMS verification, plus email signup and password reset using Supabase Auth.
 - Customer account page with messages, marketing preference and secure order history.
 - Server-side order pricing so the browser cannot choose its own price.
-- Flutterwave card checkout with server-side transaction verification and signed webhook handling.
-- OPay and PalmPay manual bank-transfer submission and administrator verification.
+- All customer checkout payments are processed through Flutterwave, with server-side transaction verification and signed webhook handling.
+- Orders are marked paid only after Flutterwave independently verifies the transaction reference, amount, currency and successful status. Flutterwave displays the payment methods enabled for ShopMore and available for each transaction, which may include ATM/debit card or bank transfer.
 - Expired pending payments are reconciled automatically; inventory release and order expiry are performed atomically in Supabase.
 - Admin OTP login with server-side admin authorization.
 - Admin dashboard for orders, product publishing/editing/hiding, product image upload, customer messages and email broadcasts.
@@ -34,32 +34,9 @@ Supabase Auth supports email/phone OTP and JWT-backed sessions. The application 
 
 After your first admin account signs in, add it to `ADMIN_EMAILS`. A configured admin email is automatically promoted to the admin role by the server so Storage admin policies also work.
 
-### OPay
+### Customer payments
 
-Add the OPay merchant credentials supplied for your checkout product. The code uses the OPay International Payment Create endpoint, status endpoint and callback endpoint.
-
-The OPay public documentation currently describes the e-wallet request as `MWALLET`, with amounts in minor/cent units, and documents production and sandbox create endpoints. The exact supported country, currency and payment method must match what OPay has enabled for your merchant account.
-
-Set:
-
-- `OPAY_MERCHANT_ID`
-- `OPAY_PRIVATE_KEY`
-- `OPAY_COUNTRY`
-- `OPAY_PAY_METHOD`
-- `OPAY_MINOR_UNIT`
-- `OPAY_EXPIRE_MINUTES`
-- `OPAY_CREATE_URL`
-- `OPAY_STATUS_URL`
-- `OPAY_RETURN_URL`
-- `SITE_URL`
-
-Callback URL:
-
-`https://YOUR-DOMAIN/api/opay/callback`
-
-Configure that same callback URL in your OPay merchant dashboard when required.
-
-The OPay callback handler validates the callback signature and compares the callback amount/currency with the server-stored order before marking the order as paid.
+Configure the current Flutterwave live secret key and webhook secret hash in Railway. Customer checkout uses Flutterwave-hosted checkout; the server independently verifies every successful transaction before marking the order paid. Customers complete payment only through the secure Flutterwave hosted checkout; ShopMore confirms payment by independently verifying the transaction reference, exact amount, NGN currency and successful status. In the Flutterwave dashboard, open **Settings → Business Preferences → Payment Methods**. For the requested customer experience, enable **Card** and **Bank Transfer**, and keep **OPay** disabled (also leave any other wallet methods disabled unless ShopMore explicitly decides to offer them). ShopMore deliberately does not set a per-transaction `payment_options` override, so Flutterwave's hosted checkout follows the methods enabled in the merchant account and available for NGN.
 
 ### Email broadcasts
 
@@ -80,12 +57,11 @@ Use a verified sender/domain in your email provider. The admin dashboard is rest
 4. Add the production variables from `.env.example` in the Railway service Variables tab. Keep secrets out of GitHub.
 5. Set the Railway healthcheck path to `/api/health`. Railway waits for a `2xx` response before activating the new deployment.
 6. Generate a Railway public domain after the first healthy deployment.
-7. Set `SITE_URL` to that public HTTPS URL and set `OPAY_RETURN_URL` to `https://YOUR-DOMAIN/#/orders`.
-8. Configure the OPay callback URL as `https://YOUR-DOMAIN/api/opay/callback`.
+7. Set `SITE_URL` to that public HTTPS URL and configure the Flutterwave webhook URL as `https://YOUR-DOMAIN/api/flutterwave/webhook` in the Flutterwave dashboard.
 
 Railway provides the `PORT` variable automatically; `server.js` listens on `0.0.0.0:$PORT`.
 
-Never commit the service-role key, OPay private key or Resend API key.
+Never commit the service-role key, Flutterwave secret key or Resend API key.
 
 ## Private administrator access
 
@@ -109,9 +85,9 @@ The public frontend is built into `dist/`; the build deliberately copies `index.
 2. Build the public site with `npm run build:cloudflare`.
 3. Configure the Worker variable `API_ORIGIN` as `https://shopmore-production-a2df.up.railway.app` (the current Shop More Railway service origin). Configure the Worker secret `ADMIN_PATH` to the exact same private path as Railway. Configure the same strong `CRON_SECRET` value as a Railway service variable and a Cloudflare Worker secret (`npx wrangler secret put CRON_SECRET`).
 4. Deploy with `npm run deploy:cloudflare`, then attach the desired public hostname to the Worker in Cloudflare.
-5. Set Railway `SITE_URL` and `OPAY_RETURN_URL` to the public Cloudflare hostname. Keep the OPay callback routed to `https://YOUR-CLOUDFLARE-DOMAIN/api/opay/callback`.
+5. Set Railway `SITE_URL` to the public Cloudflare hostname. Configure the Flutterwave webhook URL as `https://YOUR-CLOUDFLARE-DOMAIN/api/flutterwave/webhook` in the Flutterwave dashboard.
 
-The Worker returns 503 for API calls until `API_ORIGIN` is configured. It also runs protected payment-expiry cleanup every five minutes; this scheduled task fails closed if the same strong `CRON_SECRET` is not set in both Railway and Cloudflare. The Worker also requires the same private `ADMIN_PATH` value configured on Railway. Do not switch production traffic or DNS until the branch tests, Cloudflare build, Supabase migration, and Flutterwave plus manual-transfer payment flows have all been verified.
+The Worker returns 503 for API calls until `API_ORIGIN` is configured. It also runs protected payment-expiry cleanup every five minutes; this scheduled task fails closed if the same strong `CRON_SECRET` is not set in both Railway and Cloudflare. The Worker also requires the same private `ADMIN_PATH` value configured on Railway. Do not switch production traffic or DNS until the branch tests, Cloudflare build, Supabase migration, and Flutterwave payment verification have all been verified.
 
 ## Run locally
 
@@ -129,14 +105,13 @@ python3 -m http.server 4173
 - Configure email OTP and an SMS provider.
 - Set exactly one owner email in `ADMIN_EMAILS`, configure a private `ADMIN_PATH`, and apply `supabase/admin-allowlist.sql` to existing projects.
 - Put all secrets in Railway service Variables.
-- Confirm Flutterwave card checkout, transaction verification and signed webhook handling in sandbox before production.
-- Confirm OPay and PalmPay transfer details and test the manual verification workflow.
-- Configure the OPay callback URL if OPay payment initiation is enabled.
+- Confirm Flutterwave hosted checkout, transaction verification and signed webhook handling in sandbox before production.
+- Confirm that only Flutterwave-verified customer payments can mark orders paid.
 - Verify the Resend sender/domain.
 - Replace sample catalog data and product images through the private administrator page.
 - Publish and link the privacy policy, terms and conditions, shipping policy, and returns/refunds policy before taking live orders.
 
 ## Security notes
 
-Customer profile writes are server-managed so customers cannot change their own role. Order totals are recalculated on the server from the current product catalog. OPay payment state is only changed after the payment reference and amount are verified.
+Customer profile writes are server-managed so customers cannot change their own role. Order totals are recalculated on the server from the current product catalog. Customer order payments are marked paid only after Flutterwave independently verifies the successful transaction.
 

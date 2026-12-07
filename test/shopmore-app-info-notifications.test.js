@@ -13,14 +13,17 @@ test('ShopMore has branded app information, payment information and notification
   assert.match(html, /Shop smarter\. Live better\./);
   assert.match(html, /Powered by Flutterwave/);
   assert.match(html, /src="\/assets\/shop-more-mark\.svg" alt="ShopMore logo"/);
-  for (const brandClass of ['visa', 'mastercard', 'verve', 'afrigo', 'amex', 'discover']) {
-    assert.ok(html.includes('sm-payment-brand-' + brandClass), 'missing branded card style ' + brandClass);
-  }
+  const paymentStart = html.indexOf('function paymentInfoPage()');
+  const paymentEnd = html.indexOf('function notificationsPage()', paymentStart);
+  assert.ok(paymentStart >= 0 && paymentEnd > paymentStart, 'payment information renderer should exist');
+  const paymentInfo = html.slice(paymentStart, paymentEnd);
+  assert.match(paymentInfo, /Powered by Flutterwave/);
+  assert.ok(paymentInfo.includes('ATM/debit card or bank transfer'));
+  assert.match(paymentInfo, /Flutterwave independently confirms/);
+  assert.doesNotMatch(paymentInfo, /OPay|PalmPay|manual transfer|sm-payment-brand|VISA|Mastercard|Verve/i);
+  assert.doesNotMatch(html, /sm-payment-brand|sm-payment-grid|sm-transfer-list|sm-wallet-mark/i);
   assert.match(html, /sm-about-hero>p\{color:#f4f0e7!important/);
   assert.match(html, /sm-about-hero h1\{color:#fff!important/);
-  for (const brand of ['VISA', 'Mastercard', 'Verve', 'AfriGo', 'AMEX', 'Discover', 'OPay', 'PalmPay']) {
-    assert.ok(html.includes(brand), 'missing payment method ' + brand);
-  }
   for (const preference of ['promotions', 'orderUpdates', 'chatMessages', 'activitySharing']) {
     assert.ok(html.includes('data-setting-pref="' + preference + '"'), 'missing preference ' + preference);
   }
