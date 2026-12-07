@@ -38,3 +38,8 @@ test('choosing a suggested product submits its exact catalogue name', () => {
   assert.match(html, /button\.setAttribute\("data-search-suggestion",String\(product\.title\|\|"Product"\)\)/);
   assert.match(html, /sbi\.value=button\.getAttribute\("data-search-suggestion"\)\|\|"";sbx\.click\(\)/);
 });
+
+test('typo matching allows one inserted or deleted character in longer search words', () => {
+  assert.match(html, /if\(a\.length>b\.length\)i\+\+;\s*else if\(b\.length>a\.length\)j\+\+/);
+  assert.match(html, /if\(i<a\.length\|\|j<b\.length\)difference\+\+/);
+});
