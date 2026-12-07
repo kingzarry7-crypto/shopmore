@@ -7,6 +7,8 @@ const originalLoad = Module._load;
 let calls = [];
 let configuredDeliveryAreas = [];
 let catalogProductPrice = 15000;
+let minimumOrderEnabled = true;
+let minimumOrderAmount = 15000;
 let createResponse = {
   ok: true,
   async json() {
@@ -32,6 +34,8 @@ Module._load = function (request, parent, isMain) {
               return [{
                 shipping_fee: 1500,
                 free_shipping_from: 75000,
+                minimum_order_enabled: minimumOrderEnabled,
+                minimum_order_amount: minimumOrderAmount,
                 delivery_areas: configuredDeliveryAreas,
               }];
             }
@@ -146,4 +150,45 @@ test('checkout with a blank optional coupon submits null and keeps promotions in
   assert.equal(args.p_coupon_code, null);
   assert.equal(result.calls.some(call => call.path === '/rest/v1/rpc/apply_discount_code'), false);
   assert.equal(result.calls.some(call => call.path === '/rest/v1/rpc/apply_automatic_promotion'), false);
+});
+
+
+test('checkout uses the admin-selected minimum amount instead of a hardcoded ₦15,000', async () => {
+  createResponse = { ok: true, async json() { return { order: { id: 'order-custom-minimum', total: 10000 }, items: [] }; } };
+  minimumOrderEnabled = true;
+  minimumOrderAmount = 10000;
+  catalogProductPrice = 10000;
+  const result = await call(orderBody);
+  assert.equal(result.statusCode, 201);
+  assert.equal(result.calls.filter(call => call.path === '/rest/v1/rpc/create_shopmore_order').length, 1);
+  minimumOrderEnabled = true;
+  minimumOrderAmount = 15000;
+  catalogProductPrice = 15000;
+});
+
+test('checkout blocks below the current admin-selected minimum and reports the correct remaining amount', async () => {
+  minimumOrderEnabled = true;
+  minimumOrderAmount = 10000;
+  catalogProductPrice = 9000;
+  const result = await call(orderBody);
+  assert.equal(result.statusCode, 400);
+  assert.match(result.payload.error, /at least ₦10,000/);
+  assert.match(result.payload.error, /Add ₦1,000 more/);
+  assert.equal(result.calls.some(call => call.path === '/rest/v1/rpc/create_shopmore_order'), false);
+  minimumOrderEnabled = true;
+  minimumOrderAmount = 15000;
+  catalogProductPrice = 15000;
+});
+
+test('checkout does not enforce a minimum when the admin turns the requirement off', async () => {
+  minimumOrderEnabled = false;
+  minimumOrderAmount = 15000;
+  catalogProductPrice = 500;
+  createResponse = { ok: true, async json() { return { order: { id: 'order-no-minimum', total: 500 }, items: [] }; } };
+  const result = await call(orderBody);
+  assert.equal(result.statusCode, 201);
+  assert.equal(result.calls.filter(call => call.path === '/rest/v1/rpc/create_shopmore_order').length, 1);
+  minimumOrderEnabled = true;
+  minimumOrderAmount = 15000;
+  catalogProductPrice = 15000;
 });
