@@ -17,7 +17,7 @@ Module._load = function (request, parent, isMain) {
       adminEmails() { return []; },
       async supa(url, options = {}) {
         if (url.startsWith('/rest/v1/products?id=in.(')) {
-          return { ok: true, async json() { return [{ id: 'product-1', title: 'Test product', category: 'General', price: 12000, stock: 5, seller_id: null }]; } };
+          return { ok: true, async json() { return [{ id: 'product-1', title: 'Test product', category: 'General', price: 15000, stock: 5, seller_id: null }]; } };
         }
         if (url.startsWith('/rest/v1/product_variants?')) return { ok: true, async json() { return []; } };
         if (url.startsWith('/rest/v1/store_settings')) {

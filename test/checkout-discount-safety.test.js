@@ -6,6 +6,7 @@ const routePath = require.resolve('../api/orders');
 const originalLoad = Module._load;
 let calls = [];
 let configuredDeliveryAreas = [];
+let catalogProductPrice = 15000;
 let createResponse = {
   ok: true,
   async json() {
@@ -36,7 +37,7 @@ Module._load = function (request, parent, isMain) {
             }
           };
         }
-        if (path.startsWith('/rest/v1/products?id=in.(')) return { ok: true, async json() { return [{ id: 'p1', title: 'Bag', category: 'Fashion', price: 1000, stock: 10, seller_id: null }]; } };
+        if (path.startsWith('/rest/v1/products?id=in.(')) return { ok: true, async json() { return [{ id: 'p1', title: 'Bag', category: 'Fashion', price: catalogProductPrice, stock: 20, seller_id: null }]; } };
         if (path.startsWith('/rest/v1/product_variants?')) return { ok: true, async json() { return []; } };
         if (path === '/rest/v1/rpc/create_shopmore_order') return createResponse;
         if (path.startsWith('/rest/v1/abandoned_carts?') && options.method === 'PATCH') return { ok: true };

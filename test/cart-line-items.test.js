@@ -27,3 +27,32 @@ test('cart keeps an explicit remove action and recalculates the order subtotal',
   assert.match(storefront, /data-cart-remove/);
   assert.match(storefront, /money\(sub\(\)\)/);
 });
+
+
+test('cart presents animated ₦15,000 progress, a locked checkout state, and unlock copy based on the live subtotal', () => {
+  assert.match(storefront, /function cartProgressMarkup\(\)/);
+  assert.match(storefront, /minimum=15000/);
+  assert.match(storefront, /Add '\+money\(remaining\)\+' more to unlock checkout/);
+  assert.match(storefront, /class="cart-progress-fill" style="width:'/);
+  assert.match(storefront, /aria-valuenow=/);
+  assert.match(storefront, /class="btn primary cart-checkout is-locked" type="button" disabled/);
+  assert.match(storefront, /if\(sub\(\)<15000\)return cartPage\(\)/);
+  assert.match(storefront, /if\(sub\(\)<15000\)\{toast\(/);
+});
+
+test('cart includes working clear-cart, save-for-later and live product recommendations', () => {
+  assert.match(storefront, /data-cart-clear/);
+  assert.match(storefront, /data-cart-save=/);
+  assert.match(storefront, /data-cart-recommend=/);
+  assert.match(storefront, /window\.confirm\("Clear all items from your cart\?"\)/);
+  assert.match(storefront, /api\("\/api\/wishlist",\{product_ids:\[saveProduct\.id\]\},"POST"\)/);
+  assert.match(storefront, /function cartPage\(\)[\s\S]*products\.filter\(function\(p\)/);
+});
+
+test('cart quantity and removal actions rerender the animated progress from the new subtotal', () => {
+  const start = storefront.indexOf('function updateCartLineQuantity(index,delta)');
+  const end = storefront.indexOf('function parseHashRoute(hash)', start);
+  const handlers = storefront.slice(start, end);
+  assert.match(handlers, /if\(route\.route==="cart"\)render\(false\)/);
+  assert.match(handlers, /function removeCartLine\(index\)[\s\S]*render\(false\)/);
+});
