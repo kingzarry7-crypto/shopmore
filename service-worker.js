@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME = "shopmore-pwa-v33-exact-brand-icons";
+const CACHE_NAME = "shopmore-pwa-v34-owner-logo";
 const APP_SHELL = [
   "/",
   "/index.html",
