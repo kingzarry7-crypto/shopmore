@@ -93,7 +93,7 @@ test('customer account loads, displays, and marks in-app messages as read', () =
   assert.match(account, /id="customer-messages"/);
   assert.match(account, /data-inbox-open=/);
   assert.match(account, /data-inbox-detail/);
-  assert.match(html, /api\("\\/api\\/messages",\\{id:button\\.dataset\\.inboxOpen\\},"PATCH"\\)/);
+  assert.ok(html.includes('api("/api/messages",{id:button.dataset.inboxOpen},"PATCH")'));
 });
 
 test('messaging migration gives customers read-only access to their own messages', () => {
