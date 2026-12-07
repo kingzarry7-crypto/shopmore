@@ -4,11 +4,14 @@ const fs = require('node:fs');
 const path = require('node:path');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
-test('storefront header removes the notification bell and gives the profile its own clear slot', () => {
+test('storefront header keeps a separate animated notification bell beside cart and profile', () => {
   const html = read('index.html');
-  assert.doesNotMatch(html, /id="notification-bell"/);
-  assert.doesNotMatch(html, /lux-notification-bell/);
-  assert.doesNotMatch(html, /id="notification-count"/);
+  assert.match(html, /id="notification-bell"/);
+  assert.match(html, /class="lux-notification-icon"/);
+  assert.match(html, /id="notification-count"/);
+  assert.match(html, /href="#\\/account\\/inbox"/);
+  assert.match(html, /data-notification-sound/);
+  assert.match(html, /shopmoreBellShake/);
   assert.match(html, /id="profile-avatar-link"/);
   assert.match(html, /id="account-link"/);
   assert.match(html, /grid-template-columns:32px minmax\(0,1fr\) 34px 34px/);
