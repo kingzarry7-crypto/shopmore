@@ -166,7 +166,8 @@ async function injectHomepageMetadata(response, request, env) {
           '<meta property="og:description" content="' + escapeAttribute(description) + '">' +
           '<meta property="og:url" content="' + canonical + '">' +
           '<meta property="og:locale" content="en_NG">' +
-          '<meta name="twitter:card" content="summary">' + catalogueJsonLd,
+          '<meta name="twitter:card" content="summary">' +
+          '<style id="shopmore-crawlable-catalogue-styles">.shopmore-seo-shop-fallback{max-width:1180px;margin:28px auto;padding:20px;color:#17251c;font-family:system-ui,sans-serif}.shopmore-seo-shop-fallback header{margin-bottom:18px}.shopmore-seo-shop-fallback h1{font-size:clamp(26px,4vw,40px);margin:8px 0}.shopmore-seo-shop-fallback nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.shopmore-seo-shop-fallback nav a,.shopmore-seo-shop-fallback>p a{padding:8px 12px;border:1px solid #dce5df;border-radius:999px;text-decoration:none;color:#166534}.shopmore-seo-shop-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.shopmore-seo-shop-card{min-width:0;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;background:#fff}.shopmore-seo-shop-card a{display:flex;height:100%;flex-direction:column;color:#17251c;text-decoration:none;padding-bottom:12px}.shopmore-seo-shop-card img{width:100%;height:190px;object-fit:contain;background:#f8faf8}.shopmore-seo-shop-card h2{font-size:14px;line-height:1.4;margin:10px 12px 4px}.shopmore-seo-shop-card p{font-size:12px;color:#64748b;margin:0 12px 8px}.shopmore-seo-shop-card strong{font-size:16px;margin:auto 12px 0;color:#166534}@media(max-width:700px){.shopmore-seo-shop-fallback{padding:14px}.shopmore-seo-shop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.shopmore-seo-shop-card img{height:145px}}</style>' + catalogueJsonLd,
           { html: true }
         );
       }
