@@ -101,19 +101,19 @@ begin
   )
   on conflict (referred_user_id) do update
   set status = case
-        when public.customer_referrals.status = 'pending' then 'awaiting_review'
-        else public.customer_referrals.status
+        when existing.status = 'pending' then 'awaiting_review'
+        else existing.status
       end,
       verification_submitted_at = case
-        when public.customer_referrals.status in ('pending', 'awaiting_review')
-          then coalesce(public.customer_referrals.verification_submitted_at, coalesce(new.confirmed_at, now()))
-        else public.customer_referrals.verification_submitted_at
+        when existing.status in ('pending', 'awaiting_review')
+          then coalesce(existing.verification_submitted_at, coalesce(new.confirmed_at, now()))
+        else existing.verification_submitted_at
       end,
       qualified_at = case
-        when public.customer_referrals.status in ('pending', 'awaiting_review') then null
-        else public.customer_referrals.qualified_at
+        when existing.status in ('pending', 'awaiting_review') then null
+        else existing.qualified_at
       end
-  where public.customer_referrals.status in ('pending', 'awaiting_review');
+  where existing.status in ('pending', 'awaiting_review');
 
   return new;
 end;
@@ -151,7 +151,7 @@ begin
     raise exception 'Admin access required';
   end if;
 
-  if p_decision not in ('approve', 'reject') then
+  if p_decision is null or p_decision not in ('approve', 'reject') then
     raise exception 'Choose approve or reject';
   end if;
   if p_decision = 'reject' and char_length(v_reason) < 5 then
