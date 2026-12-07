@@ -469,7 +469,7 @@ function renderReferralVerifications(){
     reason=String(prompt('Enter a reason for rejecting this referral (at least 5 characters).')||'').trim();
     if(reason.length<5)return msg('Please enter a reason of at least 5 characters.','error');
     if(reason.length>500)return msg('Reason must be 500 characters or fewer.','error');
-   }else if(!confirm('Approve this referral and create one 10% coupon for the referrer?'))return;
+   }else if(!confirm('Approve this referral and issue a personal 10% coupon to both the referrer and invited friend?'))return;
    button.disabled=true;
    try{
     const result=await api('/api/admin/referrals',{referralId:id,decision,reason},'POST');
