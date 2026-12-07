@@ -111,8 +111,8 @@ test('database schema baseline supports Flutterwave customer card orders', () =>
   const fs = require('node:fs');
   const path = require('node:path');
   const schema = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'schema.sql'), 'utf8');
-  assert.match(schema, /payment_method text not null check \(payment_method in \('opay','cod','flutterwave'\)\)/);
-  assert.match(schema, /payment_provider text check \(payment_provider is null or payment_provider in \('opay','palmpay','flutterwave'\)\)/);
+  assert.match(schema, /payment_method text not null default 'flutterwave' check \(payment_method = 'flutterwave'\)/);
+  assert.match(schema, /payment_provider text not null default 'flutterwave' check \(payment_provider = 'flutterwave'\)/);
   assert.match(schema, /flutterwave_tx_ref text/);
   assert.match(schema, /enforce_flutterwave_only_customer_orders/);
   const migration = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '20261207100000_flutterwave_only_customer_checkout.sql'), 'utf8');
