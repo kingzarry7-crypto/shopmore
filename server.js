@@ -235,6 +235,32 @@ async function handle(req, res) {
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Cache-Control', 'no-store');
+    if (parsed.searchParams.get('manifest') === '1') {
+      const manifest = {
+        id: ADMIN_PATH,
+        name: 'ShopMore Admin',
+        short_name: 'ShopMore Admin',
+        description: 'Private ShopMore administration shortcut',
+        start_url: ADMIN_PATH,
+        scope: '/',
+        display: 'standalone',
+        background_color: '#ffffff',
+        theme_color: '#0b1220',
+        icons: [
+          { src: '/assets/shopmore-exact-logo-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: '/assets/shop-more-mark.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }
+        ]
+      };
+      if (req.method === 'HEAD') {
+        res.statusCode = 200;
+        res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+        return res.end();
+      }
+      return sendText(res, 200, JSON.stringify(manifest), 'application/manifest+json; charset=utf-8');
+    }
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'no-store');
     if (staticFile(res, path.join(ROOT, 'admin.html'))) return;
     return sendText(res, 404, 'Not found');
   }
