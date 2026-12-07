@@ -7,7 +7,7 @@ const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 
 test('checkout presents only the Flutterwave payment choice', () => {
   const start = html.indexOf('async function checkout()');
-  const end = html.indexOf('\\nfunction account()', start);
+  const end = html.indexOf('\nfunction account()', start);
   assert.ok(start >= 0 && end > start, 'checkout renderer should exist');
   const checkout = html.slice(start, end);
   assert.match(checkout, /value="flutterwave" checked/);
@@ -17,11 +17,11 @@ test('checkout presents only the Flutterwave payment choice', () => {
 
 test('every checkout order is sent to the Flutterwave provider', () => {
   const start = html.indexOf('async function placeOrder(form)');
-  const end = html.indexOf('\\ndocument.addEventListener("click",function(e){', start);
+  const end = html.indexOf('\ndocument.addEventListener("click",function(e){', start);
   assert.ok(start >= 0 && end > start, 'place order handler should exist');
   const placeOrder = html.slice(start, end);
   assert.match(placeOrder, /paymentMethod:"flutterwave",paymentProvider:"flutterwave"/);
-  assert.match(placeOrder, /api\\("/api/flutterwave/create"/);
+  assert.match(placeOrder, /api\(\"\/api\/flutterwave\/create\"/);
   assert.doesNotMatch(placeOrder, /paymentProvider:provider|paymentMethod:provider/);
 });
 
