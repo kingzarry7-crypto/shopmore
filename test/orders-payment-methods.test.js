@@ -119,7 +119,7 @@ test('database schema baseline supports Flutterwave customer card orders', () =>
   assert.match(migration, /enforce_flutterwave_only_customer_orders/);
 });
 
-test('legacy transfer-reference PATCH requests are rejected', async () => {
+test('legacy payment-reference PATCH requests are rejected', async () => {
   const req = { method: 'PATCH', body: { id: 'order-1', paymentReference: 'MANUAL-REFERENCE' } };
   const res = {
     status(code) { this.statusCode = code; return this; },
@@ -127,5 +127,5 @@ test('legacy transfer-reference PATCH requests are rejected', async () => {
   };
   await handler(req, res);
   assert.equal(res.statusCode, 410);
-  assert.match(res.payload.error, /manual transfer payment submission has been removed/i);
+  assert.match(res.payload.error, /Payment-reference submissions are no longer accepted/i);
 });
