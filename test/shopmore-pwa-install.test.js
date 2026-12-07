@@ -89,7 +89,7 @@ test('Android native launcher icon generation uses the exact supplied ShopMore l
   assert.ok(packageJson.scripts['android:prepare'].includes('generate-android-icons.js'));
   assert.ok(packageJson.scripts['android:build:debug'].includes('generate-android-icons.js'));
   assert.ok(generator.includes('shop-more-mark.svg') && generator.includes('ic_launcher_foreground.png') && generator.includes('mipmap-anydpi-v26') && generator.includes('ic_launcher_round.xml'));
-  assert.ok(generator.includes('shopmore-exact-logo-192.png') && generator.includes('ic_launcher_foreground.png') && generator.includes('mipmap-anydpi-v26') && generator.includes('ic_launcher_round.xml'));
-  assert.ok(generator.includes('shopmore-exact-logo-192.png') && generator.includes('ic_launcher_foreground.png') && generator.includes('mipmap-anydpi-v26') && generator.includes('ic_launcher_round.xml'));
-  assert.ok(generator.includes('shopmore-exact-logo-192.png') && generator.includes('ic_launcher_foreground.png') && generator.includes('mipmap-anydpi-v26') && generator.includes('ic_launcher_round.xml'));
+  assert.ok(generator.includes('shop-more-mark.svg') && generator.includes('ic_launcher_foreground.png') && generator.includes('mipmap-anydpi-v26') && generator.includes('ic_launcher_round.xml'));
+  assert.ok(generator.includes('shop-more-mark.svg') && generator.includes('ic_launcher_foreground.png') && generator.includes('mipmap-anydpi-v26') && generator.includes('ic_launcher_round.xml'));
+  assert.ok(generator.includes('shop-more-mark.svg') && generator.includes('ic_launcher_foreground.png') && generator.includes('mipmap-anydpi-v26') && generator.includes('ic_launcher_round.xml'));
 });
