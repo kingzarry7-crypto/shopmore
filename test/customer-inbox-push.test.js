@@ -89,6 +89,7 @@ test('inbox reference design includes search, category filters and responsive li
 test('inbox detail support and order actions connect to existing ShopMore services', () => {
   const html = read('index.html');
   assert.match(html, /shopmore-support-launch/);
-  assert.match(html, /data-open-inbox-support>▢ Contact ShopMore agent/);\n  assert.match(html, /Hello ShopMore agent, I need help with delivery for order/);
+  assert.match(html, /data-open-inbox-support>▢ Contact ShopMore agent/);
+  assert.match(html, /Hello ShopMore agent, I need help with delivery for order/);
   assert.match(html, /href="#\/track\?order=/);
 });
