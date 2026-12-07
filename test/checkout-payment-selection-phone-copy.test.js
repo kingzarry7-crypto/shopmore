@@ -5,22 +5,24 @@ const path = require('node:path');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 
-test('checkout payment radio changes the visible selected provider when tapped', () => {
-  const start = html.indexOf('function bind()');
-  const end = html.indexOf('\nfunction ', start + 10);
-  assert.ok(start >= 0 && end > start, 'storefront bind function should exist');
-  const bind = html.slice(start, end);
-  assert.match(bind, /checkoutPaymentList\.addEventListener\("change"/);
-  assert.match(bind, /\.checkout-payment[^\n]*classList\.toggle\("active"/);
+test('checkout presents only the Flutterwave payment choice', () => {
+  const start = html.indexOf('async function checkout()');
+  const end = html.indexOf('\\nfunction account()', start);
+  assert.ok(start >= 0 && end > start, 'checkout renderer should exist');
+  const checkout = html.slice(start, end);
+  assert.match(checkout, /value="flutterwave" checked/);
+  assert.match(checkout, /Pay securely with Flutterwave/);
+  assert.doesNotMatch(checkout, /value="opay"|value="palmpay"|OPay|PalmPay|manual transfer/i);
 });
 
-test('PalmPay selection is submitted as PalmPay, not silently downgraded to OPay', () => {
+test('every checkout order is sent to the Flutterwave provider', () => {
   const start = html.indexOf('async function placeOrder(form)');
-  const end = html.indexOf('\nfunction ', start + 10);
+  const end = html.indexOf('\\ndocument.addEventListener("click",function(e){', start);
   assert.ok(start >= 0 && end > start, 'place order handler should exist');
   const placeOrder = html.slice(start, end);
-  assert.match(placeOrder, /paymentProvider:provider==="flutterwave"\?"flutterwave":provider==="palmpay"\?"palmpay":"opay"/);
-  assert.match(placeOrder, /paymentMethod:provider==="flutterwave"\?"flutterwave":"opay"/);
+  assert.match(placeOrder, /paymentMethod:"flutterwave",paymentProvider:"flutterwave"/);
+  assert.match(placeOrder, /api\\("/api/flutterwave/create"/);
+  assert.doesNotMatch(placeOrder, /paymentProvider:provider|paymentMethod:provider/);
 });
 
 test('phone signup has no sample number or explanatory sample-number note', () => {
