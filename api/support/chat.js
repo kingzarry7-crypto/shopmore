@@ -79,7 +79,6 @@ async function contextFor(message, verifiedOrder) {
 }
 const PRODUCT_INTENT_PATTERN = /\b(?:products?|iphones?|ipads?|phones?|smartphones?|laptops?|computers?|tablets?|televisions?|tvs?|headphones?|earbuds?|blenders?|air\s*conditioners?|shoes?|bags?|watches?|cameras?|electronics?|furniture|appliances?|catalog(?:ue)?)\b|\b(?:show me|find me|looking for|recommend|compare|what do you (?:have|sell)|how much is|price of|in stock)\b/i;
 function buildProductCards(message, answer, products) {
-  if (!PRODUCT_INTENT_PATTERN.test(String(message || ''))) return [];
   const candidates = Array.isArray(products) ? products : [];
   if (!candidates.length) return [];
   const answerText = String(answer || '').toLowerCase();
@@ -87,6 +86,7 @@ function buildProductCards(message, answer, products) {
     const title = String(product && product.title || '').trim().toLowerCase();
     return title.length > 2 && answerText.includes(title);
   });
+  if (!named.length && !PRODUCT_INTENT_PATTERN.test(String(message || ''))) return [];
   const selected = (named.length ? named : candidates).slice(0, 6);
   return selected.map(product => {
     const images = Array.isArray(product.images) ? product.images : [];
@@ -104,6 +104,7 @@ function buildProductCards(message, answer, products) {
         slug: String(product.slug || ''),
         title: String(product.title || 'ShopMore product').slice(0, 180),
         category: String(product.category || '').slice(0, 80),
+        description: String(product.description || '').slice(0, 500),
         price: Math.max(0, Number(product.price) || 0),
         old_price: Math.max(0, Number(product.old_price) || 0),
         stock: Math.max(0, Number(product.stock) || 0),

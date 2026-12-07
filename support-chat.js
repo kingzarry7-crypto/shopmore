@@ -78,25 +78,26 @@ function appendProductCard(messageEl,attachment){
  const p=attachment&&attachment.product;if(!p||!p.id||!p.title)return;
  const card=document.createElement('article');card.className='sm-chat-product-card';
  const imageWrap=document.createElement('div');imageWrap.className='sm-chat-product-image';
- let imageUrl=String(p.image_url||'');
- if(!/^https:\/\//i.test(imageUrl))imageUrl='';
- const fallback=document.createElement('span');fallback.textContent='🛍';fallback.setAttribute('aria-hidden','true');fallback.hidden=!!imageUrl;
- if(imageUrl){const img=document.createElement('img');img.src=imageUrl;img.alt=String(p.title)+' product photo';img.loading='lazy';img.decoding='async';img.addEventListener('error',function(){img.remove();imageWrap.classList.add('is-empty');fallback.hidden=false},{once:true});imageWrap.appendChild(img)}else imageWrap.classList.add('is-empty');
+ const imageUrl=String(p.image_url||'');
+ const safeImage=/^https:\/\//i.test(imageUrl)?imageUrl:'';
+ const fallback=document.createElement('span');fallback.textContent='🛍';fallback.setAttribute('aria-hidden','true');fallback.hidden=!!safeImage;
+ if(safeImage){const img=document.createElement('img');img.src=safeImage;img.alt=String(p.title)+' product photo';img.loading='eager';img.decoding='async';img.addEventListener('error',function(){img.remove();imageWrap.classList.add('is-empty');fallback.hidden=false},{once:true});imageWrap.appendChild(img)}else imageWrap.classList.add('is-empty');
  imageWrap.appendChild(fallback);
  const content=document.createElement('div');content.className='sm-chat-product-content';
  const title=document.createElement('a');title.className='sm-chat-product-title';title.href='/product/'+encodeURIComponent(String(p.slug||''));title.textContent=String(p.title);title.addEventListener('click',function(){closeAssistant(false)});content.appendChild(title);
+ if(p.description){const description=document.createElement('p');description.className='sm-chat-product-description';description.textContent=String(p.description);content.appendChild(description)}
  const priceRow=document.createElement('div');priceRow.className='sm-chat-product-price-row';
  const price=document.createElement('strong');price.textContent=new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(Number(p.price)||0);priceRow.appendChild(price);
  const oldPrice=Number(p.old_price)||0;if(oldPrice>Number(p.price||0)){const old=document.createElement('del');old.textContent=new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(oldPrice);priceRow.appendChild(old)}
  content.appendChild(priceRow);
  const stock=document.createElement('span');stock.className='sm-chat-product-stock';stock.textContent=Number(p.stock)>0?Number(p.stock).toLocaleString('en-NG')+' in stock':'Check availability';content.appendChild(stock);
  const actions=document.createElement('div');actions.className='sm-chat-product-actions';
- const view=document.createElement('a');view.className='sm-chat-product-view';view.href='/product/'+encodeURIComponent(String(p.slug||''));view.textContent='View product';view.addEventListener('click',function(){closeAssistant(false)});actions.appendChild(view);
+ const view=document.createElement('a');view.className='sm-chat-product-view';view.href='/product/'+encodeURIComponent(String(p.slug||''));view.textContent='View full product';view.addEventListener('click',function(){closeAssistant(false)});actions.appendChild(view);
  const addButton=document.createElement('button');addButton.type='button';addButton.className='sm-chat-product-add';addButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h2l2 11h12l2-8H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg><span>Add to cart</span>';
  addButton.addEventListener('click',function(){
   if(typeof window.add!=='function'){window.location.href=view.href;return}
   if(typeof window.P==='function'&&!window.P(String(p.id))&&Array.isArray(window.products)){
-   window.products.push({id:String(p.id),slug:String(p.slug||''),title:String(p.title||''),category:String(p.category||''),price:Number(p.price)||0,old_price:Number(p.old_price)||0,oldPrice:Number(p.old_price)||0,stock:Number(p.stock)||0,image:imageUrl,images:imageUrl?[imageUrl]:[],options:[],colors:[],variants:[]});
+   window.products.push({id:String(p.id),slug:String(p.slug||''),title:String(p.title||''),category:String(p.category||''),price:Number(p.price)||0,old_price:Number(p.old_price)||0,oldPrice:Number(p.old_price)||0,stock:Number(p.stock)||0,image:safeImage,images:safeImage?[safeImage]:[],options:[],colors:[],variants:[]});
   }
   window.add(String(p.id),1,addButton);
  });

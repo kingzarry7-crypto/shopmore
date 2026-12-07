@@ -462,3 +462,29 @@
  .sm-chat-product-add{padding:7px 9px;font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){.sm-chat-product-add{transition:none!important}}
+
+
+/* Full product previews: show the actual listing photo and complete product details. */
+.sm-chat-msg.has-product-cards{width:min(100%,440px);max-width:100%;box-sizing:border-box}
+.sm-chat-product-card{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:100%;min-width:0;margin-top:12px;padding:12px;border:1px solid #e5e7eb;border-radius:15px;background:#fff;box-shadow:0 3px 12px rgba(16,24,40,.07);box-sizing:border-box}
+.sm-chat-product-image{width:100%;height:190px;min-width:0;display:grid;place-items:center;overflow:hidden;border-radius:11px;background:#f7f8f7}
+.sm-chat-product-image img{display:block;width:100%;height:100%;object-fit:contain;background:#fff}
+.sm-chat-product-image.is-empty{background:#f2f6f3;color:#28724e}
+.sm-chat-product-image.is-empty span{font-size:42px}
+.sm-chat-product-content{display:grid;gap:8px;min-width:0;align-content:start}
+.sm-chat-product-title{display:block;overflow:visible;color:#18231e;text-decoration:none;font-size:15px;font-weight:800;line-height:1.4}
+.sm-chat-product-description{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:5;margin:0;color:#475467;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.sm-chat-product-price-row{display:flex;align-items:baseline;gap:8px;min-width:0;flex-wrap:wrap;color:#15271d;font-size:14px}
+.sm-chat-product-price-row strong{font-size:18px;font-weight:850;color:#176b49}
+.sm-chat-product-price-row del{font-size:12px;color:#98a2b3}
+.sm-chat-product-stock{color:#667085;font-size:11px;line-height:1.35}
+.sm-chat-product-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding-top:2px}
+.sm-chat-product-view{min-width:0;color:#176b49;font-size:12px;font-weight:750;text-decoration:none;white-space:nowrap}
+.sm-chat-product-add{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;min-width:120px;padding:9px 13px;border-radius:10px;background:#f97316;color:#fff;font-size:12px;font-weight:800;white-space:nowrap;touch-action:manipulation}
+.sm-chat-product-add svg{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:380px){
+ .sm-chat-msg.has-product-cards{width:100%}
+ .sm-chat-product-card{grid-template-columns:minmax(0,1fr);gap:10px;padding:10px}
+ .sm-chat-product-image{width:100%;height:165px}
+ .sm-chat-product-add{padding:8px 10px;font-size:11px}
+}
