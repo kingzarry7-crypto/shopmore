@@ -34,9 +34,10 @@ test('Cloudflare asset build includes the public shipping policy', () => {
   assert.match(build, /'shipping\.html'/);
 });
 
-test('payment account settings cannot change while a manual transfer order is awaiting payment', () => {
-  const adminSettings = read('api/admin/store-settings.js');
-  assert.match(adminSettings, /payment_provider=in\.\(opay,palmpay\)/);
-  assert.match(adminSettings, /payment_status=eq\.pending/);
-  assert.match(adminSettings, /Payment account details cannot be changed while a customer transfer order is awaiting payment/);
+test('public policies describe Flutterwave as the only customer checkout provider', () => {
+  const privacy = read('privacy.html');
+  const terms = read('terms.html');
+  assert.match(privacy, /All ShopMore customer checkout payments are processed through Flutterwave/);
+  assert.match(terms, /All ShopMore customer checkout payments are processed through Flutterwave/);
+  assert.doesNotMatch(privacy + terms, /OPay and PalmPay transfers are handled|manual transfers after checking receipt/i);
 });
