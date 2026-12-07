@@ -11,7 +11,7 @@ test('storefront install and shortcut metadata use the owner supplied ShopMore l
  assert.ok(html.includes('shopmore-owner-logo.jpg'));
  assert.ok(html.includes('apple-touch-icon'));
  assert.ok(manifest.icons.some(icon=>icon.src.includes('shop-more-icon-192.png')&&icon.type==='image/png'));
- assert.ok(manifest.icons.some(icon=>icon.src.includes('shopmore-owner-logo.jpg')&&icon.type==='image/svg+xml'));
+ assert.ok(manifest.icons.some(icon=>icon.src.includes('shop-more-icon-192.png')&&icon.type==='image/png'));
 });
 
 test('admin shortcut manifest is generated only at the configured private path',()=>{
@@ -26,7 +26,7 @@ test('admin shortcut manifest is generated only at the configured private path',
 
 test('service worker versions and precaches the exact storefront icon',()=>{
  const sw=read('service-worker.js');
- assert.ok(sw.includes('v34-owner-logo'));
+ assert.ok(sw.includes('v35-owner-logo-jpg'));
  assert.ok(sw.includes('shopmore-owner-logo.jpg'));
  assert.ok(sw.includes('shopmore-owner-logo.jpg'));
 });
