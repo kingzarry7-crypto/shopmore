@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, '..');
 test('login and sign-up show the existing ShopMore emblem and wordmark', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.ok(html.includes('auth-brand-lockup'));
-  assert.ok(html.includes('/assets/shop-more-mark.svg?v=auth-modal-brand-1'));
+  assert.ok(html.includes('/assets/shopmore-owner-logo.jpg?v=auth-modal-brand-1'));
   assert.ok(html.includes('alt="ShopMore emblem"'));
   assert.ok(html.includes('<span>SHOP MORE</span></a><h2>'));
 });
