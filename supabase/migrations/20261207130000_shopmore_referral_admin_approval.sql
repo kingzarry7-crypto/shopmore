@@ -98,7 +98,7 @@ declare
     return new;
   end if;
 
-  insert into public.customer_referrals as existing(
+  insert into public.customer_referrals(
     referrer_id, referred_user_id, referral_code, status,
     qualified_at, verification_submitted_at
   ) values (
