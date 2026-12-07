@@ -35,7 +35,7 @@ Module._load = function (request, parent, isMain) {
         requests.push(path);
         if(path.includes('select=referral_code'))return{ok:true,async json(){return[{referral_code:'SMABC12345'}]}};
         if(path.includes('/rest/v1/customer_referrals?')){
-          const detail=Object.values(referralIds).find(id=>path.includes('id=eq.'+id));
+          const marker='&id=eq.',markerAt=path.lastIndexOf(marker),detail=markerAt>=0?path.slice(markerAt+marker.length).split('&')[0]:'';
           return{ok:true,async json(){return detail?referralRows.filter(row=>row.id===detail):referralRows}};
         }
         if(path.includes('/rest/v1/profiles?select=id,full_name,created_at')){
