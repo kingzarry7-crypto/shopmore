@@ -4,12 +4,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
-test('checkout and payment information use the real OPay and PalmPay logo assets', () => {
+test('customer payment information identifies Flutterwave and explains hosted payment choices', () => {
   const html = read('index.html');
-  for (const provider of ['opay', 'palmpay']) {
-    assert.ok(fs.existsSync(path.join(__dirname, '..', 'assets', provider + '-logo.svg')));
-    assert.match(html, new RegExp('/assets/' + provider + '-logo\\.svg'));
-  }
-  assert.match(read('assets/opay-logo.svg'), /#1DCF9F/i);
-  assert.match(read('assets/palmpay-logo.svg'), /data:image\/png;base64,/);
+  const about = html.slice(html.indexOf('function about()'), html.indexOf('function paymentInfoPage()'));
+  const payment = html.slice(html.indexOf('function paymentInfoPage()'), html.indexOf('function notificationsPage()'));
+  assert.match(about, /Secure payments/);
+  assert.match(payment, /Powered by Flutterwave/);
+  assert.match(payment, /ATM\/debit card or bank transfer/);
+  assert.match(payment, /Flutterwave independently verifies/);
+  assert.doesNotMatch(payment, /OPay|PalmPay|manual transfer/i);
 });
