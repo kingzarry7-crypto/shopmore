@@ -222,3 +222,17 @@ test('opening an assistant product closes the chat before storefront navigation'
  assert.ok(widget.includes("function closeAssistant(restoreFocus)"));
  assert.ok(widget.includes("if(restoreFocus!==false)launch.focus()"));
 });
+
+
+test('assistant shows a complete photo product card whenever its reply names a live catalogue product',()=>{
+ const chat=fs.readFileSync(path.join(root,'api/support/chat.js'),'utf8');
+ const widget=fs.readFileSync(path.join(root,'support-chat.js'),'utf8');
+ const css=fs.readFileSync(path.join(root,'support-chat.css'),'utf8');
+ assert.match(chat,/answerText\.includes\(title\)/);
+ assert.match(chat,/description:\s*String\(product\.description/);
+ assert.match(chat,/image_url:\s*image/);
+ assert.match(widget,/sm-chat-product-image img/);
+ assert.match(widget,/description/);
+ assert.match(css,/\.sm-chat-product-image\{[\s\S]*?width:100%/);
+ assert.match(css,/\.sm-chat-product-description\{/);
+});
