@@ -5,8 +5,11 @@ const { json, requireUser, supa } = require('./_supabase');
 
 function deviceLabel(userAgent) {
   const ua = String(userAgent || '');
-  const os = /iPhone|iPad|iPod/i.test(ua) ? 'Apple device' :
-    /Android/i.test(ua) ? 'Android device' :
+  const androidModel = /Android[^;)]*;\\s*([^;)]+)/i.exec(ua);
+  const os = /iPhone/i.test(ua) ? 'iPhone' :
+    /iPad/i.test(ua) ? 'iPad' :
+    /iPod/i.test(ua) ? 'iPod' :
+    /Android/i.test(ua) ? 'Android device' + (androidModel && androidModel[1] ? ' (' + androidModel[1].trim().slice(0, 60) + ')' : '') :
     /Windows/i.test(ua) ? 'Windows device' :
     /Macintosh|Mac OS/i.test(ua) ? 'Mac device' :
     /Linux/i.test(ua) ? 'Linux device' : 'Unknown device';
