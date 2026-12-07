@@ -11,7 +11,7 @@ test('supplier descriptions normalize escaped HTML and markdown-wrapped image UR
   const start = sourceHtml.indexOf('function normalizeProductDescriptionMarkup(input)');
   const end = sourceHtml.indexOf('function productDescriptionForDisplay', start);
   assert.ok(start >= 0 && end > start, 'description markup normalizer should exist');
-  const normalize = vm.runInNewContext(sourceHtml.slice(start, end) + '\\nnormalizeProductDescriptionMarkup');
+  const normalize = vm.runInNewContext(sourceHtml.slice(start, end) + '\nnormalizeProductDescriptionMarkup');
   const slash = String.fromCharCode(92);
   const source = slash + '<p>' + slash + '<b>Overview:' + slash + '</b>' + slash + '<br/>Face import instrument' + slash + '</p><img src="[https://cf.cjdropshipping.com/item.jpg](https://cf.cjdropshipping.com/item.jpg)" />';
   const result = normalize(source);
@@ -32,9 +32,9 @@ test('product descriptions allow only validated HTTPS supplier images', () => {
 test('homepage waits for product data and places product listings before the hero', () => {
   const sourceHtml = readHtml();
   const homeStart = sourceHtml.indexOf('function home()');
-  const homeEnd = sourceHtml.indexOf('\\nfunction ', homeStart + 10);
-  const home = sourceHtml.slice(homeStart, homeEnd < 0 ? undefined : homeEnd);
-  assert.ok(home.indexOf('Popular right now') < home.indexOf('heroMarkup'), 'popular products must precede the hero in document order');
+  const homeEnd = sourceHtml.indexOf('\nfunction ', homeStart + 10);
+  const home = sourceHtml.slice(homeStart, homeEnd);
+  assert.ok(home.indexOf('Popular right now') < home.indexOf("'+heroMarkup+'"), 'popular products must precede the hero in document order');
   assert.ok(sourceHtml.includes('if(route.route==="home"){loadProducts().then(function(){render(true)})}else{render(true)}'));
 });
 
