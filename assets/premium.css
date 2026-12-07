@@ -2431,3 +2431,17 @@ html body #app #view .hero-banner .hero-slider .hero-slide .hero-photo:after{
 @keyframes smReferralGiftSparkBurst{0%,20%,72%,100%{opacity:0;transform:translate(0,0) scale(.15) rotate(0)}27%{opacity:1;transform:translate(var(--spark-mid-x),var(--spark-mid-y)) scale(1.1) rotate(var(--spark-turn))}42%{opacity:1;transform:translate(var(--spark-x),var(--spark-y)) scale(.95) rotate(var(--spark-turn))}60%{opacity:0;transform:translate(var(--spark-x),calc(var(--spark-y) + 15px)) scale(.45) rotate(var(--spark-turn))}}
 @media(max-width:560px){#app #view .sm-referral-hero-gift{width:84px;height:98px;border-radius:16px}#app #view .sm-referral-gift-spark{font-size:15px}}
 @media(prefers-reduced-motion:reduce){#app #view .sm-referral-hero-gift,#app #view .sm-referral-gift-lid,#app #view .sm-referral-gift-spark{animation:none!important}#app #view .sm-referral-gift-lid{transform:none!important}#app #view .sm-referral-gift-spark{display:none!important}}
+
+
+/* ShopMore referral share icons: consistent, legible SVG marks on mobile and desktop */
+#app #view .sm-referral-social-grid{grid-template-columns:repeat(5,minmax(0,1fr));align-items:start;gap:10px 6px}
+#app #view .sm-referral-social-grid>a,#app #view .sm-referral-social-grid>button{min-height:82px;align-content:start}
+#app #view .sm-referral-social-grid>a>span,#app #view .sm-referral-social-grid>button>span{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;color:#fff;box-shadow:0 4px 12px rgba(20,40,30,.13)}
+#app #view .sm-referral-social-grid> a>span svg,#app #view .sm-referral-social-grid>button>span svg{display:block;width:25px;height:25px;max-width:25px;max-height:25px}
+#app #view .sm-referral-social-grid .whatsapp{background:#20b86b!important;color:#fff!important}
+#app #view .sm-referral-social-grid .telegram{background:#279bd5!important;color:#fff!important}
+#app #view .sm-referral-social-grid .facebook{background:#3168bb!important;color:#fff!important}
+#app #view .sm-referral-social-grid .x-social{background:#080a0b!important;color:#fff!important}
+#app #view .sm-referral-social-grid .more{background:#8b9690!important;color:#fff!important}
+#app #view .sm-referral-social-grid small{display:block;font-size:10px;line-height:1.25;text-align:center;white-space:normal}
+@media(max-width:480px){#app #view .sm-referral-social-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 3px}#app #view .sm-referral-social-grid>a>span,#app #view .sm-referral-social-grid>button>span{width:44px;height:44px}#app #view .sm-referral-social-grid> a>span svg,#app #view .sm-referral-social-grid>button>span svg{width:23px;height:23px}}
