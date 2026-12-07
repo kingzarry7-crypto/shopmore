@@ -196,20 +196,14 @@ test('runtime reconciles Home, Categories, Saved and Account in a stable four-co
 });
 
 
-test('ATM checkout displays supported card-network badges without changing payment processing', () => {
-  assert.match(html, /cardNetworks:\['VISA','Mastercard','Verve','AfriGo','AMEX','Discover'\]/);
-  assert.match(html, /checkout-card-networks/);
-  assert.match(html, /checkout-card-network-note/);
-  assert.match(html, /checkout-card-network-visa/);
-  assert.match(html, /checkout-card-network-mastercard/);
-  assert.match(html, /checkout-card-network-verve/);
-  assert.match(html, /checkout-card-network-afrigo/);
-  assert.match(html, /checkout-card-network-amex/);
-  assert.match(html, /checkout-card-network-discover/);
-  assert.match(html, /paymentProvider:provider==="flutterwave"\?"flutterwave"/);
+test('ATM and bank-transfer choices are presented by Flutterwave hosted checkout when available', () => {
+  assert.match(html, /value="flutterwave" checked/);
+  assert.match(html, /Secure payment with Flutterwave/);
+  assert.match(html, /ATM\/debit card or bank transfer/);
+  assert.match(html, /Flutterwave’s secure hosted page/);
+  assert.doesNotMatch(html, /cardNetworks:\['VISA'|paymentProvider:provider/);
 });
 
- 
 test('homepage hero photo covers its clipped edges without exposing a white hairline', () => {
   const fix = styleBody('shopmore-hero-edge-seam-fix-v1');
   assert.ok(fix, 'hero edge seam override should exist');
