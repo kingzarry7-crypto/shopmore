@@ -13,7 +13,7 @@ function money(value) {
   return '₦' + Number(value || 0).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-async function sendShopMoreEmail({ to, subject, heading, intro, rows = [], actionUrl, actionLabel = 'View your order' }) {
+async function sendShopMoreEmail({ to, subject, heading, intro, rows = [], actionUrl, actionLabel = 'View your order', idempotencyKey }) {
   const apiKey = String(process.env.RESEND_API_KEY || '').trim();
   const from = String(process.env.EMAIL_FROM || '').trim();
   if (!apiKey || !from || !to) return { sent: false, reason: 'email_not_configured' };
@@ -31,7 +31,7 @@ async function sendShopMoreEmail({ to, subject, heading, intro, rows = [], actio
     '<div style="padding:16px 26px;background:#f8faf9;color:#98a2b3;font-size:11px">ShopMore · Nigeria · This is an automatic service message about your account or order.</div></div></div>';
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
-    headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+    headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json', ...(idempotencyKey ? { 'Idempotency-Key': String(idempotencyKey).slice(0, 256) } : {}) },
     body: JSON.stringify({ from, to: [to], subject, html })
   });
   if (!response.ok) {
@@ -70,6 +70,7 @@ async function notifyOrderPayment({ orderId, event }) {
       return await sendShopMoreEmail({
         to: order.email,
         subject: 'Your ShopMore order ' + orderRef + ' is confirmed',
+        idempotencyKey: 'shopmore-order-success-' + order.id,
         heading: 'Your order is confirmed!',
         intro: 'Hello ' + (order.first_name || 'there') + ', your payment has been verified and your ShopMore order is confirmed. We will email you again as your order is prepared and delivered.',
         rows: [{ label: 'Order number', value: orderRef }, ...itemRows, { label: 'Payment', value: 'Paid' }],
@@ -81,6 +82,7 @@ async function notifyOrderPayment({ orderId, event }) {
       return await sendShopMoreEmail({
         to: order.email,
         subject: 'An update about your ShopMore order ' + orderRef,
+        idempotencyKey: 'shopmore-order-failed-' + order.id,
         heading: 'Your payment was not completed',
         intro: 'Hello ' + (order.first_name || 'there') + ', Flutterwave reported that the payment for this order was unsuccessful. Your order has not been confirmed. If your bank account was debited, please contact ShopMore support before attempting another payment.',
         rows: [{ label: 'Order number', value: orderRef }, { label: 'Order total', value: money(order.total) }, { label: 'Payment status', value: 'Failed' }],
@@ -145,6 +147,7 @@ async function notifyOrderUpdate({ userId, adminId, orderId, title, body, eventK
           email = await sendShopMoreEmail({
             to: order.email,
             subject: 'ShopMore delivery update: ' + title,
+            idempotencyKey: 'shopmore-delivery-' + orderId + '-' + String(eventKey || 'update'),
             heading: title,
             intro: body,
             rows: [{ label: 'Order number', value: String(orderId).slice(0, 8).toUpperCase() }],
