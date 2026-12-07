@@ -61,7 +61,7 @@ test('product catalogue is saved locally and restored after temporary API failur
 test('product requests are deduplicated while a catalogue request is already running', () => {
   assert.match(html, /var productLoadPromise=null/);
   assert.match(html, /function loadProducts\(\)\{if\(productLoadPromise\)return productLoadPromise/);
-  assert.match(html, /productLoadPromise=request\(0\)\.finally\(function\(\)\{productLoadPromise=null\}\)/);
+  assert.match(html, /productLoadPromise=request\(0\)\.finally\(function\(\)\{productLoadPromise=null(?:;[^}]*)?\}\)/);
 });
 
 test('unknown product routes show a product-specific message and a browse-products recovery link', () => {

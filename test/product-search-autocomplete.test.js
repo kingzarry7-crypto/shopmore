@@ -43,3 +43,19 @@ test('typo matching allows one inserted or deleted character in longer search wo
   assert.match(html, /if\(a\.length>b\.length\)i\+\+;\s*else if\(b\.length>a\.length\)j\+\+/);
   assert.match(html, /if\(i<a\.length\|\|j<b\.length\)difference\+\+/);
 });
+
+test('search results use the same fuzzy title, brand, category and description matcher as suggestions', () => {
+  assert.match(html, /function shopSearchMatches\(product,query\)\{return shopSearchScore\(product,query\)>=0\}/);
+  const shopStart = html.indexOf('function shop(){');
+  const shopEnd = html.indexOf('function categoryHubProducts', shopStart);
+  const shop = html.slice(shopStart, shopEnd);
+  assert.match(shop, /shopSearchMatches\(p,q\)/);
+  const inPlaceStart = html.indexOf('function updateShopInPlace(nextHash)');
+  const inPlaceEnd = html.indexOf('function ', inPlaceStart + 10);
+  const inPlace = html.slice(inPlaceStart, inPlaceEnd);
+  assert.match(inPlace, /shopSearchMatches\(p,q\)/);
+});
+
+test('search suggestions refresh after the catalogue finishes loading while the search field is focused', () => {
+  assert.match(html, /productLoadPromise=request\(0\)\.finally\(function\(\)\{productLoadPromise=null;var searchBox=document\.getElementById\("search-box"\);if\(searchBox&&document\.activeElement===searchBox\)renderShopSearchSuggestions\(searchBox\.value\)\}\)/);
+});

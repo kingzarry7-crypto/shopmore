@@ -1,0 +1,71 @@
+name: ShopMore validation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shopmore-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate storefront and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.12.0'
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Check Node.js version
+        run: |
+          node --version
+          node -e "const [major,minor]=process.versions.node.split('.').map(Number); if (major < 22 || (major === 22 && minor < 12)) process.exit(1)"
+
+      - name: Check server, worker, and API syntax
+        run: |
+          set -e
+          npm run check
+          find api -name '*.js' -print0 | xargs -0 -n1 node --check
+
+      - name: Check inline storefront and admin scripts
+        run: |
+          set -e
+          tmpdir="$(mktemp -d)"
+          trap 'rm -rf "$tmpdir"' EXIT
+          awk 'index($0,"<script>"){inside=1;next} index($0,"</script>"){inside=0} inside' index.html > "$tmpdir/index.js"
+          awk 'index($0,"<script>"){inside=1;next} index($0,"</script>"){inside=0} inside' admin.html > "$tmpdir/admin.js"
+          node --check "$tmpdir/index.js"
+          node --check "$tmpdir/admin.js"
+          node --check assets/promotion-popup.js
+          node --check admin-store-settings.js
+          node --check support-chat.js
+
+      - name: Run automated tests
+        run: npm test
+
+      - name: Run responsive regression tests
+        run: node --test test/account-mobile-layout.test.js test/responsive-layout.test.js
+
+      - name: Build Cloudflare storefront
+        run: npm run build:cloudflare

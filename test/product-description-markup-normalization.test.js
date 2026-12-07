@@ -113,7 +113,7 @@ test('Flash Sale diffuser CJ payload removes escaped tags, entities, and markdow
   const sourceHtml = readHtml();
   const start = sourceHtml.indexOf('function normalizeProductDescriptionMarkup(input)');
   const end = sourceHtml.indexOf('function productDescriptionForDisplay', start);
-  const normalize = vm.runInNewContext(sourceHtml.slice(start, end) + '\\nnormalizeProductDescriptionMarkup');
+  const normalize = vm.runInNewContext(sourceHtml.slice(start, end) + '\nnormalizeProductDescriptionMarkup');
   const slash = String.fromCharCode(92);
   const imageUrls = [
     'https://cf.cjdropshipping.com/e2b35411-99ce-476e-8da9-e34b354794b8.jpg',
@@ -143,7 +143,7 @@ test('Flash Sale Deal of the Day renders the sanitized rich product description'
   const flashSale = fs.readFileSync(path.join(__dirname, '..', 'assets', 'flash-sale-page.js'), 'utf8');
   assert.match(flashSale, /function dealDescriptionMarkup\(p\)/);
   assert.match(flashSale, /sanitizeProductDescriptionHtml\(productDescriptionForDisplay\(description,p\)\)/);
-  assert.match(flashSale, /<div class="sm-fsale-deal-description">\'+dealDescriptionMarkup\(f\)\+'/);
+  assert.match(flashSale, /<div class="sm-fsale-deal-description">'\+dealDescriptionMarkup\(f\)\+'/);
   assert.doesNotMatch(flashSale, /esc\(f\.description\|\|"Limited-time special price/);
   const helperStart = flashSale.indexOf('function dealDescriptionMarkup(p)');
   const helperEnd = flashSale.indexOf('function ratingMarkup', helperStart);
