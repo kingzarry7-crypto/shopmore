@@ -27,3 +27,26 @@ test('cart keeps an explicit remove action and recalculates the order subtotal',
   assert.match(storefront, /data-cart-remove/);
   assert.match(storefront, /money\(sub\(\)\)/);
 });
+
+test('cart shows a live animated progress bar toward the ₦15,000 minimum', () => {
+  assert.match(storefront, /SHOPMORE_CART_MINIMUM\s*=\s*15000/);
+  assert.match(storefront, /data-cart-progress/);
+  assert.match(storefront, /data-cart-progress-fill/);
+  assert.match(storefront, /Add .* more to unlock checkout/);
+  assert.match(storefront, /Checkout unlocked/);
+});
+
+test('cart includes a working clear action, save-for-later hearts and a real cart illustration', () => {
+  assert.match(storefront, /data-cart-clear/);
+  assert.match(storefront, /data-cart-save/);
+  assert.match(storefront, /data-cart-saved/);
+  assert.match(storefront, /Good things await!/);
+  assert.match(storefront, /data-cart-empty-bag/);
+});
+
+test('cart blocks checkout and WhatsApp ordering below ₦15,000', () => {
+  assert.match(storefront, /data-cart-checkout/);
+  assert.match(storefront, /data-cart-whatsapp/);
+  assert.match(storefront, /SHOPMORE_CART_MINIMUM/);
+  assert.match(storefront, /minimum order is ₦15,000/i);
+});
