@@ -13,6 +13,7 @@ function cleanSettings(body) {
   if ('announcement' in result) result.announcement = String(result.announcement).trim().slice(0, 240);
   if ('popup_enabled' in result) result.popup_enabled = result.popup_enabled === true || result.popup_enabled === 'true' || result.popup_enabled === 'on';
   if ('flash_text_enabled' in result) result.flash_text_enabled = result.flash_text_enabled === true || result.flash_text_enabled === 'true' || result.flash_text_enabled === 'on';
+  if ('minimum_order_enabled' in result) result.minimum_order_enabled = result.minimum_order_enabled === true || result.minimum_order_enabled === 'true' || result.minimum_order_enabled === 'on';
   if ('flash_text_lines' in result) {
     const lines = String(result.flash_text_lines || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
     if (lines.length > 10) throw new Error('Flash overlay supports up to 10 messages');
@@ -71,7 +72,7 @@ function cleanSettings(body) {
   if ('popup_starts_at' in result && 'popup_ends_at' in result && result.popup_starts_at && result.popup_ends_at && Date.parse(result.popup_ends_at) <= Date.parse(result.popup_starts_at)) {
     throw new Error('Promotion end must be after its start');
   }
-  for (const key of ['shipping_fee', 'free_shipping_from']) {
+  for (const key of ['shipping_fee', 'free_shipping_from', 'minimum_order_amount']) {
     if (key in result) {
       const value = Number(result[key]);
       if (!Number.isSafeInteger(value) || value < 0 || value > 100000000) throw new Error(key + ' must be a valid NGN amount');
