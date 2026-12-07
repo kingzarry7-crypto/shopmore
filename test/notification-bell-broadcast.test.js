@@ -50,7 +50,7 @@ test('order updates are categorized and the service worker refreshes and opens t
   const order = read('api/_order-notifications.js');
   const worker = read('service-worker.js');
   assert.match(order, /category: 'order'/);
-  assert.match(worker, /shopmore-pwa-v34-owner-logo/);
+  assert.match(worker, /shopmore-pwa-v35-owner-logo-jpg/);
   assert.match(worker, /\/\#\/account\/inbox/);
 });
 
