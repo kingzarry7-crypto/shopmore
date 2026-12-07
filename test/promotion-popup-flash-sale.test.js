@@ -32,5 +32,5 @@ test('Flash Sale popup countdown is shown only when an actual end time is config
 });
 
 test('homepage loads the updated promotional popup asset version', () => {
-  assert.match(html, /promotion-popup\.js\?v=20261206-daily-frequency1/);
+  assert.match(html, /promotion-popup\.js\?v=20261207-reference-style1/);
 });
