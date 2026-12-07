@@ -70,6 +70,7 @@ const API_ROUTES = {
   '/api/admin/jumia/import': './api/admin/jumia/import.js',
   '/api/admin/supplier-connections': './api/admin/supplier-connections.js',
   '/api/admin/supplier-verification': './api/admin/supplier-verification.js',
+  '/api/admin/referrals': './api/admin/referrals.js',
   '/api/admin/supplier-imports': './api/admin/supplier-imports.js',
   '/api/admin/aliexpress/search': './api/admin/aliexpress/search.js',
   '/api/admin/aliexpress/product': './api/admin/aliexpress/product.js',
