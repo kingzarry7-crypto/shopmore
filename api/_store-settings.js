@@ -5,6 +5,8 @@ const DEFAULT_STORE_SETTINGS = Object.freeze({
   announcement: 'Shop More · Quality products and clear prices',
   shipping_fee: 1500,
   free_shipping_from: 75000,
+  minimum_order_enabled: true,
+  minimum_order_amount: 15000,
   delivery_areas: [],
   social_tiktok_url: '',
   social_instagram_url: '',
@@ -29,7 +31,7 @@ const DEFAULT_STORE_SETTINGS = Object.freeze({
 
 const PUBLIC_FIELDS = [
   'store_name', 'support_email', 'support_phone', 'announcement',
-  'shipping_fee', 'free_shipping_from', 'delivery_areas',
+  'shipping_fee', 'free_shipping_from', 'minimum_order_enabled', 'minimum_order_amount', 'delivery_areas',
   'social_tiktok_url', 'social_instagram_url', 'social_x_url', 'social_linkedin_url',
   'popup_enabled', 'popup_image_url', 'popup_eyebrow', 'popup_title',
   'popup_description', 'popup_button_label', 'popup_button_url',
