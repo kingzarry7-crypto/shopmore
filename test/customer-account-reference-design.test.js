@@ -55,5 +55,5 @@ test('delivery contact action opens ShopMore agent assistant, never courier phon
  assert.match(html,/data-open-inbox-support>▢ Contact ShopMore agent/);
  assert.doesNotMatch(html,/data-inbox-contact|Contact courier/);
  assert.match(html,/document\.querySelectorAll\("\[data-open-inbox-support\],\[data-open-support-chat\]"\)/);
- assert.match(html,/Please help me contact the delivery courier for ShopMore order/===false ? /$^/ : /Hello ShopMore agent, I need help with delivery for order/);
+ assert.match(html,/Hello ShopMore agent, I need help with delivery for order/);
 });
