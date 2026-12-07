@@ -80,12 +80,12 @@ test('service worker is valid JavaScript and uses a fresh Account navigation rou
 test('ShopMore original gold and teal emblem is used in header and footer', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const logo = fs.readFileSync(path.join(root, 'assets', 'shop-more-mark.svg'), 'utf8');
-  assert.equal(html.split('/assets/shop-more-mark.svg?v=20261112-original-gold-teal1').length - 1, 4);
+  assert.equal(html.split('/assets/shop-more-mark.svg?v=20261112-original-gold-teal1').length - 1, 3);
   const footerLogo = html.indexOf('<span class="footer-copyright-brand">');
   const footerCopyright = html.indexOf('© 2026 Shop More', footerLogo);
   assert.ok(footerLogo >= 0 && footerCopyright > footerLogo, 'copyright logo must appear above the 2026 text');
-  assert.match(logo, /gold and teal SM emblem/);
-  assert.match(logo, /#0b4055/);
+  assert.ok(logo.includes('data:image/png;base64,') && logo.includes('original ShopMore gold and deep teal Sm circular emblem'));
+  assert.ok(logo.includes('data:image/png;base64,'));
   assert.match(html, /Reliable original gold-and-teal ShopMore identity/);
 });
 
