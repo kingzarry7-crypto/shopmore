@@ -198,7 +198,7 @@ test('checkout exposes inline accessible errors for required customer and paymen
   }
   assert.match(source, /function setCheckoutFieldError\(form,name,message\)/);
   const start = source.indexOf('async function placeOrder(form)');
-  const end = source.indexOf('\nasync function showManualTransfer', start);
+  const end = source.indexOf('\ndocument.addEventListener("click",function(e){', start);
   const handler = source.slice(start, end);
   assert.match(handler, /setCheckoutFieldError\(form,fieldName/);
   assert.match(handler, /setCheckoutFieldError\(form,"email"/);
@@ -210,7 +210,7 @@ test('checkout exposes inline accessible errors for required customer and paymen
 test('checkout prevents repeated taps and retries failed Flutterwave initialization on the same order', () => {
   const source = html();
   const start = source.indexOf('async function placeOrder(form)');
-  const end = source.indexOf('\nasync function showManualTransfer', start);
+  const end = source.indexOf('\ndocument.addEventListener("click",function(e){', start);
   const handler = source.slice(start, end);
   assert.match(handler, /form\.dataset\.orderSubmitting==="true"/);
   assert.match(handler, /submitButton&&submitButton\.disabled/);
@@ -224,7 +224,7 @@ test('checkout prevents repeated taps and retries failed Flutterwave initializat
 test('failed order creation preserves the cart and shows a retryable checkout error', () => {
   const source = html();
   const start = source.indexOf('async function placeOrder(form)');
-  const end = source.indexOf('\nasync function showManualTransfer', start);
+  const end = source.indexOf('\ndocument.addEventListener("click",function(e){', start);
   const handler = source.slice(start, end);
   assert.match(handler, /catch\(e\)\{form\.dataset\.orderSubmitting="false"/);
   assert.match(handler, /toast\(e\.message\|\|"Checkout failed"\)/);
