@@ -151,7 +151,7 @@ test('Flash Sale Deal of the Day renders the sanitized rich product description'
   const product = { description: 'escaped supplier HTML', id: 'diffuser-1' };
   let receivedProduct = null;
   const rendered = vm.runInNewContext(
-    flashSale.slice(helperStart, helperEnd) + '\\ndealDescriptionMarkup(product)',
+    flashSale.slice(helperStart, helperEnd) + '\ndealDescriptionMarkup(product)',
     {
       product,
       esc: value => 'ESCAPED:' + value,
