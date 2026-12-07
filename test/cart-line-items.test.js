@@ -58,3 +58,11 @@ test('server checks the ₦15,000 minimum using database catalog and variant pri
   assert.match(ordersApi, /verifiedSubtotal < 15000/);
   assert.match(ordersApi, /minimum order is ₦15,000/i);
 });
+
+test('cart trust links point to real ShopMore payment, shipping, returns and contact pages', () => {
+  assert.match(storefront, /class="cart-trust-strip"/);
+  assert.match(storefront, /href="\/payment-info"/);
+  assert.match(storefront, /href="\/shipping"/);
+  assert.match(storefront, /href="\/returns"/);
+  assert.match(storefront, /href="\/contact"/);
+});
