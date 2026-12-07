@@ -13,7 +13,9 @@ test('storefront header removes the notification bell and gives the profile its 
   assert.match(html, /id="account-link"/);
   assert.match(html, /grid-template-columns:32px minmax\(0,1fr\) 34px 34px/);
   assert.match(html, /grid-template-columns:36px minmax\(0,1fr\) 36px 36px minmax\(0,1\.5fr\) auto/);
-  assert.match(html, /href="#\/account\/inbox"/);
+  assert.match(html, /inbox:\\["customer-messages","Inbox"\\]/);
+  const accountDashboard=html.slice(html.indexOf("sm-account-quick-grid"),html.indexOf("customer-messages"));
+  assert.doesNotMatch(accountDashboard, /href="#\\/account\\/inbox"/);
 });
 
 test('customer inbox labels promotions, important warnings, order updates and support messages', () => {
