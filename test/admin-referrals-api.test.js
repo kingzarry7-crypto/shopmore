@@ -62,8 +62,8 @@ test('admin referral rejection requires a reason and invalid decisions are rejec
 });
 
 test('non-admin requests do not reach the referral review API',async()=>{
-  allowed=false;
+  allowed=false;requests=[];
   const res=response();
   await handler({method:'GET',headers:{}},res);
-  assert.equal(res.statusCode,undefined);
+  assert.equal(requests.length,0);
 });
