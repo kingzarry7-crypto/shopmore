@@ -264,7 +264,7 @@ test('checkout shows a clear item, delivery and discount calculation note', () =
   assert.match(source, /verified when your order is created/);
   assert.match(source, /Order total/);
   assert.match(source, /checkout-payment-trust/);
-  assert.match(source, /remain pending until ShopMore verifies/);
+  assert.match(source, /Your order status updates after Flutterwave independently confirms the payment/);
 });
 
 test('mobile checkout has a fixed safe-area-aware submit bar connected to the existing form', () => {
