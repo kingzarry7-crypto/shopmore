@@ -1426,7 +1426,13 @@ function shopSearchScore(product,query){
   }
   return score;
 }
-function shopSearchMatches(product,query){return shopSearchScore(product,query)>=0}
+function shopSearchMatches(product,query){
+  var terms=normalizeShopSearchText(query).split(" ").filter(Boolean);
+  if(!terms.length)return true;
+  var searchable=normalizeShopSearchText([product&&product.title,product&&product.brand].filter(Boolean).join(" "));
+  return terms.every(function(term){return searchable.indexOf(term)>=0});
+}
+function shopSearchFuzzyMatches(product,query){return shopSearchScore(product,query)>=0}
 function shopSearchSuggestions(query){
   var term=String(query||"").trim(),ranked=products.map(function(product,index){return{product:product,index:index,score:term?shopSearchScore(product,term):0}}).filter(function(item){return item.score>=0});
   ranked.sort(function(a,b){return b.score-a.score||a.index-b.index});
@@ -1494,12 +1500,6 @@ function renderShopSearchSuggestions(query){
   });
   box.hidden=false;
 }
-function shopSearchPrimaryMatch(product,query){
-  var terms=normalizeShopSearchText(query).split(" ").filter(Boolean);
-  if(!terms.length)return true;
-  var searchable=normalizeShopSearchText([product&&product.title,product&&product.brand].filter(Boolean).join(" "));
-  return terms.every(function(term){return searchable.indexOf(term)>=0});
-}
 function shopSearchRelatedProducts(primary,query){
   if(!primary.length||!String(query||"").trim())return [];
   var primaryIds=primary.map(function(item){return String(item.id)});
@@ -1521,7 +1521,7 @@ function shop(){
   var q=String(route.query||""),eligible=products.filter(function(p){
     return route.category==="All"||p.category===route.category||(route.category==="Deals"&&(Number(p.oldPrice||0)>Number(p.price||0)||(Array.isArray(p.promotions)&&p.promotions.length>0)));
   });
-  var list=q.trim()?eligible.filter(function(p){return shopSearchPrimaryMatch(p,q)}):eligible.slice();
+  var list=q.trim()?eligible.filter(function(p){return shopSearchMatches(p,q)}):eligible.slice();
   if(q.trim())list.sort(function(a,b){return shopSearchScore(b,q)-shopSearchScore(a,q)});
   list=sortShopProducts(list,route.sort||"featured");
   var related=q.trim()?shopSearchRelatedProducts(list,q):[];
