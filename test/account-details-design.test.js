@@ -20,7 +20,7 @@ test('Account Details keeps the profile photo control camera-only', () => {
 
 test('Account Details shows the customer identity and approved seller status', () => {
   assert.match(details, /account-detail-profile-card/);
-  assert.match(details, /<h2>'\+esc\(fullName\|\|firstName\)\+'<\\/h2>/);
+  assert.match(details, /<h2>'\+esc\(fullName\|\|firstName\)\+'<\/h2>/);
   assert.match(details, /Approved Seller/);
   assert.match(details, /account-detail-motto/);
   assert.match(styles, /sm-account-profile-copy h1\{color:#111827!important/);
@@ -50,7 +50,7 @@ test('Personal information, phone change, security and danger zone sections rema
 
 test('Account Details uses compact white panels, plain icons, green security and a white verification button', () => {
   assert.match(styles, /#account-details\.account-panel[^}]*background:#fff!important/);
-  assert.match(styles, //account-detail-security \\\\.account-detail-heading-icon\\\{color:#198754//);
+  assert.match(styles, /account-detail-security \.account-detail-heading-icon\{color:#198754/);
   assert.match(styles, /account-phone-send\{[^}]*background:#fff!important/);
   assert.match(styles, /account-detail-camera\{[^}]*background:#fff/);
   assert.match(styles, /account-danger-zone\{[^}]*background:#fff8f8/);
@@ -64,7 +64,7 @@ test('Cover picture changes are available only through the plus menu', () => {
   assert.match(account, /data-cover-select>Select cover picture/);
   assert.match(account, /data-cover-remove[^>]*>Remove cover picture/);
   assert.match(html, /coverInput\.click\(\)/);
-  assert.match(html, /api\("\/api\/profile",\{cover_url:null\},"PATCH"\)/);
+  assert.match(html, /api\("\\/api\\/profile",\\{cover_url:null\\},"PATCH"\\)/);
   assert.match(html, /Account cover picture removed/);
   assert.doesNotMatch(account, /Change cover photo/);
 });
