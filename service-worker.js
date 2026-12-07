@@ -7,8 +7,6 @@ const APP_SHELL = [
   "/assets/shopmore-owner-logo.jpg",
   "/assets/shop-more-icon-192.png",
   "/assets/shop-more-icon-512.png",
-  "/assets/shop-more-icon-192.png",
-  "/assets/shop-more-icon-512.png",
   "/assets/inbox.js"
 ];
 self.addEventListener("message", event => {
