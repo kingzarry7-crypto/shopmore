@@ -18,7 +18,7 @@ test('customer-facing order emails link only to the ShopMore domain and the exac
 test('Flutterwave customer checkout returns to the ShopMore custom domain', () => {
   const create = read('api/flutterwave/create.js');
   assert.match(create, /const origin='https:\/\/shopmore\.best'/);
-  assert.match(create, /redirect_url:origin\+'\/?payment=return'/);
+  assert.match(create, /redirect_url:origin\+'\/\?payment=return'/);
   assert.doesNotMatch(create, /req\.headers\.host|process\.env\.SITE_URL|workers\.dev|railway\.app/i);
 });
 
