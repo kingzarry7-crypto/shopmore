@@ -181,7 +181,9 @@ begin
         'referral_id', v_referral.id,
         'status', v_referral.status,
         'reward_coupon_code', v_referral.reward_coupon_code,
+        'referred_coupon_code', v_referral.referred_coupon_code,
         'referrer_id', v_referral.referrer_id,
+        'referred_user_id', v_referral.referred_user_id,
         'already_processed', true
       );
     end if;
@@ -258,6 +260,7 @@ begin
     'reward_coupon_code', v_coupon_code,
     'referred_coupon_code', v_friend_coupon_code,
     'referrer_id', v_referral.referrer_id,
+    'referred_user_id', v_referral.referred_user_id,
     'already_processed', false
   );
 end;
