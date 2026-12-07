@@ -19,7 +19,7 @@ test('storefront header removes the notification bell and gives the profile its 
 test('customer inbox labels promotions, important warnings, order updates and support messages', () => {
   const html = read('index.html');
   const messagesApi = read('api/messages.js');
-  assert.match(html, /function inboxCategoryMeta\\(message\\)/);
+  assert.ok(html.includes('function inboxCategoryMeta(message)'));
   assert.match(html, /label:"Special offer",icon:"🎁"/);
   assert.match(html, /label:"Support reply",icon:"◉"/);
   assert.match(html, /label:"Important notice",icon:"!"/);
