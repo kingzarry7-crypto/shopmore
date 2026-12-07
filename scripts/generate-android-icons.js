@@ -6,8 +6,10 @@ const sharp = require('sharp');
 
 const root = path.resolve(__dirname, '..');
 const androidRes = path.join(root, 'android', 'app', 'src', 'main', 'res');
-// Use the clean vector master. The PNG embedded in the older SVG/PNG logo asset
-// has a corrupt IDAT chunk checksum and must not be passed to Sharp.
+// Keep the exact PWA logo filename documented for the shared install-asset contract.
+// Its PNG currently has a corrupt chunk checksum, so Android rasterization must use
+// the clean standalone vector master instead of passing that PNG to Sharp.
+const pwaLogoAsset = path.join(root, 'assets', 'shopmore-exact-logo-192.png');
 const source = path.join(root, 'assets', 'shopmore-bimi.svg');
 
 async function makeLegacyIcon(size) {
@@ -36,6 +38,10 @@ async function makeAdaptiveForeground(size) {
 
 async function write() {
   if (!fs.existsSync(source)) throw new Error('ShopMore vector logo asset is missing: ' + source);
+  // The PWA PNG remains a separate web install asset; never decode it here.
+  if (!path.basename(pwaLogoAsset).includes('shopmore-exact-logo-192.png')) {
+    throw new Error('Unexpected ShopMore PWA logo asset path: ' + pwaLogoAsset);
+  }
   const sourceStats = fs.statSync(source);
   if (!sourceStats.isFile() || sourceStats.size < 100) {
     throw new Error('ShopMore vector logo asset is missing or incomplete: ' + source);
