@@ -6,6 +6,7 @@ const routePath = require.resolve('../api/orders');
 const originalLoad = Module._load;
 let calls = [];
 let configuredDeliveryAreas = [];
+let catalogPrice = 15000;
 let createResponse = {
   ok: true,
   async json() {
@@ -36,7 +37,7 @@ Module._load = function (request, parent, isMain) {
             }
           };
         }
-        if (path.startsWith('/rest/v1/products?id=in.(')) return { ok: true, async json() { return [{ id: 'p1', title: 'Bag', category: 'Fashion', price: 1000, stock: 10, seller_id: null }]; } };
+        if (path.startsWith('/rest/v1/products?id=in.(')) return { ok: true, async json() { return [{ id: 'p1', title: 'Bag', category: 'Fashion', price: catalogPrice, stock: 10, seller_id: null }]; } };
         if (path.startsWith('/rest/v1/product_variants?')) return { ok: true, async json() { return []; } };
         if (path === '/rest/v1/rpc/create_shopmore_order') return createResponse;
         if (path.startsWith('/rest/v1/abandoned_carts?') && options.method === 'PATCH') return { ok: true };
@@ -145,4 +146,13 @@ test('checkout with a blank optional coupon submits null and keeps promotions in
   assert.equal(args.p_coupon_code, null);
   assert.equal(result.calls.some(call => call.path === '/rest/v1/rpc/apply_discount_code'), false);
   assert.equal(result.calls.some(call => call.path === '/rest/v1/rpc/apply_automatic_promotion'), false);
+});
+
+test('server rejects a ₦14,999 cart before creating a pending order', async () => {
+  catalogPrice = 14999;
+  const result = await call(orderBody);
+  assert.equal(result.statusCode, 400);
+  assert.match(result.payload.error, /minimum order is ₦15,000/i);
+  assert.equal(result.calls.some(call => call.path === '/rest/v1/rpc/create_shopmore_order'), false);
+  catalogPrice = 15000;
 });
