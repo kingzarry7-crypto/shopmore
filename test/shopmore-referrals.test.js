@@ -22,7 +22,7 @@ test('email confirmation queues a referral for admin review and never creates it
   assert.ok(migration.includes('and r.reward_coupon_id is null'));
 });
 
-test('only an admin approval creates one referrer-bound 10% coupon in a locked transaction', () => {
+test('only an admin approval creates one restricted 10% coupon for each referral account in a locked transaction', () => {
   assert.match(reviewSql, /p\.id = p_admin_id and p\.role = 'admin'/);
   assert.match(reviewSql, /where id = p_referral_id\s+for update/i);
   assert.match(reviewSql, /v_referral\.status <> 'awaiting_review'/);
@@ -31,6 +31,10 @@ test('only an admin approval creates one referrer-bound 10% coupon in a locked t
   assert.match(reviewSql, /1, 1, now\(\), now\(\) \+ interval '30 days'/i);
   assert.match(reviewSql, /restricted_user_id\s*\) values[\s\S]*?v_referral\.referrer_id/i);
   assert.match(reviewSql, /reward_coupon_id = v_coupon_id/);
+  assert.match(reviewSql, /v_friend_coupon_code := 'WELCOME'/);
+  assert.match(reviewSql, /true, p_admin_id, v_referral\.referred_user_id/);
+  assert.match(reviewSql, /referred_coupon_id = v_friend_coupon_id/);
+  assert.match(reviewSql, /referred_coupon_code', v_friend_coupon_code/);
   assert.match(reviewSql, /already_processed/);
   assert.match(reviewSql, /insert into public\.customer_referral_review_events/i);
   assert.match(reviewSql, /revoke all on function public\.admin_review_customer_referral/i);
