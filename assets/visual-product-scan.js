@@ -164,7 +164,7 @@
       const row = document.createElement('article');
       row.className = 'smvs-result';
       const image = document.createElement('img');
-      image.src = product.image_url || '/assets/shop-more-icon-192.png';
+      image.src = product.image_url || '/assets/shop-more-mark.svg';
       image.alt = product.title || 'ShopMore product';
       image.loading = 'lazy';
       const copy = document.createElement('div');
