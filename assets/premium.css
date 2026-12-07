@@ -2420,14 +2420,14 @@ html body #app #view .hero-banner .hero-slider .hero-slide .hero-photo:after{
 #app #view .sm-referral-gift-svg{position:relative;z-index:2;width:100%;height:100%;overflow:visible}
 #app #view .sm-referral-gift-lid{transform-box:fill-box;transform-origin:12% 100%;animation:smReferralGiftLidOpenClose 4.2s cubic-bezier(.3,.7,.2,1) infinite}
 #app #view .sm-referral-gift-spark{position:absolute;z-index:3;left:50%;top:35%;display:block;color:#e6ad36;font-size:19px;font-weight:900;line-height:1;text-shadow:0 0 7px rgba(255,224,125,.95),0 0 15px rgba(239,185,65,.62);opacity:0;pointer-events:none;animation:smReferralGiftSparkBurst 4.2s ease-out infinite}
-#app #view .sm-referral-spark-one{--spark-x:-36px;--spark-y:-34px;--spark-turn:-24deg}
-#app #view .sm-referral-spark-two{--spark-x:34px;--spark-y:-39px;--spark-turn:20deg;animation-delay:.035s;color:#fff0a6}
-#app #view .sm-referral-spark-three{--spark-x:-48px;--spark-y:-5px;--spark-turn:-40deg;animation-delay:.07s}
-#app #view .sm-referral-spark-four{--spark-x:47px;--spark-y:-7px;--spark-turn:35deg;animation-delay:.1s;color:#fff0a6}
-#app #view .sm-referral-spark-five{--spark-x:-13px;--spark-y:-55px;--spark-turn:12deg;animation-delay:.14s}
-#app #view .sm-referral-spark-six{--spark-x:16px;--spark-y:-51px;--spark-turn:-15deg;animation-delay:.18s;color:#fff0a6}
+#app #view .sm-referral-spark-one{--spark-x:-36px;--spark-y:-34px;--spark-mid-x:-13px;--spark-mid-y:-12px;--spark-turn:-24deg}
+#app #view .sm-referral-spark-two{--spark-x:34px;--spark-y:-39px;--spark-mid-x:12px;--spark-mid-y:-14px;--spark-turn:20deg;animation-delay:.035s;color:#fff0a6}
+#app #view .sm-referral-spark-three{--spark-x:-48px;--spark-y:-5px;--spark-mid-x:-17px;--spark-mid-y:-2px;--spark-turn:-40deg;animation-delay:.07s}
+#app #view .sm-referral-spark-four{--spark-x:47px;--spark-y:-7px;--spark-mid-x:16px;--spark-mid-y:-3px;--spark-turn:35deg;animation-delay:.1s;color:#fff0a6}
+#app #view .sm-referral-spark-five{--spark-x:-13px;--spark-y:-55px;--spark-mid-x:-5px;--spark-mid-y:-19px;--spark-turn:12deg;animation-delay:.14s}
+#app #view .sm-referral-spark-six{--spark-x:16px;--spark-y:-51px;--spark-mid-x:6px;--spark-mid-y:-18px;--spark-turn:-15deg;animation-delay:.18s;color:#fff0a6}
 @keyframes smReferralGiftBoxFloat{0%,100%{transform:translateY(0)}18%,65%{transform:translateY(-3px)}}
 @keyframes smReferralGiftLidOpenClose{0%,17%,78%,100%{transform:rotate(0) translate(0,0)}25%,36%,62%,70%{transform:rotate(-34deg) translate(-2px,-3px)}}
-@keyframes smReferralGiftSparkBurst{0%,20%,72%,100%{opacity:0;transform:translate(0,0) scale(.15) rotate(0)}27%{opacity:1;transform:translate(calc(var(--spark-x)*.35),calc(var(--spark-y)*.35)) scale(1.1) rotate(var(--spark-turn))}42%{opacity:1;transform:translate(var(--spark-x),var(--spark-y)) scale(.95) rotate(var(--spark-turn))}60%{opacity:0;transform:translate(var(--spark-x),calc(var(--spark-y) + 15px)) scale(.45) rotate(var(--spark-turn))}}
+@keyframes smReferralGiftSparkBurst{0%,20%,72%,100%{opacity:0;transform:translate(0,0) scale(.15) rotate(0)}27%{opacity:1;transform:translate(var(--spark-mid-x),var(--spark-mid-y)) scale(1.1) rotate(var(--spark-turn))}42%{opacity:1;transform:translate(var(--spark-x),var(--spark-y)) scale(.95) rotate(var(--spark-turn))}60%{opacity:0;transform:translate(var(--spark-x),calc(var(--spark-y) + 15px)) scale(.45) rotate(var(--spark-turn))}}
 @media(max-width:560px){#app #view .sm-referral-hero-gift{width:84px;height:98px;border-radius:16px}#app #view .sm-referral-gift-spark{font-size:15px}}
 @media(prefers-reduced-motion:reduce){#app #view .sm-referral-hero-gift,#app #view .sm-referral-gift-lid,#app #view .sm-referral-gift-spark{animation:none!important}#app #view .sm-referral-gift-lid{transform:none!important}#app #view .sm-referral-gift-spark{display:none!important}}
