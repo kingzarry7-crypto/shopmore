@@ -5,6 +5,7 @@ const path = require('node:path');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
 const migration = read('supabase/migrations/20261207130000_shopmore_referral_admin_approval.sql');
+const repairMigration = read('supabase/migrations/20261207202232_fix_shopmore_referral_verification_upsert_alias.sql');
 const triggerStart = migration.indexOf('create or replace function private.process_shopmore_verified_referral()');
 const reviewStart = migration.indexOf('create or replace function public.admin_review_customer_referral(');
 const triggerSql = migration.slice(triggerStart, reviewStart);
@@ -15,6 +16,9 @@ test('email confirmation queues a referral for admin review and never creates it
   assert.match(triggerSql, /'pending'/);
   assert.match(triggerSql, /'awaiting_review'/);
   assert.match(triggerSql, /verification_submitted_at/);
+  assert.ok(repairMigration.includes('insert into public.customer_referrals as existing('));
+  assert.ok(repairMigration.includes('on conflict (referred_user_id) do update'));
+  assert.ok(repairMigration.includes('existing.status'));
   assert.doesNotMatch(triggerSql, /insert into public\.discount_codes/i);
   assert.doesNotMatch(triggerSql, /reward_coupon_code\s*=/i);
   assert.ok(migration.includes('u.confirmed_at is not null'));
