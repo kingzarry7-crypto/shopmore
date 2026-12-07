@@ -63,7 +63,7 @@ test('account profile name and approved seller label remain readable over the co
  assert.match(html,/#app \.sm-account-profile \.sm-account-profile-copy h1\{color:#fff!important/);
  assert.match(html,/Approved Seller/);
  assert.match(html,/#app \.sm-account-profile \.sm-account-profile-copy \.sm-account-seller-badge\{[^}]*color:#08743b!important/);
- assert.match(html,/content:"ShopMore\\\\A Live Better"!important/);
+ assert.match(html,/content:"ShopMore\\A Live Better"!important/);
  assert.match(html,/color:#fff8df!important/);
 });
 
