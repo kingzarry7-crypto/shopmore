@@ -6,7 +6,7 @@ const sharp = require('sharp');
 
 const root = path.resolve(__dirname, '..');
 const androidRes = path.join(root, 'android', 'app', 'src', 'main', 'res');
-const source = path.join(root, 'assets', 'shopmore-owner-logo.jpg');
+const source = path.join(root, 'assets', 'shopmore-owner-logo.png');
 
 async function makeLegacyIcon(size) {
   return sharp(source).resize(size, size, { fit: 'contain' }).png().toBuffer();
