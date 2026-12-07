@@ -8,14 +8,26 @@ let savedRows;
 let pushUsers;
 let pushPayload;
 let inboxOk = true;
+const originalResendKey = process.env.RESEND_API_KEY;
+const originalEmailFrom = process.env.EMAIL_FROM;
+delete process.env.RESEND_API_KEY;
+delete process.env.EMAIL_FROM;
 
 Module._load = function (request, parent, isMain) {
   if (request === './_supabase' && parent && parent.filename === helperPath) {
     return {
       async supa(path, options) {
-        assert.equal(path, '/rest/v1/messages');
-        savedRows = JSON.parse(options.body);
-        return { ok: inboxOk, async text() { return 'inbox unavailable'; } };
+        if (path === '/rest/v1/messages') {
+          savedRows = JSON.parse(options.body);
+          return { ok: inboxOk, async text() { return 'inbox unavailable'; } };
+        }
+        if (path.startsWith('/rest/v1/orders?id=eq.')) {
+          return { ok: true, async json() { return [{ email: 'customer@example.com', user_id: '33333333-3333-4333-8333-333333333333', tracking_code: 'SM-2026-ABC1234567' }]; } };
+        }
+        if (path.startsWith('/rest/v1/profiles?id=eq.')) {
+          return { ok: true, async json() { return [{ preferences: { orderUpdates: true } }]; } };
+        }
+        throw new Error('Unexpected notification query: ' + path);
       }
     };
   }
@@ -70,3 +82,6 @@ test('a failed inbox write does not prevent a push attempt', async () => {
   assert.equal(result.inbox, false);
   assert.equal(result.push, 1);
 });
+
+if (originalResendKey !== undefined) process.env.RESEND_API_KEY = originalResendKey;
+if (originalEmailFrom !== undefined) process.env.EMAIL_FROM = originalEmailFrom;
