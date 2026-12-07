@@ -26,11 +26,14 @@ module.exports=async function(req,res){
   if(txStatus==='failed'||txStatus==='cancelled'){
    if(order.payment_status==='failed'||order.status==='cancelled')return json(res,200,{paid:false,status:'failed',alreadyProcessed:true});
    if(order.payment_status!=='pending'||order.status!=='pending')return json(res,200,{paid:false,status:order.payment_status||order.status});
-   if(order.stock_reserved){const released=await supa('/rest/v1/rpc/release_order_stock',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({p_order_id:order.id})},true);if(!released.ok)throw new Error('Could not release stock for failed payment');}
    const failed=await supa('/rest/v1/orders?id=eq.'+encodeURIComponent(order.id)+'&user_id=eq.'+encodeURIComponent(session.user.id)+'&payment_status=eq.pending&status=eq.pending',{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({payment_status:'failed',status:'cancelled'})},true);
    if(!failed.ok)throw new Error('Could not update failed order status');
    const failedRows=await failed.json();
-   if(failedRows.length)await notifyOrderPayment({orderId:order.id,event:'failed'});
+   if(failedRows.length){
+    // The failed state is committed before release; a concurrent paid update cannot be overwritten.
+    if(order.stock_reserved){const released=await supa('/rest/v1/rpc/release_order_stock',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({p_order_id:order.id})},true);if(!released.ok)console.warn('ShopMore failed-payment stock release needs retry:',(await released.text()).slice(0,180));}
+    await notifyOrderPayment({orderId:order.id,event:'failed'});
+   }
    return json(res,200,{paid:false,status:'failed',orderId:order.id});
   }
   if(txStatus!=='successful')return json(res,200,{paid:false,status:tx.status||'pending'});
