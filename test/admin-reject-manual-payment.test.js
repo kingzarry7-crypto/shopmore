@@ -7,10 +7,8 @@ const originalLoad = Module._load;
 let authCalls = 0;
 Module._load = function (request, parent, isMain) {
   if (request === '../_supabase' && parent && parent.filename === routePath) {
-    return {
-      json(res, status, payload) { res.statusCode = status; res.payload = payload; return payload; },
-      async requireAdmin(req, res) { authCalls += 1; this.json(res, 401, { error: 'Admin access required' }); return null; }
-    };
+    const json = (res, status, payload) => { res.statusCode = status; res.payload = payload; return payload; };
+    return { json, async requireAdmin(req, res) { authCalls += 1; json(res, 401, { error: 'Admin access required' }); return null; } };
   }
   return originalLoad.call(this, request, parent, isMain);
 };
