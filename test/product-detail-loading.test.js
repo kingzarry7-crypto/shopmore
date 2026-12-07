@@ -55,7 +55,7 @@ test('homepage hero photos request JPEG explicitly and load eagerly for iOS Safa
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const hero = html.slice(html.indexOf('function home()'), html.indexOf('function shop()'));
   assert.equal((hero.match(/fm=jpg/g) || []).length, 6, 'all six homepage hero slides should request explicit JPEG images');
-  assert.equal((hero.match(/loading="eager" decoding="auto"/g) || []).length, 3);
+  assert.equal((hero.match(/loading="lazy" decoding="async" fetchpriority="low"/g) || []).length, 3, "the first hero slides should defer image loading until after product content");
   assert.ok(!hero.includes('auto=format'));
 });
 
