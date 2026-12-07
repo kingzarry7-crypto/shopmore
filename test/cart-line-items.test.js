@@ -29,17 +29,17 @@ test('cart keeps an explicit remove action and recalculates the order subtotal',
 });
 
 
-test('cart presents animated ₦15,000 progress, a locked checkout state, and unlock copy based on the live subtotal', () => {
+test('cart presents progress and locks checkout using the saved configurable minimum', () => {
   assert.match(storefront, /function cartProgressMarkup\(\)/);
-  assert.match(storefront, /minimum=15000/);
+  assert.match(storefront, /minimumOrderConfig\(\)/);
   assert.match(storefront, /Add '\+money\(remaining\)\+' more to unlock checkout/);
   assert.match(storefront, /class="cart-progress-fill" style="width:'/);
   assert.match(storefront, /aria-valuenow=/);
   assert.match(storefront, /class="btn primary cart-checkout is-locked" type="button" disabled/);
-  assert.match(storefront, /if\(sub\(\)<15000\)return cartPage\(\)/);
-  assert.match(storefront, /if\(sub\(\)<15000\)\{toast\(/);
+  assert.match(storefront, /if\(minimumOrderConfig\(\)\.enabled&&sub\(\)<minimumOrderConfig\(\)\.amount\)return cartPage\(\)/);
+  assert.match(storefront, /minimumConfig\.enabled&&sub\(\)<minimumConfig\.amount/);
+  assert.match(storefront, /if\(!config\.enabled\)return ''/);
 });
-
 test('cart includes working clear-cart, save-for-later and live product recommendations', () => {
   assert.match(storefront, /data-cart-clear/);
   assert.match(storefront, /data-cart-save=/);
