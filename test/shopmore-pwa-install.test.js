@@ -15,9 +15,9 @@ test('ShopMore exposes Android-compatible standalone manifest icons', () => {
   assert.equal(manifest.short_name, 'ShopMore');
   assert.equal(manifest.display, 'standalone');
   assert.equal(manifest.start_url, '/');
-  assert.ok(manifest.icons.some(icon => icon.src.startsWith('/assets/shop-more-icon-192.png') && icon.sizes === '192x192' && icon.type === 'image/png'));
-  assert.match(html, /rel="apple-touch-icon" sizes="192x192" href=".*shop-more-icon-192\.png/);
-  assert.match(html, /rel="icon" href=".*shop-more-mark\.svg/);
+  assert.ok(manifest.icons.some(icon => icon.src.startsWith('/assets/shopmore-exact-logo-192.png') && icon.sizes === '192x192' && icon.type === 'image/png'));
+  assert.match(html, /rel="apple-touch-icon" sizes="192x192" href=".*shopmore-exact-logo-192\\.png/);
+  assert.match(html, /rel="icon" href=".*shopmore-exact-logo-192\\.png/);
   assert.equal(manifest.theme_color, '#ffffff');
   assert.equal(manifest.background_color, '#ffffff');
   assert.match(html, /rel="manifest" href="\/manifest\.webmanifest"/);
@@ -54,7 +54,7 @@ test('Cloudflare output includes the manifest, service worker and Android icons'
       cwd: root,
       env: { ...process.env, CLOUDFLARE_OUTPUT_DIR: output }
     });
-    for (const file of ['manifest.webmanifest', 'service-worker.js', 'assets/shop-more-mark.svg', 'assets/shop-more-icon-192.png', 'assets/shop-more-icon-512.png']) {
+    for (const file of ['manifest.webmanifest', 'admin.webmanifest', 'service-worker.js', 'assets/shop-more-mark.svg', 'assets/shopmore-exact-logo-192.png', 'assets/shop-more-icon-192.png', 'assets/shop-more-icon-512.png']) {
       assert.ok(fs.existsSync(path.join(output, file)), 'missing Cloudflare PWA output: ' + file);
     }
     const newIcon = fs.readFileSync(path.join(output, 'assets/shop-more-mark.svg'), 'utf8');
