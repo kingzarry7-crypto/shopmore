@@ -7,9 +7,10 @@ const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 test('customer About and payment information pages identify secure Flutterwave processing', () => {
   const html = read('index.html');
   const paymentStart = html.indexOf('function paymentInfoPage()');
-  const aboutStart = html.indexOf('function about()', paymentStart);
+  const paymentEnd = html.indexOf('function notificationsPage()', paymentStart);
+  const aboutStart = html.indexOf('function about()');
   const aboutEnd = html.indexOf('function notificationsPage()', aboutStart);
-  const payment = html.slice(paymentStart, aboutStart);
+  const payment = html.slice(paymentStart, paymentEnd);
   const about = html.slice(aboutStart, aboutEnd);
   assert.ok(paymentStart >= 0 && aboutStart > paymentStart, 'payment information renderer should exist');
   assert.ok(aboutEnd > aboutStart, 'About page renderer should exist');
