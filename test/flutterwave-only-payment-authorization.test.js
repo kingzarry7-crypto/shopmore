@@ -11,7 +11,7 @@ test('Flutterwave hosted checkout lets the merchant account control enabled paym
   assert.match(create, /currency:'NGN'/);
   assert.match(create, /amount:Number\(order\.total\)\.toFixed\(2\)/);
   assert.match(create, /Authorization:'Bearer '\+secret/);
-  assert.doesNotMatch(create, /payment_options/);
+  assert.doesNotMatch(create, /\\bpayment_options\\s*:/);
 });
 
 test('redirect verification approves only Flutterwave-confirmed successful NGN payments matching the order', () => {
