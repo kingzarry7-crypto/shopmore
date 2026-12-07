@@ -6,20 +6,17 @@ const sharp = require('sharp');
 
 const root = path.resolve(__dirname, '..');
 const androidRes = path.join(root, 'android', 'app', 'src', 'main', 'res');
-// Keep the exact PWA logo filename documented for the shared install-asset contract.
-// Its PNG currently has a corrupt chunk checksum, so Android rasterization must use
-// the clean standalone vector master instead of passing that PNG to Sharp.
 const source = path.join(root, 'assets', 'shop-more-mark.svg');
 
 async function makeLegacyIcon(size) {
-  return sharp(source).resize(size, size, { fit: 'contain' }).png().toBuffer();
+  return sharp(source, { density: 192 }).resize(size, size, { fit: 'contain' }).png().toBuffer();
 }
 
 async function makeAdaptiveForeground(size) {
   // Android adaptive icons reserve the outer third for system masks. Keep the
   // complete circular ShopMore emblem inside the safe centre area.
   const artworkSize = Math.round(size * 0.66);
-  const artwork = await sharp(source).resize(artworkSize, artworkSize, { fit: 'contain' }).png().toBuffer();
+  const artwork = await sharp(source, { density: 192 }).resize(artworkSize, artworkSize, { fit: 'contain' }).png().toBuffer();
   const circleMask = Buffer.from(
     '<svg xmlns="http://www.w3.org/2000/svg" width="' + artworkSize + '" height="' + artworkSize + '">' +
     '<circle cx="' + artworkSize / 2 + '" cy="' + artworkSize / 2 + '" r="' + artworkSize * 0.48 + '" fill="#fff"/>' +
@@ -71,7 +68,7 @@ async function write() {
   fs.mkdirSync(values, { recursive: true });
   fs.writeFileSync(path.join(values, 'ic_launcher_background.xml'),
     '<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="ic_launcher_background">#FFFFFF</color></resources>\n');
-  console.log('Generated ShopMore Android launcher icons from the exact supplied logo.');
+  console.log('Generated ShopMore Android launcher icons from the original gold-and-teal emblem.');
 }
 
 write().catch(error => { console.error(error); process.exitCode = 1; });
