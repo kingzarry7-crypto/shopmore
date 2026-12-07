@@ -231,8 +231,8 @@ test('assistant shows a complete photo product card whenever its reply names a l
  assert.match(chat,/answerText\.includes\(title\)/);
  assert.match(chat,/description:\s*String\(product\.description/);
  assert.match(chat,/image_url:\s*image/);
- assert.match(widget,/sm-chat-product-image img/);
- assert.match(widget,/description/);
+ assert.match(widget,/img\.src=safeImage/);
+ assert.match(widget,/description\.className='sm-chat-product-description'/);
  assert.match(css,/\.sm-chat-product-image\{[\s\S]*?width:100%/);
  assert.match(css,/\.sm-chat-product-description\{/);
 });
