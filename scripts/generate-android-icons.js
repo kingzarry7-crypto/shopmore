@@ -6,17 +6,17 @@ const sharp = require('sharp');
 
 const root = path.resolve(__dirname, '..');
 const androidRes = path.join(root, 'android', 'app', 'src', 'main', 'res');
-const source = path.join(root, 'assets', 'shop-more-mark.svg');
+const source = path.join(root, 'assets', 'shopmore-owner-logo.jpg');
 
 async function makeLegacyIcon(size) {
-  return sharp(source, { density: 192 }).resize(size, size, { fit: 'contain' }).png().toBuffer();
+  return sharp(source, {}).resize(size, size, { fit: 'contain' }).png().toBuffer();
 }
 
 async function makeAdaptiveForeground(size) {
   // Android adaptive icons reserve the outer third for system masks. Keep the
   // complete circular ShopMore emblem inside the safe centre area.
   const artworkSize = Math.round(size * 0.66);
-  const artwork = await sharp(source, { density: 192 }).resize(artworkSize, artworkSize, { fit: 'contain' }).png().toBuffer();
+  const artwork = await sharp(source, {}).resize(artworkSize, artworkSize, { fit: 'contain' }).png().toBuffer();
   const circleMask = Buffer.from(
     '<svg xmlns="http://www.w3.org/2000/svg" width="' + artworkSize + '" height="' + artworkSize + '">' +
     '<circle cx="' + artworkSize / 2 + '" cy="' + artworkSize / 2 + '" r="' + artworkSize * 0.48 + '" fill="#fff"/>' +
@@ -33,13 +33,13 @@ async function makeAdaptiveForeground(size) {
 }
 
 async function write() {
-  if (!fs.existsSync(source)) throw new Error('ShopMore vector logo asset is missing: ' + source);
+  if (!fs.existsSync(source)) throw new Error('ShopMore owner-supplied JPG logo asset is missing: ' + source);
   const sourceStats = fs.statSync(source);
   if (!sourceStats.isFile() || sourceStats.size < 100) {
-    throw new Error('ShopMore vector logo asset is missing or incomplete: ' + source);
+    throw new Error('ShopMore owner-supplied JPG logo asset is missing or incomplete: ' + source);
   }
   // Validate the vector source before writing any Android resources.
-  await sharp(source, { density: 192 }).metadata();
+  await sharp(source, {}).metadata();
   const densities = [
     ['mdpi', 48, 108],
     ['hdpi', 72, 162],
