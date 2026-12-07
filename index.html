@@ -5134,3 +5134,45 @@ html body #app #view .hero-banner .hero-slider .hero-slide .hero-photo{
   max-width:none!important;
 }
 </style>
+
+
+<style id="shopmore-mobile-hero-image-edge-bleed-v2">
+/* The admin-managed carousel paints a real <img> inside <picture>, unlike
+   the legacy background-image slides. Overscan both image implementations
+   so fractional image sizing cannot reveal the slider's pale page backdrop.
+   The slider clips the 2px bleed; its width and document flow stay unchanged. */
+@media(max-width:767px){
+  html body #app #view .hero-banner .hero-slider{
+    overflow:hidden!important;
+    border:0!important;
+    outline:0!important;
+    background:#062f32!important;
+    box-shadow:none!important;
+  }
+  html body #app #view .hero-banner .hero-slider .hero-slide{
+    overflow:hidden!important;
+    border:0!important;
+    outline:0!important;
+    background:#062f32!important;
+  }
+  html body #app #view .hero-banner .hero-slider .hero-managed-picture,
+  html body #app #view .hero-banner .hero-slider .hero-photo-image{
+    position:absolute!important;
+    inset:-2px!important;
+    width:auto!important;
+    height:auto!important;
+    max-width:none!important;
+    display:block!important;
+  }
+  html body #app #view .hero-banner .hero-slider .hero-managed-image,
+  html body #app #view .hero-banner .hero-slider .hero-photo-image{
+    display:block!important;
+    width:100%!important;
+    height:100%!important;
+    max-width:none!important;
+    object-fit:cover!important;
+    border:0!important;
+    outline:0!important;
+  }
+}
+</style>
