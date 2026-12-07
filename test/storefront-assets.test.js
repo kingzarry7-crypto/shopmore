@@ -81,3 +81,14 @@ test('homepage renders before authentication initialization finishes and referra
   assert.match(html, /loadProducts\(\)\.then\(function\(\)\{var params=new URLSearchParams\(location\.search\)/);
 
 });
+
+test('account profile keeps the Edit profile action compact and the brand slogan clear at every breakpoint', () => {
+  const start = html.indexOf('<style id="shopmore-account-profile-clarity-v1">');
+  const end = html.indexOf('</style>', start);
+  assert.notEqual(start, -1, 'dedicated account profile clarity overrides exist');
+  const styles = html.slice(start, end);
+  assert.match(styles, /\.sm-account-edit\{[^}]*font-size:11px/);
+  assert.match(styles, /\.sm-account-profile:after\{[^}]*Shop\\\\A More\\\\A Live Better/);
+  assert.match(styles, /@media\s*\(max-width:767px\)[\s\S]*?\.sm-account-edit\{[^}]*font-size:10px/);
+  assert.match(styles, /@media\s*\(max-width:767px\)[\s\S]*?\.sm-account-profile:after\{[^}]*bottom:/);
+});
