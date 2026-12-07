@@ -22,15 +22,13 @@ test('checkout uses fetched store settings and fails closed when they are unavai
   assert.match(source, /settings unavailable|could not load store settings|try again/i);
 });
 
-test('checkout offers configured transfers and Flutterwave ATM card payments, without cash on delivery', () => {
+test('checkout offers Flutterwave only and does not render manual OPay or PalmPay transfer choices', () => {
   const source = checkout();
-  assert.match(source, /opay_account_name/);
-  assert.match(source, /opay_account_number/);
-  assert.match(source, /palmpay_account_name/);
-  assert.match(source, /palmpay_account_number/);
-  assert.doesNotMatch(source, /value\s*[:=]\s*['"]cod['"]|cash on delivery|pay when your order is delivered/i);
-  assert.match(source, /value:'flutterwave',title:'ATM \/ Debit card'/);
-  assert.match(source, /Visa, Mastercard and supported Nigerian bank cards/);
+  assert.doesNotMatch(source, /opay_account_name|opay_account_number|palmpay_account_name|palmpay_account_number|value:'opay'|value:'palmpay'/);
+  assert.doesNotMatch(source, /cash on delivery|pay when your order is delivered/i);
+  assert.match(source, /value="flutterwave" checked/);
+  assert.match(source, /Pay securely with Flutterwave/);
+  assert.match(source, /Your payment is processed securely by Flutterwave/);
 });
 
 test('checkout matches the backend customer contract and uses the real cart subtotal function', () => {
@@ -68,26 +66,10 @@ test('checkout styles use the approved Shop More palette and stack on mobile', (
   assert.match(css, /html\.shopmore-checkout-route,body\.shopmore-checkout-route\{overflow-anchor:none!important\}/);
 });
 
-test('manual transfer keeps admin verification as the only payment confirmation path', () => {
+test('checkout contains no manual transfer form, transfer reference submission or OPay/PalmPay UI', () => {
   const source = html();
-  assert.match(source, /await api\("\/api\/orders",\{id:order\.id,paymentReference/);
-  assert.match(source, /awaiting ShopMore verification/);
-  assert.match(source, /does not mark the order as paid/i);
-  assert.doesNotMatch(source, /0123456789|Guaranty Trust Bank|ShopMore Stores Ltd/);
-});
-
-
-test('manual transfer clears the local cart only after the server accepts the payment reference', () => {
-  const source = html();
-  const start = source.indexOf('async function showManualTransfer(order)');
-  const end = source.indexOf('\nasync function startOpay', start);
-  assert.ok(start >= 0 && end > start, 'manual transfer handler should exist');
-  const transfer = source.slice(start, end);
-  const submitted = transfer.indexOf('await api("/api/orders",{id:order.id,paymentReference:input.value.trim()},"PATCH")');
-  const cleared = transfer.indexOf('cart=[];save()');
-  assert.ok(submitted >= 0, 'transfer reference must be accepted by the order API');
-  assert.ok(cleared > submitted, 'cart clears only after the API accepts the reference');
-  assert.match(transfer, /awaiting ShopMore verification/);
+  assert.doesNotMatch(source, /showManualTransfer|startOpay|showOpay|data-manual-transfer|paymentReference|transfer-reference-form|I have transferred|OPay transfer|PalmPay transfer/);
+  assert.match(source, /api\("\\/api\\/flutterwave\\/create",\{orderId:j\.order\.id\}\)/);
 });
 
 
@@ -161,7 +143,7 @@ test('mobile checkout ends at the footer without a reserved bottom-nav gap', () 
 test('placing an incomplete checkout order does not trigger browser auto-scroll', () => {
   const source = html();
   const start = source.indexOf('async function placeOrder(form)');
-  const end = source.indexOf('\nasync function showManualTransfer', start);
+  const end = source.indexOf('\nfunction account()', start);
   assert.ok(start >= 0 && end > start, 'placeOrder handler should exist');
   const handler = source.slice(start, end);
   assert.doesNotMatch(handler, /checkValidity\(\)|reportValidity\(\)|\.focus\(|scrollIntoView|scrollTo\(\)/);
@@ -233,9 +215,9 @@ test('checkout prevents repeated taps and retries failed Flutterwave initializat
   assert.match(handler, /form\.dataset\.orderSubmitting==="true"/);
   assert.match(handler, /submitButton&&submitButton\.disabled/);
   assert.match(handler, /form\.dataset\.pendingCardOrderId/);
-  assert.match(handler, /Retry card payment/);
+  assert.match(handler, /Retry Flutterwave payment/);
   assert.match(handler, /api\("\/api\/flutterwave\/create",\{orderId:j\.order\.id\}\)/);
-  assert.match(handler, /You already have a card order awaiting payment/);
+  assert.match(handler, /paymentMethod:"flutterwave",paymentProvider:"flutterwave"/);
   assert.doesNotMatch(handler, /cart=\[\]/);
 });
 
@@ -319,11 +301,11 @@ test("checkout reports saved-address fetch failures instead of silently hiding t
   assert.match(source, /Saved addresses could not be loaded\. You can still enter a new delivery address/);
 });
 
-test("order creation and transfer-reference submission use the shared zigzag loader", () => {
+test("order creation uses the shared zigzag loader and starts Flutterwave checkout", () => {
   const source = html();
   assert.match(source, /btn\.innerHTML=shopmoreZigzagLoaderMarkup\("Creating secure order…"/);
-  assert.match(source, /button\.innerHTML=shopmoreZigzagLoaderMarkup\("Submitting payment reference…"/);
-  assert.match(source, /Loading secure payment instructions…/);
+  assert.match(source, /api\("\/api\/flutterwave\/create"/);
+  assert.doesNotMatch(source, /Submitting payment reference|Loading secure payment instructions/);
 });
 
 
