@@ -115,8 +115,11 @@ module.exports = async function (req, res) {
       const unitPrice = variant && variant.price != null && Number.isFinite(Number(variant.price)) ? Number(variant.price) : Number(product && product.price || 0);
       return sum + unitPrice * Number(item.quantity || 0);
     }, 0);
-    if (verifiedCartSubtotal < 15000) {
-      throw new Error('ShopMore checkout requires a products subtotal of at least ₦15,000. Add ₦' + (15000 - verifiedCartSubtotal).toLocaleString('en-NG') + ' more to continue.');
+    const minimumOrderEnabled = storeSettings.minimum_order_enabled !== false;
+    const minimumOrderAmount = Number.isSafeInteger(Number(storeSettings.minimum_order_amount)) && Number(storeSettings.minimum_order_amount) >= 0
+      ? Number(storeSettings.minimum_order_amount) : 15000;
+    if (minimumOrderEnabled && verifiedCartSubtotal < minimumOrderAmount) {
+      throw new Error('ShopMore checkout requires a products subtotal of at least ₦' + minimumOrderAmount.toLocaleString('en-NG') + '. Add ₦' + (minimumOrderAmount - verifiedCartSubtotal).toLocaleString('en-NG') + ' more to continue.');
     }
 
     const paymentExpiresAt = new Date(Date.now() + 20 * 60 * 1000).toISOString();
