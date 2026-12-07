@@ -15,7 +15,7 @@ test('Account Details keeps the profile photo control camera-only', () => {
   assert.match(details, /account-avatar-file-hidden/);
   assert.doesNotMatch(details, /JPG, PNG or WebP/);
   assert.doesNotMatch(details, /Change photo/);
-  assert.match(details, /account-detail-avatar-legacy-actions" hidden/);
+  assert.ok(styles.includes('.account-detail-avatar-legacy-actions{display:none!important}'));
   assert.match(details, /account-detail-avatar-legacy-actions\\{display:none!important/);
 });
 
