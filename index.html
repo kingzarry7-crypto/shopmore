@@ -1168,17 +1168,29 @@ html[data-shopmore-theme="dark"] #app .checkout-support{color:var(--sm-muted)!im
 }
 @media(prefers-reduced-motion:reduce){#app .sm-account-cover-action{transition:none!important}}
 </style>
-<style id="shopmore-product-search-autocomplete-v1">
-#app .lux-search{position:relative}
-#app .shopmore-search-suggestions{position:absolute;z-index:120;top:calc(100% - 2px);left:0;right:94px;max-height:min(56vh,390px);overflow:auto;padding:7px;border:1px solid #3b3b40;border-radius:14px;background:#171719;color:#f2efe8;box-shadow:0 16px 40px rgba(0,0,0,.32)}
+<style id="shopmore-search-related-products-v1">
+#app .shopmore-search-related{margin:30px 0 12px;padding-top:22px;border-top:1px solid #e7e4dc}
+#app .shopmore-search-related-heading{display:flex;flex-direction:column;gap:4px;margin:0 0 14px}
+#app .shopmore-search-related-heading h2{margin:0;color:var(--text,#171717);font-size:clamp(19px,2.4vw,25px);font-weight:850;line-height:1.2}
+#app .shopmore-search-related-heading p{margin:0;color:var(--muted,#777);font-size:12px;line-height:1.45}
+</style>
+<style id="shopmore-product-search-autocomplete-v2">
+#app .lux-search{position:relative;z-index:130}
+#app .shopmore-search-suggestions{position:absolute!important;z-index:999!important;top:calc(100% + 8px)!important;left:0!important;right:0!important;width:auto!important;max-height:min(42vh,330px)!important;overflow:auto!important;display:flex!important;flex-direction:column!important;gap:5px!important;padding:10px!important;border:1px solid #39393d!important;border-radius:16px!important;background:#171719!important;color:#f5f2eb!important;box-shadow:0 14px 34px rgba(0,0,0,.36)!important}
 #app .shopmore-search-suggestions[hidden]{display:none!important}
-#app .shopmore-search-suggestion-heading{padding:7px 9px;color:#d4af6a;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
-#app .shopmore-search-suggestion{display:flex;width:100%;flex-direction:column;gap:3px;padding:10px 9px;border:0;border-radius:9px;background:transparent;color:#f2efe8;text-align:left}
-#app .shopmore-search-suggestion+ .shopmore-search-suggestion{border-top:1px solid #303035}
-#app .shopmore-search-suggestion:hover,#app .shopmore-search-suggestion:focus-visible{background:#29292d;outline:0}
-#app .shopmore-search-suggestion strong{font-size:12px;font-weight:750}
-#app .shopmore-search-suggestion span{font-size:10px;color:#aaa6a0}
-@media(max-width:767px){#app .shopmore-search-suggestions{right:94px;max-height:48vh}}
+#app .shopmore-search-suggestion-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;min-height:26px!important;padding:2px 4px 6px!important;color:#d4af6a!important;font-size:10px!important;font-weight:850!important;letter-spacing:.08em!important;text-transform:uppercase!important}
+#app .shopmore-search-suggestions-close{display:grid!important;place-items:center!important;width:27px!important;height:27px!important;min-height:27px!important;padding:0!important;border:1px solid #48484d!important;border-radius:50%!important;background:#29292d!important;color:#fff!important;font-size:20px!important;line-height:1!important}
+#app .shopmore-search-suggestion{display:grid!important;grid-template-columns:62px minmax(0,1fr)!important;align-items:center!important;gap:11px!important;width:100%!important;min-height:76px!important;padding:7px!important;border:1px solid #343439!important;border-radius:11px!important;background:#222226!important;color:#f5f2eb!important;text-align:left!important;box-shadow:none!important}
+#app .shopmore-search-suggestion+.shopmore-search-suggestion{border-top:1px solid #343439!important}
+#app .shopmore-search-suggestion:hover,#app .shopmore-search-suggestion:focus-visible{background:#2c2c31!important;outline:2px solid rgba(212,175,106,.55)!important;outline-offset:1px!important}
+#app .shopmore-search-suggestion-image{display:grid!important;place-items:center!important;width:62px!important;height:62px!important;overflow:hidden!important;border-radius:8px!important;background:#fff!important;color:#9b8b6c!important;font-size:25px!important}
+#app .shopmore-search-suggestion-image img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important}
+#app .shopmore-search-suggestion-image.is-empty{background:linear-gradient(135deg,#f7f4ed,#e8e1d3)!important}
+#app .shopmore-search-suggestion-copy{display:flex!important;min-width:0!important;flex-direction:column!important;align-items:flex-start!important;gap:3px!important}
+#app .shopmore-search-suggestion-copy strong{display:-webkit-box!important;overflow:hidden!important;max-width:100%!important;color:#fff!important;font-size:12px!important;font-weight:800!important;line-height:1.3!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important}
+#app .shopmore-search-suggestion-meta{overflow:hidden!important;max-width:100%!important;color:#aaa6a0!important;font-size:10px!important;white-space:nowrap!important;text-overflow:ellipsis!important}
+#app .shopmore-search-suggestion-price{color:#e7c47f!important;font-size:11px!important;font-weight:850!important}
+@media(max-width:767px){#app .shopmore-search-suggestions{max-height:40vh!important;padding:8px!important;border-radius:14px!important}#app .shopmore-search-suggestion{grid-template-columns:54px minmax(0,1fr)!important;min-height:66px!important;gap:9px!important;padding:6px!important}#app .shopmore-search-suggestion-image{width:54px!important;height:54px!important}}
 </style>
 </head>
 <body>
@@ -1414,7 +1426,13 @@ function shopSearchScore(product,query){
   }
   return score;
 }
-function shopSearchMatches(product,query){return shopSearchScore(product,query)>=0}
+function shopSearchMatches(product,query){
+  var terms=normalizeShopSearchText(query).split(" ").filter(Boolean);
+  if(!terms.length)return true;
+  var searchable=normalizeShopSearchText([product&&product.title,product&&product.brand].filter(Boolean).join(" "));
+  return terms.every(function(term){return searchable.indexOf(term)>=0});
+}
+function shopSearchFuzzyMatches(product,query){return shopSearchScore(product,query)>=0}
 function shopSearchSuggestions(query){
   var term=String(query||"").trim(),ranked=products.map(function(product,index){return{product:product,index:index,score:term?shopSearchScore(product,term):0}}).filter(function(item){return item.score>=0});
   ranked.sort(function(a,b){return b.score-a.score||a.index-b.index});
@@ -1426,34 +1444,91 @@ function renderShopSearchSuggestions(query){
   var matches=shopSearchSuggestions(query);
   box.replaceChildren();
   if(!productsLoaded||!matches.length){box.hidden=true;return}
+  if(!box.dataset.closeBound){
+    box.addEventListener("click",function(event){
+      var close=event.target&&event.target.closest?event.target.closest("[data-search-suggestions-close]"):null;
+      if(close){box.hidden=true;return}
+    });
+    box.dataset.closeBound="1";
+  }
   var heading=document.createElement("div");
   heading.className="shopmore-search-suggestion-heading";
-  heading.textContent=String(query||"").trim()?"Suggested products":"Popular products";
+  var headingText=document.createElement("span");
+  headingText.textContent=String(query||"").trim()?"Suggested products":"Popular products";
+  var closeButton=document.createElement("button");
+  closeButton.type="button";
+  closeButton.className="shopmore-search-suggestions-close";
+  closeButton.setAttribute("data-search-suggestions-close","");
+  closeButton.setAttribute("aria-label","Close product suggestions");
+  closeButton.textContent="×";
+  heading.appendChild(headingText);
+  heading.appendChild(closeButton);
   box.appendChild(heading);
   matches.forEach(function(product){
     var button=document.createElement("button");
     button.type="button";
     button.className="shopmore-search-suggestion";
     button.setAttribute("data-search-suggestion",String(product.title||""));
+    var imageUrl=String(product.image_url||(Array.isArray(product.images)?product.images[0]:"")||product.image||"").trim();
+    var imageWrap=document.createElement("span");
+    imageWrap.className="shopmore-search-suggestion-image";
+    if(imageUrl){
+      var image=document.createElement("img");
+      image.src=imageUrl;
+      image.alt="";
+      image.loading="lazy";
+      image.decoding="async";
+      image.onerror=function(){image.remove();imageWrap.classList.add("is-empty")};
+      imageWrap.appendChild(image);
+    }else{imageWrap.classList.add("is-empty");imageWrap.textContent="◇"}
+    var copy=document.createElement("span");
+    copy.className="shopmore-search-suggestion-copy";
     var title=document.createElement("strong");
     title.textContent=String(product.title||"Product");
     var meta=document.createElement("span");
+    meta.className="shopmore-search-suggestion-meta";
     meta.textContent=[product.brand,product.category].filter(Boolean).join(" · ");
-    button.appendChild(title);
-    if(meta.textContent)button.appendChild(meta);
+    var price=document.createElement("b");
+    price.className="shopmore-search-suggestion-price";
+    price.textContent=money(product.price);
+    copy.appendChild(title);
+    if(meta.textContent)copy.appendChild(meta);
+    copy.appendChild(price);
+    button.appendChild(imageWrap);
+    button.appendChild(copy);
     box.appendChild(button);
   });
   box.hidden=false;
 }
-function shop(){
-  var q=String(route.query||""),list=products.filter(function(p){
-    return (route.category==="All"||p.category===route.category||(route.category==="Deals"&&(Number(p.oldPrice||0)>Number(p.price||0)||(Array.isArray(p.promotions)&&p.promotions.length>0))))&&
-      shopSearchMatches(p,q);
+function shopSearchRelatedProducts(primary,query){
+  if(!primary.length||!String(query||"").trim())return [];
+  var primaryIds=primary.map(function(item){return String(item.id)});
+  var categories={},brands={};
+  primary.forEach(function(item){
+    var category=String(item.category||"").trim().toLowerCase(),brand=String(item.brand||"").trim().toLowerCase();
+    if(category)categories[category]=(categories[category]||0)+1;
+    if(brand)brands[brand]=(brands[brand]||0)+1;
   });
+  return products.map(function(item,index){
+    if(primaryIds.indexOf(String(item.id))>=0)return null;
+    var category=String(item.category||"").trim().toLowerCase(),brand=String(item.brand||"").trim().toLowerCase();
+    var score=(categories[category]?categories[category]*4:0)+(brands[brand]?brands[brand]*3:0);
+    if(!score)return null;
+    return {product:item,index:index,score:score};
+  }).filter(Boolean).sort(function(a,b){return b.score-a.score||a.index-b.index}).slice(0,8).map(function(item){return item.product});
+}
+function shop(){
+  var q=String(route.query||""),eligible=products.filter(function(p){
+    return route.category==="All"||p.category===route.category||(route.category==="Deals"&&(Number(p.oldPrice||0)>Number(p.price||0)||(Array.isArray(p.promotions)&&p.promotions.length>0)));
+  });
+  var list=q.trim()?eligible.filter(function(p){return shopSearchMatches(p,q)}):eligible.slice();
   if(q.trim())list.sort(function(a,b){return shopSearchScore(b,q)-shopSearchScore(a,q)});
   list=sortShopProducts(list,route.sort||"featured");
+  var related=q.trim()?shopSearchRelatedProducts(list,q):[];
   var deals=flashDealShelfMarkup(list,"search");
-  return '<div class="container page"><div class="page-head"><h1>'+esc(route.category==="All"?"Shop all products":route.category)+'</h1><p>'+esc(route.query?'Results for "'+route.query+'"':String(list.length)+" products ready to shop.")+'</p></div><div class="toolbar"><select id="sort"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="rating">Customer rating</option></select></div>'+deals+(list.length?'<div class="products">'+list.map(card).join("")+'</div>':productsLoadError?'<div class="empty" role="status"><h2>Products couldn’t load</h2><p>'+esc(productsLoadError)+'</p><button class="btn primary" type="button" data-retry-products>Try again</button></div>':'<div class="empty"><div class="emoji">🔎</div><h2>No products found</h2><p>Try another search or category.</p><a class="btn primary" href="/shop">View all products</a></div>')+'</div>';
+  var main=list.length?'<div class="products">'+list.map(card).join("")+'</div>':productsLoadError?'<div class="empty" role="status"><h2>Products couldn’t load</h2><p>'+esc(productsLoadError)+'</p><button class="btn primary" type="button" data-retry-products>Try again</button></div>':'<div class="empty"><div class="emoji">🔎</div><h2>No exact matches found</h2><p>Try another product name or browse all products.</p><a class="btn primary" href="/shop">View all products</a></div>';
+  var more=related.length?'<section class="shopmore-search-related" aria-labelledby="shopmore-search-related-title"><div class="shopmore-search-related-heading"><h2 id="shopmore-search-related-title">More you may love</h2><p>Picked from categories related to your search</p></div><div class="products">'+related.map(card).join("")+'</div></section>':'';
+  return '<div class="container page"><div class="page-head"><h1>'+esc(route.category==="All"?"Shop all products":route.category)+'</h1><p>'+esc(route.query?'Results for "'+route.query+'"':String(list.length)+" products ready to shop.")+'</p></div><div class="toolbar"><select id="sort"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="rating">Customer rating</option></select></div>'+deals+main+more+'</div>';
 }
 
 function categoryHubProducts(category){
