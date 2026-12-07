@@ -56,5 +56,5 @@ test("category hub stays inside the viewport on phones and expands on larger scr
 
 test("the PWA shell cache is bumped for the category navigation release", () => {
   const worker = fs.readFileSync(path.join(root, "service-worker.js"), "utf8");
-  assert.match(worker, /shopmore-pwa-v34-official-logo-png/);
+  assert.match(worker, /shopmore-pwa-v35-owner-logo/);
 });
