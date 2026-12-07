@@ -32,10 +32,6 @@ Module._load = function (request, parent, isMain) {
                 shipping_fee: 1500,
                 free_shipping_from: 75000,
                 delivery_areas: configuredDeliveryAreas,
-                opay_account_name: 'Shop More',
-                opay_account_number: '0123456789',
-                palmpay_account_name: 'Shop More',
-                palmpay_account_number: '0123456789'
               }];
             }
           };
@@ -74,8 +70,8 @@ const orderBody = {
     firstName: 'Ada', lastName: 'Okafor', phone: '08000000000',
     email: 'ada@example.com', address: '1 Main Street', city: 'Lagos', state: 'Lagos'
   },
-  paymentMethod: 'opay',
-  paymentProvider: 'opay',
+  paymentMethod: 'flutterwave',
+  paymentProvider: 'flutterwave',
   couponCode: 'save10',
   discountAmount: 999999,
   total: 1
@@ -97,7 +93,7 @@ test('checkout sends only item identifiers and quantity to the atomic server-pri
   assert.equal(args.p_coupon_code, 'SAVE10');
   assert.deepEqual(args.p_items, [{ product_id: 'p1', variant_id: null, quantity: 1, size: '', color: '' }]);
   assert.equal(args.p_order.currency, 'NGN');
-  assert.equal(args.p_order.payment_provider, 'opay');
+  assert.equal(args.p_order.payment_provider, 'flutterwave');
   assert.equal(Object.hasOwn(args.p_order, 'subtotal'), false);
   assert.equal(Object.hasOwn(args.p_order, 'total'), false);
   assert.equal(Object.hasOwn(args.p_items[0], 'price'), false);
