@@ -1,7 +1,7 @@
 const { json, requireUser, supa, adminEmails } = require('./_supabase');
 const { notifyUsers } = require('./_push');
 const { cleanupExpiredOrders } = require('./_cleanup');
-const { loadStoreSettings, isDeliveryAreaSupported, isPaymentMethodConfigured, resolveDeliveryFee } = require('./_store-settings');
+const { loadStoreSettings, isDeliveryAreaSupported, resolveDeliveryFee } = require('./_store-settings');
 
 async function loadCheckoutProducts(items) {
   const ids = Array.from(new Set(items.map(function (item) { return String(item.id || '').trim(); }).filter(Boolean)));
@@ -36,21 +36,7 @@ module.exports = async function (req, res) {
     await cleanupExpiredOrders().catch(function () {});
 
     if (req.method === 'PATCH') {
-      const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
-      const id = String(body.id || '');
-      const reference = String(body.paymentReference || '').trim().slice(0, 120);
-      if (!id || !/^[A-Za-z0-9._/-]{4,120}$/.test(reference)) return json(res, 400, { error: 'Enter a valid transfer reference' });
-      const lookup = await supa('/rest/v1/orders?id=eq.' + encodeURIComponent(id) + '&user_id=eq.' + encodeURIComponent(session.user.id) + '&select=id,status,payment_status,payment_expires_at', {}, true);
-      if (!lookup.ok) throw new Error('Could not load order');
-      const found = (await lookup.json())[0];
-      if (!found) return json(res, 404, { error: 'Order not found' });
-      if (found.payment_status !== 'pending' || found.status !== 'pending') return json(res, 409, { error: 'This order is no longer awaiting payment' });
-      if (!found.payment_expires_at || Date.parse(found.payment_expires_at) <= Date.now()) { await cleanupExpiredOrders().catch(function () {}); return json(res, 409, { error: 'The 20-minute payment window has expired. Please place a new order.' }); }
-      const update = await supa('/rest/v1/orders?id=eq.' + encodeURIComponent(id) + '&user_id=eq.' + encodeURIComponent(session.user.id) + '&status=eq.pending&payment_status=eq.pending&payment_expires_at=gt.' + encodeURIComponent(new Date().toISOString()), { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ payment_reference: reference, payment_submitted_at: new Date().toISOString() }) }, true);
-      if (!update.ok) throw new Error('Could not submit payment reference');
-      const updatedRows = await update.json();
-      if (!updatedRows.length) return json(res, 409, { error: 'This order is no longer awaiting payment' });
-      return json(res, 200, { order: updatedRows[0], message: 'Payment submitted for admin verification' });
+      return json(res, 410, { error: 'Manual transfer payment submission has been removed. All ShopMore checkout payments must be completed and verified through Flutterwave.' });
     }
 
     if (req.method === 'GET') {
@@ -72,14 +58,10 @@ module.exports = async function (req, res) {
     if (!items.length || items.length > 50) return json(res, 400, { error: 'Cart is empty' });
 
     const storeSettings = await loadStoreSettings(supa);
-    const paymentMethod = String(body.paymentMethod || 'opay').toLowerCase();
-    const paymentProvider = String(body.paymentProvider || 'opay').toLowerCase();
-    if (!['opay', 'palmpay', 'flutterwave'].includes(paymentProvider)) throw new Error('Unsupported payment provider');
-    if (paymentProvider === 'flutterwave') {
-      if (paymentMethod !== 'flutterwave') throw new Error('Invalid card payment selection');
-    } else if (paymentMethod !== 'opay' || !isPaymentMethodConfigured(storeSettings, paymentProvider)) {
-      const providerName = paymentProvider === 'palmpay' ? 'PalmPay' : 'OPay';
-      throw new Error(providerName + ' transfer is not configured. Please contact Shop More support.');
+    const paymentMethod = String(body.paymentMethod || '').toLowerCase();
+    const paymentProvider = String(body.paymentProvider || '').toLowerCase();
+    if (paymentMethod !== 'flutterwave' || paymentProvider !== 'flutterwave') {
+      throw new Error('Flutterwave is the only supported checkout payment provider. Please choose Flutterwave to complete your payment.');
     }
 
     const customer = body.customer || {};
