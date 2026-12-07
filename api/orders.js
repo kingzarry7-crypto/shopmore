@@ -112,7 +112,7 @@ module.exports = async function (req, res) {
     const verifiedCartSubtotal = orderItems.reduce(function (sum, item) {
       const product = productMap.get(String(item.product_id));
       const variant = item.variant_id ? variantMap.get(String(item.variant_id)) : null;
-      const unitPrice = variant && Number.isFinite(Number(variant.price)) ? Number(variant.price) : Number(product && product.price || 0);
+      const unitPrice = variant && variant.price != null && Number.isFinite(Number(variant.price)) ? Number(variant.price) : Number(product && product.price || 0);
       return sum + unitPrice * Number(item.quantity || 0);
     }, 0);
     if (verifiedCartSubtotal < 15000) {
