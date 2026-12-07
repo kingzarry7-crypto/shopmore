@@ -41,3 +41,19 @@ test('account cover URL has a matching live profiles column and tracked migratio
  assert.match(migration,/add column if not exists cover_url text not null default ''/);
  assert.match(html,/api\("\/api\/profile",\{cover_url:publicUrl\},"PATCH"\)/);
 });
+
+test('Inbox is available in its own section and is not duplicated in the account dashboard',()=>{
+ const account=html.slice(html.indexOf('function account()'),html.indexOf('function settingsPage()'));
+ const dashboard=account.slice(account.indexOf('sm-account-quick-grid'),account.indexOf('customer-messages'));
+ assert.doesNotMatch(dashboard,/<a href="#\/account\/inbox"/);
+ assert.doesNotMatch(dashboard,/New messages|Go to inbox/);
+ assert.match(html,/id="customer-messages"/);
+ assert.match(html,/function renderAccountSectionPage\(section\)[\s\S]*?inbox:\["customer-messages","Inbox"\]/);
+});
+
+test('delivery contact action opens ShopMore agent assistant, never courier phone details',()=>{
+ assert.match(html,/data-open-inbox-support>▢ Contact ShopMore agent/);
+ assert.doesNotMatch(html,/data-inbox-contact|Contact courier/);
+ assert.match(html,/document\.querySelectorAll\("\[data-open-inbox-support\],\[data-open-support-chat\]"\)/);
+ assert.match(html,/Please help me contact the delivery courier for ShopMore order/===false ? /$^/ : /Hello ShopMore agent, I need help with delivery for order/);
+});
