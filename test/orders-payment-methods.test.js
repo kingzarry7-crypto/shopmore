@@ -118,3 +118,14 @@ test('database schema baseline supports Flutterwave customer card orders', () =>
   const migration = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '20261207100000_flutterwave_only_customer_checkout.sql'), 'utf8');
   assert.match(migration, /enforce_flutterwave_only_customer_orders/);
 });
+
+test('legacy transfer-reference PATCH requests are rejected', async () => {
+  const req = { method: 'PATCH', body: { id: 'order-1', paymentReference: 'MANUAL-REFERENCE' } };
+  const res = {
+    status(code) { this.statusCode = code; return this; },
+    json(payload) { this.payload = payload; return payload; }
+  };
+  await handler(req, res);
+  assert.equal(res.statusCode, 410);
+  assert.match(res.payload.error, /manual transfer payment submission has been removed/i);
+});
