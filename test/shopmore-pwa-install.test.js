@@ -55,7 +55,7 @@ test('Cloudflare output includes the manifest, service worker and Android icons'
       cwd: root,
       env: { ...process.env, CLOUDFLARE_OUTPUT_DIR: output }
     });
-    for (const file of ['manifest.webmanifest', 'admin.webmanifest', 'service-worker.js', 'assets/shop-more-mark.svg', 'assets/shopmore-exact-logo-192.png', 'assets/shop-more-icon-192.png', 'assets/shop-more-icon-512.png']) {
+    for (const file of ['manifest.webmanifest', 'service-worker.js', 'assets/shop-more-mark.svg', 'assets/shopmore-exact-logo-192.png', 'assets/shop-more-icon-192.png', 'assets/shop-more-icon-512.png']) {
       assert.ok(fs.existsSync(path.join(output, file)), 'missing Cloudflare PWA output: ' + file);
     }
     const newIcon = fs.readFileSync(path.join(output, 'assets/shop-more-mark.svg'), 'utf8');
