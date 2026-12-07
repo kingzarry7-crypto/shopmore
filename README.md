@@ -36,7 +36,7 @@ After your first admin account signs in, add it to `ADMIN_EMAILS`. A configured 
 
 ### Customer payments
 
-Configure the current Flutterwave live secret key and webhook secret hash in Railway. Customer checkout uses Flutterwave-hosted checkout; the server independently verifies every successful transaction before marking the order paid. Customers complete payment only through the secure Flutterwave hosted checkout; ShopMore confirms payment by independently verifying the transaction reference, exact amount, NGN currency and successful status.
+Configure the current Flutterwave live secret key and webhook secret hash in Railway. Customer checkout uses Flutterwave-hosted checkout; the server independently verifies every successful transaction before marking the order paid. Customers complete payment only through the secure Flutterwave hosted checkout; ShopMore confirms payment by independently verifying the transaction reference, exact amount, NGN currency and successful status. In the Flutterwave dashboard, open **Settings → Business Preferences → Payment Methods** and enable **Card** and **Bank Transfer** if you want both options offered. ShopMore deliberately does not set a per-transaction `payment_options` override, so the hosted checkout follows the methods enabled in the Flutterwave account and available for NGN.
 
 ### Email broadcasts
 
