@@ -24,7 +24,7 @@ test('ShopMore has branded app information, payment information and notification
   assert.doesNotMatch(html, /sm-payment-brand|sm-payment-grid|sm-transfer-list|sm-wallet-mark/i);
   assert.match(html, /sm-about-hero>p\{color:#f4f0e7!important/);
   assert.match(html, /sm-about-hero h1\{color:#fff!important/);
-  assert.match(paymentInfo, /ATM\\/debit card or bank transfer/);
+  assert.ok(paymentInfo.includes('ATM/debit card or bank transfer'));
   for (const preference of ['promotions', 'orderUpdates', 'chatMessages', 'activitySharing']) {
     assert.ok(html.includes('data-setting-pref="' + preference + '"'), 'missing preference ' + preference);
   }
