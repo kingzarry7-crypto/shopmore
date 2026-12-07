@@ -81,7 +81,7 @@ module.exports = async function(req, res) {
 
     const sent = await fetch('https://api.resend.com/emails', {
       method: 'POST',
-      headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+      headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json', 'Idempotency-Key': 'shopmore-login-' + session.user.id + '-' + deviceHash },
       body: JSON.stringify({ from, to: [to], subject: 'Security alert: new login to your ShopMore account', html })
     });
     if (!sent.ok) {
