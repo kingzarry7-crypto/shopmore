@@ -33,10 +33,10 @@ async function makeAdaptiveForeground(size) {
 }
 
 async function write() {
-  if (!fs.existsSync(source)) throw new Error('ShopMore owner-supplied JPG logo asset is missing: ' + source);
+  if (!fs.existsSync(source)) throw new Error('ShopMore owner-supplied PNG logo asset is missing: ' + source);
   const sourceStats = fs.statSync(source);
   if (!sourceStats.isFile() || sourceStats.size < 100) {
-    throw new Error('ShopMore owner-supplied JPG logo asset is missing or incomplete: ' + source);
+    throw new Error('ShopMore owner-supplied PNG logo asset is missing or incomplete: ' + source);
   }
   // Validate the owner-supplied JPEG before writing any Android resources.
   await sharp(source).metadata();
