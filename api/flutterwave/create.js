@@ -21,7 +21,8 @@ module.exports=async function(req,res){
   if(!claimed.ok)throw new Error('Could not reserve the secure payment session. Please contact ShopMore support before retrying.');
   const claimedRows=await claimed.json();
   if(!claimedRows.length)return json(res,409,{error:'A Flutterwave payment session is already reserved for this order. Do not pay again. Contact ShopMore support with your order reference.'});
-  // Always return customers to the verified ShopMore custom domain; never trust host headers or deployment URLs.\n  const origin='https://shopmore.best';
+  // Always return customers to the verified ShopMore custom domain; never trust host headers or deployment URLs.
+  const origin='https://shopmore.best';
   // Intentionally omit a per-transaction method override: Flutterwave's account-level Payment Methods
   // settings control the hosted page, so enabled card and bank-transfer options appear
   // without ShopMore overriding the merchant's dashboard configuration.
