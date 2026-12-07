@@ -10,5 +10,5 @@ test('referral welcome party emoji has a pop animation and respects reduced moti
   assert.match(css, /@keyframes shopmoreReferralPop/);
   assert.match(css, /@keyframes shopmoreReferralWiggle/);
   assert.match(css, /@media\s*\(prefers-reduced-motion:reduce\)[\s\S]*\.shopmore-referral-celebration\{animation:none/);
-  assert.match(html, /premium\.css\?v=20261206-category-hub-v4-grid-search/);
+  assert.match(html, /premium\.css\?v=20261207-referrals-admin-review-v1/);
 });
