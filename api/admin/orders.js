@@ -6,9 +6,9 @@ module.exports=async function(req,res){
  try{
   const b=typeof req.body==='string'?JSON.parse(req.body):(req.body||{}),id=String(b.id||''),status=String(b.status||'');
   if(!id||!['pending','processing','shipped','delivered','cancelled'].includes(status))throw new Error('Invalid fulfilment status');
-  const old=await supa('/rest/v1/orders?id=eq.'+encodeURIComponent(id)+'&select=id,user_id,tracking_code,status,payment_status,payment_method,payment_provider,payment_reference,stock_reserved',{},true);
+  const old=await supa('/rest/v1/orders?id=eq.'+encodeURIComponent(id)+'&select=id,user_id,tracking_code,status,payment_status,stock_reserved',{},true);
   if(!old.ok)throw new Error('Order lookup failed');const rows=await old.json();if(!rows.length)throw new Error('Order not found');const before=rows[0];
-  if(['processing','shipped','delivered'].includes(status)&&before.payment_method==='opay'&&before.payment_provider&&before.payment_status!=='paid'){if(!before.payment_reference)throw new Error('A submitted transfer reference is required; verify the funds before processing');throw new Error('Verify the manual transfer in the receiving account before processing or dispatching this order');}
+  if(['processing','shipped','delivered'].includes(status)&&before.payment_status!=='paid'){throw new Error('Flutterwave must confirm the order payment before it can be processed or dispatched');}
   const r=await supa('/rest/v1/rpc/update_order_fulfilment_with_history',{
    method:'POST',
    headers:{Prefer:'return=representation'},
