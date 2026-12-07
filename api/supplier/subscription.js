@@ -130,7 +130,7 @@ module.exports = async function(req, res) {
       true
     );
     const profile = profileResponse.ok ? (await profileResponse.json())[0] || {} : {};
-    const origin = String(process.env.SITE_URL || 'https://shopmore.best').replace(/\/$/, '');
+    const origin = 'https://shopmore.best';
     const payload = {
       tx_ref: invoice.tx_ref,
       amount: Number(invoice.amount).toFixed(2),
