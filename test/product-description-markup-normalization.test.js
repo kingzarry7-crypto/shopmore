@@ -45,6 +45,31 @@ test('real CJ product payload with repeated escapes and markdown image links is 
   assert.ok(result.includes('<p>Packing list:</p>'), 'HTML-entity-encoded tags should be decoded');
 });
 
+
+test('Deal of the Day and Flash Sale product detail normalize escaped CJ entities and image URLs', () => {
+  const sourceHtml = readHtml();
+  const start = sourceHtml.indexOf('function normalizeProductDescriptionMarkup(input)');
+  const end = sourceHtml.indexOf('function productDescriptionForDisplay', start);
+  const normalize = vm.runInNewContext(sourceHtml.slice(start, end) + '\nnormalizeProductDescriptionMarkup');
+  const slash = String.fromCharCode(92);
+  const imageUrl = 'https://cf.cjdropshipping.com/17182368/2406130734050321600.jpg';
+  const source = [
+    slash + '<p>' + slash + '<b>Overview:' + slash + '</b>' + slash + '<br/>' + slash + '</p>',
+    slash + '<p>Color classification:' + slash + '&nbsp; English' + slash + '</p>',
+    slash + '<p>Product size: 162mm' + slash + '*16.2mm' + slash + '</p>',
+    '<img src="[' + imageUrl + '](' + imageUrl + ')" style="max-width:100%;"/>',
+    '&amp;lt;p&amp;gt;Packing list:&amp;lt;/p&amp;gt;'
+  ].join('');
+  const result = normalize(source);
+  assert.ok(result.includes('<p><b>Overview:</b><br/></p>'));
+  assert.ok(result.includes('<p>Color classification:&nbsp; English</p>'));
+  assert.ok(result.includes('<p>Product size: 162mm*16.2mm</p>'));
+  assert.ok(result.includes('src="' + imageUrl + '"'));
+  assert.ok(result.includes('<p>Packing list:</p>'));
+  assert.ok(!result.includes(slash + '&nbsp;'));
+  assert.ok(!result.includes('](' + imageUrl + ')'));
+});
+
 test('product descriptions allow only validated HTTPS supplier images', () => {
   const sourceHtml = readHtml();
   assert.ok(sourceHtml.includes('parseFromString(normalizeProductDescriptionMarkup(input),"text/html")'));
@@ -81,4 +106,62 @@ test('homepage keeps its hero at the top while loading cached products immediate
 test('product SEO metadata uses normalized plain text instead of raw supplier HTML', () => {
   const sourceHtml = readHtml();
   assert.ok(sourceHtml.includes('productDescriptionPlainText(p.description||("Buy "+p.title'));
+});
+
+
+test('Flash Sale diffuser CJ payload removes escaped tags, entities, and markdown image wrappers', () => {
+  const sourceHtml = readHtml();
+  const start = sourceHtml.indexOf('function normalizeProductDescriptionMarkup(input)');
+  const end = sourceHtml.indexOf('function productDescriptionForDisplay', start);
+  const normalize = vm.runInNewContext(sourceHtml.slice(start, end) + '\\nnormalizeProductDescriptionMarkup');
+  const slash = String.fromCharCode(92);
+  const imageUrls = [
+    'https://cf.cjdropshipping.com/e2b35411-99ce-476e-8da9-e34b354794b8.jpg',
+    'https://cf.cjdropshipping.com/22b12e78-6d26-4317-9a5e-53228fddf1c8.jpg',
+    'https://cf.cjdropshipping.com/b7be219e-4d63-4fcf-8604-8d0ad6a2e0fd.jpg'
+  ];
+  const source = [
+    slash + '<p>' + slash + '<span style="background-color: rgb(194, 79, 74);">The carriers that support self-pickup with official logistics waybills are: USPS, FedEx, UPS.' + slash + '<br/>' + slash + '<br/>' + slash + '&nbsp;official logistics waybill: generating a USPS waybill is charged according to the labeled price, while generating UPS or FedEx requires an additional $2.' + slash + '</span>' + slash + '</p>',
+    slash + '<p>Package size' + slash + '<br/>' + slash + '<br/>Length (cm): 20.4' + slash + '<br/>' + slash + '<br/>Width (cm): 10.4' + slash + '<br/>' + slash + '<br/>Height (cm): 12' + slash + '<br/>' + slash + '<br/>Weight (kg): 0.53' + slash,
+    ...imageUrls.map(url => '<img src="[' + url + '](' + url + ')" style="max-width:100%;" contenteditable="false"/>'),
+    slash + '</p>'
+  ].join('');
+  const result = normalize(source);
+  assert.ok(result.includes('<span style="background-color: rgb(194, 79, 74);">'));
+  assert.ok(result.includes('&nbsp;official logistics waybill:'));
+  assert.ok(result.includes('Length (cm): 20.4<br/>'));
+  for (const url of imageUrls) {
+    assert.ok(result.includes('src="' + url + '"'), 'supplier image src should be a plain HTTPS URL');
+  }
+  assert.ok(!result.includes(slash + '<'));
+  assert.ok(!result.includes(slash + '&nbsp;'));
+  assert.ok(!result.includes(']('));
+});
+
+
+test('Flash Sale Deal of the Day renders the sanitized rich product description', () => {
+  const flashSale = fs.readFileSync(path.join(__dirname, '..', 'assets', 'flash-sale-page.js'), 'utf8');
+  assert.match(flashSale, /function dealDescriptionMarkup\(p\)/);
+  assert.match(flashSale, /sanitizeProductDescriptionHtml\(productDescriptionForDisplay\(description,p\)\)/);
+  assert.match(flashSale, /<div class="sm-fsale-deal-description">\'+dealDescriptionMarkup\(f\)\+'/);
+  assert.doesNotMatch(flashSale, /esc\(f\.description\|\|"Limited-time special price/);
+  const helperStart = flashSale.indexOf('function dealDescriptionMarkup(p)');
+  const helperEnd = flashSale.indexOf('function ratingMarkup', helperStart);
+  assert.ok(helperStart >= 0 && helperEnd > helperStart, 'Flash Sale description helper should be defined');
+  const product = { description: 'escaped supplier HTML', id: 'diffuser-1' };
+  let receivedProduct = null;
+  const rendered = vm.runInNewContext(
+    flashSale.slice(helperStart, helperEnd) + '\ndealDescriptionMarkup(product)',
+    {
+      product,
+      esc: value => 'ESCAPED:' + value,
+      productDescriptionForDisplay: (description, item) => {
+        receivedProduct = item;
+        return '<p>Normalized supplier details</p>';
+      },
+      sanitizeProductDescriptionHtml: markup => '<p>Safe supplier details</p>'
+    }
+  );
+  assert.equal(receivedProduct, product);
+  assert.equal(rendered, '<p>Safe supplier details</p>');
 });
