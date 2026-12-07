@@ -63,3 +63,32 @@ test('push subscriptions are private to the authenticated account and service ro
   assert.match(sql, /revoke all on public\.push_subscriptions from anon, authenticated/i);
   assert.match(sql, /grant all on public\.push_subscriptions to service_role/i);
 });
+
+test('inbox reference design includes search, category filters and responsive list/detail screens', () => {
+  const html = read('index.html');
+  const account = html.slice(html.indexOf('function account()'), html.indexOf('function openSettingsPanel('));
+  assert.match(account, /id="inbox-search"[^>]*data-inbox-search/);
+  assert.match(account, /data-inbox-filter="all"/);
+  assert.match(account, /data-inbox-filter="order"/);
+  assert.match(account, /data-inbox-filter="promotion"/);
+  assert.match(account, /data-inbox-filter="support"/);
+  assert.match(account, /data-inbox-mark-all-read/);
+  assert.match(account, /inbox-notify-banner/);
+  assert.match(account, /inbox-detail-heading/);
+  assert.match(account, /inbox-order-card/);
+  assert.match(account, /inbox-progress-card/);
+  assert.match(account, /data-inbox-delete=/);
+  assert.match(account, /data-inbox-mark-unread=/);
+  assert.match(html, /function inboxRenderTracking/);
+  assert.match(html, /api\("\/api\/track-order"/);
+  assert.match(html, /api\("\/api\/messages",\{id:id\},"DELETE"\)/);
+  assert.match(html, /assets\/inbox\.js\?v=20261207-inbox-reference1/);
+  assert.match(html, /shopmore-inbox-reference-design-v1/);
+});
+
+test('inbox detail support and order actions connect to existing ShopMore services', () => {
+  const html = read('index.html');
+  assert.match(html, /shopmore-support-launch/);
+  assert.match(html, /Please help me contact the delivery courier for ShopMore order/);
+  assert.match(html, /href="#\/track\?order=/);
+});
