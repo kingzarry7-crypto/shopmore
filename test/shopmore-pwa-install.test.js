@@ -35,7 +35,7 @@ test('ShopMore offers a visible Android install path and native browser prompt',
 
 test('service worker caches install assets and never caches API requests', () => {
   assert.match(worker, /\/manifest\.webmanifest/);
-  assert.ok(worker.includes('/assets/shopmore-owner-logo.jpg'));
+  assert.ok(worker.includes('/assets/shopmore-owner-logo.png'));
   const cacheName = worker.match(/const CACHE_NAME = "([^"]+)"/);
   assert.ok(cacheName, "service worker declares a cache name");
   assert.match(cacheName[1], /^shopmore-pwa-v\d+-[a-z0-9-]+$/);
@@ -54,11 +54,11 @@ test('Cloudflare output includes the manifest, service worker and Android icons'
       cwd: root,
       env: { ...process.env, CLOUDFLARE_OUTPUT_DIR: output }
     });
-    for (const file of ['manifest.webmanifest', 'service-worker.js', 'assets/shopmore-owner-logo.jpg', 'assets/shop-more-icon-192.png', 'assets/shop-more-icon-512.png']) {
+    for (const file of ['manifest.webmanifest', 'service-worker.js', 'assets/shopmore-owner-logo.png', 'assets/shop-more-icon-192.png', 'assets/shop-more-icon-512.png']) {
       assert.ok(fs.existsSync(path.join(output, file)), 'missing Cloudflare PWA output: ' + file);
     }
-    const newIcon = fs.readFileSync(path.join(output, 'assets/shopmore-owner-logo.jpg'));
-    assert.deepEqual(newIcon.subarray(0, 2), Buffer.from([0xff, 0xd8]));
+    const newIcon = fs.readFileSync(path.join(output, 'assets/shopmore-owner-logo.png'));
+    assert.deepEqual(newIcon.subarray(0, 2), Buffer.from([137,80,78,71,13,10,26,10]));
     assert.ok(newIcon.length > 5000);
     const icon192 = fs.readFileSync(path.join(output, 'assets/shop-more-icon-192.png'));
     const icon512 = fs.readFileSync(path.join(output, 'assets/shop-more-icon-512.png'));
@@ -88,8 +88,8 @@ test('Android native launcher icon generation uses the exact supplied ShopMore l
   const generator = fs.readFileSync(path.join(root, 'scripts/generate-android-icons.js'), 'utf8');
   assert.ok(packageJson.scripts['android:prepare'].includes('generate-android-icons.js'));
   assert.ok(packageJson.scripts['android:build:debug'].includes('generate-android-icons.js'));
-  assert.ok(generator.includes('shopmore-owner-logo.jpg') && generator.includes('ic_launcher_foreground.png') && generator.includes('mipmap-anydpi-v26') && generator.includes('ic_launcher_round.xml'));
-  assert.ok(generator.includes('shopmore-owner-logo.jpg') && generator.includes('ic_launcher_foreground.png') && generator.includes('mipmap-anydpi-v26') && generator.includes('ic_launcher_round.xml'));
-  assert.ok(generator.includes('shopmore-owner-logo.jpg') && generator.includes('ic_launcher_foreground.png') && generator.includes('mipmap-anydpi-v26') && generator.includes('ic_launcher_round.xml'));
-  assert.ok(generator.includes('shopmore-owner-logo.jpg') && generator.includes('ic_launcher_foreground.png') && generator.includes('mipmap-anydpi-v26') && generator.includes('ic_launcher_round.xml'));
+  assert.ok(generator.includes('shopmore-owner-logo.png') && generator.includes('ic_launcher_foreground.png') && generator.includes('mipmap-anydpi-v26') && generator.includes('ic_launcher_round.xml'));
+  assert.ok(generator.includes('shopmore-owner-logo.png') && generator.includes('ic_launcher_foreground.png') && generator.includes('mipmap-anydpi-v26') && generator.includes('ic_launcher_round.xml'));
+  assert.ok(generator.includes('shopmore-owner-logo.png') && generator.includes('ic_launcher_foreground.png') && generator.includes('mipmap-anydpi-v26') && generator.includes('ic_launcher_round.xml'));
+  assert.ok(generator.includes('shopmore-owner-logo.png') && generator.includes('ic_launcher_foreground.png') && generator.includes('mipmap-anydpi-v26') && generator.includes('ic_launcher_round.xml'));
 });
