@@ -1522,7 +1522,6 @@ function shop(){
     return route.category==="All"||p.category===route.category||(route.category==="Deals"&&(Number(p.oldPrice||0)>Number(p.price||0)||(Array.isArray(p.promotions)&&p.promotions.length>0)));
   });
   var list=q.trim()?eligible.filter(function(p){return shopSearchPrimaryMatch(p,q)}):eligible.slice();
-  if(q.trim()&&!list.length)list=eligible.filter(function(p){return shopSearchMatches(p,q)});
   if(q.trim())list.sort(function(a,b){return shopSearchScore(b,q)-shopSearchScore(a,q)});
   list=sortShopProducts(list,route.sort||"featured");
   var related=q.trim()?shopSearchRelatedProducts(list,q):[];
