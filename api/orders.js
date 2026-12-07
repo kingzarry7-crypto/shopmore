@@ -36,7 +36,7 @@ module.exports = async function (req, res) {
     await cleanupExpiredOrders().catch(function () {});
 
     if (req.method === 'PATCH') {
-      return json(res, 410, { error: 'Manual transfer payment submission has been removed. All ShopMore checkout payments must be completed and verified through Flutterwave.' });
+      return json(res, 410, { error: 'Payment-reference submissions are no longer accepted. Complete checkout through Flutterwave’s secure hosted payment page.' });
     }
 
     if (req.method === 'GET') {
