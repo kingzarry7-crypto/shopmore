@@ -22,7 +22,7 @@ test('cover picture control is a single plus button with a hidden select/remove 
   assert.ok(html.includes('aria-controls="account-cover-menu">+</button>'));
   assert.ok(html.includes('id="account-cover-menu" hidden'));
   assert.ok(html.includes('data-cover-action="select">Select picture'));
-  assert.ok(html.includes('data-cover-action="remove" >Remove cover picture'));
+  assert.ok(html.includes('data-cover-action="remove" \'+(prof.cover_url?\'\':\'disabled\')+\'>Remove cover picture'));
   assert.ok(html.includes('coverMenuToggle.onclick'));
   assert.ok(html.includes('if(choice==="select")'));
 });
