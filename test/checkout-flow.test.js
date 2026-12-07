@@ -28,7 +28,7 @@ test('checkout offers Flutterwave only and does not render manual OPay or PalmPa
   assert.doesNotMatch(source, /cash on delivery|pay when your order is delivered/i);
   assert.match(source, /value="flutterwave" checked/);
   assert.match(source, /Secure payment with Flutterwave/);
-  assert.match(source, /Your payment is processed securely by Flutterwave/);
+  assert.match(source, /Your payment is processed on Flutterwave’s secure hosted page/);
 });
 
 test('checkout matches the backend customer contract and uses the real cart subtotal function', () => {
