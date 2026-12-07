@@ -9,7 +9,7 @@ const styles = () => read('assets/premium.css');
 const checkout = () => {
   const source = html();
   const start = source.indexOf('async function checkout()');
-  const end = source.indexOf('\ndocument.addEventListener("click",function(e){', start);
+  const end = source.indexOf('\nfunction account()', start);
   assert.ok(start >= 0 && end > start, 'checkout renderer should exist');
   return source.slice(start, end);
 };
@@ -27,7 +27,7 @@ test('checkout offers Flutterwave only and does not render manual OPay or PalmPa
   assert.doesNotMatch(source, /opay_account_name|opay_account_number|palmpay_account_name|palmpay_account_number|value:'opay'|value:'palmpay'/);
   assert.doesNotMatch(source, /cash on delivery|pay when your order is delivered/i);
   assert.match(source, /value="flutterwave" checked/);
-  assert.match(source, /Pay securely with Flutterwave/);
+  assert.match(source, /Secure payment with Flutterwave/);
   assert.match(source, /Your payment is processed securely by Flutterwave/);
 });
 
@@ -143,7 +143,7 @@ test('mobile checkout ends at the footer without a reserved bottom-nav gap', () 
 test('placing an incomplete checkout order does not trigger browser auto-scroll', () => {
   const source = html();
   const start = source.indexOf('async function placeOrder(form)');
-  const end = source.indexOf('\nfunction account()', start);
+  const end = source.indexOf('\ndocument.addEventListener("click",function(e){', start);
   assert.ok(start >= 0 && end > start, 'placeOrder handler should exist');
   const handler = source.slice(start, end);
   assert.doesNotMatch(handler, /checkValidity\(\)|reportValidity\(\)|\.focus\(|scrollIntoView|scrollTo\(\)/);
@@ -304,10 +304,10 @@ test("checkout reports saved-address fetch failures instead of silently hiding t
 test("order creation uses the shared zigzag loader and starts Flutterwave checkout", () => {
   const source = html();
   const start = source.indexOf('async function placeOrder(form)');
-  const end = source.indexOf('\\ndocument.addEventListener("click",function(e){', start);
+  const end = source.indexOf('\ndocument.addEventListener("click",function(e){', start);
   const handler = source.slice(start, end);
-  assert.match(handler, /btn\\.innerHTML=shopmoreZigzagLoaderMarkup\\("Creating secure order…"/);
-  assert.match(handler, /api\\("\\/api\\/flutterwave\\/create"/);
+  assert.match(handler, /btn\.innerHTML=shopmoreZigzagLoaderMarkup\("Creating secure order…"/);
+  assert.match(handler, /api\("\/api\/flutterwave\/create"/);
   assert.doesNotMatch(handler, /Submitting payment reference|Loading secure payment instructions|paymentReference|transfer reference/i);
 });
 
