@@ -51,7 +51,7 @@ test('header and footer logo images show an SM fallback if the original emblem f
 });
 ;
 
-test('homepage hero photos request JPEG explicitly and load eagerly for iOS Safari', () => {
+test('homepage hero photos request JPEG explicitly but defer their network priority behind product data', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const hero = html.slice(html.indexOf('function home()'), html.indexOf('function shop()'));
   assert.equal((hero.match(/fm=jpg/g) || []).length, 6, 'all six homepage hero slides should request explicit JPEG images');
