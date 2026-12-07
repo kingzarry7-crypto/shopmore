@@ -39,7 +39,7 @@ test('service worker caches install assets and never caches API requests', () =>
   const cacheName = worker.match(/const CACHE_NAME = "([^"]+)"/);
   assert.ok(cacheName, "service worker declares a cache name");
   assert.match(cacheName[1], /^shopmore-pwa-v\d+-[a-z0-9-]+$/);
-  assert.match(worker, /shopmore-owner-logo\.jpg/);
+  assert.match(worker, /shopmore-owner-logo\.png/);
   assert.match(worker, /request\.method !== "GET"/);
   assert.match(worker, /url\.pathname\.startsWith\("\/api\/"\)/);
   assert.match(worker, /caches\.match\("\/"\)/);
