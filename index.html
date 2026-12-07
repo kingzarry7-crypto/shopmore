@@ -701,6 +701,62 @@ html[data-shopmore-theme="dark"] #app .checkout-support{color:var(--sm-muted)!im
 .shopmore-navigation-label{display:block!important;color:#34443a!important;font-size:13px!important;font-weight:650!important;line-height:1.4!important;text-align:center!important}
 @media(prefers-reduced-motion:reduce){.shopmore-navigation-spinner path{animation:none!important;stroke-dashoffset:0!important}}
 </style>
+<style id="shopmore-account-profile-clarity-v1">
+/* Keep the profile action compact and give the ShopMore slogan its own clear space. */
+#app .sm-account-profile{padding-right:clamp(22px,4vw,48px)}
+#app .sm-account-profile:after{
+  right:5%;
+  top:auto;
+  bottom:14px;
+  z-index:0;
+  font-size:clamp(22px,2.7vw,29px);
+  line-height:1;
+  opacity:1;
+  text-shadow:0 2px 12px #000,0 0 18px #0009;
+}
+#app .sm-account-edit{
+  align-self:flex-start;
+  padding:7px 11px;
+  border-radius:9px;
+  font-size:11px;
+  line-height:1.2;
+  box-shadow:0 2px 10px #0004;
+}
+#app .sm-account-edit:focus-visible{
+  outline:2px solid #e4d1a6;
+  outline-offset:3px;
+}
+@media(max-width:767px){
+  #app .sm-account-profile{min-height:168px;padding:14px 12px 34px;gap:10px}
+  #app .sm-account-profile-copy{
+    max-width:calc(100% - 108px);
+    padding-top:19px;
+    padding-bottom:3px;
+  }
+  #app .sm-account-profile:after{
+    right:10px;
+    top:auto;
+    bottom:9px;
+    width:92px;
+    font-size:12px;
+    line-height:1.05;
+    transform:rotate(-6deg);
+  }
+  #app .sm-account-edit{
+    position:absolute;
+    top:9px;
+    right:10px;
+    padding:5px 7px;
+    border-radius:7px;
+    font-size:10px;
+    line-height:1.15;
+  }
+}
+@media(max-width:360px){
+  #app .sm-account-profile-copy{max-width:calc(100% - 98px)}
+  #app .sm-account-profile:after{right:8px;width:84px;font-size:11px}
+}
+</style>
 <style id="shopmore-account-reference-design-v2">
 #app .sm-account-reference{display:grid;gap:16px;margin:0 auto 20px;max-width:1180px;color:#171717}
 #app .sm-account-profile{min-height:210px;display:flex;align-items:center;gap:22px;padding:24px 28px;border-radius:18px;background:radial-gradient(ellipse at 77% 100%,transparent 0 28%,#b58b382c 28.2% 28.7%,transparent 29%),linear-gradient(115deg,#15171c 0%,#08090c 65%,#1b1b1c 100%);position:relative;overflow:hidden;color:#fff;isolation:isolate}
