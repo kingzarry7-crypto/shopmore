@@ -4,6 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const readProfileApi=()=>fs.readFileSync(path.join(root,'api/profile.js'),'utf8');
 
 test('customer account renders one redesigned profile dashboard without legacy profile chrome',()=>{
  assert.match(html,/sm-account-reference/);
@@ -56,4 +57,30 @@ test('delivery contact action opens ShopMore agent assistant, never courier phon
  assert.doesNotMatch(html,/data-inbox-contact|Contact courier/);
  assert.match(html,/document\.querySelectorAll\("\[data-open-inbox-support\],\[data-open-support-chat\]"\)/);
  assert.match(html,/Hello ShopMore agent, I need help with delivery for order/);
+});
+
+test('account profile name and approved seller label remain readable over the cover banner',()=>{
+ assert.match(html,/#app \.sm-account-profile \.sm-account-profile-copy h1\{color:#fff!important/);
+ assert.match(html,/Approved Seller/);
+ assert.match(html,/#app \.sm-account-profile \.sm-account-profile-copy \.sm-account-seller-badge\{[^}]*color:#08743b!important/);
+ assert.match(html,/content:"ShopMore\\\\A Live Better"!important/);
+ assert.match(html,/color:#fff8df!important/);
+});
+
+test('cover picture is controlled by a simple plus button and options appear only after tapping it',()=>{
+ assert.match(html,/id="account-cover-menu-toggle"[^>]*aria-expanded="false"[^>]*>\+/);
+ assert.match(html,/id="account-cover-menu" hidden/);
+ assert.match(html,/data-cover-select>Choose photo/);
+ assert.match(html,/data-cover-remove/);
+ assert.match(html,/coverMenuToggle\.onclick=function/);
+ assert.match(html,/coverMenu\.hidden=!coverMenu\.hidden/);
+ assert.doesNotMatch(html,/Change cover photo/);
+});
+
+test('cover picture removal clears the saved profile URL and removes only the signed-in user cover object',()=>{
+ assert.match(html,/api\("\/api\/profile",\{cover_url:null\},"PATCH"\)/);
+ assert.match(html,/sb\.storage\.from\("profile-avatars"\)\.remove\(\[objectPath\]\)/);
+ assert.match(html,/objectPath\.indexOf\(userId\+"\/cover\."\)===0/);
+ assert.match(html,/removeCoverButton\.hidden=true/);
+ assert.match(readProfileApi(),/body\.cover_url===null\?'':String\(body\.cover_url\|\|'\)\.trim\(\)/);
 });
