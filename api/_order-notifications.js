@@ -74,7 +74,7 @@ async function notifyOrderPayment({ orderId, event }) {
         heading: 'Your order is confirmed!',
         intro: 'Hello ' + (order.first_name || 'there') + ', your payment has been verified and your ShopMore order is confirmed. We will email you again as your order is prepared and delivered.',
         rows: [{ label: 'Order number', value: orderRef }, ...itemRows, { label: 'Payment', value: 'Paid' }],
-        actionUrl: (process.env.SITE_URL || 'https://shopmore.best').replace(/\/$/, '') + '/#/account',
+        actionUrl: 'https://shopmore.best/#/account',
         actionLabel: 'View your order'
       });
     }
@@ -86,7 +86,7 @@ async function notifyOrderPayment({ orderId, event }) {
         heading: 'Your payment was not completed',
         intro: 'Hello ' + (order.first_name || 'there') + ', Flutterwave reported that the payment for this order was unsuccessful. Your order has not been confirmed. If your bank account was debited, please contact ShopMore support before attempting another payment.',
         rows: [{ label: 'Order number', value: orderRef }, { label: 'Order total', value: money(order.total) }, { label: 'Payment status', value: 'Failed' }],
-        actionUrl: (process.env.SITE_URL || 'https://shopmore.best').replace(/\/$/, '') + '/#/account',
+        actionUrl: 'https://shopmore.best/#/account',
         actionLabel: 'View order status'
       });
     }
@@ -151,7 +151,7 @@ async function notifyOrderUpdate({ userId, adminId, orderId, title, body, eventK
             heading: title,
             intro: body,
             rows: [{ label: 'Order number', value: order.tracking_code || String(orderId).slice(0, 8).toUpperCase() }],
-            actionUrl: (process.env.SITE_URL || 'https://shopmore.best').replace(/\/$/, '') + '/#/account'
+            actionUrl: 'https://shopmore.best/#/account'
           });
         } else email = { sent: false, reason: 'customer_opted_out' };
       }
