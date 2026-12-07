@@ -1379,15 +1379,17 @@ function normalizeShopSearchText(value){
 }
 function shopSearchTokenDistance(a,b){
   if(Math.abs(a.length-b.length)>1)return 2;
-  var previous=0,difference=0;
-  for(var i=0;i<a.length;i++){
-    if(a[i]!==b[i]){
-      difference++;
-      if(difference>1)return difference;
-      if(a.length===b.length)previous++;
-    }
+  var i=0,j=0,difference=0;
+  while(i<a.length&&j<b.length){
+    if(a[i]===b[j]){i++;j++;continue}
+    difference++;
+    if(difference>1)return difference;
+    if(a.length>b.length)i++;
+    else if(b.length>a.length)j++;
+    else{i++;j++}
   }
-  return difference+Math.max(0,b.length-a.length);
+  if(i<a.length||j<b.length)difference++;
+  return difference;
 }
 function shopSearchScore(product,query){
   var normalized=normalizeShopSearchText(query);
