@@ -32,5 +32,6 @@ test('public frontend configuration and supplier payment callbacks use ShopMore 
 test('deployment instructions use the ShopMore domain for Flutterwave webhook callbacks', () => {
   const readme = read('README.md');
   assert.match(readme, /https:\/\/shopmore\.best\/api\/flutterwave\/webhook/);
-  assert.doesNotMatch(readme, /workers\.dev|YOUR-CLOUDFLARE-DOMAIN/i);
+  assert.match(readme, /Never use a `workers\.dev` hostname/i);
+  assert.doesNotMatch(readme, /YOUR-CLOUDFLARE-DOMAIN/i);
 });
