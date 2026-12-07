@@ -10,10 +10,13 @@ test('storefront install and shortcut metadata use the owner supplied ShopMore l
  assert.ok(manifest.icons.some(icon=>icon.src.includes('shopmore-exact-logo-192.png')&&icon.sizes==='192x192'));
  assert.ok(manifest.icons.some(icon=>icon.src.includes('shop-more-mark.svg')&&icon.type==='image/svg+xml'));
 });
-test('admin has its own install shortcut using the same exact ShopMore logo',()=>{
- const html=read('admin.html'); const manifest=JSON.parse(read('admin.webmanifest'));
- assert.match(html,/rel="manifest" href="\/admin\.webmanifest"/); assert.match(html,/shopmore-exact-logo-192\.png/);
- assert.equal(manifest.start_url,'/admin.html'); assert.ok(manifest.icons.some(icon=>icon.src.includes('shopmore-exact-logo-192.png')));
+test('admin shortcut manifest is generated only at the configured private path',()=>{
+ const html=read('admin.html'); const server=read('server.js');
+ assert.match(html,/rel="manifest" href="\\?manifest=1"/);
+ assert.match(html,/shopmore-exact-logo-192\\.png/);
+ assert.match(server,/parsed\\.searchParams\\.get\\('manifest'\\) === '1'/);
+ assert.match(server,/start_url: ADMIN_PATH/);
+ assert.match(server,/application\\/manifest\\+json/);
 });
 test('service worker versions and precaches the exact icon',()=>{
  const sw=read('service-worker.js'); assert.match(sw,/v33-exact-brand-icons/); assert.match(sw,/shopmore-exact-logo-192\.png/); assert.match(sw,/admin\.webmanifest/);
