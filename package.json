@@ -10,8 +10,8 @@
     "test": "node --test",
     "build:cloudflare": "node scripts/build-cloudflare.js",
     "deploy:cloudflare": "npm run build:cloudflare && npx wrangler@4.160.1 deploy --config wrangler.jsonc",
-    "android:prepare": "npm run build:cloudflare && npx cap add android && npx cap sync android",
-    "android:build:debug": "npm run build:cloudflare && npx cap sync android && cd android && ./gradlew assembleDebug",
+    "android:prepare": "npm run build:cloudflare && npx cap add android && node scripts/generate-android-icons.js && npx cap sync android",
+    "android:build:debug": "npm run build:cloudflare && npx cap sync android && node scripts/generate-android-icons.js && cd android && ./gradlew assembleDebug",
     "test:b2b-pilot-rehearsal": "node --test test/b2b-pilot-rehearsal.test.js",
     "test:b2b-operations-runbook": "node --test test/b2b-operations-runbook.test.js",
     "test:b2b-incidents": "node --test test/b2b-incident-register.test.js"
