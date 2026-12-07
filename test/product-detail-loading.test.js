@@ -71,7 +71,7 @@ test('assistant launcher has an iOS-safe visible fallback while its avatar image
 test('service worker is valid JavaScript and uses a fresh Account navigation route-recovery cache', () => {
   const sw = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
   assert.doesNotThrow(() => new vm.Script(sw), 'service worker must parse before browser installation');
-  assert.ok(sw.includes('shopmore-pwa-v34-official-logo-png'));
+  assert.ok(sw.includes('shopmore-pwa-v35-owner-logo'));
   assert.match(sw, /fetch\(request\)\.then\(async response =>/);
   assert.match(sw, /await caches\.match\("\/"\)/);
   assert.ok(sw.includes('cache.put(cacheKey, copy)'));
@@ -80,7 +80,7 @@ test('service worker is valid JavaScript and uses a fresh Account navigation rou
 test('ShopMore original gold and teal emblem is used in header and footer', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const logo = fs.readFileSync(path.join(root, 'assets', 'shop-more-mark.svg'), 'utf8');
-  assert.equal(html.split('/assets/shop-more-mark.svg?v=20261112-original-gold-teal1').length - 1, 4);
+  assert.equal(html.split('/assets/shop-more-icon-192.png?v=20261112-original-gold-teal1').length - 1, 3);
   const footerLogo = html.indexOf('<span class="footer-copyright-brand">');
   const footerCopyright = html.indexOf('© 2026 Shop More', footerLogo);
   assert.ok(footerLogo >= 0 && footerCopyright > footerLogo, 'copyright logo must appear above the 2026 text');
