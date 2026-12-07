@@ -14,11 +14,11 @@ test('ShopMore has branded app information, payment information and notification
   assert.match(html, /Powered by Flutterwave/);
   assert.match(html, /src="\/assets\/shop-more-mark\.svg" alt="ShopMore logo"/);
   const paymentStart = html.indexOf('function paymentInfoPage()');
-  const paymentEnd = html.indexOf('\\nfunction notificationsPage()', paymentStart);
+  const paymentEnd = html.indexOf('function about()', paymentStart);
   assert.ok(paymentStart >= 0 && paymentEnd > paymentStart, 'payment information renderer should exist');
   const paymentInfo = html.slice(paymentStart, paymentEnd);
   assert.match(paymentInfo, /Powered by Flutterwave/);
-  assert.match(paymentInfo, /ATM\\/debit card or bank transfer/);
+  assert.ok(paymentInfo.includes('ATM/debit card or bank transfer'));
   assert.match(paymentInfo, /Flutterwave independently verifies/);
   assert.doesNotMatch(paymentInfo, /OPay|PalmPay|manual transfer|sm-payment-brand|VISA|Mastercard|Verve/i);
   assert.doesNotMatch(html, /sm-payment-brand|sm-payment-grid|sm-transfer-list|sm-wallet-mark/i);
