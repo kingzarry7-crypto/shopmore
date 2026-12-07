@@ -38,7 +38,16 @@ test('homepage keeps its hero at the top while loading cached products immediate
   assert.ok(!sourceHtml.includes("'+heroMarkup+'"), 'hero must not be relocated through a deferred markup variable');
   assert.ok(sourceHtml.includes('var cachedHomeProducts=readCachedProducts()'));
   assert.ok(sourceHtml.includes('products=cachedHomeProducts;productsLoaded=true'));
-  assert.ok(sourceHtml.includes('render(true);loadProducts().then(function(){render(false)})'));
+  const startupStart = sourceHtml.indexOf('if(route.route==="home"){var cachedHomeProducts=readCachedProducts()');
+  const startupEnd = sourceHtml.indexOf('Promise.all([config(),loadProducts()])', startupStart);
+  assert.ok(startupStart >= 0 && startupEnd > startupStart, 'homepage startup should have a dedicated immediate-render path');
+  const startup = sourceHtml.slice(startupStart, startupEnd);
+  const cacheRestore = startup.indexOf('products=cachedHomeProducts;productsLoaded=true');
+  const firstRender = startup.indexOf('render(true)');
+  const backgroundRefresh = startup.indexOf('loadProducts().then(function(){render(false)})');
+  assert.ok(cacheRestore >= 0 && cacheRestore < firstRender, 'cached products must be restored before the first homepage render');
+  assert.ok(firstRender >= 0 && backgroundRefresh > firstRender, 'homepage must render before starting the background catalogue refresh');
+  assert.ok(!/await\s+loadProducts\s*\(/.test(startup), 'initial homepage render must not await the product network request');
   assert.ok(sourceHtml.includes('cache:"default",priority:"high"'), 'product API fetch should use normal HTTP caching and high priority');
   assert.ok(sourceHtml.includes('products.slice(0,8).map(function(p,index){return card(p,index<4)})'));
   assert.ok(sourceHtml.includes("function media(p,priority)"));
