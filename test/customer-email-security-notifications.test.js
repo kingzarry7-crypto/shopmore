@@ -40,12 +40,16 @@ test('new customer login devices trigger account security email with approximate
   const endpoint = read('api/security/login-alert.js');
   const server = read('server.js');
   const html = read('index.html');
+  const worker = read('cloudflare/worker.mjs');
   assert.match(server, /'\/api\/security\/login-alert': '\.\/api\/security\/login-alert\.js'/);
   assert.match(endpoint, /requireUser\(req, res\)/);
   assert.match(endpoint, /createHash\('sha256'\)/);
   assert.match(endpoint, /knownLoginDevices/);
   assert.match(endpoint, /cf-ipcountry/);
   assert.match(endpoint, /cf-ipcity/);
+  assert.match(worker, /const edgeLocation = request\.cf \|\| \{\}/);
+  assert.match(worker, /headers\.set\('cf-ipcity'/);
+  assert.match(worker, /headers\.set\('cf-ipcountry'/);
   assert.match(endpoint, /RESEND_API_KEY/);
   assert.match(endpoint, /EMAIL_FROM/);
   assert.match(endpoint, /Idempotency-Key/); // security email is guarded by device registration before send
