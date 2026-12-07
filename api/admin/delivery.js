@@ -62,7 +62,7 @@ module.exports = async function (req, res) {
 
     const lookup = await supa(
       '/rest/v1/orders?id=eq.' + encodeURIComponent(orderId) +
-      '&select=id,user_id,tracking_code,payment_method,payment_provider,payment_status,delivery_status,delivery_location',
+      '&select=id,user_id,tracking_code,payment_status,delivery_status,delivery_location',
       {},
       true
     );
@@ -72,10 +72,8 @@ module.exports = async function (req, res) {
     const order = rows[0];
 
     if (['dispatched', 'in_transit', 'delivered'].includes(deliveryStatus) &&
-        order.payment_method === 'opay' &&
-        ['opay', 'palmpay'].includes(order.payment_provider) &&
         order.payment_status !== 'paid') {
-      return json(res, 409, { error: 'Verify the manual transfer in the receiving account before dispatch or delivery' });
+      return json(res, 409, { error: 'Flutterwave must confirm the customer payment before dispatch or delivery' });
     }
 
     const response = await supa('/rest/v1/rpc/update_order_delivery_with_location_and_history', {
