@@ -5,6 +5,6 @@ module.exports = async function (req, res) {
   if (!admin) return;
   if (req.method !== 'POST') return json(res, 405, { error: 'Method not allowed' });
   return json(res, 410, {
-    error: 'Manual payment approval has been retired. Orders are marked paid only after Flutterwave independently verifies the transaction.'
+    error: 'This approval action is retired. Orders are marked paid only after Flutterwave independently verifies the transaction.'
   });
 };
