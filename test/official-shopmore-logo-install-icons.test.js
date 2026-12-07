@@ -12,7 +12,7 @@ test('PWA install icons are generated from the exact uploaded ShopMore logo', ()
   const icons = manifest.icons.map(icon => icon.src);
   assert.ok(icons.includes('/assets/shop-more-icon-192.png'));
   const mark = read('assets/shop-more-mark.svg');
-  assert.match(mark, /shop-more-icon-512\.png/);
+  assert.match(mark, /shop-more-icon-192\.png/);
   assert.doesNotMatch(mark, /<text\b|linearGradient/);
   const build = read('scripts/build-cloudflare.js');
   assert.match(build, /assets', 'shop-more-icon-192\.png/);
@@ -24,9 +24,9 @@ test('storefront and private admin browser shortcuts use the exact generated Sho
   const storefront = read('index.html');
   const admin = read('admin.html');
   assert.match(storefront, /rel="icon" href="\/assets\/shop-more-icon-192\.png/);
-  assert.match(storefront, /rel="apple-touch-icon" sizes="512x512" href="\/assets\/shop-more-icon-512\.png/);
+  assert.match(storefront, /rel="apple-touch-icon" sizes="512x512" href="\/assets\/shop-more-icon-192\.png/);
   assert.match(admin, /rel="icon" href="\/assets\/shop-more-icon-192\.png/);
-  assert.match(admin, /rel="apple-touch-icon" sizes="512x512" href="\/assets\/shop-more-icon-512\.png/);
+  assert.match(admin, /rel="apple-touch-icon" sizes="512x512" href="\/assets\/shop-more-icon-192\.png/);
   assert.doesNotMatch(admin, /rel="manifest"/);
 });
 
