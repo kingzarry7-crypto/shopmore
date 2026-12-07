@@ -23,7 +23,7 @@ test('homepage hero photos are visible after final layout overrides', () => {
 });
 
 test('header logo uses a refreshed asset URL and explicit visible dimensions', () => {
-  assert.match(html, /shop-more-mark\.svg\?v=20261112-original-gold-teal1/);
+  assert.match(html, /shopmore-owner-logo\.png\?v=20261207-owner-logo/);
   const repair = html.split('id="shopmore-hero-logo-header-checkout-repair"')[1] || '';
   assert.match(repair, /\.lux-brand \.header-logo-symbol[\s\S]*?display:block!important/);
   assert.match(repair, /\.lux-brand \.header-logo-symbol[\s\S]*?opacity:1!important/);
