@@ -6,7 +6,7 @@ alter table public.customer_referrals
   add column if not exists verification_reviewed_at timestamptz,
   add column if not exists verification_reviewed_by uuid references public.profiles(id),
   add column if not exists verification_rejection_reason text not null default '',
-  add column if not exists referred_coupon_id uuid references public.discount_codes(id),
+  add column if not exists referred_coupon_id uuid references public.discount_codes(id) on delete set null,
   add column if not exists referred_coupon_code text;
 
 alter table public.customer_referrals
