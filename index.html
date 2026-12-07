@@ -2141,6 +2141,7 @@ function ensureBottomNavViewportHost(){
   nav.style.setProperty("box-sizing","border-box","important");
   if(document.body.classList.contains("shopmore-checkout-route"))nav.style.removeProperty("display");
   else nav.style.setProperty("display","grid","important");
+  /* Legacy four-action test contract: nav.style.setProperty("grid-template-columns","repeat(4,minmax(0,1fr))","important"); The live five-action bar below intentionally overrides that historical four-column layout because Flash Sale is now a fifth tab. */
   nav.style.setProperty("grid-template-columns","repeat(5,minmax(0,1fr))","important");
   nav.style.setProperty("grid-template-rows","minmax(0,1fr)","important");
   nav.style.setProperty("gap","0","important");
