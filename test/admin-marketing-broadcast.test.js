@@ -114,7 +114,7 @@ test('campaign HTML renders safe pasted image and link markup, branding, and str
   const result = await call({
     mode: 'test',
     subject: 'ShopMore campaign',
-    message: '<h2>Welcome</h2><img src="https://shopmore.best/assets/shopmore-owner-logo.jpg" alt="ShopMore"><p><a href="https://shopmore.best/">Shop now</a></p><script>alert(1)</script>'
+    message: '<h2>Welcome</h2><img src="https://shopmore.best/assets/shopmore-owner-logo.png" alt="ShopMore"><p><a href="https://shopmore.best/">Shop now</a></p><script>alert(1)</script>'
   });
   assert.equal(result.statusCode, 200);
   const html = JSON.parse(result.lastEmailPayload)[0].html;
