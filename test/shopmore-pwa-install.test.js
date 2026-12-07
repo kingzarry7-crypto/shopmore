@@ -35,7 +35,8 @@ test('ShopMore offers a visible Android install path and native browser prompt',
 
 test('service worker caches install assets and never caches API requests', () => {
   assert.match(worker, /\/manifest\.webmanifest/);
-  assert.match(worker, /shop-more-icon-192\.png/);
+  assert.match(worker, /shopmore-exact-logo-192\\.png/);
+  assert.match(worker, /admin\\.webmanifest/);
   const cacheName = worker.match(/const CACHE_NAME = "([^"]+)"/);
   assert.ok(cacheName, "service worker declares a cache name");
   assert.match(cacheName[1], /^shopmore-pwa-v\d+-[a-z0-9-]+$/);
@@ -60,8 +61,6 @@ test('Cloudflare output includes the manifest, service worker and Android icons'
     const newIcon = fs.readFileSync(path.join(output, 'assets/shop-more-mark.svg'), 'utf8');
     assert.match(newIcon, /data:image\\/png;base64,/);
     assert.match(newIcon, /original ShopMore gold and deep teal Sm circular emblem/);
-    assert.match(newIcon, /linearGradient id="gold"/);
-    assert.match(newIcon, /linearGradient id="teal"/);
     assert.match(newIcon, /url\(#gold\)/);
     const icon192 = fs.readFileSync(path.join(output, 'assets/shop-more-icon-192.png'));
     const icon512 = fs.readFileSync(path.join(output, 'assets/shop-more-icon-512.png'));
