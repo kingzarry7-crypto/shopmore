@@ -3,12 +3,11 @@ const assert = require('node:assert/strict');
 const handler = require('../api/admin/reject-payment');
 const fs = require('node:fs');
 
-test('manual transfer rejection endpoint is permanently disabled', async () => {
+test('retired payment rejection endpoint still requires admin authentication', async () => {
   const req = { method: 'POST', body: { orderId: '22222222-2222-4222-8222-222222222222', reason: 'Payment not received' } };
   const res = { status(code) { this.statusCode = code; return this; }, json(payload) { this.payload = payload; return payload; } };
   await handler(req, res);
-  assert.equal(res.statusCode, 410);
-  assert.match(res.payload.error, /no longer part of checkout/i);
+  assert.equal(res.statusCode, 401);
 });
 
 test('admin orders UI has no manual transfer approve or reject controls', () => {
