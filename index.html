@@ -2554,6 +2554,12 @@ a{color:inherit}button,input,select,textarea{font-family:inherit}
 .footer-social-link{width:40px;height:40px;display:inline-flex!important;align-items:center;justify-content:center;border:1px solid #4a463e;border-radius:50%;color:#d4af6a!important;background:#242428;transition:background .2s,border-color .2s,transform .2s}
 .footer-social-link:hover{background:#d4af6a;color:#171719!important;border-color:#d4af6a;transform:translateY(-2px)}
 .footer-social-link svg{width:19px;height:19px;display:block;fill:currentColor}
+/* Footer TikTok and Instagram marks must contrast against the light footer surface. */
+.lux-footer .footer-social-link{background:#fff!important;border:1px solid #d8d3c8!important;color:#171719!important;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.lux-footer .footer-social-link svg{width:23px;height:23px;fill:#171719!important;stroke:none}
+.lux-footer .footer-social-link[aria-label*="Instagram"]{background:linear-gradient(145deg,#fff 0%,#fff 100%)!important;color:#171719!important}
+.lux-footer .footer-social-link[aria-label*="TikTok"]{background:#fff!important;color:#111!important}
+.lux-footer .footer-social-link:hover{background:#f3eee5!important;border-color:#c9b98e!important;color:#111!important}
 .lux-footer .footer-bottom{border-top:1px solid #2e2e33;color:#a9a59b}
 .detail,.detail-buybox,.detail-gallery{min-width:0}
 .detail-media,.detail-trust-panel,.panel,.contact-card,.account-panel,.checkout-card,.checkout-summary-card,.cart-item{background:#1a1a1d!important;border-color:#2e2e33!important;color:#f2efe8}
