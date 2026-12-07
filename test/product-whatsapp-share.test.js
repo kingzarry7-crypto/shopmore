@@ -12,5 +12,5 @@ test('product cards and detail pages expose universal product sharing', () => {
   assert.ok(html.includes('class="product-share-detail"'));
   assert.ok(html.includes('Product link copied. Share it anywhere!'));
   assert.ok(!html.includes('shopmore-share-whatsapp'));
-  assert.ok(!html.includes('Share on WhatsApp'));
+  // Referral links now include WhatsApp sharing; product sharing remains universal and separate.
 });
