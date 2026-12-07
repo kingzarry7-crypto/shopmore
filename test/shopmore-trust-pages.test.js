@@ -24,7 +24,7 @@ test('public policy pages contain operational guidance rather than draft placeho
   assert.match(privacy, /Your privacy rights/);
   assert.doesNotMatch(privacy, /should be reviewed|should add its verified/i);
   assert.match(terms, /Payment safety/);
-  assert.match(terms, /will never ask you to pay the same order a second time/i);
+  assert.match(terms, /Flutterwave’s secure hosted payment page/);
   assert.match(shipping, /Delivery charges/);
   assert.match(shipping, /Order tracking/);
 });
