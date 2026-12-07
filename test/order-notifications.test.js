@@ -83,5 +83,9 @@ test('a failed inbox write does not prevent a push attempt', async () => {
   assert.equal(result.push, 1);
 });
 
-if (originalResendKey !== undefined) process.env.RESEND_API_KEY = originalResendKey;
-if (originalEmailFrom !== undefined) process.env.EMAIL_FROM = originalEmailFrom;
+test.after(() => {
+  if (originalResendKey !== undefined) process.env.RESEND_API_KEY = originalResendKey;
+  else delete process.env.RESEND_API_KEY;
+  if (originalEmailFrom !== undefined) process.env.EMAIL_FROM = originalEmailFrom;
+  else delete process.env.EMAIL_FROM;
+});
