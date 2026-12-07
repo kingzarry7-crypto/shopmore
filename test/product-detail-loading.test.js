@@ -85,7 +85,7 @@ test('ShopMore original gold and teal emblem is used in header and footer', () =
   const footerLogo = html.indexOf('<span class="footer-copyright-brand">');
   const footerCopyright = html.indexOf('© 2026 Shop More', footerLogo);
   assert.ok(footerLogo >= 0 && footerCopyright > footerLogo, 'copyright logo must appear above the 2026 text');
-  assert.deepEqual(logo.subarray(0, 2), Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  assert.deepEqual(logo.subarray(0, 8), Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
   assert.ok(logo.length > 5000, 'owner-supplied logo image is present and non-empty');
   assert.ok(html.includes('/assets/shopmore-owner-logo.png'), 'all storefront logo placements use the owner-supplied image');
 });
