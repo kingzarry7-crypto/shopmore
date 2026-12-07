@@ -78,15 +78,6 @@ function cleanSettings(body) {
       result[key] = value;
     }
   }
-  for (const key of ['opay_account_name', 'palmpay_account_name']) {
-    if (key in result) result[key] = String(result[key]).trim().slice(0, 120);
-  }
-  for (const key of ['opay_account_number', 'palmpay_account_number']) {
-    if (key in result) {
-      result[key] = String(result[key]).replace(/\s/g, '');
-      if (result[key] && !/^\d{10,20}$/.test(result[key])) throw new Error(key + ' must contain 10–20 digits');
-    }
-  }
   if ('delivery_areas' in result) {
     if (!Array.isArray(result.delivery_areas) || result.delivery_areas.length > 1000) throw new Error('delivery_areas must be a list of up to 1,000 locations');
     const normalized = result.delivery_areas.map(area => {
