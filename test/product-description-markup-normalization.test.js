@@ -137,3 +137,31 @@ test('Flash Sale diffuser CJ payload removes escaped tags, entities, and markdow
   assert.ok(!result.includes(slash + '&nbsp;'));
   assert.ok(!result.includes(']('));
 });
+
+
+test('Flash Sale Deal of the Day renders the sanitized rich product description', () => {
+  const flashSale = fs.readFileSync(path.join(__dirname, '..', 'assets', 'flash-sale-page.js'), 'utf8');
+  assert.match(flashSale, /function dealDescriptionMarkup\(p\)/);
+  assert.match(flashSale, /sanitizeProductDescriptionHtml\(productDescriptionForDisplay\(description,p\)\)/);
+  assert.match(flashSale, /<div class="sm-fsale-deal-description">\'+dealDescriptionMarkup\(f\)\+'/);
+  assert.doesNotMatch(flashSale, /esc\(f\.description\|\|"Limited-time special price/);
+  const helperStart = flashSale.indexOf('function dealDescriptionMarkup(p)');
+  const helperEnd = flashSale.indexOf('function ratingMarkup', helperStart);
+  assert.ok(helperStart >= 0 && helperEnd > helperStart, 'Flash Sale description helper should be defined');
+  const product = { description: 'escaped supplier HTML', id: 'diffuser-1' };
+  let receivedProduct = null;
+  const rendered = vm.runInNewContext(
+    flashSale.slice(helperStart, helperEnd) + '\\ndealDescriptionMarkup(product)',
+    {
+      product,
+      esc: value => 'ESCAPED:' + value,
+      productDescriptionForDisplay: (description, item) => {
+        receivedProduct = item;
+        return '<p>Normalized supplier details</p>';
+      },
+      sanitizeProductDescriptionHtml: markup => '<p>Safe supplier details</p>'
+    }
+  );
+  assert.equal(receivedProduct, product);
+  assert.equal(rendered, '<p>Safe supplier details</p>');
+});
