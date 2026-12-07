@@ -2096,13 +2096,20 @@ function ensureBottomNavViewportHost(){
   var flash=nav.querySelector('a[href="#/flash-sale"]');
   var saved=nav.querySelector('button[data-bottom-wishlist]');
   var account=nav.querySelector('a[href="#/account"]');
-  if(!home||!category||!flash||!saved||!account){
+  if(!home||!category||!saved||!account){
     nav.innerHTML='<a href="#/" aria-label="Home">⌂<small>Home</small></a><a href="#/categories" aria-label="Categories"><svg class="shopmore-category-nav-icon" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect x="3" y="3" width="6.5" height="6.5" rx="1.9"/><rect x="11" y="3" width="6.5" height="6.5" rx="1.9"/><rect x="3" y="11" width="6.5" height="6.5" rx="1.9"/><rect x="11" y="11" width="6.5" height="6.5" rx="1.9"/><circle class="shopmore-category-nav-icon-accent" cx="19.1" cy="18.5" r="4.4"/><path class="shopmore-category-nav-icon-handle" d="m22.3 21.7 3 3"/></svg><small>Categories</small></a><a href="#/flash-sale" aria-label="Flash Sale">⚡<small>Flash Sale</small></a><button type="button" data-bottom-wishlist aria-label="Saved items">♡<small>Saved</small></button><a href="#/account" aria-label="Account">◎<small>Account</small></a>';
     home=nav.querySelector('a[href="#/"]');
     category=nav.querySelector('a[href="#/categories"]');
     flash=nav.querySelector('a[href="#/flash-sale"]');
     saved=nav.querySelector('button[data-bottom-wishlist]');
     account=nav.querySelector('a[href="#/account"]');
+  }
+
+  if(!flash){
+    flash=document.createElement("a");
+    flash.href="#/flash-sale";
+    flash.setAttribute("aria-label","Flash Sale");
+    flash.innerHTML="⚡<small>Flash Sale</small>";
   }
 
   /* Normalize all five actions into distinct equal-width slots. */
@@ -2134,7 +2141,7 @@ function ensureBottomNavViewportHost(){
   nav.style.setProperty("box-sizing","border-box","important");
   if(document.body.classList.contains("shopmore-checkout-route"))nav.style.removeProperty("display");
   else nav.style.setProperty("display","grid","important");
-  nav.style.setProperty("grid-template-columns","repeat(4,minmax(0,1fr))","important");
+  nav.style.setProperty("grid-template-columns","repeat(5,minmax(0,1fr))","important");
   nav.style.setProperty("grid-template-rows","minmax(0,1fr)","important");
   nav.style.setProperty("gap","0","important");
   nav.style.setProperty("padding-left","0","important");
