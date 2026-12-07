@@ -19,7 +19,9 @@ test('redirect verification approves only Flutterwave-confirmed successful NGN p
   const verify = read('api/flutterwave/verify.js');
   assert.ok(verify.includes('verifyTransaction(secret,id)'));
   assert.ok(verify.includes("String(tx.tx_ref||'')!==ref"));
-  assert.ok(verify.includes("String(tx.status).toLowerCase()!=='successful'"));
+  assert.ok(verify.includes("const txStatus=String(tx.status||'').toLowerCase()"));
+  assert.ok(verify.includes("if(txStatus!=='successful')"));
+  assert.ok(verify.includes("txStatus==='failed'||txStatus==='cancelled'"));
   assert.ok(verify.includes("String(tx.currency).toUpperCase()!=='NGN'"));
   assert.ok(verify.includes('Number(tx.amount)!==Number(order.total)'));
   assert.ok(verify.includes("payment_status:'paid',status:'paid'"));
@@ -30,7 +32,9 @@ test('signed Flutterwave webhook independently verifies the transaction before a
   const webhook = read('api/flutterwave/webhook.js');
   assert.ok(webhook.includes('validWebhookSignature(req, expected)'));
   assert.ok(webhook.includes('verifyTransaction(secret, data.id)'));
-  assert.ok(webhook.includes("String(tx.status).toLowerCase() !== 'successful'"));
+  assert.ok(webhook.includes("const txStatus = String(tx.status || '').toLowerCase()"));
+  assert.ok(webhook.includes("if (txStatus !== 'successful')"));
+  assert.ok(webhook.includes("txStatus === 'failed' || txStatus === 'cancelled'"));
   assert.ok(webhook.includes("String(tx.currency).toUpperCase() !== 'NGN'"));
   assert.ok(webhook.includes('Number(tx.amount) !== Number(order.total)'));
   assert.equal(webhook.includes('payment_type'), false);
