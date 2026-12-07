@@ -63,8 +63,7 @@ as $$
 declare
   v_code text;
   v_referrer_id uuid;
-  v_status text;
-begin
+ begin
   v_code := upper(trim(coalesce(new.raw_user_meta_data->>'shopmore_referral_code', '')));
   if v_code !~ '^SM[A-Z0-9]{8}$' then
     return new;
@@ -197,7 +196,7 @@ begin
     ) values (
       v_coupon_code, 'percentage', 10, 0,
       1, 1, now(), now() + interval '30 days',
-      true, v_referral.referrer_id, v_referral.referrer_id
+      true, p_admin_id, v_referral.referrer_id
     )
     returning id into v_coupon_id;
     v_new_status := 'rewarded';
