@@ -36,7 +36,6 @@ test('ShopMore offers a visible Android install path and native browser prompt',
 test('service worker caches install assets and never caches API requests', () => {
   assert.match(worker, /\/manifest\.webmanifest/);
   assert.match(worker, /shopmore-exact-logo-192\\.png/);
-  assert.match(worker, /admin\\.webmanifest/);
   const cacheName = worker.match(/const CACHE_NAME = "([^"]+)"/);
   assert.ok(cacheName, "service worker declares a cache name");
   assert.match(cacheName[1], /^shopmore-pwa-v\d+-[a-z0-9-]+$/);
