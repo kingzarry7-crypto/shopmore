@@ -69,7 +69,7 @@ test('checkout styles use the approved Shop More palette and stack on mobile', (
 test('checkout contains no manual transfer form, transfer reference submission or OPay/PalmPay UI', () => {
   const source = html();
   assert.doesNotMatch(source, /showManualTransfer|startOpay|showOpay|data-manual-transfer|paymentReference|transfer-reference-form|I have transferred|OPay transfer|PalmPay transfer/);
-  assert.match(source, /api\("\\/api\\/flutterwave\\/create",\{orderId:j\.order\.id\}\)/);
+  assert.match(source, /api\(\"\/api\/flutterwave\/create\",\{orderId:j\.order\.id\}\)/);
 });
 
 
