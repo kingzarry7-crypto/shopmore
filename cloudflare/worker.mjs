@@ -464,6 +464,11 @@ export default {
         const target = new URL(url.pathname + url.search, origin);
         const proxyRequest = new Request(target, request);
         const headers = new Headers(proxyRequest.headers);
+        // Forward trusted Cloudflare network geolocation for account security alerts.
+        // These values come from request.cf, not caller-controlled request headers.
+        const edgeLocation = request.cf || {};
+        if (edgeLocation.city) headers.set('cf-ipcity', String(edgeLocation.city).slice(0, 100));
+        if (edgeLocation.country) headers.set('cf-ipcountry', String(edgeLocation.country).slice(0, 2).toUpperCase());
         // Never forward caller-supplied assertion headers. The Worker signs the
         // edge-observed client IP for endpoints whose abuse limits depend on it.
         headers.delete('x-shopmore-client-ip');
