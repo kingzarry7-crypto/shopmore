@@ -15,7 +15,7 @@ module.exports=async function(req,res){
   if(!/^\d+$/.test(id)||!/^SMORD_/.test(ref))throw new Error('Invalid payment verification reference');
   const tx=await verifyTransaction(secret,id);
   if(String(tx.tx_ref||'')!==ref)throw new Error('Payment reference does not match');
-  if(String(tx.status).toLowerCase()!=='successful'||String(tx.currency).toUpperCase()!=='NGN'||String(tx.payment_type||'').toLowerCase()!=='card')return json(res,200,{paid:false,status:tx.status||'pending'});
+  if(String(tx.status).toLowerCase()!=='successful'||String(tx.currency).toUpperCase()!=='NGN')return json(res,200,{paid:false,status:tx.status||'pending'});
   const orderR=await supa('/rest/v1/orders?flutterwave_tx_ref=eq.'+encodeURIComponent(ref)+'&user_id=eq.'+encodeURIComponent(session.user.id)+'&payment_provider=eq.flutterwave&select=id,total,payment_status,status',{},true);
   if(!orderR.ok)throw new Error('Could not find your order');
   const order=(await orderR.json())[0];
