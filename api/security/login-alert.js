@@ -20,7 +20,7 @@ function deviceLabel(userAgent) {
 }
 
 function locationLabel(req) {
-  const city = String(req.headers['cf-ipcity'] || req.headers['x-vercel-ip-city'] || '').trim();
+  const city = String(req.headers['cf-ipcity'] || '').trim();
   const countryCode = String(req.headers['cf-ipcountry'] || '').trim().toUpperCase();
   const countries = { NG: 'Nigeria', GB: 'United Kingdom', US: 'United States', CA: 'Canada', GH: 'Ghana', ZA: 'South Africa', KE: 'Kenya', DE: 'Germany', FR: 'France', IN: 'India' };
   const country = countries[countryCode] || (countryCode && countryCode !== 'XX' ? countryCode : '');
@@ -48,10 +48,10 @@ module.exports = async function(req, res) {
     const known = Array.isArray(preferences.knownLoginDevices) ? preferences.knownLoginDevices : [];
     const deviceHash = crypto.createHash('sha256').update(deviceId).digest('hex');
     const now = new Date().toISOString();
-    const existing = known.some(item => item && item.id === deviceHash);
+    const existing = known.find(item => item && item.id === deviceHash);
     const nextKnown = existing
-      ? known.map(item => item && item.id === deviceHash ? { id: deviceHash, lastSeenAt: now } : item).slice(-10)
-      : known.concat([{ id: deviceHash, lastSeenAt: now }]).slice(-10);
+      ? known.map(item => item && item.id === deviceHash ? { ...item, lastSeenAt: now } : item).slice(-10)
+      : known.concat([{ id: deviceHash, lastSeenAt: now, emailSent: false }]).slice(-10);
 
     const saved = await supa('/rest/v1/profiles?id=eq.' + encodeURIComponent(session.user.id), {
       method: 'PATCH',
@@ -60,14 +60,14 @@ module.exports = async function(req, res) {
     }, true);
     if (!saved.ok) throw new Error('Could not record this login device');
 
-    if (existing) return json(res, 200, { ok: true, newDevice: false, emailSent: false });
+    if (existing && existing.emailSent !== false) return json(res, 200, { ok: true, newDevice: false, emailSent: false });
 
     const to = String(session.user.email || '').trim();
     const apiKey = String(process.env.RESEND_API_KEY || '').trim();
     const from = String(process.env.EMAIL_FROM || '').trim();
     if (!to || !apiKey || !from) {
       console.warn('ShopMore new-login email not sent: recipient or Resend configuration is missing');
-      return json(res, 200, { ok: true, newDevice: true, emailSent: false, reason: 'email_not_configured' });
+      return json(res, 200, { ok: true, newDevice: !existing, emailSent: false, reason: 'email_not_configured' });
     }
 
     const userAgent = String(req.headers['user-agent'] || 'Unknown device').slice(0, 400);
@@ -86,9 +86,15 @@ module.exports = async function(req, res) {
     });
     if (!sent.ok) {
       console.warn('ShopMore new-login email was not accepted:', sent.status, (await sent.text()).slice(0, 200));
-      return json(res, 200, { ok: true, newDevice: true, emailSent: false, reason: 'email_provider_rejected' });
+      return json(res, 200, { ok: true, newDevice: !existing, emailSent: false, reason: 'email_provider_rejected' });
     }
-    return json(res, 200, { ok: true, newDevice: true, emailSent: true });
+    const marked = nextKnown.map(item => item && item.id === deviceHash ? { ...item, emailSent: true } : item);
+    const confirmation = await supa('/rest/v1/profiles?id=eq.' + encodeURIComponent(session.user.id), {
+      method: 'PATCH', headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({ preferences: { ...preferences, knownLoginDevices: marked } })
+    }, true);
+    if (!confirmation.ok) console.warn('ShopMore login alert sent but device email state could not be confirmed');
+    return json(res, 200, { ok: true, newDevice: !existing, emailSent: true });
   } catch (error) {
     console.warn('ShopMore login security alert failed:', error.message);
     return json(res, 200, { ok: true, emailSent: false, reason: 'notification_unavailable' });
