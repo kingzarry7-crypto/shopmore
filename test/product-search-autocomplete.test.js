@@ -35,7 +35,7 @@ test('shop results and in-place searches use the same tolerant matcher and relev
 });
 
 test('choosing a suggested product submits its exact catalogue name', () => {
-  assert.match(html, /button\.setAttribute\("data-search-suggestion",String\(product\.title\|\|"Product"\)\)/);
+  assert.match(html, /button\.setAttribute\("data-search-suggestion",String\(product\.title\|\|""\)\)/);
   assert.match(html, /sbi\.value=button\.getAttribute\("data-search-suggestion"\)\|\|"";sbx\.click\(\)/);
 });
 
