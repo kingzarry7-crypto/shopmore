@@ -15,7 +15,8 @@ test('Account Details keeps the profile photo control camera-only', () => {
   assert.match(details, /account-avatar-file-hidden/);
   assert.doesNotMatch(details, /JPG, PNG or WebP/);
   assert.doesNotMatch(details, /Change photo/);
-  assert.doesNotMatch(details, /id="account-avatar-delete"/);
+  assert.match(details, /account-detail-avatar-legacy-actions" hidden/);
+  assert.match(details, /account-detail-avatar-legacy-actions\\{display:none!important/);
 });
 
 test('Account Details shows the customer identity and approved seller status', () => {
