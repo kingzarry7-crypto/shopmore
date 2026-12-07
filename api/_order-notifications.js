@@ -133,7 +133,7 @@ async function notifyOrderUpdate({ userId, adminId, orderId, title, body, eventK
 
   let email = { sent: false, reason: 'not_attempted' };
   try {
-    const lookup = await supa('/rest/v1/orders?id=eq.' + encodeURIComponent(orderId) + '&select=email,user_id', {}, true);
+    const lookup = await supa('/rest/v1/orders?id=eq.' + encodeURIComponent(orderId) + '&select=email,user_id,tracking_code', {}, true);
     if (lookup.ok) {
       const order = (await lookup.json())[0];
       if (order && order.email) {
@@ -150,7 +150,7 @@ async function notifyOrderUpdate({ userId, adminId, orderId, title, body, eventK
             idempotencyKey: 'shopmore-delivery-' + orderId + '-' + String(eventKey || 'update'),
             heading: title,
             intro: body,
-            rows: [{ label: 'Order number', value: String(orderId).slice(0, 8).toUpperCase() }],
+            rows: [{ label: 'Order number', value: order.tracking_code || String(orderId).slice(0, 8).toUpperCase() }],
             actionUrl: (process.env.SITE_URL || 'https://shopmore.best').replace(/\/$/, '') + '/#/account'
           });
         } else email = { sent: false, reason: 'customer_opted_out' };
