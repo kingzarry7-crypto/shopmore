@@ -2,7 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
-test('referral welcome party emoji has a pop animation and respects reduced motion', () => {
+test('referral welcome animation and opening gift-box reward burst respect reduced motion', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   const css = fs.readFileSync('assets/premium.css', 'utf8');
   assert.match(html, /class="shopmore-referral-celebration" role="img" aria-label="Celebration">🎉/);
@@ -10,5 +10,10 @@ test('referral welcome party emoji has a pop animation and respects reduced moti
   assert.match(css, /@keyframes shopmoreReferralPop/);
   assert.match(css, /@keyframes shopmoreReferralWiggle/);
   assert.match(css, /@media\s*\(prefers-reduced-motion:reduce\)[\s\S]*\.shopmore-referral-celebration\{animation:none/);
-  assert.match(html, /premium\.css\?v=20261207-referrals-admin-review-v1/);
+  assert.match(html, /class="sm-referral-hero-gift"[\s\S]*class="sm-referral-gift-lid"/);
+  assert.match(html, /class="sm-referral-gift-spark sm-referral-spark-one"/);
+  assert.match(css, /@keyframes smReferralGiftLidOpenClose/);
+  assert.match(css, /@keyframes smReferralGiftSparkBurst/);
+  assert.match(css, /prefers-reduced-motion:reduce[\s\S]*sm-referral-gift-lid/);
+  assert.match(html, /premium\.css\?v=20261207-referral-gift-open-close-v1/);
 });
