@@ -36,7 +36,7 @@ After your first admin account signs in, add it to `ADMIN_EMAILS`. A configured 
 
 ### Customer payments
 
-Configure the current Flutterwave live secret key and webhook secret hash in Railway. Customer checkout uses Flutterwave-hosted checkout; the server independently verifies every successful transaction before marking the order paid. Do not collect or approve manual transfer references for customer orders.
+Configure the current Flutterwave live secret key and webhook secret hash in Railway. Customer checkout uses Flutterwave-hosted checkout; the server independently verifies every successful transaction before marking the order paid. Customers complete payment only through the secure Flutterwave hosted checkout; ShopMore confirms payment by independently verifying the transaction reference, exact amount, NGN currency and successful status.
 
 ### Email broadcasts
 
