@@ -109,7 +109,7 @@ module.exports = async function (req, res) {
       };
     });
 
-    const paymentExpiresAt = new Date(Date.now() + 20 * 60 * 1000).toISOString();
+    const verifiedCartSubtotal = orderItems.reduce(function (sum, item) {\n      const product = productMap.get(String(item.product_id));\n      const variant = item.variant_id ? variantMap.get(String(item.variant_id)) : null;\n      const unitPrice = variant && Number.isFinite(Number(variant.price)) ? Number(variant.price) : Number(product && product.price || 0);\n      return sum + unitPrice * Number(item.quantity || 0);\n    }, 0);\n    if (verifiedCartSubtotal < 15000) {\n      throw new Error('ShopMore checkout requires a products subtotal of at least ₦15,000. Add ₦' + (15000 - verifiedCartSubtotal).toLocaleString('en-NG') + ' more to continue.');\n    }\n\n    const paymentExpiresAt = new Date(Date.now() + 20 * 60 * 1000).toISOString();
     const deliveryFee = resolveDeliveryFee(customer.city, customer.state, storeSettings);
     const orderPayload = {
       payment_method: 'flutterwave',
