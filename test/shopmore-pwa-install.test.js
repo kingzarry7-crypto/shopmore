@@ -59,7 +59,7 @@ test('Cloudflare output includes the manifest, service worker and Android icons'
       assert.ok(fs.existsSync(path.join(output, file)), 'missing Cloudflare PWA output: ' + file);
     }
     const newIcon = fs.readFileSync(path.join(output, 'assets/shop-more-mark.svg'), 'utf8');
-    assert.match(newIcon, /data:image\\/png;base64,/);
+    assert.ok(newIcon.includes('data:image/png;base64,'));
     assert.match(newIcon, /original ShopMore gold and deep teal Sm circular emblem/);
     assert.match(newIcon, /url\(#gold\)/);
     const icon192 = fs.readFileSync(path.join(output, 'assets/shop-more-icon-192.png'));
