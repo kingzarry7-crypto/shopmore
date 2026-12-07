@@ -27,3 +27,17 @@ test('approved seller badge uses green styling and account growth banner follows
  assert.ok(html.indexOf("'+(supplierApplication?")<html.indexOf('<section class="sm-account-grow">'));
  assert.match(html,/Grow your business with ShopMore/);
 });
+
+test('account removes the duplicate lower overview and links the business banner to the ShopMore guide',()=>{
+ assert.doesNotMatch(html,/<div class="panel account-panel account-section-empty" id="account-section-empty">/);
+ assert.match(html,/<a href="#\/about">Learn more/);
+ assert.match(html,/id="smCrownGold"/);
+ assert.match(html,/SELL WITH SHOPMORE/);
+ assert.match(html,/Apply to become a ShopMore supplier/);
+});
+
+test('account cover URL has a matching live profiles column and tracked migration',()=>{
+ const migration=fs.readFileSync(path.join(root,'supabase/migrations/20261207110616_add_customer_profile_cover_url.sql'),'utf8');
+ assert.match(migration,/add column if not exists cover_url text not null default ''/);
+ assert.match(html,/api\("\/api\/profile",\{cover_url:publicUrl\},"PATCH"\)/);
+});
