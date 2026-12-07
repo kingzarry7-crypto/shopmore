@@ -9,7 +9,7 @@ Shop More is a production-oriented ecommerce store for Nigeria. It contains the 
 - Customer account page with messages, marketing preference and secure order history.
 - Server-side order pricing so the browser cannot choose its own price.
 - All customer checkout payments are processed through Flutterwave, with server-side transaction verification and signed webhook handling.
-- Orders are marked paid only after Flutterwave independently verifies the transaction reference, amount, currency and successful status. Manual OPay/PalmPay/bank-transfer checkout is disabled; Flutterwave-enabled bank transfer, USSD, bank account and card channels can be presented by Flutterwave.
+- Orders are marked paid only after Flutterwave independently verifies the transaction reference, amount, currency and successful status. Flutterwave displays the payment methods enabled for ShopMore and available for each transaction, which may include ATM/debit card or bank transfer.
 - Expired pending payments are reconciled automatically; inventory release and order expiry are performed atomically in Supabase.
 - Admin OTP login with server-side admin authorization.
 - Admin dashboard for orders, product publishing/editing/hiding, product image upload, customer messages and email broadcasts.
