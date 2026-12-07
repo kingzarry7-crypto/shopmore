@@ -38,9 +38,9 @@ async function build() {
     }
     const noDensity = path.join(androidRes, 'mipmap-nodpi');
     fs.mkdirSync(noDensity, { recursive: true });
-    fs.copyFileSync(path.join(output, 'assets', 'shop-more-icon-512.png'), path.join(noDensity, 'ic_launcher.png'));
-    fs.copyFileSync(path.join(output, 'assets', 'shop-more-icon-maskable-512.png'), path.join(noDensity, 'ic_launcher_round.png'));
-    fs.copyFileSync(path.join(output, 'assets', 'shop-more-icon-maskable-512.png'), path.join(noDensity, 'ic_launcher_foreground.png'));
+    fs.copyFileSync(path.join(output, 'assets', 'shop-more-icon-192.png'), path.join(noDensity, 'ic_launcher.png'));
+    fs.copyFileSync(path.join(output, 'assets', 'shop-more-icon-192.png'), path.join(noDensity, 'ic_launcher_round.png'));
+    fs.copyFileSync(path.join(output, 'assets', 'shop-more-icon-192.png'), path.join(noDensity, 'ic_launcher_foreground.png'));
     const adaptiveDir = path.join(androidRes, 'mipmap-anydpi-v26');
     fs.mkdirSync(adaptiveDir, { recursive: true });
     const adaptive = '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>';
