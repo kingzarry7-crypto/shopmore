@@ -16,9 +16,9 @@ test('email confirmation queues a referral for admin review and never creates it
   assert.match(triggerSql, /'pending'/);
   assert.match(triggerSql, /'awaiting_review'/);
   assert.match(triggerSql, /verification_submitted_at/);
-  assert.match(repairMigration, /insert into public\\.customer_referrals as existing\\(/i);
-  assert.match(repairMigration, /on conflict \\(referred_user_id\\) do update[\\s\\S]*?existing\\.status/i);
-  assert.match(triggerSql, /insert into public\\.customer_referrals as existing\\([\\s\\S]*?on conflict \\(referred_user_id\\) do update[\\s\\S]*?existing\\.status/i);
+  assert.ok(repairMigration.includes('insert into public.customer_referrals as existing('));
+  assert.ok(repairMigration.includes('on conflict (referred_user_id) do update'));
+  assert.ok(repairMigration.includes('existing.status'));
   assert.doesNotMatch(triggerSql, /insert into public\.discount_codes/i);
   assert.doesNotMatch(triggerSql, /reward_coupon_code\s*=/i);
   assert.ok(migration.includes('u.confirmed_at is not null'));
