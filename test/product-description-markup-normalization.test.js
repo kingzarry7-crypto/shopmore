@@ -29,17 +29,20 @@ test('product descriptions allow only validated HTTPS supplier images', () => {
   assert.ok(sourceHtml.includes('function productDescriptionImageUrls(input)'));
 });
 
-test('homepage waits for product data and places product listings before the hero', () => {
+test('homepage keeps its hero at the top while loading cached products immediately and refreshing them', () => {
   const sourceHtml = readHtml();
   const homeStart = sourceHtml.indexOf('function home()');
-  const homeEnd = sourceHtml.indexOf('\nfunction ', homeStart + 10);
+  const homeEnd = sourceHtml.indexOf('\\nfunction ', homeStart + 10);
   const home = sourceHtml.slice(homeStart, homeEnd);
-  assert.ok(home.indexOf('Popular right now') < home.indexOf("'+heroMarkup+'"), 'popular products must precede the hero in document order');
-  assert.ok(sourceHtml.includes('if(route.route==="home"){loadProducts().then(function(){render(true)})}else{render(true)}'));
+  assert.ok(home.indexOf('<section class="hero hero-banner"') < home.indexOf('Popular right now'), 'hero must remain in its original top position');
+  assert.ok(!sourceHtml.includes("'+heroMarkup+'"), 'hero must not be relocated through a deferred markup variable');
+  assert.ok(sourceHtml.includes('var cachedHomeProducts=readCachedProducts()'));
+  assert.ok(sourceHtml.includes('products=cachedHomeProducts;productsLoaded=true'));
+  assert.ok(sourceHtml.includes('render(true);loadProducts().then(function(){render(false)})'));
+  assert.ok(sourceHtml.includes('cache:"default",priority:"high"'), 'product API fetch should use normal HTTP caching and high priority');
   assert.ok(sourceHtml.includes('products.slice(0,8).map(function(p,index){return card(p,index<4)})'));
   assert.ok(sourceHtml.includes("function media(p,priority)"));
-  assert.ok(sourceHtml.includes('fetchpriority="low"'));
-  assert.ok(!sourceHtml.includes('background-image:url("https://images.pexels.com/photos/5585793'));
+  assert.ok(sourceHtml.includes('fetchpriority="high"'));
 });
 
 test('product SEO metadata uses normalized plain text instead of raw supplier HTML', () => {
