@@ -10,6 +10,7 @@ test('admin can configure and disable the minimum order requirement', () => {
   const adminPage = read('admin.html');
   assert.match(adminPage, /admin-store-settings\.js\?v=20261207-minimum-checkout-control1/);
   assert.match(loadedAdminAsset, /Minimum checkout amount/);
+  assert.match(loadedAdminAsset, /tabs\.insertBefore\(button, tabs\.children\[1\] \|\| null\)/);
   assert.match(loadedAdminAsset, /store-setting-minimum_order_amount/);
   assert.match(loadedAdminAsset, /store-setting-minimum_order_enabled/);
   assert.match(loadedAdminAsset, /data\.minimum_order_enabled = form\.querySelector/);
