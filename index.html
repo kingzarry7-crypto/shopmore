@@ -1168,6 +1168,12 @@ html[data-shopmore-theme="dark"] #app .checkout-support{color:var(--sm-muted)!im
 }
 @media(prefers-reduced-motion:reduce){#app .sm-account-cover-action{transition:none!important}}
 </style>
+<style id="shopmore-search-related-products-v1">
+#app .shopmore-search-related{margin:30px 0 12px;padding-top:22px;border-top:1px solid #e7e4dc}
+#app .shopmore-search-related-heading{display:flex;flex-direction:column;gap:4px;margin:0 0 14px}
+#app .shopmore-search-related-heading h2{margin:0;color:var(--text,#171717);font-size:clamp(19px,2.4vw,25px);font-weight:850;line-height:1.2}
+#app .shopmore-search-related-heading p{margin:0;color:var(--muted,#777);font-size:12px;line-height:1.45}
+</style>
 <style id="shopmore-product-search-autocomplete-v2">
 #app .lux-search{position:relative;z-index:130}
 #app .shopmore-search-suggestions{position:absolute!important;z-index:999!important;top:calc(100% + 8px)!important;left:0!important;right:0!important;width:auto!important;max-height:min(42vh,330px)!important;overflow:auto!important;display:flex!important;flex-direction:column!important;gap:5px!important;padding:10px!important;border:1px solid #39393d!important;border-radius:16px!important;background:#171719!important;color:#f5f2eb!important;box-shadow:0 14px 34px rgba(0,0,0,.36)!important}
@@ -1488,15 +1494,42 @@ function renderShopSearchSuggestions(query){
   });
   box.hidden=false;
 }
-function shop(){
-  var q=String(route.query||""),list=products.filter(function(p){
-    return (route.category==="All"||p.category===route.category||(route.category==="Deals"&&(Number(p.oldPrice||0)>Number(p.price||0)||(Array.isArray(p.promotions)&&p.promotions.length>0))))&&
-      shopSearchMatches(p,q);
+function shopSearchPrimaryMatch(product,query){
+  var terms=normalizeShopSearchText(query).split(" ").filter(Boolean);
+  if(!terms.length)return true;
+  var searchable=normalizeShopSearchText([product&&product.title,product&&product.brand].filter(Boolean).join(" "));
+  return terms.every(function(term){return searchable.indexOf(term)>=0});
+}
+function shopSearchRelatedProducts(primary,query){
+  if(!primary.length||!String(query||"").trim())return [];
+  var primaryIds=primary.map(function(item){return String(item.id)});
+  var categories={},brands={};
+  primary.forEach(function(item){
+    var category=String(item.category||"").trim().toLowerCase(),brand=String(item.brand||"").trim().toLowerCase();
+    if(category)categories[category]=(categories[category]||0)+1;
+    if(brand)brands[brand]=(brands[brand]||0)+1;
   });
+  return products.map(function(item,index){
+    if(primaryIds.indexOf(String(item.id))>=0)return null;
+    var category=String(item.category||"").trim().toLowerCase(),brand=String(item.brand||"").trim().toLowerCase();
+    var score=(categories[category]?categories[category]*4:0)+(brands[brand]?brands[brand]*3:0);
+    if(!score)return null;
+    return {product:item,index:index,score:score};
+  }).filter(Boolean).sort(function(a,b){return b.score-a.score||a.index-b.index}).slice(0,8).map(function(item){return item.product});
+}
+function shop(){
+  var q=String(route.query||""),eligible=products.filter(function(p){
+    return route.category==="All"||p.category===route.category||(route.category==="Deals"&&(Number(p.oldPrice||0)>Number(p.price||0)||(Array.isArray(p.promotions)&&p.promotions.length>0)));
+  });
+  var list=q.trim()?eligible.filter(function(p){return shopSearchPrimaryMatch(p,q)}):eligible.slice();
+  if(q.trim()&&!list.length)list=eligible.filter(function(p){return shopSearchMatches(p,q)});
   if(q.trim())list.sort(function(a,b){return shopSearchScore(b,q)-shopSearchScore(a,q)});
   list=sortShopProducts(list,route.sort||"featured");
+  var related=q.trim()?shopSearchRelatedProducts(list,q):[];
   var deals=flashDealShelfMarkup(list,"search");
-  return '<div class="container page"><div class="page-head"><h1>'+esc(route.category==="All"?"Shop all products":route.category)+'</h1><p>'+esc(route.query?'Results for "'+route.query+'"':String(list.length)+" products ready to shop.")+'</p></div><div class="toolbar"><select id="sort"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="rating">Customer rating</option></select></div>'+deals+(list.length?'<div class="products">'+list.map(card).join("")+'</div>':productsLoadError?'<div class="empty" role="status"><h2>Products couldn’t load</h2><p>'+esc(productsLoadError)+'</p><button class="btn primary" type="button" data-retry-products>Try again</button></div>':'<div class="empty"><div class="emoji">🔎</div><h2>No products found</h2><p>Try another search or category.</p><a class="btn primary" href="/shop">View all products</a></div>')+'</div>';
+  var main=list.length?'<div class="products">'+list.map(card).join("")+'</div>':productsLoadError?'<div class="empty" role="status"><h2>Products couldn’t load</h2><p>'+esc(productsLoadError)+'</p><button class="btn primary" type="button" data-retry-products>Try again</button></div>':'<div class="empty"><div class="emoji">🔎</div><h2>No exact matches found</h2><p>Try another product name or browse all products.</p><a class="btn primary" href="/shop">View all products</a></div>';
+  var more=related.length?'<section class="shopmore-search-related" aria-labelledby="shopmore-search-related-title"><div class="shopmore-search-related-heading"><h2 id="shopmore-search-related-title">More you may love</h2><p>Picked from categories related to your search</p></div><div class="products">'+related.map(card).join("")+'</div></section>':'';
+  return '<div class="container page"><div class="page-head"><h1>'+esc(route.category==="All"?"Shop all products":route.category)+'</h1><p>'+esc(route.query?'Results for "'+route.query+'"':String(list.length)+" products ready to shop.")+'</p></div><div class="toolbar"><select id="sort"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="rating">Customer rating</option></select></div>'+deals+main+more+'</div>';
 }
 
 function categoryHubProducts(category){
