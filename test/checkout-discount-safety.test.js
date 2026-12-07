@@ -5,7 +5,8 @@ const Module = require('node:module');
 const routePath = require.resolve('../api/orders');
 const originalLoad = Module._load;
 let calls = [];
-let configuredDeliveryAreas = [];\nlet catalogProductPrice = 15000;
+let configuredDeliveryAreas = [];
+let catalogProductPrice = 15000;
 let createResponse = {
   ok: true,
   async json() {
