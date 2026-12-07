@@ -30,15 +30,15 @@ test('cart keeps an explicit remove action and recalculates the order subtotal',
 
 
 test('cart presents progress and locks checkout using the saved configurable minimum', () => {
-  assert.match(storefront, /function cartProgressMarkup\\(\\)/);
-  assert.match(storefront, /minimumOrderConfig\\(\\)/);
-  assert.match(storefront, /Add '\\+money\\(remaining\\)\\+' more to unlock checkout/);
+  assert.match(storefront, /function cartProgressMarkup\(\)/);
+  assert.match(storefront, /minimumOrderConfig\(\)/);
+  assert.match(storefront, /Add '\+money\(remaining\)\+' more to unlock checkout/);
   assert.match(storefront, /class="cart-progress-fill" style="width:'/);
   assert.match(storefront, /aria-valuenow=/);
   assert.match(storefront, /class="btn primary cart-checkout is-locked" type="button" disabled/);
-  assert.match(storefront, /if\\(minimumOrderConfig\\(\\)\\.enabled&&sub\\(\\)<minimumOrderConfig\\(\\)\\.amount\\)return cartPage\\(\\)/);
-  assert.match(storefront, /minimumConfig\\.enabled&&sub\\(\\)<minimumConfig\\.amount/);
-  assert.match(storefront, /if\\(!config\\.enabled\\)return ''/);
+  assert.match(storefront, /if\(minimumOrderConfig\(\)\.enabled&&sub\(\)<minimumOrderConfig\(\)\.amount\)return cartPage\(\)/);
+  assert.match(storefront, /minimumConfig\.enabled&&sub\(\)<minimumConfig\.amount/);
+  assert.match(storefront, /if\(!config\.enabled\)return ''/);
 });
 test('cart includes working clear-cart, save-for-later and live product recommendations', () => {
   assert.match(storefront, /data-cart-clear/);
