@@ -2245,3 +2245,14 @@ body>.lux-mobile-nav a[href="#/categories"] small{
 @media(max-width:767px){
   #app .account-page{padding-bottom:calc(94px + env(safe-area-inset-bottom,0px))!important}
 }
+
+
+/* Remove the pale glow along the left edge of the full-bleed homepage hero.
+   Keep the existing image and overall contrast; gently deepen only the left
+   edge so no light/white-looking strip bleeds into the hero. */
+html body #app #view .hero-banner .hero-slider .hero-slide .hero-photo:after{
+  background:
+    linear-gradient(90deg,rgba(0,0,0,.34) 0%,rgba(0,0,0,.18) 18%,rgba(0,0,0,0) 42%),
+    linear-gradient(90deg,rgba(0,0,0,.68) 0%,rgba(0,0,0,.38) 48%,rgba(0,0,0,.08) 100%),
+    linear-gradient(0deg,rgba(0,0,0,.38),transparent 58%)!important;
+}
