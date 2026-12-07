@@ -5,7 +5,9 @@ alter table public.customer_referrals
   add column if not exists verification_submitted_at timestamptz,
   add column if not exists verification_reviewed_at timestamptz,
   add column if not exists verification_reviewed_by uuid references public.profiles(id),
-  add column if not exists verification_rejection_reason text not null default '';
+  add column if not exists verification_rejection_reason text not null default '',
+  add column if not exists referred_coupon_id uuid references public.discount_codes(id),
+  add column if not exists referred_coupon_code text;
 
 alter table public.customer_referrals
   alter column status set default 'pending',
@@ -24,6 +26,10 @@ create index if not exists customer_referrals_status_created_idx
 create unique index if not exists customer_referrals_reward_coupon_uidx
   on public.customer_referrals(reward_coupon_id)
   where reward_coupon_id is not null;
+
+create unique index if not exists customer_referrals_referred_coupon_uidx
+  on public.customer_referrals(referred_coupon_id)
+  where referred_coupon_id is not null;
 
 -- Bring already email-confirmed but previously unrewarded referrals into the new review queue.
 update public.customer_referrals r
@@ -140,6 +146,8 @@ declare
   v_referral public.customer_referrals%rowtype;
   v_coupon_code text;
   v_coupon_id uuid;
+  v_friend_coupon_code text;
+  v_friend_coupon_id uuid;
   v_reason text := left(trim(coalesce(p_reason, '')), 500);
   v_new_status text;
 begin
@@ -199,6 +207,18 @@ begin
       true, p_admin_id, v_referral.referrer_id
     )
     returning id into v_coupon_id;
+
+    v_friend_coupon_code := 'WELCOME' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8));
+    insert into public.discount_codes(
+      code, discount_type, discount_value, minimum_subtotal,
+      max_redemptions, per_user_limit, starts_at, ends_at,
+      active, created_by, restricted_user_id
+    ) values (
+      v_friend_coupon_code, 'percentage', 10, 0,
+      1, 1, now(), now() + interval '30 days',
+      true, p_admin_id, v_referral.referred_user_id
+    )
+    returning id into v_friend_coupon_id;
     v_new_status := 'rewarded';
 
     update public.customer_referrals
@@ -208,7 +228,9 @@ begin
         verification_reviewed_by = p_admin_id,
         verification_rejection_reason = '',
         reward_coupon_id = v_coupon_id,
-        reward_coupon_code = v_coupon_code
+        reward_coupon_code = v_coupon_code,
+        referred_coupon_id = v_friend_coupon_id,
+        referred_coupon_code = v_friend_coupon_code
     where id = p_referral_id;
   else
     v_new_status := 'rejected';
@@ -234,6 +256,7 @@ begin
     'referral_id', p_referral_id,
     'status', v_new_status,
     'reward_coupon_code', v_coupon_code,
+    'referred_coupon_code', v_friend_coupon_code,
     'referrer_id', v_referral.referrer_id,
     'already_processed', false
   );
