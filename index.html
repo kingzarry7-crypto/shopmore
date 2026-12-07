@@ -814,6 +814,136 @@ html[data-shopmore-theme="dark"] #app .checkout-support{color:var(--sm-muted)!im
  #app .sm-supplier-actions{flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr}
 }
 </style>
+<style id="shopmore-inbox-reference-design-v1">
+#app .account-section-page:has(.shopmore-inbox)>.page-head{display:none!important}
+#app .account-section-page:has(.shopmore-inbox){padding-top:8px!important}
+#app .shopmore-inbox{display:block!important;overflow:hidden!important;padding:0!important;border:0!important;border-radius:0!important;background:#f8f9fb!important;color:#171923!important;box-shadow:none!important}
+#app .inbox-search-wrap{display:flex;align-items:center;gap:11px;height:48px;padding:0 15px;margin:0 0 17px;background:#fff;border:1px solid #e6e8ed;border-radius:16px;box-shadow:0 2px 8px #10182808;color:#151923}
+#app .inbox-search-wrap>span{font-size:25px;line-height:1;color:#151923}
+#app .inbox-search-wrap input{width:100%;min-width:0;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;color:#171923!important;font-size:14px}
+#app .inbox-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 15px}
+#app .inbox-list-heading h2{margin:0;color:#171923;font-size:27px;font-weight:850;line-height:1.1}
+#app .inbox-list-heading p{max-width:285px;margin:5px 0 0;color:#737986;font-size:13px;line-height:1.4}
+#app .inbox-unread-pill{flex:0 0 auto;padding:9px 14px;border-radius:999px;background:#a97812;color:#fff;font-size:12px;font-weight:800}
+#app .inbox-unread-pill[hidden]{display:none!important}
+#app .inbox-notify-banner{display:flex;align-items:center;gap:14px;padding:14px 16px;margin:0 0 15px;border:1px solid #d8e6f4;border-radius:15px;background:linear-gradient(110deg,#e5f1ff,#eaf4ff);color:#17202e}
+#app .inbox-notify-art{position:relative;flex:0 0 105px;width:105px;height:100px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(140deg,#f9fbff,#d8eaff);color:#bf8e16}
+#app .inbox-notify-art>span{font-size:62px;line-height:1;transform:rotate(-12deg)}
+#app .inbox-notify-art>b{position:absolute;right:3px;top:2px;width:37px;height:37px;display:grid;place-items:center;border-radius:50%;background:#df3340;color:white;font-size:21px;box-shadow:0 3px 8px #a11b2c44}
+#app .inbox-notify-banner>div:last-child{display:grid;gap:5px;min-width:0}
+#app .inbox-notify-banner strong{font-size:15px;font-weight:850;color:#171923}
+#app .inbox-notify-banner p{margin:0;color:#596372;font-size:12px;line-height:1.45}
+#app .inbox-notify-banner button{justify-self:start;margin-top:4px;padding:9px 14px;border:0;border-radius:999px;background:#a97812;color:#fff;font-size:12px;font-weight:800}
+#app .inbox-notify-banner.is-enabled{background:#e9f8ef;border-color:#b9e5c8}
+#app .inbox-notify-banner.is-enabled .inbox-notify-art{background:#d9f2e3;color:#12834a}
+#app .inbox-filter-row{display:flex;align-items:center;gap:8px;overflow-x:auto;padding:1px 0 12px;margin:0 0 5px;scrollbar-width:none}
+#app .inbox-filter-row::-webkit-scrollbar{display:none}
+#app .inbox-filter-chip{flex:0 0 auto;padding:9px 14px;border:1px solid #e3e6eb;border-radius:999px;background:#fff;color:#2d3440;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 2px 5px #10182806}
+#app .inbox-filter-chip.is-active{background:#a97812;border-color:#a97812;color:white}
+#app .inbox-mark-all-read{flex:0 0 auto;margin-left:auto;padding:8px 10px;border:0;background:transparent;color:#927016;font-size:11px;font-weight:800;white-space:nowrap}
+#app .inbox-mark-all-read[hidden]{display:none!important}
+#app .inbox-message-list{display:grid;gap:8px}
+#app .inbox-message{min-width:0;overflow:hidden;border:1px solid #eceef2!important;border-radius:14px;background:#fff!important;box-shadow:0 3px 12px #10182809}
+#app .inbox-message[hidden]{display:none!important}
+#app .inbox-message.is-unread{border-left:3px solid #a97812!important}
+#app .inbox-message-open{display:grid;width:100%;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:11px;padding:13px 14px 9px;border:0;background:#fff!important;color:#171923!important;text-align:left}
+#app .inbox-message-icon{width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center;border-radius:13px;background:#fff3df;color:#a97812;font-size:29px;font-weight:800}
+#app .inbox-icon-order{background:#fff1d9;color:#a97812}
+#app .inbox-icon-promotion{background:#f0e8ff;color:#7f43c6}
+#app .inbox-icon-support{background:#e3f8ed;color:#14824d}
+#app .inbox-icon-payment{background:#e5f2ff;color:#2878c9}
+#app .inbox-icon-warning{background:#fff1e6;color:#b65a19}
+#app .inbox-icon-announcement{background:#fbe8f4;color:#ad3984}
+#app .inbox-message-copy{display:grid;gap:4px;min-width:0}
+#app .inbox-message-copy strong{display:block;overflow:hidden;color:#171923!important;font-size:14px;font-weight:850;line-height:1.25;text-overflow:ellipsis;white-space:nowrap}
+#app .inbox-message-copy>span:last-child{display:-webkit-box;overflow:hidden;color:#687180!important;font-size:11px;line-height:1.35;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#app .inbox-category{justify-self:start;padding:4px 8px;border-radius:999px;background:#e5f5eb;color:#167443;font-size:10px;font-weight:850;line-height:1.1}
+#app .inbox-category-promotion{background:#f0e8ff;color:#7434b7}
+#app .inbox-category-support{background:#e3f8ed;color:#167443}
+#app .inbox-category-warning{background:#fff1df;color:#965613}
+#app .inbox-category-payment{background:#e5f2ff;color:#2268ae}
+#app .inbox-message-meta{display:grid;justify-items:end;gap:9px;align-self:start;padding-top:3px;color:#7c8390!important;font-size:10px;white-space:nowrap}
+#app .inbox-message-meta i{width:8px;height:8px;border-radius:50%;background:#e33340}
+#app .inbox-list-action{padding:0 14px 12px 79px}
+#app .inbox-list-action a{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#fff6e3;color:#98701b;font-size:11px;font-weight:800;text-decoration:none}
+#app .inbox-no-results{padding:22px 12px;text-align:center;color:#727987;font-size:13px}
+#app .inbox-no-results[hidden]{display:none!important}
+#app .inbox-status{padding:0 3px 6px;color:#667085;font-size:11px}
+#app .inbox-status:empty{display:none}
+#app .inbox-empty-state{display:grid;justify-items:center;gap:8px;padding:35px 16px;border:1px solid #e8ebf0;border-radius:14px;background:#fff;text-align:center}
+#app .inbox-empty-state>span{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:#fff3df;color:#a97812;font-size:24px}
+#app .inbox-empty-state strong{color:#171923;font-size:14px}
+#app .inbox-empty-state p{margin:0;color:#6b7280;font-size:12px}
+#app .shopmore-inbox.is-detail-view .inbox-search-wrap,#app .shopmore-inbox.is-detail-view .inbox-list-heading,#app .shopmore-inbox.is-detail-view .inbox-notify-banner,#app .shopmore-inbox.is-detail-view .inbox-filter-row,#app .shopmore-inbox.is-detail-view .inbox-status{display:none!important}
+#app .inbox-message-list.is-reading .inbox-message:not(.is-active){display:none!important}
+#app .inbox-message-detail{padding:0 0 16px!important;background:#fff!important;color:#171923!important}
+#app .inbox-message-detail[hidden]{display:none!important}
+#app .inbox-detail-nav{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-bottom:1px solid #edf0f3}
+#app .inbox-back-button{display:inline-flex;align-items:center;gap:7px;padding:7px 4px;border:0;background:transparent;color:#171923!important;font-size:17px;font-weight:850}
+#app .inbox-back-button span{font-size:29px;font-weight:400;line-height:.7}
+#app .inbox-detail-tools{position:relative;display:flex;align-items:center;gap:8px}
+#app .inbox-tool-button{width:38px;height:38px;display:grid;place-items:center;border:1px solid #e7e9ee;border-radius:50%;background:#fff;color:#343b46;font-size:17px;box-shadow:0 2px 6px #10182809}
+#app .inbox-more-menu{position:absolute;right:0;top:44px;z-index:10;min-width:160px;padding:5px;border:1px solid #e7e9ee;border-radius:11px;background:#fff;box-shadow:0 10px 30px #10182822}
+#app .inbox-more-menu[hidden]{display:none!important}
+#app .inbox-more-menu button{display:block;width:100%;padding:10px;border:0;border-radius:7px;background:#fff;color:#303846;text-align:left;font-size:12px}
+#app .inbox-more-menu button:hover{background:#f5f6f8}
+#app .inbox-detail-heading{display:flex;align-items:center;gap:13px;padding:18px 16px}
+#app .inbox-detail-heading>div{display:grid;gap:5px;min-width:0}
+#app .inbox-detail-heading h3{margin:0;color:#171923;font-size:20px;line-height:1.25}
+#app .inbox-detail-heading time{color:#7a8290;font-size:11px}
+#app .inbox-detail-body-card{margin:0 12px 12px;padding:15px;border:1px solid #edf0f3;border-radius:14px;background:#fff;color:#343b46;font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 2px 9px #10182807}
+#app .inbox-order-card,#app .inbox-progress-card{margin:0 12px 12px;padding:13px;border-radius:13px;background:#f2f4f7;color:#252b35}
+#app .inbox-order-facts{display:grid;gap:10px}
+#app .inbox-order-facts>div{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;font-size:12px}
+#app .inbox-order-facts span{color:#737c8b}
+#app .inbox-order-facts strong{max-width:62%;color:#242a34;text-align:right;overflow-wrap:anywhere}
+#app .inbox-detail-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}
+#app .inbox-detail-actions>a,#app .inbox-detail-actions>button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px;border:1px solid #b58b32;border-radius:10px;background:#a97812;color:#fff;font-size:12px;font-weight:800;text-decoration:none}
+#app .inbox-detail-actions>button{background:#fff;color:#8c6918}
+#app .inbox-progress-card h3{margin:0 0 12px;color:#171923;font-size:15px}
+#app .inbox-progress-status{color:#5f6876;font-size:12px}
+#app .inbox-progress-status ol{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+#app .inbox-progress-status .sm-order-event{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);gap:9px;min-height:38px;padding:0;border:0}
+#app .inbox-progress-status .sm-order-event:before{content:"";position:absolute;left:13px;top:24px;bottom:-12px;width:2px;background:#d7dce3}
+#app .inbox-progress-status .sm-order-event:last-child:before{display:none}
+#app .inbox-progress-status .sm-order-event-dot{z-index:1;width:27px;height:27px;border-radius:50%;background:#a97812;border:2px solid #fff;box-shadow:0 0 0 1px #a97812}
+#app .inbox-progress-status .sm-order-event strong{color:#171923;font-size:12px}
+#app .inbox-progress-status .sm-order-event time,#app .inbox-progress-status .sm-order-event p{display:block;margin:3px 0;color:#697282;font-size:11px}
+#app .inbox-help-card{display:flex;gap:12px;margin:0 12px;padding:13px;border:1px solid #ccebd8;border-radius:13px;background:#e9f8ef}
+#app .inbox-help-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:9px;background:#d4f1df;color:#147b48;font-size:22px}
+#app .inbox-help-card strong{color:#176d40;font-size:13px}
+#app .inbox-help-card p{margin:4px 0 9px;color:#52645a;font-size:11px;line-height:1.4}
+#app .inbox-help-card button{padding:8px 12px;border:1px solid #76b890;border-radius:9px;background:transparent;color:#176d40;font-size:11px;font-weight:800}
+@media(max-width:767px){
+ #app .inbox-account-section{padding:10px 12px 16px!important}
+ #app .inbox-search-wrap{height:44px;margin-bottom:14px}
+ #app .inbox-list-heading h2{font-size:25px}
+ #app .inbox-list-heading p{font-size:12px}
+ #app .inbox-notify-banner{gap:10px;padding:11px}
+ #app .inbox-notify-art{flex-basis:86px;width:86px;height:90px}
+ #app .inbox-notify-art>span{font-size:51px}
+ #app .inbox-notify-art>b{width:31px;height:31px;font-size:17px}
+ #app .inbox-notify-banner strong{font-size:13px}
+ #app .inbox-notify-banner p{font-size:10px}
+ #app .inbox-notify-banner button{padding:8px 11px;font-size:10px}
+ #app .inbox-filter-row{gap:6px}
+ #app .inbox-filter-chip{padding:8px 11px;font-size:11px}
+ #app .inbox-message-list{gap:7px}
+ #app .inbox-message-open{grid-template-columns:47px minmax(0,1fr) auto;gap:9px;padding:11px 10px 8px}
+ #app .inbox-message-icon{width:47px;height:47px;flex-basis:47px;font-size:25px}
+ #app .inbox-message-copy strong{font-size:13px}
+ #app .inbox-message-copy>span:last-child{font-size:10px}
+ #app .inbox-list-action{padding-left:66px}
+ #app .inbox-list-action a{padding:5px 8px;font-size:10px}
+ #app .inbox-detail-heading{padding:15px 12px}
+ #app .inbox-detail-heading .inbox-message-icon{width:54px;height:54px;flex-basis:54px}
+ #app .inbox-detail-heading h3{font-size:18px}
+ #app .inbox-order-facts>div{font-size:11px}
+ #app .inbox-detail-actions{grid-template-columns:1fr 1fr;gap:7px}
+ #app .inbox-detail-actions>a,#app .inbox-detail-actions>button{font-size:10px;padding:8px 5px}
+}
+@media(prefers-reduced-motion:reduce){#app .inbox-message{transition:none!important}}
+</style>
 </head>
 <body>
 
