@@ -247,8 +247,7 @@ async function handle(req, res) {
         background_color: '#ffffff',
         theme_color: '#0b1220',
         icons: [
-          { src: '/assets/shopmore-exact-logo-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: '/assets/shop-more-mark.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }
+          { src: '/assets/shop-more-mark.svg?v=20261207-owner-logo', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }
         ]
       };
       if (req.method === 'HEAD') {
