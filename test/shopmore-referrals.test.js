@@ -86,3 +86,15 @@ test('signup attribution remains connected and referral pages reflect admin appr
   assert.match(css, /@keyframes smReferralGiftPulse/);
   assert.match(css, /prefers-reduced-motion:reduce/);
 });
+
+
+test('admin referral queue separates customer email confirmation from actionable approvals', () => {
+  const admin = read('admin.html');
+  assert.match(admin, /Referral approvals/);
+  assert.match(admin, /id="referral-awaiting-confirmation"/);
+  assert.match(admin, /id="referral-awaiting-approval"/);
+  assert.match(admin, /Waiting for customer email confirmation/);
+  assert.match(admin, /Ready for admin approval/);
+  assert.match(admin, /data-referral-decision="approve"/);
+  assert.match(admin, /status==='awaiting_review'/);
+});
