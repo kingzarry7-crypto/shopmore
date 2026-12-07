@@ -249,7 +249,7 @@ async function handle(req, res) {
         icons: [
           { src: '/assets/shop-more-icon-192.png?v=20261207-owner-logo', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: '/assets/shop-more-icon-512.png?v=20261207-owner-logo', sizes: '512x512', type: 'image/png', purpose: 'any' },
-          { src: '/assets/shop-more-mark.svg?v=20261207-owner-logo', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }
+          
         ]
       };
       if (req.method === 'HEAD') {
