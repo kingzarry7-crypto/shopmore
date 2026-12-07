@@ -58,7 +58,7 @@ module.exports = async function(req, res) {
       entries:rows.map(row=>({...row,supplier:map.get(String(row.supplier_id))||null})),
       refreshed_eligible_entries:refreshed,
       payout_enabled:false,
-      note:'Eligible entries are for manual payout review only. No escrow, automatic payout or bank transfer is provided.'
+      note:'Supplier settlement entries are ledger records only; payout is not enabled here. This is separate from customer checkout, which is processed through Flutterwave.'
     });
   } catch (error) {
     return json(res,503,{error:error.message||'Supplier settlement ledger unavailable.'});
