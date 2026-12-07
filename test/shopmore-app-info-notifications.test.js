@@ -19,7 +19,7 @@ test('ShopMore has branded app information, payment information and notification
   const paymentInfo = html.slice(paymentStart, paymentEnd);
   assert.match(paymentInfo, /Powered by Flutterwave/);
   assert.ok(paymentInfo.includes('ATM/debit card or bank transfer'));
-  assert.match(paymentInfo, /Flutterwave independently verifies/);
+  assert.match(paymentInfo, /Flutterwave independently confirms/);
   assert.doesNotMatch(paymentInfo, /OPay|PalmPay|manual transfer|sm-payment-brand|VISA|Mastercard|Verve/i);
   assert.doesNotMatch(html, /sm-payment-brand|sm-payment-grid|sm-transfer-list|sm-wallet-mark/i);
   assert.match(html, /sm-about-hero>p\{color:#f4f0e7!important/);
