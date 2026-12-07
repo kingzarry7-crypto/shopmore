@@ -22,6 +22,9 @@ module.exports=async function(req,res){
   const claimedRows=await claimed.json();
   if(!claimedRows.length)return json(res,409,{error:'A Flutterwave payment session is already reserved for this order. Do not pay again. Contact ShopMore support with your order reference.'});
   const origin=String(process.env.SITE_URL||('https://'+req.headers.host)).replace(/\/$/,'');
+  // Intentionally omit payment_options: Flutterwave's account-level Payment Methods
+  // settings control the hosted page, so enabled card and bank-transfer options appear
+  // without ShopMore overriding the merchant's dashboard configuration.
   const payload={tx_ref:txRef,amount:Number(order.total).toFixed(2),currency:'NGN',redirect_url:origin+'/?payment=return',customer:{email:order.email,name:(order.first_name+' '+order.last_name).trim(),phonenumber:order.phone},customizations:{title:'ShopMore order payment',description:'Payment for ShopMore order '+order.id},meta:{order_id:order.id,purpose:'customer_order'}};
   const response=await fetch('https://api.flutterwave.com/v3/payments',{method:'POST',headers:{Authorization:'Bearer '+secret,'Content-Type':'application/json'},body:JSON.stringify(payload)});
   const result=await response.json().catch(()=>({}));
