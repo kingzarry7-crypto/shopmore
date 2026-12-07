@@ -1298,8 +1298,13 @@ function recordShopMoreLoginAlert(token){try{var deviceId=localStorage.getItem("
 function hydrate(t){return fetch("/api/me",{headers:{Authorization:"Bearer "+t}}).then(function(r){return r.ok?r.json():null}).then(function(j){profile=j;updateHeader();return j}).catch(function(){})}
 function normalizeProductChoices(value){if(Array.isArray(value))return value.filter(function(item){return typeof item==="string"||typeof item==="number"}).map(String);if(typeof value!=="string"||!value.trim())return[];var raw=value.trim();try{var parsed=JSON.parse(raw);if(Array.isArray(parsed))return parsed.filter(function(item){return typeof item==="string"||typeof item==="number"}).map(String)}catch(e){}return raw.split(/[,\n]/).map(function(item){return item.trim()}).filter(Boolean)}
 var productLoadPromise=null;
+function normalizeProductDescriptionMarkup(input){
+ var source=String(input||'').replace(/\\\\(?=<\\/?[a-z])/gi,'');
+ source=source.replace(/(\\bsrc\\s*=\\s*)(["'])\\s*\\[?(https:\\/\\/[^"'\\]\\s)]+)\\]?\\(https:\\/\\/[^)]+\\)\\s*\\2/gi,'$1"$3"');
+ return source;
+}
 function productDescriptionForDisplay(input,product){
- var source=String(input||'');
+ var source=normalizeProductDescriptionMarkup(input);
  var variants=Array.isArray(product&&product.variants)?product.variants:[];
  var hasColor=variants.some(function(v){return Object.keys(v.attributes||{}).some(function(k){return /^(colou?r)$/i.test(k)})});
  var hasSize=variants.some(function(v){return Object.keys(v.attributes||{}).some(function(k){return /^size$/i.test(k)})});
@@ -1317,7 +1322,7 @@ function productDescriptionForDisplay(input,product){
  return doc.body.innerHTML;
 }
 function productDescriptionImageUrls(input){
-var parser=new DOMParser(),doc=parser.parseFromString(String(input||""),"text/html");
+var parser=new DOMParser(),doc=parser.parseFromString(normalizeProductDescriptionMarkup(input),"text/html");
 return Array.from(doc.querySelectorAll("img")).map(function(img){
 var candidates=[img.getAttribute("data-src"),img.getAttribute("data-lazy-src"),img.getAttribute("data-original"),img.getAttribute("src")];
 var srcset=String(img.getAttribute("srcset")||"").split(",").map(function(part){return part.trim().split(/\s+/)[0]});
@@ -1609,15 +1614,19 @@ function categoriesPage(){
 }
 
 function sanitizeProductDescriptionHtml(input){
-  var parser=new DOMParser(),doc=parser.parseFromString(String(input||""),"text/html");
-  var allowed={P:1,DIV:1,BR:1,B:1,STRONG:1,I:1,EM:1,U:1,UL:1,OL:1,LI:1,H2:1,H3:1,H4:1,BLOCKQUOTE:1};
+  var parser=new DOMParser(),doc=parser.parseFromString(normalizeProductDescriptionMarkup(input),"text/html");
+  var allowed={P:1,DIV:1,BR:1,B:1,STRONG:1,I:1,EM:1,U:1,UL:1,OL:1,LI:1,H2:1,H3:1,H4:1,BLOCKQUOTE:1,IMG:1};
   function clean(node){
     if(node.nodeType===3)return esc(node.nodeValue||"");
     if(node.nodeType!==1)return "";
     var tag=node.tagName;
     if(tag==="IMG"){
       var src=String(node.getAttribute("src")||"").trim();
-      try{var url=new URL(src,window.location.href);if(url.protocol!=="https:")return "";return ""}catch(_){return ""}
+      try{
+        var url=new URL(src,window.location.href);
+        if(url.protocol!=="https:"||url.username||url.password)return "";
+        return '<img src="'+esc(url.href)+'" alt="'+esc(node.getAttribute("alt")||"")+'" loading="lazy" decoding="async">';
+      }catch(_){return ""}
     }
     if(tag==="SCRIPT"||tag==="STYLE"||tag==="IFRAME"||tag==="OBJECT"||tag==="SVG"||tag==="FORM")return "";
     var children=Array.from(node.childNodes).map(clean).join("");
@@ -1628,7 +1637,7 @@ function sanitizeProductDescriptionHtml(input){
   return Array.from(doc.body.childNodes).map(clean).join("");
 }
 function productDescriptionPlainText(input){
-  var parser=new DOMParser(),doc=parser.parseFromString(String(input||""),"text/html");
+  var parser=new DOMParser(),doc=parser.parseFromString(normalizeProductDescriptionMarkup(input),"text/html");
   return String(doc.body.textContent||"").replace(/\\s+/g," ").trim();
 }
 function thumbsForCurrentProduct(n){var wantedSlug=String(route.slug||"").trim().toLowerCase();var p=products.find(function(x){return String(x&&x.slug||"").trim().toLowerCase()===wantedSlug});var a=p&&Array.isArray(p.images)?p.images:[];return a[Number(n)]||""}
