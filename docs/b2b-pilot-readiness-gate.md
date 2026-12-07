@@ -19,7 +19,7 @@ Each source table is read using stable, paged queries up to 5,000 rows. A one-ro
 
 `ready_for_controlled_pilot` means the current supplier, catalogue and workflow records meet the checks represented here. It is not a production launch approval and does not enable customer checkout, provider payment collection, payment verification, refunds, escrow, supplier settlement or payouts.
 
-Manual payment verification remains a separate operational control. Supplier payouts and money transfers remain outside this phase and require separate implementation and authorization.
+No B2B buyer payment-verification flow is enabled in this phase. The B2B wholesale request flow is payment-disabled; any future supplier payment integration must be separately designed and authorized. Supplier payouts remain a separate ledger process and are not customer checkout.
 
 ## Pilot operating checklist
 
