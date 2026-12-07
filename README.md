@@ -9,7 +9,7 @@ Shop More is a production-oriented ecommerce store for Nigeria. It contains the 
 - Customer account page with messages, marketing preference and secure order history.
 - Server-side order pricing so the browser cannot choose its own price.
 - All customer checkout payments are processed through Flutterwave, with server-side transaction verification and signed webhook handling.
-- Orders are marked paid only after Flutterwave independently verifies the transaction reference, amount, currency and successful status. Manual OPay/PalmPay/bank-transfer checkout is disabled.
+- Orders are marked paid only after Flutterwave independently verifies the transaction reference, amount, currency and successful status. Manual OPay/PalmPay/bank-transfer checkout is disabled; Flutterwave-enabled bank transfer, USSD, bank account and card channels can be presented by Flutterwave.
 - Expired pending payments are reconciled automatically; inventory release and order expiry are performed atomically in Supabase.
 - Admin OTP login with server-side admin authorization.
 - Admin dashboard for orders, product publishing/editing/hiding, product image upload, customer messages and email broadcasts.
@@ -61,7 +61,7 @@ Use a verified sender/domain in your email provider. The admin dashboard is rest
 
 Railway provides the `PORT` variable automatically; `server.js` listens on `0.0.0.0:$PORT`.
 
-Never commit the service-role key, OPay private key or Resend API key.
+Never commit the service-role key, Flutterwave secret key or Resend API key.
 
 ## Private administrator access
 
@@ -85,7 +85,7 @@ The public frontend is built into `dist/`; the build deliberately copies `index.
 2. Build the public site with `npm run build:cloudflare`.
 3. Configure the Worker variable `API_ORIGIN` as `https://shopmore-production-a2df.up.railway.app` (the current Shop More Railway service origin). Configure the Worker secret `ADMIN_PATH` to the exact same private path as Railway. Configure the same strong `CRON_SECRET` value as a Railway service variable and a Cloudflare Worker secret (`npx wrangler secret put CRON_SECRET`).
 4. Deploy with `npm run deploy:cloudflare`, then attach the desired public hostname to the Worker in Cloudflare.
-5. Set Railway `SITE_URL` and `OPAY_RETURN_URL` to the public Cloudflare hostname. Keep the OPay callback routed to `https://YOUR-CLOUDFLARE-DOMAIN/api/opay/callback`.
+5. Set Railway `SITE_URL` to the public Cloudflare hostname. Configure the Flutterwave webhook URL as `https://YOUR-CLOUDFLARE-DOMAIN/api/flutterwave/webhook` in the Flutterwave dashboard.
 
 The Worker returns 503 for API calls until `API_ORIGIN` is configured. It also runs protected payment-expiry cleanup every five minutes; this scheduled task fails closed if the same strong `CRON_SECRET` is not set in both Railway and Cloudflare. The Worker also requires the same private `ADMIN_PATH` value configured on Railway. Do not switch production traffic or DNS until the branch tests, Cloudflare build, Supabase migration, and Flutterwave payment verification have all been verified.
 
