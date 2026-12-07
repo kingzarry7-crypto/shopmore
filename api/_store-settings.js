@@ -51,12 +51,6 @@ async function loadStoreSettings(supa) {
   return normalizeStoreSettings(rows[0]);
 }
 
-function isPaymentMethodConfigured(settings, provider) {
-  const value = settings || {};
-  if (provider === 'opay') return Boolean(String(value.opay_account_name || '').trim() && String(value.opay_account_number || '').trim());
-  if (provider === 'palmpay') return Boolean(String(value.palmpay_account_name || '').trim() && String(value.palmpay_account_number || '').trim());
-  return false;
-}
 
 function normalizeDeliveryArea(value) {
   const parts = String(value == null ? '' : value).split(',');
@@ -101,6 +95,5 @@ function resolveDeliveryFee(city, state, settings) {
 
 module.exports = {
   DEFAULT_STORE_SETTINGS, PUBLIC_FIELDS, normalizeStoreSettings, loadStoreSettings,
-  normalizeDeliveryArea, normalizeNigerianState, NIGERIAN_STATES, isDeliveryAreaSupported, resolveDeliveryFee,
-  isPaymentMethodConfigured
+  normalizeDeliveryArea, normalizeNigerianState, NIGERIAN_STATES, isDeliveryAreaSupported, resolveDeliveryFee
 };
