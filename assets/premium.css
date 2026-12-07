@@ -2330,7 +2330,7 @@ html body #app #view .hero-banner .hero-slider .hero-slide .hero-photo:after{
 #app #view .sm-referral-person-copy strong{overflow-wrap:anywhere;color:#24342a;font-size:11px;font-weight:850}
 #app #view .sm-referral-person-copy small{color:#89938c;font-size:9px}
 #app #view .sm-referral-status{display:inline-flex;align-items:center;justify-content:center;max-width:100%;padding:5px 8px;border:1px solid #dcebe0;border-radius:999px;background:#eff8f1;color:#247447;font-size:9px;font-weight:850;line-height:1.25;text-align:center}
-#app #view .sm-referral-status.is-pending{border-color:#f0e6c2;background:#fff9e8;color:#896d2e}
+#app #view .sm-referral-status.is-pending{border-color:#d7eadc;background:#f0f8f2;color:#477354}
 #app #view .sm-referral-status.is-rejected{border-color:#f3d7d6;background:#fff5f4;color:#ad4944}
 #app #view .sm-referral-status.is-earned{border-color:#bfe5ca;background:#e9f8ed;color:#0c7941}
 #app #view .sm-referral-recent-row>b{color:#89968d;font-size:18px;font-weight:400}
