@@ -59,6 +59,9 @@ test('account storage cleanup paginates and recursively traverses nested folders
   assert.match(api, /const STORAGE_PAGE_SIZE = 100/);
   assert.match(api, /offset \+= entries\.length/);
   assert.match(api, /entries\.length < STORAGE_PAGE_SIZE/);
+  assert.match(api, /entry\.id === null && entry\.metadata === null/);
+  assert.doesNotMatch(api, /entry\.id === null \|\| entry\.metadata === null/);
+  assert.match(api, /Unexpected storage object name/);
   assert.match(api, /await walk\(prefix \? prefix \+ '\/' \+ entry\.name : entry\.name\)/);
   assert.match(api, /files\.push\(\(prefix \? prefix \+ '\/' : ''\) \+ entry\.name\)/);
 });
@@ -81,7 +84,7 @@ test('account deletion reports incomplete storage cleanup instead of false full 
 
 test('account deletion paginates support conversations and batches storage removals', () => {
   const api = read('api/account.js');
-  assert.match(api, /support_conversations\?user_id=eq\.[\s\S]*limit=1000&offset=/);
+  assert.match(api, /support_conversations\?user_id=eq\.[\s\S]*order=id\.asc&limit=1000&offset=/);
   assert.match(api, /offset \+= 1000/);
   assert.match(api, /cleanup\.prefixes\.slice\(offset, offset \+ 100\)/);
   assert.match(api, /offset \+= 100\)/);
