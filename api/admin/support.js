@@ -1,4 +1,5 @@
 const {json,requireAdmin,supa,SUPABASE_URL}=require('../_supabase');
+const {validSupportAttachmentPath}=require('../../lib/support/attachments');
 function bodyOf(req){return typeof req.body==='string'?JSON.parse(req.body):(req.body||{});}
 module.exports=async function(req,res){
  const adminSession=await requireAdmin(req,res);if(!adminSession)return;
@@ -26,17 +27,19 @@ module.exports=async function(req,res){
     for(const message of messages){
      if(!Array.isArray(message.attachments))continue;
      message.attachments=await Promise.all(message.attachments.map(async attachment=>{
-      const path=String(attachment.path||'');
-      if(!path.startsWith(id+'/'))return {...attachment,url:''};
+      const path=String(attachment&&attachment.path||'');
+      const type=String(attachment&&attachment.type||'').toLowerCase();
+      if(!validSupportAttachmentPath(id,path,type))return {name:'Attachment',type:'',path:'',url:''};
       try{
        const signed=await supa('/storage/v1/object/sign/support-attachments/'+path.split('/').map(encodeURIComponent).join('/'),{method:'POST',body:JSON.stringify({expiresIn:3600})},true);
-       if(!signed.ok)return {...attachment,url:''};
+       if(!signed.ok)return {name:'Attachment',type,path,url:''};
        const payload=await signed.json();
        let signedPath=String(payload.signedURL||payload.signedUrl||'');
        if(signedPath.startsWith('/object/'))signedPath='/storage/v1'+signedPath;
        const url = /^https?:\/\//i.test(signedPath) ? signedPath : SUPABASE_URL + signedPath;
-       return {...attachment,url};
-      }catch(_error){return {...attachment,url:''};}
+       const name=String(attachment.name||'Image').replace(/[\\u0000-\\u001f\\u007f]/g,' ').trim().slice(0,120)||'Image';
+       return {name,type,path,url};
+      }catch(_error){return {name:'Attachment',type,path,url:''};}
      }));
     }
     return json(res,200,{conversation,messages});
