@@ -24,7 +24,7 @@ test('local delivery uses the NGN 2,000 default when no city override exists', (
 
 test('admin does not preselect a shipping origin or delivery duration for new products', () => {
   const admin = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'admin.html'), 'utf8');
-  assert.match(admin, /<select name="shipping_origin"><option value="">Choose origin<\/option>/);
+  assert.match(admin, /<select name="shipping_origin" required><option value="" selected>Choose origin<\/option>/);
   assert.doesNotMatch(admin, /<option value="nigeria" selected>/);
   assert.match(admin, /name="estimated_delivery_days" type="number" min="1" max="90" step="1" placeholder="Auto: 3 local \/ 10 overseas"/);
 });
