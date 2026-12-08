@@ -34,3 +34,16 @@ test('promotion create and edit product pickers display catalogue images with sa
   assert.match(html, /bindPromotionProductImageFallbacks\(root\);\$\$\('\[data-edit-promotion\]'\)/);
   assert.match(html, /selectedProducts\.slice\(0,4\)/);
 });
+
+
+test('admin Orders panel renders before delivery and store performance panels', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  const start = html.indexOf('function ordersView()');
+  const end = html.indexOf('\\nfunction variantEditorRow', start);
+  assert.ok(start >= 0 && end > start, 'ordersView function should be present');
+  const view = html.slice(start, end);
+  const ordersFirst = view.indexOf('return \'<div class="panel"><h2>Orders</h2>');
+  const lowerPanels = view.indexOf(`+'</div></div>'+deliveryOverview+alerts}`);
+  assert.ok(ordersFirst >= 0, 'Orders should be the first rendered panel');
+  assert.ok(lowerPanels > ordersFirst, 'Delivery and performance panels should follow Orders');
+});
