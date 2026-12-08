@@ -229,3 +229,24 @@ Before applying a grants migration, complete a browser-side audit of the supplie
 Suggested isolated migration (not yet created or applied): revoke anon and authenticated INSERT/UPDATE/DELETE/TRUNCATE/REFERENCES/TRIGGER on orders and order_items; revoke anon write privileges on products while retaining anon SELECT; revoke authenticated product INSERT/UPDATE/DELETE only if browser admin writes are confirmed absent; and remove anon table privileges on profiles. Keep authenticated owner-scoped SELECT for orders/order_items/profiles only if direct browser reads are actually required; otherwise move reads through authenticated server endpoints and revoke direct table SELECT too. Do not grant seller_accounts SELECT.
 
 No production grants, policies, rows, Auth settings, storage objects, or application code were changed during this pass.
+## Fifth security pass: browser client audit and draft anonymous-grant migration
+
+### Browser-side access audit
+
+Inspected all seven pages that initialize the Supabase browser client: seller-dashboard.html, supplier-listings.html, supplier-orders.html, supplier-application.html, seller-settings.html, seller-messages.html, and wholesale.html. Repository-wide searches found no direct browser `.from(...)`, `.rpc(...)`, or Realtime `postgres_changes` subscriptions against orders, order_items, products, profiles, or seller_accounts. The supplier listings page uses Supabase Storage directly for product-image uploads and public URLs; that Storage flow is separate and must remain functional.
+
+Application API routes use api/_supabase.js, whose default `supa()` path uses the service-role key. Protected endpoints validate the caller's bearer token through Supabase Auth and use requireUser/requireAdmin before performing service-role operations. The browser pages use the anon/publishable key for Auth session management and Storage.
+
+### Draft migration added (branch only)
+
+`supabase/migrations/20261208170000_restrict_anonymous_table_grants.sql` removes all direct anon table privileges on orders, order_items, and profiles; removes anon write-capable privileges on products; and explicitly retains anon SELECT on products for the public catalogue. It does not alter authenticated grants, RLS policies, seller_accounts grants, Storage buckets/policies, or service-role access.
+
+`test/anonymous-grants-hardening.test.js` adds static checks for the migration's intended grant changes and transaction boundaries. These tests have not yet been executed in CI or against a disposable database.
+
+### Important validation caveat
+
+The product anonymous SELECT policy itself references seller_accounts to determine supplier eligibility, while the live privilege inspection showed anon does not have direct SELECT on seller_accounts. The policy's execution behavior must be verified with an actual anon-key request before the grant migration is considered safe. Do not grant broad seller_accounts access to solve a possible policy error; if necessary, replace that predicate with a narrowly scoped SECURITY DEFINER helper or another reviewed public projection, then test public catalogue and supplier visibility.
+
+The migration is intentionally limited to anon grants. Authenticated write privileges are left unchanged because although the inspected application pages showed no direct table mutations, the complete site may contain other client-side behavior and the live migration history still requires reconciliation.
+
+No production grants, policies, data, Auth settings, or Storage configuration were changed. Do not apply this migration until migration history is reconciled and anon/authenticated API smoke tests pass.
