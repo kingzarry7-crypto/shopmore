@@ -99,8 +99,8 @@ test('approved supplier retail listings sync into the homepage and checkout vali
   assert.doesNotMatch(read('api/products.js'), /seller_id=is\.null/);
   assert.doesNotMatch(read('api/orders.js'), /seller_id=is\.null/);
   assert.match(retailMigration, /sync_supplier_listing_to_storefront/);
-  assert.match(retailMigration, /listing.status='approved'/);
-  assert.match(retailMigration, /listing.retail_price = public\.products.price/);
+  assert.match(retailMigration, /v_listing\.status='approved'/);
+  assert.match(retailMigration, /v_listing\.retail_price[\s\S]*?into public\.products/);
   assert.match(retailMigration, /sync_supplier_listing_stock_from_storefront/);
   assert.match(read('api/products.js'), /supplier_product_listings\?select=id,supplier_id,status,retail_price/);
   assert.match(read('api/products.js'), /supplier.verification_status==='verified'/);
