@@ -1,7 +1,8 @@
 const { json, requireUser, supa, adminEmails } = require('./_supabase');
 const { notifyUsers } = require('./_push');
 const { cleanupExpiredOrders } = require('./_cleanup');
-const { loadStoreSettings, isDeliveryAreaSupported, resolveDeliveryFee } = require('./_store-settings');
+const { loadStoreSettings, isDeliveryAreaSupported } = require('./_store-settings');
+const { calculateDeliveryFees } = require('./_delivery');
 
 async function loadCheckoutProducts(items) {
   const ids = Array.from(new Set(items.map(function (item) { return String(item.id || '').trim(); }).filter(Boolean)));
@@ -126,35 +127,8 @@ module.exports = async function (req, res) {
     }
 
     const paymentExpiresAt = new Date(Date.now() + 20 * 60 * 1000).toISOString();
-    const deliveryGroups = new Map();
-    orderItems.forEach(function (item) {
-      const product = productMap.get(String(item.product_id));
-      const origin = item.shipping_origin === 'nigeria' || item.shipping_origin === 'overseas' ? item.shipping_origin : 'unclassified';
-      const days = Number.isInteger(Number(item.estimated_delivery_days)) && Number(item.estimated_delivery_days) > 0
-        ? Number(item.estimated_delivery_days) : origin === 'overseas' ? 10 : origin === 'nigeria' ? 3 : null;
-      const configuredFee = product && product.product_delivery_fee != null ? Number(product.product_delivery_fee) : resolveDeliveryFee(customer.city, customer.state, storeSettings);
-      if (!Number.isSafeInteger(configuredFee) || configuredFee < 0) throw new Error('Delivery fee configuration is invalid for ' + (product && product.title || 'a cart product'));
-      const group = deliveryGroups.get(origin) || { origin, fee: 0, days: null, products: 0 };
-      group.fee = Math.max(group.fee, configuredFee);
-      if (days != null) group.days = Math.max(group.days || 0, days);
-      group.products += 1;
-      deliveryGroups.set(origin, group);
-    });
-    const freeShippingFrom = Number(storeSettings.free_shipping_from);
-    const rawDeliveryFee = Array.from(deliveryGroups.values()).reduce((sum, group) => sum + group.fee, 0);
-    const deliveryFee = Number.isSafeInteger(freeShippingFrom) && freeShippingFrom >= 0 && verifiedCartSubtotal >= freeShippingFrom ? 0 : rawDeliveryFee;
-    const deliveryFeeBreakdown = Array.from(deliveryGroups.values()).map(function (group) {
-      return { origin: group.origin, fee: deliveryFee === 0 ? 0 : group.fee, products: group.products };
-    });
-    const estimateParts = Array.from(deliveryGroups.values()).map(function (group) {
-      if (group.origin === 'nigeria') return 'Within ' + (group.days === 3 ? '72 hours' : group.days + ' days');
-      if (group.origin === 'overseas') return 'Approximately ' + group.days + ' days';
-      return 'To be confirmed by ShopMore';
-    });
-    const deliveryEstimate = Array.from(new Set(estimateParts)).join(' · ') || 'To be confirmed by ShopMore';
-    const deliveryOriginSummary = Array.from(deliveryGroups.keys()).map(function (origin) {
-      return origin === 'nigeria' ? 'Local' : origin === 'overseas' ? 'International' : 'Origin to be confirmed';
-    }).join(' + ');
+    const delivery = calculateDeliveryFees(orderItems, productMap, customer.city, customer.state, storeSettings, verifiedCartSubtotal);
+    const rawDeliveryFee = delivery.rawDeliveryFee;
     const orderPayload = {
       payment_method: 'flutterwave',
       payment_provider: paymentProvider,
@@ -168,9 +142,9 @@ module.exports = async function (req, res) {
       state: String(customer.state).slice(0, 100),
       delivery_fee: rawDeliveryFee,
       free_shipping_from: Number(storeSettings.free_shipping_from),
-      delivery_estimate: deliveryEstimate,
-      delivery_origin_summary: deliveryOriginSummary,
-      delivery_fee_breakdown: deliveryFeeBreakdown,
+      delivery_estimate: delivery.deliveryEstimate,
+      delivery_origin_summary: delivery.deliveryOriginSummary,
+      delivery_fee_breakdown: delivery.deliveryFeeBreakdown,
       currency: 'NGN'
     };
 
