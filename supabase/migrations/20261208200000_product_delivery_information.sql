@@ -1,24 +1,11 @@
--- Product-level shipping classification and immutable order delivery snapshots.
--- Legacy products remain unclassified until an administrator confirms their origin.
-alter table public.products add column if not exists shipping_origin text,add column if not exists delivery_days integer,add column if not exists delivery_fee numeric(12,2);
-alter table public.products drop constraint if exists products_shipping_origin_check;
-alter table public.products add constraint products_shipping_origin_check check(shipping_origin is null or shipping_origin in ('nigeria','overseas'));
-alter table public.products drop constraint if exists products_delivery_days_check;
-alter table public.products add constraint products_delivery_days_check check(delivery_days is null or delivery_days between 1 and 90);
-alter table public.products drop constraint if exists products_delivery_fee_check;
-alter table public.products add constraint products_delivery_fee_check check(delivery_fee is null or (delivery_fee>=0 and delivery_fee<=100000000));
-alter table public.orders add column if not exists delivery_method text not null default 'standard',add column if not exists estimated_delivery text,add column if not exists delivery_details jsonb not null default '{}'::jsonb;
-alter table public.orders drop constraint if exists orders_delivery_method_check;
-alter table public.orders add constraint orders_delivery_method_check check(delivery_method in ('standard','multiple_shipments'));
-alter table public.orders drop constraint if exists orders_delivery_details_object_check;
-alter table public.orders add constraint orders_delivery_details_object_check check(jsonb_typeof(delivery_details)='object');
-alter table public.orders drop constraint if exists orders_estimated_delivery_length_check;
-alter table public.orders add constraint orders_estimated_delivery_length_check check(estimated_delivery is null or char_length(estimated_delivery)<=500);
+-- Reuse the existing product shipping_origin, estimated_delivery_days and delivery_fee
+-- fields, and the existing orders delivery_method/estimated_delivery/delivery_breakdown
+-- snapshot columns. This migration does not create duplicate schema fields.
 alter table public.store_settings alter column shipping_fee set default 2000;
 update public.store_settings set shipping_fee=2000 where shipping_fee=1500;
 
--- Replace the latest storefront order RPC without reverting supplier checkout
--- eligibility, stock reservation, coupon validation or automatic promotions.
+-- Retain the latest supplier approval and stock-lock rules while storing the backend
+-- delivery calculation once. Customer checkout remains Flutterwave-only.
 create or replace function public.create_shopmore_order(
   p_user_id uuid,
   p_order jsonb,
@@ -71,16 +58,9 @@ begin
      or nullif(trim(p_order->>'state'), '') is null then
     raise exception 'Delivery details are incomplete';
   end if;
-  if coalesce(p_order->>'payment_provider', '') not in ('opay', 'palmpay', 'flutterwave') then
-    raise exception 'Unsupported payment provider';
-  end if;
-  if (p_order->>'payment_provider') = 'flutterwave'
-     and (p_order->>'payment_method') <> 'flutterwave' then
-    raise exception 'Invalid card payment selection';
-  end if;
-  if (p_order->>'payment_provider') in ('opay', 'palmpay')
-     and (p_order->>'payment_method') <> 'opay' then
-    raise exception 'Invalid transfer payment selection';
+  if coalesce(p_order->>'payment_provider', '') <> 'flutterwave'
+     or coalesce(p_order->>'payment_method', '') <> 'flutterwave' then
+    raise exception 'Only secure Flutterwave checkout is supported';
   end if;
   if coalesce(p_order->>'currency', '') <> 'NGN' then
     raise exception 'Unsupported order currency';
@@ -188,19 +168,19 @@ begin
   end loop;
 
   -- Insert item snapshots only after the parent order exists.
-  -- The trusted Node API has already applied local free-shipping rules and
-  -- grouped local/international fees. Persist the final shipping amount exactly once.
+  -- The trusted API has already applied local free-shipping rules and grouped
+  -- local/international shipment fees. Store the final shipping amount once.
   v_shipping := v_delivery_fee;
 
-  if coalesce(p_order->>'delivery_method','standard') not in ('standard','multiple_shipments')
-     or jsonb_typeof(coalesce(p_order->'delivery_details','{}'::jsonb)) <> 'object'
+  if coalesce(p_order->>'delivery_method','Standard delivery') not in ('Standard delivery','Multiple shipments')
+     or jsonb_typeof(coalesce(p_order->'delivery_breakdown','[]'::jsonb)) <> 'array'
      or char_length(coalesce(p_order->>'estimated_delivery','')) > 500 then
     raise exception 'Delivery snapshot is invalid';
   end if;
   insert into public.orders (
     user_id,status,payment_method,payment_status,payment_provider,payment_expires_at,
     first_name,last_name,phone,email,address,city,state,subtotal,shipping,total,currency,
-    delivery_method,estimated_delivery,delivery_details
+    delivery_method,estimated_delivery,delivery_breakdown
   ) values (
     p_user_id,'pending',p_order->>'payment_method','pending',p_order->>'payment_provider',
     (p_order->>'payment_expires_at')::timestamptz,left(trim(p_order->>'first_name'),80),
@@ -208,9 +188,9 @@ begin
     left(trim(p_order->>'email'),200),left(trim(p_order->>'address'),500),
     left(trim(p_order->>'city'),100),left(trim(p_order->>'state'),100),
     v_subtotal,v_shipping,v_subtotal+v_shipping,'NGN',
-    coalesce(p_order->>'delivery_method','standard'),
-    nullif(left(trim(coalesce(p_order->>'estimated_delivery','')),500),''),
-    coalesce(p_order->'delivery_details','{}'::jsonb)
+    coalesce(p_order->>'delivery_method','Standard delivery'),
+    coalesce(nullif(left(trim(coalesce(p_order->>'estimated_delivery','')),500),''),'To be confirmed'),
+    coalesce(p_order->'delivery_breakdown','[]'::jsonb)
   ) returning * into v_order;
 
   -- Insert immutable item snapshots from the now-locked catalog.
