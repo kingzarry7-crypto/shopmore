@@ -226,3 +226,5 @@ test('support conversation refresh preserves unsent replies and message scroll w
   assert.match(admin, /refreshedList\.scrollTop=previousScrollTop/);
   assert.match(admin, /refreshedReply\.setSelectionRange\(replySelectionStart,replySelectionEnd\)/);
 });
+
+// Regression assertions track the current server-side inbox filtering and sorting contract.
