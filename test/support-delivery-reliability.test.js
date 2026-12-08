@@ -188,7 +188,7 @@ test('support inbox chronological sorting is applied by the API before paginatio
 });
 
 \ntest('support inbox search is validated and applied across customer name, email, order number and subject before pagination', () => {
-  assert.match(adminApi, /search=String\(req\.query\?\.search\|\|' '\)\.trim\(\)/);
+  assert.match(adminApi, /search=String\(req\.query\?\.search\|\|''\)\.trim\(\)/);
   assert.match(adminApi, /search\.length>80/);
   assert.match(adminApi, /guest_name\.ilike\.\*/);
   assert.match(adminApi, /guest_email\.ilike\.\*/);
