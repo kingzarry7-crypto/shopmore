@@ -45,7 +45,7 @@ module.exports = async function (req, res) {
 
     const orderResponse = await supa(
       '/rest/v1/orders?tracking_code=eq.' + encodeURIComponent(code) +
-      '&select=id,tracking_code,created_at,status,delivery_status,delivery_courier,delivery_tracking_reference,delivery_location,delivery_updated_at,delivered_at,address,city,state,shipping,delivery_method,estimated_delivery,phone&limit=1',
+      '&select=id,tracking_code,created_at,status,delivery_status,delivery_courier,delivery_tracking_reference,delivery_location,delivery_updated_at,delivered_at,city,state,shipping,delivery_method,estimated_delivery,phone&limit=1',
       {},
       true
     );
@@ -90,7 +90,6 @@ module.exports = async function (req, res) {
         deliveryUpdatedAt: order.delivery_updated_at || null,
         deliveredAt: order.delivered_at || null,
         destination: [order.city, order.state].filter(Boolean).join(', '),
-        deliveryAddress: [order.address, order.city, order.state].filter(Boolean).join(', '),
         deliveryMethod: order.delivery_method || 'Standard delivery',
         estimatedDelivery: order.estimated_delivery || 'To be confirmed',
         deliveryFee: Number(order.shipping || 0),
