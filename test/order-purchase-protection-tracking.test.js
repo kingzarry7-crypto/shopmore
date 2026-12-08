@@ -6,11 +6,14 @@ const path = require('node:path');
 const source = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const styles = fs.readFileSync(path.join(__dirname, '..', 'assets', 'premium.css'), 'utf8');
 
-test('order details load tracking with the authenticated order phone and preserve My Orders cache', () => {
+test('View Tracker opens the dedicated tracking lookup with the order code and checkout phone', () => {
+  assert.match(source, /href="#\/track\?order=/);
   assert.match(source, /fetch\("\/api\/track-order"/);
-  assert.match(source, /trackingCode:o\.tracking_code,phone:o\.phone/);
-  assert.match(source, /var cachedOrders=Array\.isArray\(window\.__shopMoreOrders\)/);
-  assert.match(source, /shopMoreOrderTrackingPanel\(tracking,o\)/);
+  assert.match(source, /trackingCode:orderId,phone:phone/);
+  assert.match(source, /var panel=shopMoreOrderTrackingPanel\(t,order\)/);
+  assert.ok(source.includes('Track this order'));
+  assert.ok(source.includes('View Tracker'));
+  assert.ok(!source.includes('shopMoreOrderTrackingPanel(tracking,o)'));
 });
 
 test('tracking panel shows courier, location, history and honest proof-of-delivery availability', () => {
