@@ -6331,3 +6331,13 @@ html body #app #view .hero-banner .hero-slider .hero-slide .hero-photo{
 #app .lux-footer .footer-security-line strong{font-weight:800;color:inherit}
 @media(max-width:759px){#app>.lux-footer .footer-bottom,#app>footer.lux-footer .footer-bottom{align-items:center!important;justify-content:center!important;gap:9px!important;padding:13px 0 6px!important}#app .lux-footer .footer-security-line{font-size:11px}}
 </style>
+
+<style id="shopmore-promotion-image-full-cover">
+/* Make each restored promotion photograph fill the complete hero frame. */
+#app #view .shopmore-legacy-hero .hero-slide{position:relative!important;overflow:hidden!important;min-height:clamp(360px,42vw,520px)!important}
+#app #view .shopmore-legacy-hero .hero-photo{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:0!important;display:block!important;visibility:visible!important;opacity:1!important;overflow:hidden!important}
+#app #view .shopmore-legacy-hero .hero-photo-image{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center center!important}
+#app #view .shopmore-legacy-hero .hero-photo:after{content:"";position:absolute!important;inset:0!important;z-index:1!important;display:block!important;background:linear-gradient(90deg,rgba(10,10,12,.82) 0%,rgba(10,10,12,.52) 48%,rgba(10,10,12,.08) 100%)!important}
+#app #view .shopmore-legacy-hero .hero-copy,#app #view .shopmore-legacy-hero .hero-badge,#app #view .shopmore-legacy-hero .hero-arrow,#app #view .shopmore-legacy-hero .hero-dots{position:relative!important;z-index:2!important}
+@media(max-width:800px){#app #view .shopmore-legacy-hero .hero-slide{min-height:420px!important}#app #view .shopmore-legacy-hero .hero-photo-image{object-position:58% center!important}}
+</style>
