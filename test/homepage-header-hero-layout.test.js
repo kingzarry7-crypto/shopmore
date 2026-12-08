@@ -15,7 +15,7 @@ test('homepage shell places the hero after the shared header and keeps campaign 
   const home = storefront.slice(homeStart, homeEnd);
   const heroEnd = home.indexOf('</section>');
   const categoriesAt = home.indexOf('<section class="lux-categories"');
-  const promoAt = home.indexOf('promotionShowcaseMarkup(products,\'id="shopmore-promotions"\'');
+  const promoAt = home.indexOf("promotionShowcaseMarkup(products)");
   const flashAt = home.indexOf("flashDealShelfMarkup(products,'home')");
   const trustAt = home.indexOf('<section class="lux-trust');
   assert.ok(heroEnd >= 0 && categoriesAt > heroEnd, 'categories follow the homepage hero');
