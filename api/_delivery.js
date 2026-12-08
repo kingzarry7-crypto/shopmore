@@ -1,14 +1,14 @@
 function normalizeStateKey(value) {
-  const key = String(value || '').trim().replace(/\\s+/g, ' ').toLowerCase();
+  const key = String(value || '').trim().replace(/\s+/g, ' ').toLowerCase();
   return ['abuja', 'abuja (fct)', 'federal capital territory', 'federal capital territory (abuja)'].includes(key) ? 'fct' : key;
 }
 
 function calculateDeliveryFees(items, productMap, city, state, settings, subtotal) {
   const groups = new Map();
-  const cityKey = String(city || '').trim().replace(/\\s+/g, ' ').toLowerCase();
+  const cityKey = String(city || '').trim().replace(/\s+/g, ' ').toLowerCase();
   const stateKey = normalizeStateKey(state);
   const areas = Array.isArray(settings && settings.delivery_areas) ? settings.delivery_areas : [];
-  const cityArea = areas.find(area => area && String(area.city || '').trim().replace(/\\s+/g, ' ').toLowerCase() === cityKey && normalizeStateKey(area.state) === stateKey);
+  const cityArea = areas.find(area => area && String(area.city || '').trim().replace(/\s+/g, ' ').toLowerCase() === cityKey && normalizeStateKey(area.state) === stateKey);
   const cityRate = cityArea && cityArea.fee != null ? Number(cityArea.fee) : null;
   const defaultFee = Number.isSafeInteger(Number(settings && settings.shipping_fee)) ? Number(settings.shipping_fee) : 2000;
   (Array.isArray(items) ? items : []).forEach(item => {
