@@ -79,7 +79,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $
+as $$
 begin
   if new.seller_id is not null and old.stock is distinct from new.stock then
     update public.supplier_product_listings
@@ -89,7 +89,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists storefront_stock_sync_supplier_listing on public.products;
 create trigger storefront_stock_sync_supplier_listing
