@@ -266,7 +266,7 @@ async function loadAccount(){
  }
  var state=application&&String(application.verification_status||'not_submitted');
  hide('auth-panel');
- if(application&&state==='verified'){
+ if(application&&state==='verified'&&new URLSearchParams(window.location.search).get('manage')!=='1'){
   window.location.replace('/seller-dashboard.html?approved=1');
   return;
  }

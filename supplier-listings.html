@@ -16,7 +16,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<header class="top"><div class="wrap top-inner"><div class="brand">Shop<span>More</span> Business</div><nav style="display:flex;gap:14px;flex-wrap:wrap"><a href="/seller-dashboard.html">Dashboard</a><a href="/supplier-orders.html">Orders</a><a href="/supplier-application.html">Supplier account</a></nav></div></header>
+<header class="top"><div class="wrap top-inner"><div class="brand">Shop<span>More</span> Business</div><nav style="display:flex;gap:10px;flex-wrap:wrap"><a href="/seller-dashboard.html">Dashboard</a><a href="/supplier-listings.html" aria-current="page">Products</a><a href="/supplier-orders.html">Orders</a><a href="/seller-messages.html">Messages</a><a href="/seller-settings.html">Account</a></nav></div></header>
 <main class="wrap">
 <section class="hero"><div class="eyebrow">Supplier workspace</div><h1>Product catalogue</h1><p>Publish products to the ShopMore retail homepage after admin approval, set your retail price, define wholesale quantity breaks in NGN, and keep your listings up to date when ShopMore admin requests changes.</p></section>
 <section id="auth-panel" class="panel hidden"><h2>Sign in to continue</h2><p class="sub">Use your existing ShopMore account and supplier application.</p><div class="actions"><a class="btn primary" href="/account">Open ShopMore sign in</a><a class="btn secondary" href="/">Back to store</a></div></section>
@@ -61,9 +61,31 @@ async function configAndAuth(){
  const response=await fetch('/api/config',{cache:'no-store'});if(!response.ok)throw new Error('ShopMore sign-in configuration is unavailable.');
  const config=await response.json();if(!window.supabase||!config.supabaseUrl||!config.supabaseAnonKey)throw new Error('ShopMore sign-in is not available.');
  client=window.supabase.createClient(config.supabaseUrl,config.supabaseAnonKey,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
- const result=await client.auth.getSession();session=result.data&&result.data.session;
- client.auth.onAuthStateChange(function(_event,next){session=next;if(next)loadListings().catch(showError)});
+ session=await restoreSellerSession(config);
+ client.auth.onAuthStateChange(function(event,next){session=next;if(next&&(event==='SIGNED_IN'||event==='TOKEN_REFRESHED'||event==='USER_UPDATED'))loadListings().catch(showError)});
 }
+async function restoreSellerSession(config){
+ const current=await client.auth.getSession();
+ if(current.data&&current.data.session)return current.data.session;
+ var projectRef='';
+ try{projectRef=new URL(config.supabaseUrl).hostname.split('.')[0]}catch(_e){}
+ var keys=[];
+ if(projectRef)keys.push('sb-'+projectRef+'-auth-token');
+ try{for(var i=0;i<localStorage.length;i++){var key=localStorage.key(i);if(key&&key.indexOf('sb-')===0&&key.endsWith('-auth-token')&&keys.indexOf(key)<0)keys.push(key)}}catch(_e){}
+ for(var k=0;k<keys.length;k++){
+  try{
+   var stored=JSON.parse(localStorage.getItem(keys[k])||'null');
+   var saved=stored&&(stored.currentSession||stored);
+   if(saved&&saved.access_token&&saved.refresh_token){
+    var restored=await client.auth.setSession({access_token:saved.access_token,refresh_token:saved.refresh_token});
+    if(restored.data&&restored.data.session)return restored.data.session;
+   }
+  }catch(_e){}
+ }
+ var refreshed=await client.auth.refreshSession();
+ return refreshed.data&&refreshed.data.session||null;
+}
+
 async function api(path,body,method){
  if(!session||!session.access_token)throw new Error('Please sign in to your ShopMore account first.');
  const options={method:method||'GET',headers:{Authorization:'Bearer '+session.access_token,Accept:'application/json'}};
@@ -179,8 +201,8 @@ $('listing-form').addEventListener('submit',async function(event){
  finally{$('image-status').textContent='';if(button)button.disabled=!canSubmit&&button.dataset.action==='submit'}
 });
 (async function init(){
- try{await configAndAuth();if(!session){show('auth-panel');hide('workspace');return}await loadListings();}
- catch(error){show('auth-panel');showError(error.message)}
+ try{await configAndAuth();if(!session){show('auth-panel');hide('workspace');return}await loadListings();if(new URLSearchParams(window.location.search).get('add')==='1'){$('listing-form').scrollIntoView({behavior:'smooth',block:'start'});$('title').focus({preventScroll:true})}}
+ catch(error){if(!session){show('auth-panel');hide('workspace')}else{hide('auth-panel');show('workspace')}showError(error.message)}
 })();
 })();
 </script>
