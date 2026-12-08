@@ -63,6 +63,11 @@ test('legacy products with no configured origin are not falsely classified', () 
   assert.equal(result.deliveryOriginSummary, 'Origin to be confirmed');
 });
 
+test('selecting a saved address refreshes the checkout delivery estimate', () => {
+  const storefront = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(storefront, /updateDeliveryEstimate\(cf\)/);
+});
+
 test('admin and customer screens expose configurable delivery and immutable order snapshots', () => {
   const admin = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'admin.html'), 'utf8');
   const storefront = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
