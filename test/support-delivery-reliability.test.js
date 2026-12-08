@@ -186,3 +186,19 @@ test('support inbox chronological sorting is applied by the API before paginatio
   assert.match(admin, /#support-filter-status,#support-filter-priority,#support-filter-assignment,#support-filter-sort/);
   assert.match(admin, /supportInboxPage=0;loadSupport\(\)/);
 });
+
+\ntest('support inbox search is validated and applied across customer name, email, order number and subject before pagination', () => {
+  assert.match(adminApi, /search=String\(req\.query\?\.search\|\|' '\)\.trim\(\)/);
+  assert.match(adminApi, /search\.length>80/);
+  assert.match(adminApi, /guest_name\.ilike\.\*/);
+  assert.match(adminApi, /guest_email\.ilike\.\*/);
+  assert.match(adminApi, /order_number\.ilike\.\*/);
+  assert.match(adminApi, /subject\.ilike\.\*/);
+  assert.match(adminApi, /encodeURIComponent\('\(guest_name\.ilike/);
+  assert.match(adminApi, /assignmentFilter\+searchFilter/);
+  assert.match(admin, /id="support-filter-search"/);
+  assert.match(admin, /placeholder="Customer name, email, order number or subject"/);
+  assert.match(admin, /'&search='\+encodeURIComponent\(search\)/);
+  assert.match(admin, /#support-filter-search,#support-filter-status/);
+  assert.match(admin, /event\.key==='Enter'/);
+});
