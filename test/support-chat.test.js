@@ -79,8 +79,8 @@ test('support assistant launcher restores the human avatar, opens on tap, and sh
  assert.match(css,/#shopmore-support-launch \.sm-chat-launch-avatar\{display:block!important/);
  assert.match(css,/sm-chat-launch-fallback\{display:none!important/);
  assert.match(css,/sm-chat-greeting/);
- assert.match(html,/support-chat\.js\?v=20261207-full-product-cards1/);
- assert.match(html,/support-chat\.css\?v=20261207-full-product-cards1/);
+ assert.match(html,/support-chat\.js\?v=20261208-stale-conversation-recovery1/);
+ assert.match(html,/support-chat\.css\?v=20261208-stale-conversation-recovery1/);
 });
 
 test('assistant profile avatar toggles the dashboard closed and supports Escape',()=>{
@@ -248,5 +248,6 @@ test('assistant automatically replaces stale conversations and retries the custo
  assert.match(widget,/result=await perform\(action,data,true\)/);
  assert.match(widget,/if\(r\.status===404&&\/conversation not found\/i/);
  assert.match(widget,/await request\('history',\{\}\)/);
- assert.match(html,/support-chat\.js\?v=\d+-[\w-]+/);\n assert.match(html,/support-chat\.css\?v=\d+-[\w-]+/);
+ assert.match(html,/support-chat\.js\?v=\d+-[\w-]+/);
+ assert.match(html,/support-chat\.css\?v=\d+-[\w-]+/);
 });
