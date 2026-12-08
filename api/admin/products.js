@@ -50,8 +50,6 @@ module.exports=async function(req,res){
    for(const variant of variants){if(variant.active!==false){const key=String(variant.product_id);if(!byProduct.has(key))byProduct.set(key,[]);byProduct.get(key).push(variant)}}
    const notSoldOut=products.filter(product=>{const active=byProduct.get(String(product.id))||[];return active.length?active.some(v=>Number(v.stock)>0):Number(product.stock)>0});
    if(notSoldOut.length)throw new Error('Deletion stopped: selected product stock has changed. Refresh and try again.');
-   const deleteVariants=await supa('/rest/v1/product_variants?product_id='+idFilter,{method:'DELETE',headers:{Prefer:'return=minimal'}},true);
-   if(!deleteVariants.ok)throw new Error('Could not remove sold-out product options: '+(await deleteVariants.text()).slice(0,180));
    const deleteProducts=await supa('/rest/v1/products?id='+idFilter,{method:'DELETE',headers:{Prefer:'return=representation'}},true);
    if(!deleteProducts.ok)throw new Error('Product deletion was blocked by related records: '+(await deleteProducts.text()).slice(0,220));
    const deleted=await deleteProducts.json().catch(()=>[]);
