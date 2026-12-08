@@ -74,6 +74,36 @@ revoke all on function public.trigger_sync_supplier_listing_to_storefront() from
 grant execute on function public.sync_supplier_listing_to_storefront(uuid) to service_role;
 
 
+create or replace function public.trigger_sync_supplier_products_for_account()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $
+declare
+  v_listing_id uuid;
+begin
+  if old.verification_status is distinct from new.verification_status
+     or old.seller_status is distinct from new.seller_status
+     or old.subscription_status is distinct from new.subscription_status
+     or old.current_period_end is distinct from new.current_period_end then
+    for v_listing_id in
+      select id from public.supplier_product_listings where supplier_id=new.user_id
+    loop
+      perform public.sync_supplier_listing_to_storefront(v_listing_id);
+    end loop;
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists seller_account_supplier_product_visibility on public.seller_accounts;
+create trigger seller_account_supplier_product_visibility
+after update of verification_status,seller_status,subscription_status,current_period_end
+on public.seller_accounts
+for each row execute function public.trigger_sync_supplier_products_for_account();
+revoke all on function public.trigger_sync_supplier_products_for_account() from public,anon,authenticated;
+
 create or replace function public.sync_supplier_listing_stock_from_storefront()
 returns trigger
 language plpgsql
