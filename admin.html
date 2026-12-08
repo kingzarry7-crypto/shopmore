@@ -1678,7 +1678,7 @@ async function loadSupport(){
  const list=$('#support-conversations');if(list)list.textContent='Loading conversations…';
  try{
   const [data,config]=await Promise.all([api('/api/admin/support?limit='+supportInboxPageSize+'&offset='+(supportInboxPage*supportInboxPageSize),undefined,'GET'),api('/api/admin/support?resources=management',undefined,'GET')]);
-  supportState.conversations=data.conversations||[];supportInboxHasMore===!!data.hasMore;supportInboxHasMore=!!data.hasMore;supportState.faqs=config.faqs||[];supportState.settings=config.settings||{};
+  supportState.conversations=data.conversations||[];supportInboxHasMore=!!data.hasMore;supportState.faqs=config.faqs||[];supportState.settings=config.settings||{};
   // Only alert on increases after the first successful baseline. Keep the
   // alert generic: customer names, email addresses, order numbers and message
   // contents never enter the notification.
