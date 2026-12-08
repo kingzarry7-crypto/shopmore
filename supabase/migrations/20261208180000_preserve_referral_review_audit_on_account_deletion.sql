@@ -26,6 +26,13 @@ alter table public.customer_referral_review_events
 comment on table public.customer_referral_review_events is
   'Append-only referral decisions. Account deletion detaches user references but retains decision, reason, and timestamp.';
 
+-- Preserve promotion redemption accounting when the customer's identity is removed.
+alter table public.promotion_redemptions alter column user_id drop not null;
+alter table public.promotion_redemptions drop constraint if exists promotion_redemptions_user_id_fkey;
+alter table public.promotion_redemptions
+  add constraint promotion_redemptions_user_id_fkey
+  foreign key (user_id) references auth.users(id) on delete set null;
+
 -- Protect every allowlisted or admin-role identity, not only the configured owner email.
 create or replace function private.delete_shopmore_customer_account(p_user_id uuid)
 returns boolean
@@ -50,6 +57,11 @@ begin
     raise exception 'SELLER_ACCOUNT_REQUIRES_SUPPORT';
   end if;
 
+  -- B2B orders are financial/business records and must be resolved by support first.
+  if exists (select 1 from public.supplier_b2b_orders where buyer_user_id = p_user_id) then
+    raise exception 'B2B_ORDERS_REQUIRE_SUPPORT';
+  end if;
+
   if exists (
     select 1 from public.orders
     where user_id = p_user_id
@@ -70,6 +82,7 @@ begin
   where user_id = p_user_id;
 
   update public.discount_redemptions set user_id = null where user_id = p_user_id;
+  update public.promotion_redemptions set user_id = null where user_id = p_user_id;
 
   update public.admin_order_notes set created_by_email = 'Deleted account' where created_by = p_user_id;
   update public.order_status_history set changed_by_email = 'Deleted account' where changed_by = p_user_id;
