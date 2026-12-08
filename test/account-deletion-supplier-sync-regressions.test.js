@@ -57,6 +57,7 @@ test('supplier storefront publication requires approved listing and active verif
 test('account storage cleanup paginates and recursively traverses nested folders', () => {
   const api = read('api/account.js');
   assert.match(api, /const STORAGE_PAGE_SIZE = 100/);
+  assert.match(api, /body: JSON\.stringify\(\{ prefix: prefix \? prefix \+ '\/' : '', limit: STORAGE_PAGE_SIZE/);
   assert.match(api, /offset \+= entries\.length/);
   assert.match(api, /entries\.length < STORAGE_PAGE_SIZE/);
   assert.match(api, /entry\.id === null && entry\.metadata === null/);
