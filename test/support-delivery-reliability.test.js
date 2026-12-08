@@ -7,6 +7,7 @@ const root = path.join(__dirname, '..');
 const chat = fs.readFileSync(path.join(root, 'api/support/chat.js'), 'utf8');
 const admin = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
 const adminApi = fs.readFileSync(path.join(root, 'api/admin/support.js'), 'utf8');
+const supportClient = fs.readFileSync(path.join(root, 'support-chat.js'), 'utf8');
 const readReceipts = fs.readFileSync(path.join(root, 'supabase/migrations/20261208190000_support_message_read_receipts.sql'), 'utf8');
 
 test('saved customer support messages are not reported as failed when automated context lookup fails', () => {
@@ -86,4 +87,24 @@ test('customer replies reopen resolved support conversations into the correct qu
   assert.match(chat, /status:'pending_customer',last_message_at:new Date\(\)\.toISOString\(\)/);
   assert.match(adminApi, /\['open','pending_customer','pending_support','resolved'\]\.includes\(b\.status\)/);
   assert.match(adminApi, /if\(b\.status==='resolved'\)patch\.resolved_at/);
+});
+
+ 
+test('human-support escalation remains accepted when queue metadata update fails', () => {
+  const escalation = chat.indexOf("if(action==='escalate')");
+  const save = chat.indexOf("await saveMessage(id,'customer'", escalation);
+  const update = chat.indexOf("let queueUpdatePending=false", escalation);
+  const response = chat.indexOf("queueUpdatePending,message:", update);
+  assert.ok(escalation >= 0 && save > escalation && update > save && response > update);
+  assert.match(chat, /if\(!upd\.ok\)queueUpdatePending=true/);
+  assert.match(supportClient, /if\(result\.queueUpdatePending\)/);
+});
+
+test('admin can claim an unassigned support conversation without overwriting another claim', () => {
+  assert.match(adminApi, /if\(b\.claim===true\)\{patch\.assigned_admin_id=adminSession\.user\.id/);
+  assert.match(adminApi, /assigned_admin_id,last_message_at/);
+  assert.match(adminApi, /assigned_admin_id=is\.null/);
+  assert.match(adminApi, /if\(b\.claim===true&&!updatedRows\.length\)return json\(res,409/);
+  assert.match(admin, /id="support-claim"/);
+  assert.match(admin, /claim:true/);
 });
