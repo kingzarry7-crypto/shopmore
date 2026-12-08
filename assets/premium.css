@@ -2509,3 +2509,44 @@ html body #app #view .hero-banner .hero-slider .hero-slide .hero-photo:after{
 #app .checkout-brand-mastercard i+i{margin-left:-5px;background:#f79e1b;opacity:.95}
 #app .checkout-brand-mastercard span{margin-left:3px;color:#30343b;font-size:6px;letter-spacing:-.2px}
 @media(max-width:480px){#app .checkout-payment-flutterwave{gap:9px;padding:11px}#app .checkout-payment-flutterwave .flutterwave-brand{width:42px;height:42px;flex-basis:42px}#app .checkout-card-brands{gap:5px}}
+
+
+/* Checkout payment panel: bright surface and high-contrast brand/trust details. */
+#app .checkout-payment-flutterwave,
+#app .checkout-payment-flutterwave.active{
+  background:#fff!important;
+  color:#24352d!important;
+  border:1.5px solid #d5e2da!important;
+  box-shadow:0 5px 18px rgba(20,75,49,.07);
+}
+#app .checkout-payment-flutterwave.active .checkout-payment-copy strong,
+#app .checkout-payment-flutterwave .flutterwave-wordmark{color:#202b25!important;font-size:15px;font-weight:900}
+#app .checkout-payment-flutterwave .checkout-payment-copy small{color:#59675f!important;font-size:12px;line-height:1.5}
+#app .checkout-payment-flutterwave .flutterwave-brand{background:#fff!important;border-color:#e2e8e4!important}
+#app .checkout-payment-flutterwave .checkout-card-brands{margin:9px 0 7px;gap:8px}
+#app .checkout-payment-flutterwave .checkout-card-brands>b{height:31px;min-width:53px;padding:0 9px;font-size:12px;border-color:#dce3df;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+#app .checkout-payment-flutterwave .checkout-card-brands .checkout-brand-visa{font-size:16px}
+#app .checkout-payment-flutterwave .checkout-card-brands .checkout-brand-mastercard{min-width:76px}
+#app .checkout-payment-flutterwave .checkout-brand-mastercard i{width:16px;height:16px}
+#app .checkout-payment-flutterwave .checkout-brand-mastercard i+i{margin-left:-6px}
+#app .checkout-payment-flutterwave .checkout-brand-mastercard span{font-size:8px}
+#app .checkout-trust-strip{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+#app .checkout-trust-strip .checkout-security-assurance,
+#app .checkout-trust-strip .checkout-trusted-shoppers{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:1 1 145px;
+  min-height:40px;box-sizing:border-box;margin:0;padding:8px 10px;border:1px solid #cfe5d7;
+  border-radius:8px;background:#effaf3;color:#176b45;font-size:11px;font-weight:850;line-height:1.3;
+}
+#app .checkout-trust-strip svg{width:17px;height:17px;flex:0 0 17px;stroke:currentColor}
+#app .checkout-payment-flutterwave .checkout-card-network-note{display:block;margin-top:5px;color:#65736b!important;font-size:11px}
+#app .checkout-payment-flutterwave .checkout-radio{border-color:#83958a}
+#app .checkout-payment-flutterwave.active .checkout-radio{border:5px solid #16804d;background:#fff}
+@media(max-width:480px){
+  #app .checkout-payment-flutterwave{gap:10px;padding:13px!important}
+  #app .checkout-payment-flutterwave .flutterwave-brand{width:46px;height:46px;flex-basis:46px}
+  #app .checkout-payment-flutterwave .flutterwave-brand img{width:36px;height:36px}
+  #app .checkout-payment-flutterwave .flutterwave-wordmark{font-size:14px}
+  #app .checkout-trust-strip{gap:6px}
+  #app .checkout-trust-strip .checkout-security-assurance,
+  #app .checkout-trust-strip .checkout-trusted-shoppers{flex-basis:100%;justify-content:flex-start;font-size:11px}
+}
