@@ -121,3 +121,13 @@ test('checkout labels the product subtotal and one combined delivery fee clearly
   assert.match(storefront, /data-checkout-delivery-estimate/);
   assert.match(storefront, /data-checkout-delivery-location/);
 });
+
+
+test('Flutterwave receives the saved order total after server-side delivery calculation', () => {
+  const orders = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'api/orders.js'), 'utf8');
+  const payment = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'api/flutterwave/create.js'), 'utf8');
+  assert.match(orders, /calculateDeliveryFees\(orderItems, productMap, customer\.city, customer\.state, storeSettings, verifiedCartSubtotal\)/);
+  assert.match(orders, /delivery_fee: rawDeliveryFee/);
+  assert.match(orders, /delivery_estimate: delivery\.deliveryEstimate/);
+  assert.match(payment, /amount:Number\(order\.total\)\.toFixed\(2\)/);
+});
