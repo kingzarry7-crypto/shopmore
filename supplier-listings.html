@@ -26,7 +26,7 @@
 <section id="category-manager" class="panel">
  <div class="item-top"><div><h2>Product categories</h2><p class="sub">Choose a category to view its products, or add a product to a category.</p></div><button class="btn primary" id="start-add-product" type="button">+ Add product</button></div>
  <div id="category-grid" class="category-grid"></div>
- <div class="item-top" style="margin-top:22px"><div><h2 id="products-heading">All your products</h2><p class="sub">Your products with their pictures and current review status.</p></div><button class="btn secondary" id="show-all-products" type="button">All products</button></div>
+ <div class="item-top" style="margin-top:22px"><div><h2 id="products-heading">All your products</h2><p class="sub">Your products with their pictures and current review status.</p></div><div class="actions" style="margin:0"><button class="btn secondary" id="show-all-products" type="button">All products</button><button class="btn secondary" id="refresh" type="button">Refresh</button></div></div>
  <div id="listing-list" class="list"><p class="muted">Loading your products…</p></div>
 </section>
 <form id="listing-form" class="panel hidden">
@@ -155,7 +155,7 @@ function validateTiersBeforeSave(minimum){
  return tiers;
 }
 function resetForm(){
- editingId='';$('listing-form').reset();clearImageState();$('minimum-quantity').value='10';$('available-quantity').value='100';$('tiers').innerHTML='';addTier(10,1000);hide('cancel-edit');$('form-title').textContent='Add a product';$('form-error').textContent='';
+ editingId='';$('listing-form').reset();clearImageState();$('minimum-quantity').value='10';$('available-quantity').value='100';$('tiers').innerHTML='';addTier(10,1000);hide('cancel-edit');$('form-title').textContent='Add a product';$('form-error').textContent='';show('category-manager');hide('listing-form');
 }
 var activeCategory='';
 var PRODUCT_CATEGORIES=['Fashion','Electronics','Home','Beauty','Grocery','Sports & Fitness','Phones & Accessories','Baby & Kids','Toys & Games','Automotive','Kitchen & Dining','Books & Stationery','Health & Personal Care'];
