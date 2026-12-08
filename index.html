@@ -2567,7 +2567,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeMobile
 
 document.addEventListener("input",function(e){var form=e.target&&e.target.closest?e.target.closest("#checkout-form"):null;if(form&&["city","state"].includes(e.target.name))updateDeliveryEstimate(form)});
 document.addEventListener("change",function(e){
-  var t=e.target; if(!t)return;
+  var t=e.target; if(!t)return;var checkoutForm=t.closest?t.closest("#checkout-form"):null;if(checkoutForm&&["city","state"].includes(t.name))updateDeliveryEstimate(checkoutForm);
   if(t.getAttribute("data-opt-select")){
     var p=t.getAttribute("data-p"), opt=t.getAttribute("data-opt-select");
     if(!picked[p])picked[p]={size:"",color:"",qty:1};
