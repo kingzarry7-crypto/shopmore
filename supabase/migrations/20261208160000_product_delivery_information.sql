@@ -187,7 +187,7 @@ begin
                               else 'within ' || v_local_days || ' days' end
     end,
     case when v_overseas_count > 0 then
-      'International items: approximately ' || v_overseas_days || ' days'
+      'International items: approximately ' || case when v_overseas_days = 1 then '1 day' else v_overseas_days || ' days' end
     end,
     case when v_unknown_count > 0 then 'Other items: delivery time to be confirmed' end
   );
