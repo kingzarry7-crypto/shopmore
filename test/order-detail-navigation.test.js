@@ -19,3 +19,19 @@ test("order detail page reuses the authenticated My Orders result before refetch
   assert.match(source, /var loadOrders=cachedOrders\.length\?Promise\.resolve\(cachedOrders\):api\("\/api\/orders"/);
   assert.match(source, /var o=orders\.find\(function\(item\)\{return String\(item\.id\)===id;\}\)/);
 });
+
+
+test("legacy orders URLs resolve to the current Account > My orders panel", () => {
+  assert.ok(source.includes('if(clean[0]==="orders")return{route:"account-section",section:"orders"}'));
+  assert.ok(source.includes('if(parts[0]==="orders")return{route:"account-section",section:"orders"}'));
+  assert.ok(source.includes('function renderAccountSectionPage(section)'));
+  assert.ok(source.includes('id="account-orders"'));
+  assert.ok(!source.includes('function orders(){'));
+  assert.ok(!source.includes('route.route==="orders"?orders()'));
+});
+
+test("order detail back actions return to the current Account > My orders panel", () => {
+  assert.ok(source.includes('href="#/account/orders">‹ Back to orders'));
+  assert.ok(!source.includes('href="#/orders"'));
+  assert.ok(!source.includes('href="/orders"'));
+});
