@@ -212,3 +212,16 @@ test('support inbox distinguishes empty search results and ignores stale refresh
   assert.match(admin, /if\(requestSequence!==supportInboxLoadSequence\)return/);
   assert.match(admin, /Inbox refresh failed\. Your previous conversation selection is unchanged/);
 });
+
+test('support conversation refresh preserves unsent replies and message scroll while ignoring stale thread responses', () => {
+  assert.match(admin, /let supportDetailLoadSequence=0/);
+  assert.match(admin, /const requestSequence=\+\+supportDetailLoadSequence/);
+  assert.match(admin, /if\(requestSequence!==supportDetailLoadSequence\)return/);
+  assert.match(admin, /target&&supportState\.current!==id/);
+  assert.match(admin, /data-support-message-list/);
+  assert.match(admin, /const previousScrollTop=messageList\?\.scrollTop\|\|0/);
+  assert.match(admin, /const replyDraft=replyField\?\.value\|\|''/);
+  assert.match(admin, /refreshedReply\.value=replyDraft/);
+  assert.match(admin, /refreshedList\.scrollTop=previousScrollTop/);
+  assert.match(admin, /refreshedReply\.setSelectionRange\(replySelectionStart,replySelectionEnd\)/);
+});
