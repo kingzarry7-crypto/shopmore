@@ -40,15 +40,15 @@ test('checkout previews destination rates and product fees once, with delivery t
   assert.match(storefront, /data-checkout-delivery-estimate/);
   assert.match(storefront, /data-checkout-delivery-location/);
   assert.match(storefront, /data-checkout-delivery-method/);
-  assert.match(storefront, /Math\.max\(max,Number\.isFinite\(candidate\)/);
+  assert.match(storefront, /Math\.max\(base,Number\(p\.delivery_fee\)\)/);
   assert.match(storefront, /totalEstimate=sub\(\)\+fee/);
-  assert.match(read('api/orders.js'), /resolveDeliveryFee\\(customer\\.city, customer\\.state, storeSettings\\)/);
+  assert.match(read('api/orders.js'), /resolveDeliveryFee\(customer\.city, customer\.state, storeSettings\)/);
 });
 
 test('order line snapshots and the order-level fee use a single maximum charge, not per-item addition', () => {
   const sql = read('supabase/migrations/20261208160000_product_delivery_information.sql');
   assert.match(sql, /add column if not exists delivery_fee_snapshot numeric/i);
-  assert.match(sql, /new\.delivery_fee_snapshot := coalesce\(v_product\.delivery_fee, v_order\.shipping, 0\)/i);
+  assert.match(sql, /new\.delivery_fee_snapshot := greatest\(coalesce\(v_product\.delivery_fee, 0\), coalesce\(v_order\.shipping, 0\)\)/i);
   assert.match(sql, /max\(coalesce\(oi\.delivery_fee_snapshot, 0\)\)/i);
   assert.doesNotMatch(sql, /sum\(oi\.delivery_fee_snapshot\)/i);
   assert.match(sql, /delivery_estimate = v_estimate/);
