@@ -22,7 +22,7 @@ function aggregateProductSales(products, orders) {
 module.exports=async function handler(req,res){
   if(req.method!=='GET')return json(res,405,{error:'Method not allowed'});
   // Short shared caching reduces repeated catalogue reads and tolerates brief database interruptions.
-  res.setHeader('Cache-Control', 'public, max-age=15, s-maxage=30, stale-while-revalidate=120');
+  if(typeof res.setHeader==='function')res.setHeader('Cache-Control', 'public, max-age=15, s-maxage=30, stale-while-revalidate=120');
   try{
     const r=await supa('/rest/v1/products?select=id,slug,title,category,brand,price,old_price,rating,reviews,badge,description,options,colors,image_url,images,stock,manual_sales_count,seller_id,shipping_origin,estimated_delivery_days,product_delivery_fee&active=eq.true&order=created_at.desc',{},true);
     if(!r.ok)throw new Error('Product database unavailable');
