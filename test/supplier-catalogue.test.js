@@ -144,3 +144,36 @@ test('supplier product form locks the first wholesale tier to MOQ and validates 
   assert.match(supplierPage, /const priceTiers=validateTiersBeforeSave\(min\)/);
   assert.match(supplierPage, /Each additional price tier must have a quantity greater than the previous tier/);
 });
+
+
+test('eligible supplier publish immediately makes the listing visible in the wholesale marketplace', () => {
+  const publishMigration = read('supabase/migrations/20261208000200_supplier_auto_publish_admin_controls.sql');
+  const b2bCatalogue = read('api/b2b/catalogue.js');
+  assert.match(publishMigration, /then 'approved' else 'draft'/);
+  assert.match(publishMigration, /Supplier published product to the wholesale marketplace/);
+  assert.match(b2bCatalogue, /status=eq\.approved/);
+  assert.match(supplierApi, /public_catalogue_enabled: action === 'submit'/);
+  assert.match(supplierPage, /Publish product/);
+  assert.match(supplierPage, /Published products appear in the ShopMore wholesale marketplace/);
+});
+
+test('admin supplier workspace lists every supplier profile and every product with uploader details', () => {
+  assert.match(adminApi, /business_address,contact_phone,cac_registration_number/);
+  assert.match(adminApi, /profiles\?select=id,email,phone,full_name,avatar_url/);
+  assert.match(adminApi, /suppliers: \[\.\.\.supplierMap\.values\(\)\]/);
+  assert.match(adminApi, /listings: listings\.map/);
+  assert.match(adminPage, /supplier-profile-directory/);
+  assert.match(adminPage, /Account phone/);
+  assert.match(adminPage, /Products uploaded/);
+});
+
+test('admin can unpublish supplier listings and automatically message the supplier inbox', () => {
+  assert.match(adminApi, /admin_review_supplier_product_listing/);
+  assert.match(adminApi, /ShopMore admin reviewed/);
+  assert.match(adminApi, /rest\/v1\/messages/);
+  assert.match(adminApi, /notifyUsers\(\[listing\.supplier_id\]/);
+  assert.match(adminPage, /Unpublish & request update/);
+  assert.match(adminPage, /Unpublish \/ suspend/);
+  assert.match(publishMigration, /v_listing\.status not in \('pending','under_review','approved'\)/);
+  assert.match(publishMigration, /v_listing\.status not in \('draft','rejected','needs_information','suspended'\)/);
+});
