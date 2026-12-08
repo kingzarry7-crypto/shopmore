@@ -21,6 +21,8 @@ module.exports=async function(req,res){
     const c=await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id)+'&select=*&limit=1',{},true);
     if(!c.ok)throw new Error('Could not load conversation');
     const conversation=(await c.json())[0];if(!conversation)return json(res,404,{error:'Conversation not found'});
+    const readUpdate=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(id)+'&sender_type=eq.customer&is_internal=eq.false&is_read=eq.false',{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({is_read:true,read_at:new Date().toISOString()})},true);
+    if(!readUpdate.ok)console.warn('ShopMore could not update administrator support read receipts:',readUpdate.status);
     const m=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(id)+'&select=*&order=created_at.asc&limit=200',{},true);
     if(!m.ok)throw new Error('Could not load conversation messages');
     const messages=await m.json();
