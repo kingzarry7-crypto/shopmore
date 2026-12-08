@@ -44,7 +44,7 @@ module.exports = async function handler(req, res) {
   let body = {};
   try { body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {}); }
   catch { return json(res, 400, { error: 'Invalid confirmation.' }); }
-  if (body.confirmation !== 'DELETE') return json(res, 400, { error: 'Type DELETE to confirm account deletion.' });
+  if (body.confirmation !== 'DELETE') return json(res, 400, { error: 'Type DELETE to confirm account deletion.' }); 
 
   try {
     const active = await supa('/rest/v1/orders?user_id=eq.' + encodeURIComponent(userId) + '&status=in.(pending,paid,processing,shipped)&select=id,status&limit=1', {}, true);
@@ -55,6 +55,10 @@ module.exports = async function handler(req, res) {
     const seller = await supa('/rest/v1/seller_accounts?user_id=eq.' + encodeURIComponent(userId) + '&select=user_id&limit=1', {}, true);
     if (!seller.ok) throw new Error('Could not verify seller account data. Please try again.');
     if ((await seller.json()).length) return json(res, 409, { error: 'This account has an active seller profile or seller records. Please contact ShopMore support to close the seller account and protect its listings and commission history.' });
+
+    const b2bOrders = await supa('/rest/v1/supplier_b2b_orders?buyer_user_id=eq.' + encodeURIComponent(userId) + '&select=id&limit=1', {}, true);
+    if (!b2bOrders.ok) throw new Error('Could not verify B2B supplier order records. Please contact ShopMore support before deleting this account.');
+    if ((await b2bOrders.json()).length) return json(res, 409, { error: 'This account has B2B supplier order records. Please contact ShopMore support to protect the order, payment and commission history before account deletion.' });
 
     // Fully enumerate customer-owned storage before the irreversible database transaction.
     // Pagination and recursive traversal prevent orphaning objects beyond the first page or in nested folders.
@@ -88,6 +92,7 @@ module.exports = async function handler(req, res) {
       if (detail.includes('OPEN_ORDERS')) return json(res, 409, { error: 'Your account cannot be deleted while an order is pending, processing or being delivered. Please contact ShopMore support after the order is completed or cancelled.' });
       if (detail.includes('ADMIN_ACCOUNT_REQUIRES_SUPPORT')) return json(res, 409, { error: 'Administrator accounts cannot be deleted from the customer dashboard. Please contact ShopMore support.' });
       if (detail.includes('SELLER_ACCOUNT_REQUIRES_SUPPORT')) return json(res, 409, { error: 'Please contact ShopMore support to close your seller account and protect its listings and commission history.' });
+      if (detail.includes('B2B_ORDERS_REQUIRE_SUPPORT')) return json(res, 409, { error: 'This account has B2B supplier order records. Please contact ShopMore support to protect the order, payment and commission history before account deletion.' });
       throw new Error('Could not safely delete your account. ' + (detail || 'Please contact ShopMore support.'));
     }
     const cleanupFailures = [];
