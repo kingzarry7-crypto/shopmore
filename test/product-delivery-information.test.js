@@ -74,6 +74,14 @@ test('backend order creation does not accept a browser-calculated delivery fee',
   assert.match(migration, /v_shipping := \(v_delivery_quote->>'delivery_fee'\)::numeric/);
 });
 
+test('Flutterwave receives the persisted order total including the single database delivery charge', () => {
+  const migration = read('supabase/migrations/20261208113405_product_delivery_information.sql');
+  const flutterwave = read('api/flutterwave/create.js');
+  assert.match(migration, /v_subtotal \+ v_shipping/);
+  assert.match(flutterwave, /amount:Number\(order\.total\)\.toFixed\(2\)/);
+  assert.match(migration, /shipping, total, currency/);
+});
+
 test('delivery information uses mobile-friendly responsive cards', () => {
   const css = read('assets/premium.css');
   assert.match(css, /\.shopmore-product-delivery-card/);
