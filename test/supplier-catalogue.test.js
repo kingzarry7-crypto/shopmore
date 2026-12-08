@@ -222,3 +222,15 @@ test('supplier add-product starts with category choices while product management
   assert.match(page, /id="category"[^>]*required/);
   assert.match(page, /if\(new URLSearchParams\(window\.location\.search\)\.get\('add'\)==='1'\)\{\$\('start-add-product'\)\.click\(\)\}/);
 });
+
+
+test('supplier workspace provides a direct ShopMore store link and manage account opens account management mode', () => {
+  const productsPage = read('supplier-listings.html');
+  const dashboardPage = read('seller-dashboard.html');
+  const settingsPage = read('seller-settings.html');
+  assert.match(productsPage, /href="\/"[^>]*>← ShopMore store/);
+  assert.match(dashboardPage, /href="\/supplier-application\.html\?manage=1">Manage account/);
+  assert.match(dashboardPage, /href="\/">ShopMore store/);
+  assert.match(settingsPage, /href="\/">ShopMore store/);
+  assert.match(settingsPage, /href="\/">Return to ShopMore/);
+});
