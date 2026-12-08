@@ -54,7 +54,7 @@ test('checkout prevalidates catalog variants and the atomic database transaction
   const source = read('api/orders.js');
   const migration = read('supabase/migrations/20261202210000_atomic_order_creation.sql');
   assert.match(source, /select=id,title,category,price,stock,seller_id/);
-  assert.match(source, /seller_id=is\.null/);
+  assert.match(source, /active=eq\.true&select=id,title,category,price,stock,seller_id/);
   assert.match(source, /variantsByProduct\.get\(String\(p\.id\)\)/);
   assert.match(source, /variantMap\.get\(variantId\)/);
   assert.match(source, /variant\.active\s*===\s*false/);
