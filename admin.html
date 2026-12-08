@@ -1673,11 +1673,18 @@ function renderSupportInbox(){
  }).join(''):'<p class="muted">No conversations match these filters on this page.</p>';
  const pager=$('#support-inbox-pagination');if(pager){pager.innerHTML='<button type="button" class="btn light" id="support-page-prev" '+(supportInboxPage===0?'disabled':'')+'>Previous page</button><span class="small muted">Page '+(supportInboxPage+1)+'</span><button type="button" class="btn light" id="support-page-next" '+(!supportInboxHasMore?'disabled':'')+'>Next page</button>';}
 }
+function supportInboxQuery(){
+ const status=$('#support-filter-status')?.value||supportInboxFilters.status;
+ const priority=$('#support-filter-priority')?.value||supportInboxFilters.priority;
+ const assignment=$('#support-filter-assignment')?.value||supportInboxFilters.assignment;
+ supportInboxFilters.status=status;supportInboxFilters.priority=priority;supportInboxFilters.assignment=assignment;
+ return '&status='+encodeURIComponent(status)+'&priority='+encodeURIComponent(priority)+'&assignment='+encodeURIComponent(assignment);
+}
 function aTimeLabel(value){const date=new Date(value);return Number.isNaN(date.getTime())?'Time unavailable':date.toLocaleString('en-NG')}
 async function loadSupport(){
  const list=$('#support-conversations');if(list)list.textContent='Loading conversations…';
  try{
-  const [data,config]=await Promise.all([api('/api/admin/support?limit='+supportInboxPageSize+'&offset='+(supportInboxPage*supportInboxPageSize),undefined,'GET'),api('/api/admin/support?resources=management',undefined,'GET')]);
+  const [data,config]=await Promise.all([api('/api/admin/support?limit='+supportInboxPageSize+'&offset='+(supportInboxPage*supportInboxPageSize)+supportInboxQuery(),undefined,'GET'),api('/api/admin/support?resources=management',undefined,'GET')]);
   supportState.conversations=data.conversations||[];supportInboxHasMore=!!data.hasMore;supportState.faqs=config.faqs||[];supportState.settings=config.settings||{};
   // Only alert on increases after the first successful baseline. Keep the
   // alert generic: customer names, email addresses, order numbers and message
@@ -2489,7 +2496,7 @@ async function submitJumiaProductImport(form){
 }
 document.addEventListener('submit',function(event){if(event.target&&event.target.id==='jumia-import-form'){event.preventDefault();submitJumiaProductImport(event.target)}});
 document.addEventListener('submit',function(event){if(event.target&&event.target.id==='product-import-form'){event.preventDefault();submitProductImport(event.target)}});
-document.addEventListener('change',function(event){if(event.target&&event.target.matches('#support-filter-status,#support-filter-priority,#support-filter-assignment,#support-filter-sort'))renderSupportInbox()});
+document.addEventListener('change',function(event){if(!event.target)return;if(event.target.matches('#support-filter-status,#support-filter-priority,#support-filter-assignment')){supportInboxPage=0;loadSupport();return}if(event.target.matches('#support-filter-sort'))renderSupportInbox()});
 document.addEventListener('click',async function(event){
  const aliLoad=event.target.closest('[data-ali-load-product]');
  if(aliLoad){loadAliExpressProduct(aliLoad);return}
