@@ -75,3 +75,11 @@ test('account deletion reports incomplete storage cleanup instead of false full 
   assert.match(api, /storage_cleanup_pending: true/);
   assert.match(api, /return json\(res, 207,/);
 });
+
+test('account deletion paginates support conversations and batches storage removals', () => {
+  const api = read('api/account.js');
+  assert.match(api, /support_conversations\?user_id=eq\.[\s\S]*limit=1000&offset=/);
+  assert.match(api, /offset \+= 1000/);
+  assert.match(api, /cleanup\.prefixes\.slice\(offset, offset \+ 100\)/);
+  assert.match(api, /offset \+= 100\)/);
+});
