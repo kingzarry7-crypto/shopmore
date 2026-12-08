@@ -163,9 +163,9 @@ test('eligible supplier submissions enter admin review before appearing in retai
   const b2bCatalogue = read('api/b2b/catalogue.js');
   assert.match(autoPublishMigration, /then 'approved' else 'draft'/);
   assert.match(b2bCatalogue, /status=eq\.approved/);
-  assert.match(supplierApi, /public_catalogue_enabled: action === 'submit'/);
+  assert.match(supplierApi, /public_catalogue_enabled: result\.status === 'approved'/);
   assert.match(supplierPage, /Publish product/);
-  assert.match(supplierPage, /homepage after approval/);
+  assert.match(supplierPage, /Admin approval publishes it to the homepage/);
 });
 
 test('admin supplier workspace lists every supplier profile and every product with uploader details', () => {
