@@ -25,9 +25,9 @@ test('approved supplier products are exposed to retail catalogue and protected b
   const migration = read('supabase/migrations/20261208120000_supplier_retail_storefront_publishing.sql');
   assert.doesNotMatch(products, /seller_id=is\.null/);
   assert.doesNotMatch(orders, /seller_id=is\.null/);
-  assert.match(migration, /listing.status = 'approved'/);
-  assert.match(migration, /listing.retail_price = public\.products.price/);
-  assert.match(migration, /supplier.current_period_end > now\(\)/);
+  assert.match(migration, /v_listing\.status='approved'/);
+  assert.match(migration, /v_listing\.retail_price[\s\S]*?into public\.products/);
+  assert.match(migration, /v_supplier\.current_period_end>now\(\)/);
 });
 
 test('retail Flutterwave verification stays isolated while the webhook routes SMSUB references to supplier billing', () => {
