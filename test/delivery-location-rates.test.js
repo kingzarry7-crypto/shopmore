@@ -20,8 +20,9 @@ test('customer tracking exposes the current location and each historical stop', 
   assert.match(api, /delivery_location/);
   assert.match(api, /currentLocation: order\.delivery_location/);
   assert.match(api, /location: item\.delivery_location/);
-  assert.match(storefront, /Current location \/ stop:/);
-  assert.match(storefront, /Location \/ stop:/);
+  assert.match(storefront, /CURRENT PARCEL LOCATION/);
+  assert.match(storefront, /Location: /);
+  assert.match(storefront, /function shopMoreOrderTimeline\(t\)/);
 });
 
 test('delivery settings accept city-specific NGN fees and checkout uses the selected destination', () => {

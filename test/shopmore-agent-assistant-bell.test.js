@@ -8,8 +8,7 @@ const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 test('tracking and order support actions open the in-app ShopMore Agent Assistant', () => {
   const tracking = html.slice(html.indexOf('function track(){'), html.indexOf('function success(){'));
   const orderPanels = html.slice(html.indexOf('function shopMoreOrderTrackingPanel'), html.indexOf('function orderDetails(){'));
-  assert.match(tracking, /data-open-inbox-support/);
-  assert.match(tracking, /Open ShopMore Agent Assistant/);
+  assert.match(tracking, /shopMoreOrderTrackingPanel\(t,order\)/);
   assert.doesNotMatch(tracking, /wa\.me/);
   assert.match(orderPanels, /data-open-inbox-support/);
   assert.match(orderPanels, /Contact ShopMore Agent Assistant/);
