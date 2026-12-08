@@ -54,7 +54,7 @@ test('product pages show the verified Owerri pickup location and available Flutt
 test('foreign carrier-template paragraphs are removed from customer-facing product descriptions', () => {
   const html = read('index.html');
   assert.ok(html.includes("querySelectorAll('p,li')"));
-  assert.ok(html.includes('/\\b(?:USPS|FedEx|UPS)\\b/i'));
+  assert.ok(html.includes('/USPS|FedEx|UPS/i'));
   assert.ok(html.includes('For Nigeria, delivery options and estimated timing are shown on this product page and confirmed at checkout'));
 });
 
