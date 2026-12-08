@@ -60,3 +60,30 @@ test('administrator conversation view marks customer messages read', () => {
   assert.match(adminApi, /sender_type=eq\.customer&is_internal=eq\.false&is_read=eq\.false/);
   assert.match(adminApi, /is_read:true,read_at:new Date\(\)\.toISOString\(\)/);
 });
+
+test('admin support inbox returns unread customer-message counts for each conversation', () => {
+  assert.match(adminApi, /sender_type=eq\.customer&is_internal=eq\.false&is_read=eq\.false&select=conversation_id/);
+  assert.match(adminApi, /unreadCounts\[row\.conversation_id\]/);
+  assert.match(adminApi, /item\.unread_count=unreadCounts\[item\.id\]\|\|0/);
+  assert.match(admin, /Number\(c\.unread_count\)>0/);
+  assert.match(admin, /' unread<\/span>'/);
+});
+
+test('support read receipts are only marked after the corresponding history loads', () => {
+  const customerHistory = chat.indexOf("if(action==='history')");
+  const customerLoad = chat.indexOf("if(!r.ok)throw new Error('Could not load conversation history')", customerHistory);
+  const customerRead = chat.indexOf("sender_type=in.(admin,assistant)", customerHistory);
+  assert.ok(customerLoad >= 0 && customerRead > customerLoad);
+  const adminOpen = adminApi.indexOf("if(id){");
+  const adminLoad = adminApi.indexOf("if(!m.ok)throw new Error('Could not load conversation messages')", adminOpen);
+  const adminRead = adminApi.indexOf("sender_type=eq.customer&is_internal=eq.false&is_read=eq.false", adminOpen);
+  assert.ok(adminLoad >= 0 && adminRead > adminLoad);
+});
+
+test('customer replies reopen resolved support conversations into the correct queue', () => {
+  assert.match(chat, /if\(conversation\.status==='pending_support'\|\|conversation\.assigned_admin_id\)/);
+  assert.match(chat, /status:'pending_support',last_message_at:new Date\(\)\.toISOString\(\)/);
+  assert.match(chat, /status:'pending_customer',last_message_at:new Date\(\)\.toISOString\(\)/);
+  assert.match(adminApi, /\['open','pending_customer','pending_support','resolved'\]\.includes\(b\.status\)/);
+  assert.match(adminApi, /if\(b\.status==='resolved'\)patch\.resolved_at/);
+});
