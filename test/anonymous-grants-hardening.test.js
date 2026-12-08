@@ -30,3 +30,8 @@ test('supplier eligibility policy retains its narrow column-level dependency', (
   );
   assert.match(supplierMigration, /grant select \(user_id,seller_status,subscription_status,current_period_end\) on public\.seller_accounts to anon, authenticated/i);
 });
+
+test('anonymous hardening preserves the narrow seller-account column grants', () => {
+  assert.doesNotMatch(migration, /revoke\s+(?:all\s+privileges|select)[\s\S]{0,160}seller_accounts/i);
+  assert.match(migration, /grant select on table public\.products to anon/i);
+});
