@@ -95,7 +95,7 @@ module.exports = async function (req, res) {
       try {
         await notifyUsers([sellerId], {
           title: 'Your ShopMore supplier application is approved',
-          body: 'Your business has been verified. Open your seller dashboard to complete subscription setup.',
+          body: 'Your business has been verified. Your 7-day free trial is now active. Open your seller dashboard to explore your supplier tools.',
           tag: 'shopmore-supplier-approved-' + sellerId,
           url: '/seller-dashboard.html'
         });

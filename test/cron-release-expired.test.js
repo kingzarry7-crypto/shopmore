@@ -15,8 +15,19 @@ Module._load = function (request, parent, isMain) {
         res.statusCode = status;
         res.payload = payload;
         return payload;
+      },
+      async supa() {
+        return {
+          ok: true,
+          async json() {
+            return { expired_suppliers: 0, products_unpublished: 0, expired_seller_ids: [] };
+          }
+        };
       }
     };
+  }
+  if (parent && parent.filename === routePath && request === '../_push') {
+    return { async notifyUsers() {} };
   }
   if (parent && parent.filename === routePath && request === '../_cleanup') {
     return {
@@ -76,7 +87,12 @@ test('scheduled expiry delegates to the shared expiry policy and reports its res
   if (previous !== undefined) process.env.CRON_SECRET = previous;
   else delete process.env.CRON_SECRET;
   assert.equal(result.statusCode, 200);
-  assert.deepEqual(result.payload, { ok: true, released: 2, scanned: 3 });
+  assert.deepEqual(result.payload, {
+    ok: true,
+    released: 2,
+    scanned: 3,
+    supplier_trials: { expired_suppliers: 0, products_unpublished: 0 }
+  });
   assert.equal(cleanupCalls, 1);
 });
 
