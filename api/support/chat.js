@@ -219,15 +219,18 @@ module.exports=async function(req,res){
     if(!validSupportAttachmentPath(id,path,type))return json(res,400,{error:'An attachment path is invalid.'});
     paths.push(path);
    }
-   const history=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(id)+'&select=attachments&limit=1000',{},true);
-   if(!history.ok)throw new Error('Could not verify whether uploaded images were saved. No files were removed.');
-   const rows=await history.json();
-   if(!Array.isArray(rows))throw new Error('Could not verify saved attachments. No files were removed.');
    const referenced=new Set();
-   for(const row of rows){
-    for(const attachment of Array.isArray(row.attachments)?row.attachments:[]){
-     if(attachment&&typeof attachment.path==='string')referenced.add(attachment.path);
+   for(let offset=0;;offset+=1000){
+    const history=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(id)+'&select=attachments&order=id.asc&limit=1000&offset='+offset,{},true);
+    if(!history.ok)throw new Error('Could not verify whether uploaded images were saved. No files were removed.');
+    const rows=await history.json();
+    if(!Array.isArray(rows))throw new Error('Could not verify saved attachments. No files were removed.');
+    for(const row of rows){
+     for(const attachment of Array.isArray(row.attachments)?row.attachments:[]){
+      if(attachment&&typeof attachment.path==='string')referenced.add(attachment.path);
+     }
     }
+    if(rows.length<1000)break;
    }
    const removable=paths.filter(path=>!referenced.has(path));
    if(removable.length)await removeSupportAttachmentPaths(supa,removable);
