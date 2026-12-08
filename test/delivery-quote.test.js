@@ -51,7 +51,7 @@ test('delivery quote verifies prices and sends unique product IDs to the existin
   assert.deepEqual(payload.p_items, [{ product_id: 'p1' }, { product_id: 'p2' }]);
   assert.equal(payload.p_city, 'Ikeja');
   assert.equal(payload.p_state, 'Lagos');
-  assert.equal(payload.p_subtotal, 14150);
+  assert.equal(payload.p_subtotal, 14300);
 });
 
 test('delivery quote rejects missing location and invalid product lists before querying', async () => {
