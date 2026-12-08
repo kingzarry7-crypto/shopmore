@@ -95,3 +95,19 @@ test('footer shows a real lock icon, ShopMore.best security text and Flutterwave
   assert.match(footer, /Payment secured by <strong>Flutterwave<\/strong>/);
   assert.match(html, /shopmore-footer-security-trust-v1/);
 });
+
+
+test('product page presents compact shipping information and branded payment methods', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'assets', 'product-detail.css'), 'utf8');
+  assert.match(html, /class="shopmore-product-payment-methods"/);
+  assert.match(html, /Logo_FullColor\.svg/);
+  assert.match(html, /shopmore-pay-visa/);
+  assert.match(html, /shopmore-pay-mastercard/);
+  assert.match(html, /shopmore-pay-verve/);
+  assert.match(html, /shopmore-pay-atm/);
+  assert.match(html, /shopmore-pay-bank/);
+  assert.match(css, /Compact product shipping and payment reassurance/);
+  assert.match(css, /shopmore-delivery-information-icon[\s\S]*?width:32px!important/);
+  assert.match(css, /shopmore-product-payment-networks/);
+});

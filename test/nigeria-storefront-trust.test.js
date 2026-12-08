@@ -45,8 +45,8 @@ test('product pages show the verified Owerri pickup location and available Flutt
   assert.ok(html.includes('PICKUP AVAILABLE IN OWERRI'));
   assert.ok(html.includes('Shop 20, Egbu/Naze Road, opposite Gold Hotel Exclusive, before Kendesmond Plaza, Owerri North, Imo State'));
   assert.ok(html.includes('Flutterwave secure checkout'));
-  assert.ok(html.includes('https://www.flutterwave.com/brand/Logo%20pack/Icon_FullColor.svg'));
-  assert.ok(html.includes('ATM / debit card'));
+  assert.ok(html.includes('https://www.flutterwave.com/brand/Logo%20pack/Logo_FullColor.svg'));
+  assert.ok(html.includes('ATM / debit'));
   assert.ok(html.includes('Bank transfer'));
   assert.ok(html.includes('href="#/flash-sale" class="shopmore-flash-feature-link"'));
   assert.ok(html.includes('<h2>Special Offers</h2>'));
