@@ -79,8 +79,8 @@ test('support assistant launcher restores the human avatar, opens on tap, and sh
  assert.match(css,/#shopmore-support-launch \.sm-chat-launch-avatar\{display:block!important/);
  assert.match(css,/sm-chat-launch-fallback\{display:none!important/);
  assert.match(css,/sm-chat-greeting/);
- assert.match(html,/support-chat\.js\?v=20261207-full-product-cards1/);
- assert.match(html,/support-chat\.css\?v=20261207-full-product-cards1/);
+ assert.match(html,/support-chat\.js\?v=20261208-stale-conversation-recovery1/);
+ assert.match(html,/support-chat\.css\?v=20261208-stale-conversation-recovery1/);
 });
 
 test('assistant profile avatar toggles the dashboard closed and supports Escape',()=>{
@@ -108,7 +108,7 @@ test('mobile assistant greeting stays beside the bottom-right launcher avatar', 
   assert.match(css, /\.sm-chat-greeting\{position:absolute;right:70px;bottom:8px;/);
   assert.match(css, /@media\(max-width:767px\)\{\.sm-chat-greeting\{right:58px;bottom:5px;/);
   assert.doesNotMatch(css, /position:fixed!important;top:calc\(env\(safe-area-inset-top,0px\) \+ 162px\)!important/);
-  assert.ok(html.includes('support-chat.css?v=20261207-full-product-cards1'));
+  assert.match(html,/support-chat\.css\?v=\d+-[\w-]+/);
 });
 
 
@@ -120,7 +120,7 @@ test('Android homepage assistant launcher and greeting fit narrow phone widths w
  assert.match(css, /#shopmore-support-launch\{[\s\S]*?width:42px!important/);
  assert.ok(css.includes('max-width:min(154px,calc(100vw - 66px))!important'));
  assert.ok(css.includes('@media (max-width: 350px)'));
- assert.ok(html.includes('support-chat.css?v=20261207-full-product-cards1'));
+ assert.match(html,/support-chat\.css\?v=\d+-[\w-]+/);
 });
 
 test('iOS assistant panel remains viewport-fixed instead of being trapped by a transformed launcher root',()=>{
@@ -211,8 +211,8 @@ test('ShopMore assistant always exposes a store shortcut and preserves product c
  assert.ok(widget.includes('function addMessage(text,who,at,attachments,id)'));
  assert.ok(css.includes('.sm-chat-icon.sm-chat-store-link'));
  assert.ok(css.includes('@media(max-width:380px)'));
- assert.ok(html.includes('support-chat.js?v=20261207-full-product-cards1'));
- assert.ok(html.includes('support-chat.css?v=20261207-full-product-cards1'));
+ assert.match(html,/support-chat\.js\?v=\d+-[\w-]+/);
+ assert.match(html,/support-chat\.css\?v=\d+-[\w-]+/);
 });
 
 test('opening an assistant product closes the chat before storefront navigation',()=>{
@@ -235,4 +235,19 @@ test('assistant shows a complete photo product card whenever its reply names a l
  assert.match(widget,/description\.className='sm-chat-product-description'/);
  assert.match(css,/\.sm-chat-product-image\{[\s\S]*?width:100%/);
  assert.match(css,/\.sm-chat-product-description\{/);
+});
+
+
+test('assistant automatically replaces stale conversations and retries the customer action',()=>{
+ const widget=fs.readFileSync(path.join(root,'support-chat.js'),'utf8');
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ assert.match(widget,/result\.r\.status===404/);
+ assert.match(widget,/conversation not found/i);
+ assert.match(widget,/localStorage\.removeItem\(KEY\)/);
+ assert.match(widget,/perform\('start',\{name:'',subject:'Customer support'\},false\)/);
+ assert.match(widget,/result=await perform\(action,data,true\)/);
+ assert.match(widget,/if\(r\.status===404&&\/conversation not found\/i/);
+ assert.match(widget,/await request\('history',\{\}\)/);
+ assert.match(html,/support-chat\.js\?v=\d+-[\w-]+/);
+ assert.match(html,/support-chat\.css\?v=\d+-[\w-]+/);
 });

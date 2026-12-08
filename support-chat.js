@@ -117,7 +117,30 @@ function addMessage(text,who,at,attachments,id){
 function options(items){const wrap=document.createElement('div');wrap.className='sm-chat-options';items.forEach(label=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',()=>choose(label));wrap.appendChild(b)});feed.appendChild(wrap);feed.scrollTop=feed.scrollHeight}
 function typing(on){let el=feed.querySelector('.sm-chat-typing');if(on&&!el){el=document.createElement('div');el.className='sm-chat-typing';el.innerHTML='SHOPMORE is typing <span>•</span><span>•</span><span>•</span>';feed.appendChild(el)}if(!on&&el)el.remove();feed.scrollTop=feed.scrollHeight}
 async function token(){try{if(window.sb&&window.sb.auth){const x=await window.sb.auth.getSession();return x.data.session?.access_token||''}}catch(e){}return ''}
-async function request(action,data){const t=await token();const headers={'Content-Type':'application/json'};if(t)headers.Authorization='Bearer '+t;const r=await fetch('/api/support/chat',{method:'POST',headers,body:JSON.stringify({...data,action,conversationId:state.id,guestToken:state.guestToken})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Support chat is temporarily unavailable');return j}
+async function request(action,data){
+ async function perform(requestAction,requestData,useCurrentConversation){
+  const t=await token(),headers={'Content-Type':'application/json'};
+  if(t)headers.Authorization='Bearer '+t;
+  const r=await fetch('/api/support/chat',{method:'POST',headers,body:JSON.stringify({...requestData,action:requestAction,conversationId:useCurrentConversation?state.id:'',guestToken:useCurrentConversation?state.guestToken:''})});
+  const j=await r.json().catch(()=>({}));
+  return {r,j};
+ }
+ let result=await perform(action,data,true);
+ if(!result.r.ok&&result.r.status===404&&action!=='start'&&action!=='resume'&&action!=='clear'&&/conversation not found/i.test(String(result.j.error||''))){
+  // A deleted, expired, or account-mismatched thread must never poison later messages.
+  state.id='';state.guestToken='';
+  try{localStorage.removeItem(KEY)}catch(e){}
+  const created=await perform('start',{name:'',subject:'Customer support'},false);
+  if(!created.r.ok)throw new Error(created.j.error||'Could not start a new support conversation');
+  state.id=created.j.conversationId||'';
+  state.guestToken=created.j.guestToken||'';
+  if(!state.id)throw new Error('Could not start a new support conversation');
+  persist();
+  result=await perform(action,data,true);
+ }
+ if(!result.r.ok)throw new Error(result.j.error||'Support chat is temporarily unavailable');
+ return result.j;
+}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify({id:state.id,guestToken:state.guestToken}))}catch(e){}}
 async function start(fresh){if(fresh){state.id='';state.guestToken='';state.orderNumber='';state.phone='';state.pendingOrder=false;seenMessageIds.clear();try{localStorage.removeItem(KEY)}catch(e){}feed.replaceChildren()}
  if(!state.id){
@@ -147,7 +170,7 @@ async function submitMessage(){let value=input.value.trim();if(!value)return;if(
 form.addEventListener('submit',e=>{e.preventDefault();submitMessage()});
 root.querySelector('#sm-chat-photo').addEventListener('click',()=>fileInput.click());
 input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submitMessage()}});
-fileInput.addEventListener('change',async()=>{const file=fileInput.files?.[0];if(!file)return;if(file.size>3*1024*1024){addMessage('Please choose an image smaller than 3 MB.','assistant');fileInput.value='';return}if(!state.id){try{await start(false)}catch(e){addMessage(e.message,'assistant');return}}const reader=new FileReader();reader.onload=async()=>{typing(true);try{const t=await token(),headers={'Content-Type':'application/json'};if(t)headers.Authorization='Bearer '+t;const r=await fetch('/api/support/attachment',{method:'POST',headers,body:JSON.stringify({conversationId:state.id,guestToken:state.guestToken,name:file.name,type:file.type,data:reader.result})});const j=await r.json();if(!r.ok)throw new Error(j.error||'Upload failed');typing(false);await send('I attached an image: '+file.name,{attachments:[j.attachment]})}catch(e){typing(false);addMessage(e.message,'assistant')}finally{fileInput.value=''}};reader.readAsDataURL(file)});
+fileInput.addEventListener('change',async()=>{const file=fileInput.files?.[0];if(!file)return;if(file.size>3*1024*1024){addMessage('Please choose an image smaller than 3 MB.','assistant');fileInput.value='';return}if(!state.id){try{await start(false)}catch(e){addMessage(e.message,'assistant');return}}const reader=new FileReader();reader.onload=async()=>{typing(true);try{const t=await token(),headers={'Content-Type':'application/json'};if(t)headers.Authorization='Bearer '+t;let uploadPayload={conversationId:state.id,guestToken:state.guestToken,name:file.name,type:file.type,data:reader.result};let r=await fetch('/api/support/attachment',{method:'POST',headers,body:JSON.stringify(uploadPayload)});let j=await r.json();if(r.status===404&&/conversation not found/i.test(String(j.error||''))){await request('history',{});uploadPayload={...uploadPayload,conversationId:state.id,guestToken:state.guestToken};r=await fetch('/api/support/attachment',{method:'POST',headers,body:JSON.stringify(uploadPayload)});j=await r.json()}if(!r.ok)throw new Error(j.error||'Upload failed');typing(false);await send('I attached an image: '+file.name,{attachments:[j.attachment]})}catch(e){typing(false);addMessage(e.message,'assistant')}finally{fileInput.value=''}};reader.readAsDataURL(file)});
 async function openAssistant(){panel.classList.add('is-open');launch.hidden=true;input.focus();if(!state.id){try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');state.id=saved.id||'';state.guestToken=saved.guestToken||'';await start(false)}catch(e){addMessage(e.message,'assistant')}}beginPolling()}
 launch.addEventListener('click',openAssistant);
 document.addEventListener('click',function(e){const trigger=e.target&&e.target.closest?e.target.closest('[data-open-support-chat]'):null;if(!trigger)return;e.preventDefault();openAssistant()});
