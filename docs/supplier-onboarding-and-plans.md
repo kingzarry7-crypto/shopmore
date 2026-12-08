@@ -14,6 +14,14 @@ Do not collect BVN, NIN, passwords, full bank account numbers or raw identity do
 
 The rates are proposed plan metadata and will need to be reflected in the commission ledger before supplier sales are enabled.
 
+## Seven-day free trial
+- The first time ShopMore manually approves a supplier, a seven-day free trial starts automatically.
+- The trial unlocks the supplier workspace for testing without collecting payment.
+- The trial is one-time per supplier account and is not granted again to previously paid or previously trialled suppliers.
+- ShopMore's existing five-minute scheduled cleanup expires trials. Expired accounts are moved to past_due/pending, supplier catalogue and order APIs return a subscription-required response, and the seller dashboard asks the supplier to update their subscription.
+- Products that were active before trial expiry are recorded and unpublished. After a verified subscription payment, only those previously active products are restored; products already inactive before expiry remain inactive.
+- Expiry also sends a push notification linking to the seller dashboard.
+
 ## Payment boundary
 This phase only records a supplier's selected plan. It does not create payment links, contact payment providers, charge a card/bank account, mark subscriptions as active, or initiate a payout. Supplier subscription remains inactive until a separate payment integration is implemented and a verified provider webhook is validated.
 
