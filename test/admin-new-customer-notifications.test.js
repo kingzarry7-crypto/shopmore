@@ -23,12 +23,14 @@ test('new customer profiles create an in-app alert for every allowlisted admin',
   assert.match(migration, /revoke all on function private\.notify_admin_new_customer\(\) from public, anon, authenticated/i);
 });
 
-test('the first two homepage hero slides use the refreshed ShopMore messaging', () => {
+test('homepage hero uses gadget-focused advertising copy and product-linked campaign slides', () => {
   const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
-  assert.match(html, /Everything You Need\. One Easy Shop\./);
-  assert.match(html, /Discover everyday essentials, fresh styles and useful finds/);
-  assert.match(html, /ONE EASY SHOP/);
-  assert.match(html, /Discover More\.<br>Love Every <b>Find\.<\/b>/);
-  assert.match(html, /Shop fresh picks across fashion, technology, home and everyday living/);
-  assert.match(html, /FRESH FINDS/);
+  assert.match(html, /function gadgetAdvertisingHeroMarkup\(source\)/);
+  assert.match(html, /Phones made for your everyday/);
+  assert.match(html, /Sound better\. Go further\./);
+  assert.match(html, /Smart upgrades\. Better days\./);
+  assert.match(html, /Shop gadgets/);
+  assert.match(html, /GADGET SPOTLIGHT/);
+  assert.match(html, /ACTIVE GADGET OFFER/);
+  assert.match(html, /flashDealCampaign\(p\)/);
 });
