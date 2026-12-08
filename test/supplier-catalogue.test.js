@@ -55,8 +55,8 @@ test('wholesale tiers require MOQ-first, increasing quantities and non-increasin
 });
 
 test('supplier listing editing is restricted to private drafts and actionable rejections', () => {
-  const publishMigration = read('supabase/migrations/20261208000200_supplier_auto_publish_admin_controls.sql');
-  assert.match(publishMigration, /v_listing\.status not in \('draft','rejected','needs_information','suspended'\)/);
+  const autoPublishMigration = read('supabase/migrations/20261208000200_supplier_auto_publish_admin_controls.sql');
+  assert.match(autoPublishMigration, /v_listing\.status not in \('draft','rejected','needs_information','suspended'\)/);
   assert.match(supplierPage, /Save private draft/);
   assert.match(supplierPage, /Publish product/);
 });
@@ -148,10 +148,9 @@ test('supplier product form locks the first wholesale tier to MOQ and validates 
 
 
 test('eligible supplier publish immediately makes the listing visible in the wholesale marketplace', () => {
-  const publishMigration = read('supabase/migrations/20261208000200_supplier_auto_publish_admin_controls.sql');
   const b2bCatalogue = read('api/b2b/catalogue.js');
-  assert.match(publishMigration, /then 'approved' else 'draft'/);
-  assert.match(publishMigration, /Supplier published product to the wholesale marketplace/);
+  assert.match(autoPublishMigration, /then 'approved' else 'draft'/);
+  assert.match(autoPublishMigration, /Supplier published product to the wholesale marketplace/);
   assert.match(b2bCatalogue, /status=eq\.approved/);
   assert.match(supplierApi, /public_catalogue_enabled: action === 'submit'/);
   assert.match(supplierPage, /Publish product/);
@@ -175,6 +174,6 @@ test('admin can unpublish supplier listings and automatically message the suppli
   assert.match(adminApi, /notifyUsers\(\[listing\.supplier_id\]/);
   assert.match(adminPage, /Unpublish & request update/);
   assert.match(adminPage, /Unpublish \/ suspend/);
-  assert.match(publishMigration, /v_listing\.status not in \('pending','under_review','approved'\)/);
-  assert.match(publishMigration, /v_listing\.status not in \('draft','rejected','needs_information','suspended'\)/);
+  assert.match(autoPublishMigration, /v_listing\.status not in \('pending','under_review','approved'\)/);
+  assert.match(autoPublishMigration, /v_listing\.status not in \('draft','rejected','needs_information','suspended'\)/);
 });
