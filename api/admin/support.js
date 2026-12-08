@@ -48,7 +48,11 @@ module.exports=async function(req,res){
    }
    const status=String(req.query?.status||'');
    const filter=status?'&status=eq.'+encodeURIComponent(status):'';
-   const r=await supa('/rest/v1/support_conversations?select=id,user_id,guest_name,guest_email,order_number,subject,status,priority,channel,assigned_admin_id,last_message_at,created_at,updated_at&order=last_message_at.desc&limit=150'+filter,{},true);
+   const requestedLimit=Number.parseInt(req.query?.limit,10);
+   const pageLimit=Number.isFinite(requestedLimit)?Math.min(100,Math.max(1,requestedLimit)):100;
+   const requestedOffset=Number.parseInt(req.query?.offset,10);
+   const pageOffset=Number.isFinite(requestedOffset)?Math.min(1000000,Math.max(0,requestedOffset)):0;
+   const r=await supa('/rest/v1/support_conversations?select=id,user_id,guest_name,guest_email,order_number,subject,status,priority,channel,assigned_admin_id,last_message_at,created_at,updated_at&order=last_message_at.desc&limit='+pageLimit+'&offset='+pageOffset+filter,{},true);
    if(!r.ok)throw new Error('Could not load support conversations');
    const conversations=await r.json();
    const unreadCounts={};
@@ -66,7 +70,7 @@ module.exports=async function(req,res){
     }
    }
    if(unreadCountsAvailable)conversations.forEach(item=>{item.unread_count=unreadCounts[item.id]||0;});
-   return json(res,200,{conversations,unreadCountsAvailable});
+   return json(res,200,{conversations,unreadCountsAvailable,hasMore:conversations.length===pageLimit,limit:pageLimit,offset:pageOffset});
   }
   const b=bodyOf(req),id=String(b.conversationId||'');
   if(req.method==='POST'){
