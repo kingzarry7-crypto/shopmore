@@ -49,6 +49,8 @@ test('product pages show the verified Owerri pickup location and available Flutt
   assert.ok(html.includes('ATM / debit card'));
   assert.ok(html.includes('Bank transfer'));
   assert.ok(html.includes('href="#/flash-sale" class="shopmore-flash-feature-link"'));
+  assert.ok(html.includes('<h2>Special Offers</h2>'));
+  assert.ok(!html.includes('id="shopmore-promotions" hidden'));
   assert.ok(html.includes('var wa="https://wa.me/2349121392118?text="'));
 });
 
