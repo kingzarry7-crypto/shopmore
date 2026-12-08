@@ -1464,9 +1464,14 @@ function initHeroSlider(){if(window.shopMoreHeroTimer)clearInterval(window.shopM
 function flashDealCampaign(product){
   var now=Date.now(),list=Array.isArray(product&&product.promotions)?product.promotions:[];
   return list.filter(function(p){
-    var end=p&&p.ends_at?Date.parse(p.ends_at):NaN,start=p&&p.starts_at?Date.parse(p.starts_at):0;
-    return p&&p.active!==false&&Number.isFinite(end)&&end>now&&(!p.starts_at||Number.isFinite(start)&&start<=now);
-  }).sort(function(a,b){return Number(b.priority||0)-Number(a.priority||0)||Date.parse(a.ends_at)-Date.parse(b.ends_at)})[0]||null;
+    var end=p&&p.ends_at?Date.parse(p.ends_at):NaN,start=p&&p.starts_at?Date.parse(p.starts_at):NaN;
+    var endIsValid=!p.ends_at||(Number.isFinite(end)&&end>now);
+    var startIsValid=!p.starts_at||(Number.isFinite(start)&&start<=now);
+    return p&&p.active!==false&&endIsValid&&startIsValid;
+  }).sort(function(a,b){
+    var aEnd=a.ends_at?Date.parse(a.ends_at):Infinity,bEnd=b.ends_at?Date.parse(b.ends_at):Infinity;
+    return Number(b.priority||0)-Number(a.priority||0)||aEnd-bEnd;
+  })[0]||null;
 }
 function flashDealCardMarkup(product){
   var campaign=flashDealCampaign(product);if(!campaign)return card(product);
