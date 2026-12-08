@@ -28,8 +28,8 @@ function calculateDeliveryFees(items, productMap, city, state, settings, subtota
     origin: group.origin, fee: freeShipping ? 0 : group.fee, products: group.products
   }));
   const deliveryEstimate = rows.map(group => {
-    if (group.origin === 'nigeria') return group.days === 3 ? 'Within 72 hours' : 'Within ' + group.days + ' days';
-    if (group.origin === 'overseas') return 'Approximately ' + group.days + ' days';
+    if (group.origin === 'nigeria') return group.days === 3 ? 'Within 72 hours' : 'Within ' + group.days + (group.days === 1 ? ' day' : ' days');
+    if (group.origin === 'overseas') return 'Approximately ' + group.days + (group.days === 1 ? ' day' : ' days');
     return 'To be confirmed by ShopMore';
   }).filter(Boolean).filter((value, index, list) => list.indexOf(value) === index).join(' · ') || 'To be confirmed by ShopMore';
   const deliveryOriginSummary = rows.map(group =>
