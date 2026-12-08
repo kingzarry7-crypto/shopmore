@@ -31,8 +31,8 @@ test('final homepage layout rule removes every top offset from the first hero se
   assert.ok(start >= 0 && end > start, 'final homepage layout stylesheet exists');
   const css = storefront.slice(start, end);
   assert.match(css, /#app>#view\{[\s\S]*?margin:0!important;[\s\S]*?padding:0!important/);
-  assert.match(css, /#app>#view>\.hero\.hero-banner:first-child\{[\s\S]*?margin:0!important;[\s\S]*?padding:0!important/);
-  assert.match(css, /#app>#view>\.hero\.hero-banner:first-child>\.hero-slider\{\s*margin-block-start:0!important/);
+  assert.match(css, /#app>#view>\.shopmore-gadget-ad-wrap:first-child\{[\s\S]*?margin:0!important;[\s\S]*?padding:0!important/);
+  assert.match(css, /#app>#view>\.shopmore-gadget-ad-wrap:first-child[\s\S]*?\.shopmore-gadget-ad-slider\{\s*margin-block-start:0!important/);
 });
 
 test('menu backdrop and drawer cannot create an empty block between header and homepage', () => {
