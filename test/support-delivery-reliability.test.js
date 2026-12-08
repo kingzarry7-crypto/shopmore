@@ -177,3 +177,12 @@ test('changing support inbox filters restarts at the first page while sorting re
   assert.match(admin, /encodeURIComponent\(priority\)/);
   assert.match(admin, /encodeURIComponent\(assignment\)/);
 });
+
+test('support inbox chronological sorting is applied by the API before pagination', () => {
+  assert.match(adminApi, /sort==='oldest'\?'last_message_at\.asc':'last_message_at\.desc'/);
+  assert.match(adminApi, /order='\+order\+'&limit='/);
+  assert.match(admin, /'&sort='\+encodeURIComponent\(sort\)/);
+  assert.match(admin, /Priority first · within page/);
+  assert.match(admin, /#support-filter-status,#support-filter-priority,#support-filter-assignment,#support-filter-sort/);
+  assert.match(admin, /supportInboxPage=0;loadSupport\(\)/);
+});
