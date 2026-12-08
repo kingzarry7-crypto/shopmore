@@ -178,7 +178,9 @@ module.exports=async function(req,res){
    if(!latest.ok)throw new Error('Could not resume your support conversation');
    const conversation=(await latest.json())[0];
    if(!conversation)return json(res,200,{conversationId:null,messages:[]});
-   const history=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(conversation.id)+'&is_internal=eq.false&select=id,sender_type,body,attachments,created_at&order=created_at.asc&limit=100',{},true);
+   const readUpdate=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(conversation.id)+'&sender_type=in.(admin,assistant)&is_internal=eq.false&is_read=eq.false',{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({is_read:true,read_at:new Date().toISOString()})},true);
+   if(!readUpdate.ok)console.warn('ShopMore could not update customer support read receipts:',readUpdate.status);
+   const history=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(conversation.id)+'&is_internal=eq.false&select=id,sender_type,body,attachments,created_at,is_read,read_at&order=created_at.asc&limit=100',{},true);
    if(!history.ok)throw new Error('Could not load your support history');
    return json(res,200,{conversationId:conversation.id,status:conversation.status,messages:await history.json(),authenticated:true});
   }
@@ -204,7 +206,9 @@ module.exports=async function(req,res){
   const conversation=await loadConversation(id,auth,guestToken);
   if(!conversation)return json(res,404,{error:'Conversation not found'});
   if(action==='history'){
-   const r=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(id)+'&is_internal=eq.false&select=id,sender_type,body,attachments,created_at&order=created_at.asc&limit=100',{},true);
+   const readUpdate=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(id)+'&sender_type=in.(admin,assistant)&is_internal=eq.false&is_read=eq.false',{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({is_read:true,read_at:new Date().toISOString()})},true);
+   if(!readUpdate.ok)console.warn('ShopMore could not update customer support read receipts:',readUpdate.status);
+   const r=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(id)+'&is_internal=eq.false&select=id,sender_type,body,attachments,created_at,is_read,read_at&order=created_at.asc&limit=100',{},true);
    if(!r.ok)throw new Error('Could not load conversation history');
    return json(res,200,{messages:await r.json(),status:conversation.status});
   }
