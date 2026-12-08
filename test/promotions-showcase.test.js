@@ -76,3 +76,14 @@ test('promotion API reports backend failures instead of returning a successful e
   assert.match(api, /json\(res, 503, \{ error:/);
   assert.match(api, /console\.error\('\[promotions\]/);
 });
+
+test('homepage promotion is a single text-led Flash Sale line without cards or product-title clutter', () => {
+  const start = html.indexOf('function promotionShowcaseMarkup(source)');
+  const end = html.indexOf('\nfunction home()', start);
+  const markup = html.slice(start, end);
+  assert.match(markup, /FLASH SALE/);
+  assert.match(markup, /Explore Flash Sale/);
+  assert.match(markup, /shopmore-promo-line/);
+  assert.doesNotMatch(markup, /ShopMore Promotions|ACTIVE SHOPMORE OFFER|shopmore-promo-card|entry\.products\.map/);
+  assert.match(fs.readFileSync(path.join(root, 'assets', 'premium.css'), 'utf8'), /Homepage Flash Sale: editorial, text-led treatment with no card or panel/);
+});

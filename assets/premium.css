@@ -2814,3 +2814,23 @@ html body #app #view .hero-banner .hero-slider .hero-slide .hero-photo:after{
 html.shopmore-android #app #view .hero-banner .hero-slider .hero-slide .hero-photo:after{
   background:linear-gradient(180deg,rgba(8,22,16,.025) 5%,rgba(8,22,16,.07) 38%,rgba(8,22,16,.43) 100%)!important;
 }
+
+/* Homepage Flash Sale: editorial, text-led treatment with no card or panel. */
+#app .shopmore-promo-section{padding:18px 0 8px!important;background:transparent!important;color:var(--sm-text)!important}
+#app .shopmore-promo-line{display:grid;grid-template-columns:auto auto minmax(180px,1fr) auto;align-items:center;gap:12px 22px;padding:13px 0 15px;border-top:1px solid var(--sm-border);border-bottom:1px solid var(--sm-border)}
+#app .shopmore-promo-live{display:inline-flex;align-items:center;gap:8px;color:var(--sm-text);font-size:10px;font-weight:900;letter-spacing:.16em;white-space:nowrap}
+#app .shopmore-promo-live i{width:7px;height:7px;border-radius:50%;background:#d4a64e;box-shadow:0 0 0 0 rgba(212,166,78,.5);animation:shopmoreFlashLive 1.8s ease-out infinite}
+#app .shopmore-promo-line h2{margin:0;color:var(--sm-text);font-size:clamp(22px,3vw,34px);font-weight:950;letter-spacing:-.055em;line-height:1;white-space:nowrap}
+#app .shopmore-promo-line p{margin:0;color:var(--sm-muted);font-size:12px;line-height:1.5}
+#app .shopmore-promo-link{display:inline-flex;align-items:center;gap:8px;color:var(--sm-text);font-size:11px;font-weight:900;white-space:nowrap;text-decoration:none}
+#app .shopmore-promo-link span{color:#c89c50;transition:transform .2s ease}
+#app .shopmore-promo-link:hover span{transform:translateX(4px)}
+@keyframes shopmoreFlashLive{0%{box-shadow:0 0 0 0 rgba(212,166,78,.48)}75%,100%{box-shadow:0 0 0 7px rgba(212,166,78,0)}}
+@media(max-width:700px){
+ #app .shopmore-promo-section{padding:13px 0 5px!important}
+ #app .shopmore-promo-line{grid-template-columns:auto 1fr;gap:8px 14px;padding:12px 0}
+ #app .shopmore-promo-line h2{font-size:25px;justify-self:end}
+ #app .shopmore-promo-line p{grid-column:1/-1;font-size:11px}
+ #app .shopmore-promo-link{grid-column:1/-1;justify-self:start;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){#app .shopmore-promo-live i{animation:none}}
