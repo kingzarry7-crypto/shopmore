@@ -55,7 +55,6 @@ test('wholesale tiers require MOQ-first, increasing quantities and non-increasin
 });
 
 test('supplier listing editing is restricted to private drafts and actionable rejections', () => {
-  const autoPublishMigration = read('supabase/migrations/20261208000200_supplier_auto_publish_admin_controls.sql');
   assert.match(autoPublishMigration, /v_listing\.status not in \('draft','rejected','needs_information','suspended'\)/);
   assert.match(supplierPage, /Save private draft/);
   assert.match(supplierPage, /Publish product/);
