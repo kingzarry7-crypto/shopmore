@@ -275,7 +275,7 @@ async function handle(req, res) {
     'index.html', 'storefront-settings.js', 'support-chat.js', 'support-chat.css',
     'shopmore-assistant-avatar.jpg', 'shopmore-assistant-avatar.svg',
     'manifest.webmanifest', 'service-worker.js', 'robots.txt',
-    'privacy.html', 'terms.html', 'shipping.html', 'supplier-application.html', 'seller-dashboard.html', 'supplier-listings.html', 'supplier-orders.html', 'wholesale.html'
+    'privacy.html', 'terms.html', 'shipping.html', 'supplier-application.html', 'seller-dashboard.html', 'supplier-listings.html', 'supplier-orders.html', 'seller-messages.html', 'seller-settings.html', 'wholesale.html'
   ]);
   const allowedAssetExtensions = new Set([
     '.html', '.css', '.js', '.json', '.svg', '.png', '.jpg', '.jpeg',
