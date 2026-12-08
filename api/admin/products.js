@@ -36,6 +36,25 @@ module.exports=async function(req,res){
    }else product.variants=[];
    return json(res,201,{product});
   }
+  if(req.method==='DELETE'){
+   const b=typeof req.body==='string'?JSON.parse(req.body):(req.body||{}),ids=Array.isArray(b.ids)?Array.from(new Set(b.ids.map(x=>String(x||'').trim()).filter(Boolean))):[];
+   if(!ids.length||ids.length>500)throw new Error('Select between 1 and 500 sold-out products');
+   const idFilter='in.('+ids.map(id=>encodeURIComponent(id)).join(',')+')';
+   const pr=await supa('/rest/v1/products?select=id,stock&id='+idFilter,{},true);
+   if(!pr.ok)throw new Error('Could not verify selected products');
+   const products=await pr.json();
+   if(products.length!==ids.length)throw new Error('One or more selected products no longer exist; refresh the inventory list');
+   const vr=await supa('/rest/v1/product_variants?select=product_id,stock,active&product_id='+idFilter,{},true);
+   if(!vr.ok)throw new Error('Could not verify product option stock');
+   const variants=await vr.json(),byProduct=new Map();
+   for(const variant of variants){if(variant.active!==false){const key=String(variant.product_id);if(!byProduct.has(key))byProduct.set(key,[]);byProduct.get(key).push(variant)}}
+   const notSoldOut=products.filter(product=>{const active=byProduct.get(String(product.id))||[];return active.length?active.some(v=>Number(v.stock)>0):Number(product.stock)>0});
+   if(notSoldOut.length)throw new Error('Deletion stopped: selected product stock has changed. Refresh and try again.');
+   const deleteProducts=await supa('/rest/v1/products?id='+idFilter,{method:'DELETE',headers:{Prefer:'return=representation'}},true);
+   if(!deleteProducts.ok)throw new Error('Product deletion was blocked by related records: '+(await deleteProducts.text()).slice(0,220));
+   const deleted=await deleteProducts.json().catch(()=>[]);
+   return json(res,200,{deleted:Array.isArray(deleted)?deleted.length:ids.length});
+  }
   if(req.method==='PATCH'){
    const b=typeof req.body==='string'?JSON.parse(req.body):(req.body||{}),id=String(b.id||'');if(!id)throw new Error('Product id required');
    if(Object.prototype.hasOwnProperty.call(b,'stock'))throw new Error('Use the audited inventory adjustment action to change existing stock');
