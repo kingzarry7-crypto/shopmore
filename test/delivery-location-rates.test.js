@@ -33,7 +33,8 @@ test('delivery settings accept city-specific NGN fees and checkout uses the sele
   assert.match(settingsUi, /City, State, delivery fee in NGN/);
   assert.match(settingsApi, /Each delivery fee must be a valid NGN amount/);
   assert.match(helper, /function resolveDeliveryFee\(city, state, settings\)/);
-  assert.match(orders, /calculateDeliveryFees\\(orderItems, productMap, customer.city, customer.state, storeSettings, verifiedCartSubtotal\\)/);\n  assert.match(read('api/_delivery.js'), /resolveDeliveryFee\\(city, state, settings\\)/);
+  assert.match(orders, /calculateDeliveryFees\(orderItems, productMap, customer.city, customer.state, storeSettings, verifiedCartSubtotal\)/);
+  assert.match(read('api/_delivery.js'), /resolveDeliveryFee\(city, state, settings\)/);
   assert.match(storefront, /updateDeliveryEstimate/);
 });
 
