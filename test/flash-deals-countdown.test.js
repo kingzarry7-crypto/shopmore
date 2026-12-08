@@ -88,3 +88,11 @@ test('Flash Sale renderer errors are isolated and show a dedicated retry state',
   assert.match(html, /We could not load the latest deals just now/);
   assert.match(html, /onclick="render\(true\)">Try again/);
 });
+
+test('Flash Sale post-render enhancements fail independently without replacing rendered deals with an error screen', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /function runShopMoreEnhancement\(name,callback\)\{try\{callback\(\)\}catch\(error\)\{console\.error/);
+  assert.match(html, /runShopMoreEnhancement\("Flash Sale controls",function\(\)\{shopMoreFlashSaleBind\(\);shopMoreFlashSaleTick\(\)\}\)/);
+  assert.match(html, /runShopMoreEnhancement\("event binding",bind\)/);
+  assert.match(html, /runShopMoreEnhancement\("SEO metadata",syncShopMoreSEO\)/);
+});
