@@ -40,6 +40,31 @@ test('checkout matches the backend customer contract and uses the real cart subt
   assert.match(source, /name="lastName"/);
 });
 
+test('checkout progress buttons scroll to the matching sections without changing the storefront route', () => {
+  const source = html();
+  const view = checkout();
+  for (const target of ['checkout-address-card', 'checkout-delivery-card', 'checkout-payment-card']) {
+    assert.match(view, new RegExp('data-checkout-scroll="' + target + '"'));
+    assert.match(view, new RegExp('id="' + target + '"'));
+  }
+  assert.match(source, /document\.querySelectorAll\("\[data-checkout-scroll\]"\)/);
+  assert.match(source, /target\.scrollIntoView\(\{behavior:"smooth",block:"start"\}\)/);
+  assert.doesNotMatch(view, /href="#checkout-(address|delivery|payment)-card"/);
+});
+
+test('Flutterwave payment card displays brand identity and coloured card-network marks', () => {
+  const view = checkout();
+  assert.match(view, /class="checkout-payment checkout-payment-flutterwave active"/);
+  assert.match(view, /class="checkout-payment-mark flutterwave-brand"/);
+  assert.match(view, /flutterwave-wordmark/);
+  assert.match(view, /Icon_FullColor\.svg/);
+  assert.match(view, /checkout-brand-visa/);
+  assert.match(view, /checkout-brand-mastercard/);
+  assert.match(view, /checkout-brand-verve/);
+  assert.match(view, /checkout-brand-bank/);
+  assert.match(view, /value="flutterwave" checked/);
+});
+
 test('checkout order review shows real item options and configured delivery amount', () => {
   const source = checkout();
   assert.match(source, /item\.size/);
