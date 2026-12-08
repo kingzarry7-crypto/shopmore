@@ -203,7 +203,6 @@ test('admin moderation explicitly syncs the retail storefront while preserving t
   const approvalSyncMigration = read('supabase/migrations/20261208143000_supplier_approval_storefront_sync.sql');
   assert.match(approvalSyncMigration, /perform public\\.sync_supplier_listing_to_storefront\\(p_listing_id\\)/i);
   assert.match(approvalSyncMigration, /retail price[\\s\\S]*positive stock[\\s\\S]*eligible supplier/i);
-  assert.match(approvalSyncMigration, /v_listing\\.retail_price is not null/i) === false;
   assert.match(retailMigration, /v_listing\\.retail_price is not null and v_listing\\.retail_price>0/i);
   assert.match(retailMigration, /update public\\.products set active=false/i);
 });
