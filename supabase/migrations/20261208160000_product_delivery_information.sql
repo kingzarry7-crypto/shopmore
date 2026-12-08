@@ -68,7 +68,7 @@ begin
 
   select nullif(area->>'fee', '')::numeric
     into v_city_rate
-  from jsonb_array_elements(coalesce(v_settings.delivery_areas, '[]'::jsonb)) area
+  from jsonb_array_elements(coalesce(v_settings.delivery_areas, '[]'::jsonb)) as delivery_areas(area)
   where lower(trim(coalesce(area->>'city', ''))) = lower(trim(coalesce(p_city, '')))
     and (
       case
