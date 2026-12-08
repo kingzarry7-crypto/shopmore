@@ -28,8 +28,9 @@ function normalizeShippingFields(raw, includeDefaults) {
  }
  const origin=result.shipping_origin||String(raw.shipping_origin||'unknown').trim().toLowerCase();
  if(includeDefaults||has('shipping_origin')||has('estimated_delivery_days')){
-  const input=has('estimated_delivery_days')?raw.estimated_delivery_days:(origin==='nigeria'?3:origin==='overseas'?10:null);
-  const days=input===null||input===''||input===undefined?null:Number(input);
+  const rawDays=has('estimated_delivery_days')?raw.estimated_delivery_days:undefined;
+  const input=rawDays===null||rawDays===''||rawDays===undefined?(origin==='nigeria'?3:origin==='overseas'?10:null):rawDays;
+  const days=input===null?null:Number(input);
   if(days!==null&&(!Number.isInteger(days)||days<1||days>365))throw new Error('Estimated delivery must be a whole number from 1 to 365 days');
   result.estimated_delivery_days=days;
  }
