@@ -1,5 +1,39 @@
 const { json, requireUser, supa, isConfiguredAdmin } = require('./_supabase');
 
+const STORAGE_PAGE_SIZE = 100;
+
+async function listStorageFiles(bucket, userPrefix) {
+  const files = [];
+  async function walk(prefix) {
+    let offset = 0;
+    while (true) {
+      const response = await supa('/storage/v1/object/list/' + bucket, {
+        method: 'POST',
+        body: JSON.stringify({ prefix: prefix ? prefix + '/' : '', limit: STORAGE_PAGE_SIZE, offset, sortBy: { column: 'name', order: 'asc' } })
+      }, true);
+      if (!response.ok) throw new Error('Could not safely list account storage objects in ' + bucket + '.');
+      const entries = await response.json();
+      if (!Array.isArray(entries)) throw new Error('Unexpected storage listing response for ' + bucket + '.');
+      for (const entry of entries) {
+        if (!entry || typeof entry.name !== 'string' || !entry.name || entry.name === '.' || entry.name === '..' || entry.name.includes('/')) {
+          throw new Error('Unexpected storage object name in ' + bucket + '.');
+        }
+        // Supabase Storage represents virtual folders with both id and metadata null.
+        // A file with a missing metadata value must still be collected for deletion.
+        if (entry.id === null && entry.metadata === null) {
+          await walk(prefix ? prefix + '/' + entry.name : entry.name);
+        } else {
+          files.push((prefix ? prefix + '/' : '') + entry.name);
+        }
+      }
+      if (entries.length < STORAGE_PAGE_SIZE) break;
+      offset += entries.length;
+    }
+  }
+  await walk(userPrefix);
+  return files;
+}
+
 module.exports = async function handler(req, res) {
   // Authenticate before revealing which methods this protected endpoint supports.
   const session = await requireUser(req, res);
@@ -10,7 +44,7 @@ module.exports = async function handler(req, res) {
   let body = {};
   try { body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {}); }
   catch { return json(res, 400, { error: 'Invalid confirmation.' }); }
-  if (body.confirmation !== 'DELETE') return json(res, 400, { error: 'Type DELETE to confirm account deletion.' });
+  if (body.confirmation !== 'DELETE') return json(res, 400, { error: 'Type DELETE to confirm account deletion.' }); 
 
   try {
     const active = await supa('/rest/v1/orders?user_id=eq.' + encodeURIComponent(userId) + '&status=in.(pending,paid,processing,shipped)&select=id,status&limit=1', {}, true);
@@ -22,34 +56,32 @@ module.exports = async function handler(req, res) {
     if (!seller.ok) throw new Error('Could not verify seller account data. Please try again.');
     if ((await seller.json()).length) return json(res, 409, { error: 'This account has an active seller profile or seller records. Please contact ShopMore support to close the seller account and protect its listings and commission history.' });
 
-    // Collect storage paths now, but delete them only after the database transaction succeeds.
-    const storageCleanup = [];
-    try {
-      const listed = await supa('/storage/v1/object/list/profile-avatars', {
-        method: 'POST', body: JSON.stringify({ prefix: userId, limit: 100 })
-      }, true);
-      if (listed.ok) {
-        const objects = await listed.json();
-        const names = (objects || []).map(item => userId + '/' + item.name);
-        if (names.length) storageCleanup.push({ bucket: 'profile-avatars', prefixes: names });
-      }
-    } catch (storageError) { console.warn('ShopMore account avatar listing failed:', storageError); }
+    const b2bOrders = await supa('/rest/v1/supplier_b2b_orders?buyer_user_id=eq.' + encodeURIComponent(userId) + '&select=id&limit=1', {}, true);
+    if (!b2bOrders.ok) throw new Error('Could not verify B2B supplier order records. Please contact ShopMore support before deleting this account.');
+    if ((await b2bOrders.json()).length) return json(res, 409, { error: 'This account has B2B supplier order records. Please contact ShopMore support to protect the order, payment and commission history before account deletion.' });
 
-    // Collect customer-owned support conversation attachments as well.
-    try {
-      const conversations = await supa('/rest/v1/support_conversations?user_id=eq.' + encodeURIComponent(userId) + '&select=id', {}, true);
-      if (conversations.ok) {
-        for (const conversation of await conversations.json()) {
-          const listed = await supa('/storage/v1/object/list/support-attachments', {
-            method: 'POST', body: JSON.stringify({ prefix: conversation.id, limit: 100 })
-          }, true);
-          if (listed.ok) {
-            const names = (await listed.json()).map(item => conversation.id + '/' + item.name);
-            if (names.length) storageCleanup.push({ bucket: 'support-attachments', prefixes: names });
-          }
-        }
-      }
-    } catch (attachmentError) { console.warn('ShopMore support attachment listing failed:', attachmentError); }
+    // Fully enumerate customer-owned storage before the irreversible database transaction.
+    // Pagination and recursive traversal prevent orphaning objects beyond the first page or in nested folders.
+    const storageCleanup = [];
+    const avatarPaths = await listStorageFiles('profile-avatars', userId);
+    if (avatarPaths.length) storageCleanup.push({ bucket: 'profile-avatars', prefixes: avatarPaths });
+
+    const conversationIds = [];
+    for (let offset = 0; ; offset += 1000) {
+      const conversations = await supa(
+        '/rest/v1/support_conversations?user_id=eq.' + encodeURIComponent(userId) + '&select=id&order=id.asc&limit=1000&offset=' + offset,
+        {}, true
+      );
+      if (!conversations.ok) throw new Error('Could not safely verify support attachment ownership.');
+      const page = await conversations.json();
+      if (!Array.isArray(page)) throw new Error('Unexpected support conversation listing response.');
+      conversationIds.push(...page.map(conversation => conversation.id));
+      if (page.length < 1000) break;
+    }
+    for (const conversationId of conversationIds) {
+      const attachmentPaths = await listStorageFiles('support-attachments', String(conversationId));
+      if (attachmentPaths.length) storageCleanup.push({ bucket: 'support-attachments', prefixes: attachmentPaths });
+    }
 
     // One database transaction anonymises retained records and deletes the auth identity.
     const removed = await supa('/rest/v1/rpc/delete_shopmore_customer_account', {
@@ -58,16 +90,36 @@ module.exports = async function handler(req, res) {
     if (!removed.ok) {
       const detail = await removed.text().catch(() => '');
       if (detail.includes('OPEN_ORDERS')) return json(res, 409, { error: 'Your account cannot be deleted while an order is pending, processing or being delivered. Please contact ShopMore support after the order is completed or cancelled.' });
+      if (detail.includes('ADMIN_ACCOUNT_REQUIRES_SUPPORT')) return json(res, 409, { error: 'Administrator accounts cannot be deleted from the customer dashboard. Please contact ShopMore support.' });
       if (detail.includes('SELLER_ACCOUNT_REQUIRES_SUPPORT')) return json(res, 409, { error: 'Please contact ShopMore support to close your seller account and protect its listings and commission history.' });
+      if (detail.includes('B2B_ORDERS_REQUIRE_SUPPORT')) return json(res, 409, { error: 'This account has B2B supplier order records. Please contact ShopMore support to protect the order, payment and commission history before account deletion.' });
       throw new Error('Could not safely delete your account. ' + (detail || 'Please contact ShopMore support.'));
     }
+    const cleanupFailures = [];
     for (const cleanup of storageCleanup) {
       try {
-        const removedObjects = await supa('/storage/v1/object/' + cleanup.bucket, {
-          method: 'DELETE', body: JSON.stringify({ prefixes: cleanup.prefixes })
-        }, true);
-        if (!removedObjects.ok) console.warn('ShopMore account storage cleanup failed for bucket:', cleanup.bucket);
-      } catch (storageError) { console.warn('ShopMore account storage cleanup failed:', storageError); }
+        for (let offset = 0; offset < cleanup.prefixes.length; offset += 100) {
+          const batch = cleanup.prefixes.slice(offset, offset + 100);
+          const removedObjects = await supa('/storage/v1/object/' + cleanup.bucket, {
+            method: 'DELETE', body: JSON.stringify({ prefixes: batch })
+          }, true);
+          if (!removedObjects.ok) {
+            cleanupFailures.push(cleanup.bucket);
+            break;
+          }
+        }
+      } catch (storageError) {
+        console.warn('ShopMore account storage cleanup failed:', storageError);
+        cleanupFailures.push(cleanup.bucket);
+      }
+    }
+    if (cleanupFailures.length) {
+      return json(res, 207, {
+        ok: true,
+        storage_cleanup_pending: true,
+        message: 'Your ShopMore account has been deleted, but some uploaded files still need cleanup. Please contact support.',
+        affected_storage: [...new Set(cleanupFailures)]
+      });
     }
     return json(res, 200, { ok: true, message: 'ShopMore account deleted.' });
   } catch (error) {

@@ -2,6 +2,8 @@ const crypto = require('crypto');
 const { json, currentUser, supa, SUPABASE_URL } = require('../_supabase');
 const { consumeAiRateLimit, requestIp } = require('../_ai-rate-limit');
 const { mapShopMoreCategory } = require('../../lib/suppliers/shopmore-categories');
+const { normalizeSupportAttachments, validSupportAttachmentPath } = require('../../lib/support/attachments');
+const { listSupportAttachmentPaths, removeSupportAttachmentPaths } = require('../../lib/support/storage');
 function hash(value) { return crypto.createHash('sha256').update(String(value)).digest('hex'); }
 function parseBody(req) { return typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {}); }
 function normalizePhone(value) { return String(value || '').replace(/\D/g, ''); }
@@ -176,9 +178,12 @@ module.exports=async function(req,res){
    if(!latest.ok)throw new Error('Could not resume your support conversation');
    const conversation=(await latest.json())[0];
    if(!conversation)return json(res,200,{conversationId:null,messages:[]});
-   const history=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(conversation.id)+'&is_internal=eq.false&select=id,sender_type,body,attachments,created_at&order=created_at.asc&limit=100',{},true);
+   const history=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(conversation.id)+'&is_internal=eq.false&select=id,sender_type,body,attachments,created_at,is_read,read_at&order=created_at.asc&limit=100',{},true);
    if(!history.ok)throw new Error('Could not load your support history');
-   return json(res,200,{conversationId:conversation.id,status:conversation.status,messages:await history.json(),authenticated:true});
+   const messages=await history.json();
+   const readUpdate=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(conversation.id)+'&sender_type=in.(admin,assistant)&is_internal=eq.false&is_read=eq.false',{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({is_read:true,read_at:new Date().toISOString()})},true);
+   if(!readUpdate.ok)console.warn('ShopMore could not update customer support read receipts:',readUpdate.status);
+   return json(res,200,{conversationId:conversation.id,status:conversation.status,messages,authenticated:true});
   }
   if(action==='start'){
    const guestToken=auth?null:crypto.randomBytes(32).toString('hex');
@@ -202,17 +207,48 @@ module.exports=async function(req,res){
   const conversation=await loadConversation(id,auth,guestToken);
   if(!conversation)return json(res,404,{error:'Conversation not found'});
   if(action==='history'){
-   const r=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(id)+'&is_internal=eq.false&select=id,sender_type,body,attachments,created_at&order=created_at.asc&limit=100',{},true);
+   const r=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(id)+'&is_internal=eq.false&select=id,sender_type,body,attachments,created_at,is_read,read_at&order=created_at.asc&limit=100',{},true);
    if(!r.ok)throw new Error('Could not load conversation history');
-   return json(res,200,{messages:await r.json(),status:conversation.status});
+   const messages=await r.json();
+   const readUpdate=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(id)+'&sender_type=in.(admin,assistant)&is_internal=eq.false&is_read=eq.false',{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({is_read:true,read_at:new Date().toISOString()})},true);
+   if(!readUpdate.ok)console.warn('ShopMore could not update customer support read receipts:',readUpdate.status);
+   return json(res,200,{messages,status:conversation.status});
+  }
+  if(action==='cleanup_unattached'){
+   const requested=Array.isArray(body.attachments)?body.attachments:[];
+   if(!requested.length)return json(res,200,{ok:true,removed:0,preserved:0});
+   if(requested.length>6)return json(res,400,{error:'Too many attachments to clean up.'});
+   const paths=[];
+   for(const item of requested){
+    const path=String(item&&item.path||'');
+    const type=String(item&&item.type||'').toLowerCase();
+    if(!validSupportAttachmentPath(id,path,type))return json(res,400,{error:'An attachment path is invalid.'});
+    paths.push(path);
+   }
+   const referenced=new Set();
+   for(let offset=0;;offset+=1000){
+    const history=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(id)+'&select=attachments&order=id.asc&limit=1000&offset='+offset,{},true);
+    if(!history.ok)throw new Error('Could not verify whether uploaded images were saved. No files were removed.');
+    const rows=await history.json();
+    if(!Array.isArray(rows))throw new Error('Could not verify saved attachments. No files were removed.');
+    for(const row of rows){
+     for(const attachment of Array.isArray(row.attachments)?row.attachments:[]){
+      if(attachment&&typeof attachment.path==='string')referenced.add(attachment.path);
+     }
+    }
+    if(rows.length<1000)break;
+   }
+   const removable=paths.filter(path=>!referenced.has(path));
+   if(removable.length)await removeSupportAttachmentPaths(supa,removable);
+   return json(res,200,{ok:true,removed:removable.length,preserved:paths.length-removable.length});
   }
   if(action==='clear'){
-   try{
-    const listed=await supa('/storage/v1/object/list/support-attachments',{method:'POST',body:JSON.stringify({prefix:id,limit:1000})},true);
-    if(listed.ok){const objects=await listed.json();const prefixes=(objects||[]).filter(x=>x&&x.name).map(x=>id+'/'+x.name);if(prefixes.length)await supa('/storage/v1/object/support-attachments',{method:'DELETE',body:JSON.stringify({prefixes})},true);}
-   }catch(_cleanupError){}
+   // Enumerate and remove every object before deleting the conversation.
+   // If listing or deletion fails, retain the thread so cleanup can be retried.
+   const attachmentPaths=await listSupportAttachmentPaths(supa,id);
+   await removeSupportAttachmentPaths(supa,attachmentPaths);
    const deleted=await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'DELETE'},true);
-   if(!deleted.ok)throw new Error('Could not clear this conversation');
+   if(!deleted.ok)throw new Error('Attachments were removed, but the conversation could not be cleared. Please try again.');
    return json(res,200,{ok:true});
   }
   if(action==='escalate'){
@@ -221,45 +257,75 @@ module.exports=async function(req,res){
    const patch={status:'pending_support',priority:'high',updated_at:new Date().toISOString(),last_message_at:new Date().toISOString()};
    if(body.name)patch.guest_name=String(body.name).slice(0,120);
    if(body.orderNumber)patch.order_number=String(body.orderNumber).slice(0,120);
-   const upd=await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(patch)},true);
-   if(!upd.ok)throw new Error('Could not request human support');
-   return json(res,200,{ok:true,message:'Your request has been sent to the SHOPMORE support team.'});
+   let queueUpdatePending=false;
+   try{
+    const upd=await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(patch)},true);
+    if(!upd.ok)queueUpdatePending=true;
+   }catch(queueError){
+    queueUpdatePending=true;
+    console.warn('ShopMore saved a human-support request but could not update its queue metadata:',queueError.message);
+   }
+   // The request message is durable; never make the customer resubmit it just
+   // because the separate conversation metadata update failed.
+   return json(res,200,{ok:true,queueUpdatePending,message:'Your request has been sent to the SHOPMORE support team.'});
   }
   const message=String(body.message||'').trim();
   if(!message&&!Array.isArray(body.attachments))return json(res,400,{error:'Enter a message'});
   if(message.length>8000)return json(res,400,{error:'Message is too long'});
-  const attachments=Array.isArray(body.attachments)?body.attachments.slice(0,4).filter(a=>a&&String(a.path||'').startsWith(id+'/')&&String(a.url||'').startsWith(SUPABASE_URL+'/storage/v1/object/sign/support-attachments/'+id+'/')).map(a=>({name:String(a.name||'Attachment').slice(0,120),path:String(a.path||'').slice(0,500),url:String(a.url||'').slice(0,2000),type:String(a.type||'').slice(0,80)})):[];
+  let attachments=[];
+  try { attachments=normalizeSupportAttachments(id,body.attachments,SUPABASE_URL); }
+  catch(error) { return json(res,400,{error:error.message||'A support attachment is invalid. Please upload it again.'}); }
   const historyR=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(id)+'&is_internal=eq.false&select=sender_type,body&order=created_at.asc&limit=12',{},true);
   const history=historyR.ok?await historyR.json():[];
   const customerMessage=await saveMessage(id,'customer',auth?.user.id,message,attachments);
   // Once a customer requests a human agent, keep the thread in the admin queue.
   // Do not let the automated assistant answer over a human support conversation.
   if(conversation.status==='pending_support'||conversation.assigned_admin_id){
-   const waiting=await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:'pending_support',last_message_at:new Date().toISOString(),updated_at:new Date().toISOString()})},true);
-   if(!waiting.ok)throw new Error('Could not update your support conversation');
+   try{await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:'pending_support',last_message_at:new Date().toISOString(),updated_at:new Date().toISOString()})},true);}
+   catch(waitingError){console.warn('ShopMore saved a customer reply but could not refresh the human-support queue timestamp:',waitingError.message);}
    return json(res,200,{messages:[customerMessage],humanAvailable:true,waitingForHuman:true});
   }
   let verifiedOrder=null;
   const code=String(body.orderNumber||'').trim();
-  if(code && auth){
-   const filter=/^[0-9a-f-]{36}$/i.test(code)?'id':'tracking_code';
-   const orderR=await supa('/rest/v1/orders?'+filter+'=eq.'+encodeURIComponent(code)+'&user_id=eq.'+encodeURIComponent(auth.user.id)+'&select=id,tracking_code,status,delivery_status,delivery_courier,delivery_tracking_reference,delivered_at,created_at,total&limit=1',{},true);
-   if(orderR.ok)verifiedOrder=(await orderR.json())[0]||null;
-  } else if(code && body.phone) {
-   const orderR=await supa('/rest/v1/orders?tracking_code=eq.'+encodeURIComponent(code.toUpperCase())+'&select=id,tracking_code,status,delivery_status,delivery_courier,delivery_tracking_reference,delivered_at,created_at,total,phone&limit=1',{},true);
-   if(orderR.ok){const found=(await orderR.json())[0];if(found&&samePhone(found.phone,body.phone)){verifiedOrder={...found};delete verifiedOrder.phone;}}
+  try{
+   if(code && auth){
+    const filter=/^[0-9a-f-]{36}$/i.test(code)?'id':'tracking_code';
+    const orderR=await supa('/rest/v1/orders?'+filter+'=eq.'+encodeURIComponent(code)+'&user_id=eq.'+encodeURIComponent(auth.user.id)+'&select=id,tracking_code,status,delivery_status,delivery_courier,delivery_tracking_reference,delivered_at,created_at,total&limit=1',{},true);
+    if(orderR.ok)verifiedOrder=(await orderR.json())[0]||null;
+   } else if(code && body.phone) {
+    const orderR=await supa('/rest/v1/orders?tracking_code=eq.'+encodeURIComponent(code.toUpperCase())+'&select=id,tracking_code,status,delivery_status,delivery_courier,delivery_tracking_reference,delivered_at,created_at,total,phone&limit=1',{},true);
+    if(orderR.ok){const found=(await orderR.json())[0];if(found&&samePhone(found.phone,body.phone)){verifiedOrder={...found};delete verifiedOrder.phone;}}
+   }
+   if(verifiedOrder){
+    const timelineR=await supa('/rest/v1/order_status_history?order_id=eq.'+encodeURIComponent(verifiedOrder.id)+'&select=from_status,to_status,changed_at&order=changed_at.asc&limit=15',{},true);
+    verifiedOrder.timeline=timelineR.ok?await timelineR.json():[];
+   }
+  }catch(orderContextError){
+   console.warn('ShopMore could not retrieve optional order context after saving the customer message:',orderContextError.message);
+   verifiedOrder=null;
   }
-  if(verifiedOrder){
-   const timelineR=await supa('/rest/v1/order_status_history?order_id=eq.'+encodeURIComponent(verifiedOrder.id)+'&select=from_status,to_status,changed_at&order=changed_at.asc&limit=15',{},true);
-   verifiedOrder.timeline=timelineR.ok?await timelineR.json():[];
+  let context;
+  try{
+   context=await contextFor(message,verifiedOrder);
+   context.orderVerificationAttempted=!!code;
+  }catch(contextError){
+   console.warn('ShopMore support context lookup failed after customer message was saved:',contextError.message);
+   context={products:[],productCatalogCount:0,productCategoryCounts:{},faqs:[],settings:{},verifiedOrder,orderVerificationAttempted:!!code};
   }
-  const context=await contextFor(message,verifiedOrder);context.orderVerificationAttempted=!!code;
 
   let answer;
   try{answer=await askAI(message,history,context)}catch(e){answer=fallback(message,context);}
   const productAttachments=buildProductCards(message,answer,context.products);
-  const assistantMessage=await saveMessage(id,'assistant',null,answer,productAttachments);
-  await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:'pending_customer',last_message_at:new Date().toISOString(),updated_at:new Date().toISOString(),order_id:verifiedOrder?.id||conversation.order_id||null,order_number:verifiedOrder?.tracking_code||code||conversation.order_number||''})},true);
+  let assistantMessage=null;
+  try{assistantMessage=await saveMessage(id,'assistant',null,answer,productAttachments);}
+  catch(assistantSaveError){
+   console.warn('ShopMore could not save an automated support reply; customer message remains saved:',assistantSaveError.message);
+   await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:'pending_support',priority:'high',last_message_at:new Date().toISOString(),updated_at:new Date().toISOString(),order_id:verifiedOrder?.id||conversation.order_id||null,order_number:verifiedOrder?.tracking_code||code||conversation.order_number||''})},true).catch(error=>console.warn('ShopMore could not flag support conversation for human follow-up:',error.message));
+   return json(res,200,{messages:[customerMessage],humanAvailable:true,waitingForHuman:true,assistantUnavailable:true});
+  }
+  try{
+   await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:'pending_customer',last_message_at:new Date().toISOString(),updated_at:new Date().toISOString(),order_id:verifiedOrder?.id||conversation.order_id||null,order_number:verifiedOrder?.tracking_code||code||conversation.order_number||''})},true);
+  }catch(queueUpdateError){console.warn('ShopMore saved support messages but could not refresh conversation queue metadata:',queueUpdateError.message);}
   return json(res,200,{messages:[customerMessage,assistantMessage],humanAvailable:true});
  }catch(e){return json(res,['AI_RATE_LIMIT_UNAVAILABLE','CLIENT_IP_ASSERTION_UNAVAILABLE'].includes(e.code)?503:500,{error:['AI_RATE_LIMIT_UNAVAILABLE','CLIENT_IP_ASSERTION_UNAVAILABLE'].includes(e.code)?'Support chat is temporarily unavailable. Please try again shortly.':e.message||'Support chat is temporarily unavailable'});}
 };

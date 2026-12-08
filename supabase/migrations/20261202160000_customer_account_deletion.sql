@@ -12,7 +12,7 @@ alter table public.discount_redemptions
   add constraint discount_redemptions_user_id_fkey
   foreign key (user_id) references auth.users(id) on delete set null;
 
--- Customer messages are deleted with the profile; broadcast author references are detached.
+-- Customer message and broadcast author references are detached; their records remain auditable.
 alter table public.messages alter column created_by drop not null;
 alter table public.messages drop constraint if exists messages_created_by_fkey;
 alter table public.messages
