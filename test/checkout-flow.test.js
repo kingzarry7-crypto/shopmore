@@ -17,8 +17,10 @@ const checkout = () => {
 test('checkout uses fetched store settings and fails closed when they are unavailable', () => {
   const source = checkout();
   assert.match(source, /\/api\/store-settings/);
-  assert.match(source, /shipping_fee/);
-  assert.match(source, /free_shipping_from/);
+  assert.match(source, /initialDeliveryPlan=shopmoreCartDeliveryPlan/);
+  assert.match(html(), /function shopmoreCartDeliveryPlan/);
+  assert.match(html(), /free_shipping_from/);
+  assert.match(html(), /data-checkout-estimate/);
   assert.match(source, /settings unavailable|could not load store settings|try again/i);
 });
 
@@ -104,8 +106,12 @@ test('product detail does not advertise unconfigured delivery dates, fees, or un
   const end = source.indexOf('\nfunction cartPage()', start);
   assert.ok(start >= 0 && end > start, 'product detail renderer should exist');
   const detail = source.slice(start, end);
-  assert.doesNotMatch(detail, /Estimated delivery|2–5 days|Fee from|Card · Bank transfer/);
-  assert.match(detail, /Delivery fee and available payment methods are shown at checkout/i);
+  assert.match(detail, /p\.shipping_origin/);
+  assert.match(detail, /p\.delivery_days/);
+  assert.match(detail, /p\.delivery_fee/);
+  assert.match(detail, /Within 72 hours/);
+  assert.match(detail, /International shipment/);
+  assert.match(detail, /Delivery origin pending confirmation/);
 });
 
 test('product cards hide rating and review counts when the product has no verified rating data', () => {

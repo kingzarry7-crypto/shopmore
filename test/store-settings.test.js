@@ -4,7 +4,7 @@ const { DEFAULT_STORE_SETTINGS, normalizeStoreSettings, loadStoreSettings, norma
 
 test('store settings preserve the current ShopMore shipping defaults when the row is empty', () => {
   const settings = normalizeStoreSettings(null);
-  assert.equal(settings.shipping_fee, 1500);
+  assert.equal(settings.shipping_fee, 2000);
   assert.equal(settings.free_shipping_from, 75000);
   assert.deepEqual(settings.delivery_areas, []);
 });

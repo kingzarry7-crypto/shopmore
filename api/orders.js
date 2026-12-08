@@ -1,13 +1,14 @@
 const { json, requireUser, supa, adminEmails } = require('./_supabase');
 const { notifyUsers } = require('./_push');
 const { cleanupExpiredOrders } = require('./_cleanup');
-const { loadStoreSettings, isDeliveryAreaSupported, resolveDeliveryFee } = require('./_store-settings');
+const { loadStoreSettings, isDeliveryAreaSupported } = require('./_store-settings');
+const { resolveOrderDelivery } = require('../lib/delivery');
 
 async function loadCheckoutProducts(items) {
   const ids = Array.from(new Set(items.map(function (item) { return String(item.id || '').trim(); }).filter(Boolean)));
   if (!ids.length) throw new Error('Invalid cart item');
   const filter = ids.map(function (id) { return '"' + id.replace(/"/g, '') + '"'; }).join(',');
-  const productResponse = await supa('/rest/v1/products?id=in.(' + encodeURIComponent(filter) + ')&active=eq.true&select=id,title,category,price,stock,seller_id', {}, true);
+  const productResponse = await supa('/rest/v1/products?id=in.(' + encodeURIComponent(filter) + ')&active=eq.true&select=id,title,category,price,stock,seller_id,shipping_origin,estimated_delivery_days,delivery_fee', {}, true);
   if (!productResponse.ok) throw new Error('Could not load products');
   const products = await productResponse.json();
   const productMap = new Map(products.map(function (product) { return [String(product.id), product]; }));
@@ -123,7 +124,7 @@ module.exports = async function (req, res) {
     }
 
     const paymentExpiresAt = new Date(Date.now() + 20 * 60 * 1000).toISOString();
-    const deliveryFee = resolveDeliveryFee(customer.city, customer.state, storeSettings);
+    const deliveryPlan = resolveOrderDelivery(orderItems.map(function (item) { return Object.assign({}, item, { unit_price: item.variant_id ? Number(variantMap.get(String(item.variant_id)).price) : Number(productMap.get(String(item.product_id)).price) }); }), productMap, customer.city, customer.state, storeSettings);
     const orderPayload = {
       payment_method: 'flutterwave',
       payment_provider: paymentProvider,
@@ -135,8 +136,11 @@ module.exports = async function (req, res) {
       address: String(customer.address).slice(0, 500),
       city: String(customer.city).slice(0, 100),
       state: String(customer.state).slice(0, 100),
-      delivery_fee: deliveryFee,
-      free_shipping_from: Number(storeSettings.free_shipping_from),
+      delivery_fee: deliveryPlan.delivery_fee,
+      free_shipping_from: 0,
+      delivery_method: deliveryPlan.delivery_method,
+      estimated_delivery: deliveryPlan.estimated_delivery,
+      delivery_breakdown: deliveryPlan.delivery_breakdown,
       currency: 'NGN'
     };
 
