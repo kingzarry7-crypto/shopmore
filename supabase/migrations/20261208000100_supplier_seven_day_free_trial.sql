@@ -85,7 +85,7 @@ begin
 
   update public.seller_accounts
   set verification_status=v_new_verification_status,
-      seller_status=v_new_seller_status,
+      seller_status=case when v_start_trial then 'active' else v_new_seller_status end,
       subscription_status=case when v_start_trial then 'active' else subscription_status end,
       current_period_start=case when v_start_trial then now() else current_period_start end,
       current_period_end=case when v_start_trial then v_trial_end else current_period_end end,
