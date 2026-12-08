@@ -70,5 +70,5 @@ test('admin and API scripts parse, while existing buyer and retail order handler
   assert.ok(scripts.length>0);
   for(const source of scripts)assert.doesNotThrow(()=>new vm.Script(source));
   assert.match(buyerApi,/create_supplier_b2b_order_request/);
-  assert.match(read('api/orders.js'),/seller_id=is\.null/);
+  assert.match(read('api/orders.js'),/active=eq\.true&select=id,title,category,price,stock,seller_id/);
 });
