@@ -3,7 +3,7 @@ const DEFAULT_STORE_SETTINGS = Object.freeze({
   support_email: '',
   support_phone: '',
   announcement: 'Shop More · Quality products and clear prices',
-  shipping_fee: 1500,
+  shipping_fee: 2000,
   free_shipping_from: 75000,
   minimum_order_enabled: true,
   minimum_order_amount: 15000,
