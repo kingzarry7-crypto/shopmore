@@ -79,3 +79,12 @@ test('Flash Sale remains usable when the catalogue request fails', () => {
   assert.ok(html.includes('route.route==="flash-sale"?(productsLoaded?Promise.resolve(shopMoreDedicatedFlashSale()):loadProducts().then(shopMoreDedicatedFlashSale,function(error){'));
   assert.ok(html.includes('return shopMoreDedicatedFlashSale()}))'));
 });
+
+test('Flash Sale renderer errors are isolated and show a dedicated retry state', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /Promise\.resolve\(\)\.then\(function\(\)\{return window\.shopMoreDedicatedFlashSale\(\)\}\)/);
+  assert.match(html, /\.catch\(function\(error\)\{return shopMoreFlashSaleErrorView\(error\)\}\)/);
+  assert.match(html, /route\.route==="flash-sale"\?shopMoreFlashSaleErrorView\(error\)/);
+  assert.match(html, /We could not load the latest deals just now/);
+  assert.match(html, /onclick="render\(true\)">Try again/);
+});
