@@ -29,7 +29,7 @@ test('scheduled expiry locks supplier access and unpublishes previously active p
   assert.match(migration, /seller_status='pending'/);
   assert.match(migration, /update public\.products set active=false/);
   assert.match(migration, /supplier_trial_product_visibility/);
-  assert.match(worker, /crons: \["\*\/5 \* \* \* \*"\]/);
+  assert.match(workerConfig, /"crons"\s*:\s*\[\s*"\*\/5 \* \* \* \*"\s*\]/);
   assert.match(cron, /expire_supplier_trials/);
   assert.match(cron, /Your ShopMore free trial has ended/);
   assert.match(cron, /Update your subscription to restore access/);
