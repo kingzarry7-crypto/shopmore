@@ -130,10 +130,10 @@ test('supplier product images upload from device with previews and owner-scoped 
   assert.ok(imageMigration.includes('create policy supplier_product_images_delete'));
 });
 
-test('supplier product approval does not publish into the retail products table or enable checkout', () => {
-  assert.doesNotMatch(migration + supplierApi + adminApi, /insert into public\.products|update public\.products/i);
-  assert.match(supplierApi, /public_catalogue_enabled: false/);
-  assert.match(supplierPage, /Customer-store publishing is not enabled/);
+test('supplier wholesale publication remains separate from retail product checkout', () => {
+  assert.doesNotMatch(migration + autoPublishMigration + supplierApi + adminApi, /insert into public\\.products|update public\\.products/i);
+  assert.match(supplierApi, /public_catalogue_enabled: action === 'submit'/);
+  assert.match(supplierPage, /Published products appear in the ShopMore wholesale marketplace/);
 });
 
 
