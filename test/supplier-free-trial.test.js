@@ -11,7 +11,7 @@ const dashboard = read('seller-dashboard.html');
 const subscription = read('api/supplier/subscription.js');
 const listings = read('api/supplier/listings.js');
 const orders = read('api/supplier/orders.js');
-const worker = read('cloudflare/worker.mjs');
+const workerConfig = read('wrangler.jsonc');
 
 test('first manual supplier approval starts a one-time seven-day trial', () => {
   assert.match(migration, /trial_started_at is null/);
