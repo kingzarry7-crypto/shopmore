@@ -49,6 +49,8 @@ module.exports=async function(req,res){
    const status=String(req.query?.status||'');
    const priority=String(req.query?.priority||'');
    const assignment=String(req.query?.assignment||'');
+   const sort=String(req.query?.sort||'priority');
+   const order=sort==='oldest'?'last_message_at.asc':'last_message_at.desc';
    const statusFilter=status==='unresolved'?'&status=neq.resolved':(['open','pending_customer','pending_support','resolved'].includes(status)?'&status=eq.'+status:'');
    const priorityFilter=['low','normal','high','urgent'].includes(priority)?'&priority=eq.'+priority:'';
    const assignmentFilter=assignment==='unassigned'?'&assigned_admin_id=is.null':assignment==='assigned'?'&assigned_admin_id=not.is.null':'';
@@ -56,7 +58,7 @@ module.exports=async function(req,res){
    const pageLimit=Number.isFinite(requestedLimit)?Math.min(100,Math.max(1,requestedLimit)):100;
    const requestedOffset=Number.parseInt(req.query?.offset,10);
    const pageOffset=Number.isFinite(requestedOffset)?Math.min(1000000,Math.max(0,requestedOffset)):0;
-   const r=await supa('/rest/v1/support_conversations?select=id,user_id,guest_name,guest_email,order_number,subject,status,priority,channel,assigned_admin_id,last_message_at,created_at,updated_at&order=last_message_at.desc&limit='+pageLimit+'&offset='+pageOffset+statusFilter+priorityFilter+assignmentFilter,{},true);
+   const r=await supa('/rest/v1/support_conversations?select=id,user_id,guest_name,guest_email,order_number,subject,status,priority,channel,assigned_admin_id,last_message_at,created_at,updated_at&order='+order+'&limit='+pageLimit+'&offset='+pageOffset+statusFilter+priorityFilter+assignmentFilter,{},true);
    if(!r.ok)throw new Error('Could not load support conversations');
    const conversations=await r.json();
    const unreadCounts={};
