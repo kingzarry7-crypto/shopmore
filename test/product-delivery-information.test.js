@@ -12,7 +12,7 @@ test('local shipment defaults to NGN 2,000 and 72 hours', () => {
   const products = new Map([['local-1', { id: 'local-1', title: 'Local item', shipping_origin: 'nigeria' }]]);
   const result = calculateDeliveryFees([{ product_id: 'local-1', shipping_origin: 'nigeria' }], products, 'Ikeja', 'Lagos', settings, 4150);
   assert.equal(result.deliveryFee, 2500);
-  assert.equal(result.deliveryEstimate, 'Within 72 hours');
+  assert.equal(result.deliveryEstimate, 'Local items: within 72 hours');
   assert.equal(result.deliveryOriginSummary, 'Local');
 });
 
@@ -26,7 +26,7 @@ test('overseas shipment is labelled international and estimates ten days', () =>
   const products = new Map([['overseas-1', { id: 'overseas-1', title: 'Imported item', shipping_origin: 'overseas' }]]);
   const result = calculateDeliveryFees([{ product_id: 'overseas-1', shipping_origin: 'overseas' }], products, 'Lekki', 'Lagos', settings, 4150);
   assert.equal(result.deliveryFee, 3000);
-  assert.equal(result.deliveryEstimate, 'Approximately 10 days');
+  assert.equal(result.deliveryEstimate, 'International items: approximately 10 days');
   assert.equal(result.deliveryOriginSummary, 'International');
 });
 
@@ -43,7 +43,7 @@ test('mixed-origin cart charges once per origin group, not once per product line
   ];
   const result = calculateDeliveryFees(items, products, 'Ikeja', 'Lagos', settings, 20000);
   assert.equal(result.deliveryFee, 6000);
-  assert.deepEqual(result.deliveryFeeBreakdown.map(x => x.fee), [3500, 2500]);
+  assert.deepEqual(result.deliveryFeeBreakdown.map(x => x.delivery_fee), [3500, 2500]);
 });
 
 test('free delivery threshold removes the single combined delivery charge', () => {
@@ -57,7 +57,7 @@ test('free delivery threshold removes the single combined delivery charge', () =
 test('legacy products with no configured origin are not falsely classified', () => {
   const products = new Map([['legacy', { id: 'legacy', title: 'Legacy item' }]]);
   const result = calculateDeliveryFees([{ product_id: 'legacy' }], products, 'Aba', 'Abia', settings, 5000);
-  assert.equal(result.deliveryEstimate, 'To be confirmed by ShopMore');
+  assert.equal(result.deliveryEstimate, 'Other items: delivery time to be confirmed');
   assert.equal(result.deliveryOriginSummary, 'Origin to be confirmed');
 });
 
