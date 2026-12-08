@@ -264,3 +264,7 @@ Ran read-only production SQL inside transactions using `SET LOCAL ROLE anon` and
 
 This verifies the key policy dependency without exposing private supplier columns. The proposed grant migration is consistent with these observations: it preserves the four seller_accounts column grants and public product SELECT while removing unnecessary anon table privileges from customer/order tables and anonymous product writes. This is a role simulation against production metadata/data, not a live HTTP request with the public anon key; a real REST/browser request remains an optional final integration check.
 
+
+### Final privilege review — PostgreSQL MAINTAIN privilege
+
+A direct ACL inventory exposed an additional privilege on the four reviewed tables: the `anon` role also had PostgreSQL's `MAINTAIN` privilege. The initial draft product revoke listed the familiar DML/DDL privileges but did not explicitly cover this newer privilege. The draft migration has therefore been tightened to `REVOKE ALL PRIVILEGES ON public.products FROM anon`, followed by an explicit `GRANT SELECT` for catalogue reads. The customer/order/profile revokes already use `ALL PRIVILEGES`.
