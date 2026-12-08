@@ -18,19 +18,20 @@
 <body>
 <header class="top"><div class="wrap top-inner"><div class="brand">Shop<span>More</span> Business</div><nav style="display:flex;gap:14px;flex-wrap:wrap"><a href="/seller-dashboard.html">Dashboard</a><a href="/supplier-orders.html">Orders</a><a href="/supplier-application.html">Supplier account</a></nav></div></header>
 <main class="wrap">
-<section class="hero"><div class="eyebrow">Supplier workspace</div><h1>Product catalogue</h1><p>Publish eligible wholesale products instantly, define quantity breaks in NGN, and keep your listings up to date when ShopMore admin requests changes.</p></section>
+<section class="hero"><div class="eyebrow">Supplier workspace</div><h1>Product catalogue</h1><p>Publish products to the ShopMore retail homepage after admin approval, set your retail price, define wholesale quantity breaks in NGN, and keep your listings up to date when ShopMore admin requests changes.</p></section>
 <section id="auth-panel" class="panel hidden"><h2>Sign in to continue</h2><p class="sub">Use your existing ShopMore account and supplier application.</p><div class="actions"><a class="btn primary" href="/account">Open ShopMore sign in</a><a class="btn secondary" href="/">Back to store</a></div></section>
 <section id="not-supplier" class="panel hidden"><h2>Supplier application required</h2><p class="sub">Submit a ShopMore supplier application before creating product drafts.</p><a class="btn primary" href="/supplier-application.html">Open supplier application</a></section>
 <section id="workspace" class="hidden">
 <div id="account-status" class="notice"></div>
 <form id="listing-form" class="panel">
-<h2 id="form-title">Add a product</h2><p class="sub">Publishing makes your product visible in the ShopMore wholesale marketplace immediately. ShopMore admin can review it at any time and may unpublish it or request changes.</p>
+<h2 id="form-title">Add a product</h2><p class="sub">Enter a retail price for the normal ShopMore shop. Admin approval publishes it to the homepage; wholesale quantity prices stay separate. Admin may unpublish it or request changes.</p>
 <div class="grid">
 <div class="field full"><label for="title">Product name *</label><input id="title" maxlength="150" required placeholder="e.g. Wholesale cotton bedsheets"></div>
 <div class="field"><label for="category">Category *</label><select id="category" required><option value="">Select category</option><option>Fashion</option><option>Electronics</option><option>Home & Living</option><option>Beauty & Personal Care</option><option>Food & Grocery</option><option>Phones & Accessories</option><option>Baby & Kids</option><option>Sports & Fitness</option><option>Automotive</option><option>Other</option></select></div>
 <div class="field"><label for="brand">Brand</label><input id="brand" maxlength="80"></div>
 <div class="field"><label for="sku">SKU / product code</label><input id="sku" maxlength="100"></div>
 <div class="field full"><label for="main-image-file">Main product picture</label><div class="image-picker"><input id="main-image-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><div id="main-image-preview" class="image-preview"><span class="image-empty">No main picture selected yet.</span></div><span class="hint">Choose a picture from your phone or computer. On mobile, your device may also offer the camera. JPG, PNG, WebP or AVIF · up to 5 MB.</span></div></div>
+<div class="field"><label for="retail-price">Retail selling price (NGN) *</label><input id="retail-price" type="number" min="0.01" max="1000000000" step="0.01" required placeholder="Your price on the ShopMore homepage"><span class="hint">This is the price customers pay in the normal ShopMore shop. Wholesale quantity prices remain separate below.</span></div>
 <div class="field"><label for="minimum-quantity">Minimum order quantity *</label><input id="minimum-quantity" type="number" min="1" max="1000000" step="1" value="10" required></div>
 <div class="field"><label for="available-quantity">Available quantity *</label><input id="available-quantity" type="number" min="0" max="1000000" step="1" value="100" required></div>
 <div class="field full"><label for="description">Product description *</label><textarea id="description" maxlength="2000" minlength="10" required placeholder="Describe the product, material, specifications and packaging."></textarea></div>
@@ -43,7 +44,7 @@
 <section class="panel"><div class="item-top"><div><h2>Your supplier products</h2><p class="sub">Drafts, review decisions and wholesale tiers.</p></div><button class="btn secondary" id="refresh" type="button">Refresh</button></div><div id="listing-list" class="list"><p class="muted">Loading your products…</p></div></section>
 </section>
 </main>
-<footer class="wrap foot">ShopMore Business · Wholesale catalogue · Published products appear in the ShopMore wholesale marketplace.</footer>
+<footer class="wrap foot">ShopMore Business · Wholesale catalogue · Approved supplier products appear in the ShopMore homepage and wholesale marketplace.</footer>
 <script>
 (function(){
 'use strict';
@@ -131,7 +132,7 @@ function resetForm(){
 function renderListings(){
  const root=$('listing-list');if(!listings.length){root.innerHTML='<p class="muted">No supplier product drafts yet. Add your first product above.</p>';return}
  root.innerHTML=listings.map(function(row){
-  const editable=['draft','rejected','needs_information','suspended'].includes(row.status);
+  const editable=['draft','rejected','needs_information','suspended','approved'].includes(row.status);
   const tiers=(row.price_tiers||[]).map(function(tier){return Number(tier.minimum_quantity).toLocaleString('en-NG')+'+ units: '+money(tier.unit_price)+'/unit'}).join(' · ');
   const note=row.review_note?'<p><strong>ShopMore admin message:</strong> '+esc(row.review_note)+'</p>':'';
   return '<article class="item"><div class="item-top"><div><h3>'+esc(row.title)+'</h3><div class="hint">'+esc(row.category)+' · MOQ '+Number(row.minimum_order_quantity).toLocaleString('en-NG')+' · Available '+Number(row.available_quantity).toLocaleString('en-NG')+'</div></div><span class="pill">'+esc(row.status==='approved'?'Published':String(row.status).replace(/_/g,' '))+'</span></div><div class="price-line">'+esc(tiers||'No price tiers')+'</div>'+note+(editable?'<div class="actions"><button class="btn secondary" type="button" data-edit="'+esc(row.id)+'">Edit and publish again</button></div>':'')+'</article>';
@@ -140,7 +141,7 @@ function renderListings(){
 }
 function editListing(id){
  const row=listings.find(function(item){return item.id===id});if(!row)return;
- editingId=id;$('title').value=row.title;$('category').value=row.category;$('brand').value=row.brand||'';$('sku').value=row.sku||'';
+ editingId=id;$('retail-price').value=row.retail_price==null?'':row.retail_price;$('title').value=row.title;$('category').value=row.category;$('brand').value=row.brand||'';$('sku').value=row.sku||'';
  mainImage=row.image_url?{url:row.image_url,file:null}:null;additionalImages=(Array.isArray(row.images)?row.images:[]).filter(function(url){return typeof url==='string'&&url.trim()}).slice(0,MAX_ADDITIONAL_IMAGES).map(function(url){return{url:url,file:null}});renderImagePreviews();$('minimum-quantity').value=row.minimum_order_quantity;$('available-quantity').value=row.available_quantity;$('description').value=row.description;
  $('tiers').innerHTML='';(row.price_tiers||[]).forEach(function(tier){addTier(tier.minimum_quantity,tier.unit_price)});
  if(!$('tiers').children.length)addTier(row.minimum_order_quantity,'');
@@ -170,7 +171,8 @@ $('listing-form').addEventListener('submit',async function(event){
   if(!Number.isSafeInteger(min)||min<1||min>1000000)throw new Error('Minimum order quantity must be a whole number between 1 and 1,000,000.');
   const priceTiers=validateTiersBeforeSave(min);
   const imageValues=await uploadedImageValues(uploadedPaths);
-  const body={listingId:editingId||null,title:$('title').value.trim(),category:$('category').value,brand:$('brand').value.trim(),sku:$('sku').value.trim(),imageUrl:imageValues.imageUrl,images:imageValues.images,minimumOrderQuantity:min,availableQuantity:stock,description:$('description').value.trim(),priceTiers:priceTiers,action:action};
+  const retailPrice=$('retail-price').value.trim();if(action==='submit'&&(!retailPrice||!Number.isFinite(Number(retailPrice))||Number(retailPrice)<=0))throw new Error('Enter your retail selling price before publishing to the ShopMore homepage.');
+  const body={listingId:editingId||null,retailPrice:retailPrice,title:$('title').value.trim(),category:$('category').value,brand:$('brand').value.trim(),sku:$('sku').value.trim(),imageUrl:imageValues.imageUrl,images:imageValues.images,minimumOrderQuantity:min,availableQuantity:stock,description:$('description').value.trim(),priceTiers:priceTiers,action:action};
   await api('/api/supplier/listings',body,'POST');resetForm();await loadListings();
   $('account-status').textContent=action==='submit'?'Product published to the ShopMore wholesale marketplace.':'Private product draft saved.';
  }catch(error){if(uploadedPaths.length){try{await client.storage.from(IMAGE_BUCKET).remove(uploadedPaths)}catch(_cleanupError){}}showError(error.message||'Could not save the product.')}
