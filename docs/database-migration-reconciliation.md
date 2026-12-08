@@ -128,3 +128,35 @@ The following checks compared selected local SQL effects with live catalog objec
 3. Resolve the two old-price migration files and their distinct constraints without changing production data.
 4. Inspect supplier listing trigger wiring and its migration history.
 5. Only after the above, prepare a reviewed migration reconciliation plan. No production DDL has been run in this pass.
+
+
+## Second semantic pass: confirmed production gaps
+
+These checks used the live PostgreSQL catalog and migration history (read-only).
+
+### Customer account deletion is not deployed and cannot currently complete
+
+- The API route `api/account.js` calls `/rest/v1/rpc/delete_shopmore_customer_account`.
+- The local migration `20261202160000_customer_account_deletion.sql` is absent from the production migration history.
+- Neither `public.delete_shopmore_customer_account(uuid)` nor `private.delete_shopmore_customer_account(uuid)` exists in the live function catalog.
+- The migration's required FK changes are also absent. Live constraints still use `ON DELETE RESTRICT` for the customer identity references in orders, discount redemptions, admin notes, payment verification/rejection, inventory adjustments, delivery history, refunds, and status history. The local migration expects these to become nullable with `ON DELETE SET NULL`.
+- Consequently, the current customer account deletion endpoint is not production-ready. Even if the missing RPC were added alone, the existing restrictive foreign keys would still prevent safe identity deletion in relevant cases.
+
+**Required repair:** reconcile the existing migration history first, then apply a reviewed migration that performs the FK/nullability changes and creates the service-role-only transactional deletion function together. Verify profile deletion behavior, auth-user cascade behavior, seller protection, open-order protection, anonymisation, and retained financial/audit records. Do not expose the destructive function to anon/authenticated roles.
+
+### Supplier retail storefront synchronization is only partially present
+
+- Production has `public.sync_supplier_listing_to_storefront(uuid)`.
+- Production does **not** have `public.trigger_sync_supplier_listing_to_storefront()`, `public.trigger_sync_supplier_products_for_account()`, or `public.sync_supplier_listing_stock_from_storefront()`.
+- The live trigger inventory for `supplier_product_listings`, `seller_accounts`, and `products` contains no retail-storefront synchronization triggers. Existing seller triggers cover timestamps and the manual verification gate only.
+- Production history contains `supplier_approval_storefront_sync`, and the local `20261208143000_supplier_approval_storefront_sync.sql` explicitly invokes the sync function from the admin moderation RPC. That approval-time sync path is distinct from automatic synchronization on listing edits, supplier eligibility changes, and storefront stock changes.
+- The local `20261208120000_supplier_retail_storefront_publishing.sql` contains those missing trigger functions and trigger definitions, but its exact migration name is absent from production history.
+
+**Required repair:** verify the live definitions and grants of the existing sync and moderation RPCs, then reconcile/apply the missing trigger wiring as a separate reviewed migration. Validate that supplier edits update the retail product, ineligible/expired suppliers are hidden, and stock changes synchronize without recursive update loops. Do not insert or alter live products during this audit.
+
+## Confirmed vs. unconfirmed
+
+- Confirmed by live catalog: missing customer-deletion RPCs and required FK semantics; missing supplier sync trigger functions and trigger attachments.
+- Confirmed by migration history: the local customer-deletion migration and supplier retail storefront publishing migration are not recorded under their exact local names.
+- Not yet established: whether these were intentionally superseded by differently named production migrations, or were simply never deployed. Full semantic review of the historical migrations and current function bodies is still required.
+- No production DDL, data updates, auth-user deletion, supplier listing edits, or checkout/payment actions were performed.
