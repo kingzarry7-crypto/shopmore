@@ -173,8 +173,8 @@ $('listing-form').addEventListener('submit',async function(event){
   const imageValues=await uploadedImageValues(uploadedPaths);
   const retailPrice=$('retail-price').value.trim();if(action==='submit'&&(!retailPrice||!Number.isFinite(Number(retailPrice))||Number(retailPrice)<=0))throw new Error('Enter your retail selling price before publishing to the ShopMore homepage.');
   const body={listingId:editingId||null,retailPrice:retailPrice,title:$('title').value.trim(),category:$('category').value,brand:$('brand').value.trim(),sku:$('sku').value.trim(),imageUrl:imageValues.imageUrl,images:imageValues.images,minimumOrderQuantity:min,availableQuantity:stock,description:$('description').value.trim(),priceTiers:priceTiers,action:action};
-  await api('/api/supplier/listings',body,'POST');resetForm();await loadListings();
-  $('account-status').textContent=action==='submit'?'Product published to the ShopMore wholesale marketplace.':'Private product draft saved.';
+  const saved=await api('/api/supplier/listings',body,'POST');resetForm();await loadListings();
+  $('account-status').textContent=saved.result&&saved.result.retail_price_updated?'Your retail selling price has been updated on the ShopMore homepage.':action==='submit'?'Product submitted for admin review. It will appear on the ShopMore homepage after approval.':'Private product draft saved.';
  }catch(error){if(uploadedPaths.length){try{await client.storage.from(IMAGE_BUCKET).remove(uploadedPaths)}catch(_cleanupError){}}showError(error.message||'Could not save the product.')}
  finally{$('image-status').textContent='';if(button)button.disabled=!canSubmit&&button.dataset.action==='submit'}
 });
