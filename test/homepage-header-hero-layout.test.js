@@ -13,15 +13,16 @@ test('homepage shell places the hero after the shared header and keeps campaign 
   const homeStart = storefront.indexOf('function home()');
   const homeEnd = storefront.indexOf('\nfunction ', homeStart + 10);
   const home = storefront.slice(homeStart, homeEnd);
-  const heroEnd = home.indexOf('</section>');
+  const gadgetHeroAt = home.indexOf('gadgetAdvertisingHeroMarkup(products)');
   const categoriesAt = home.indexOf('<section class="lux-categories"');
-  const promoAt = home.indexOf("promotionShowcaseMarkup(products)");
   const flashAt = home.indexOf("flashDealShelfMarkup(products,'home')");
   const trustAt = home.indexOf('<section class="lux-trust');
-  assert.ok(heroEnd >= 0 && categoriesAt > heroEnd, 'categories follow the homepage hero');
-  assert.ok(promoAt > categoriesAt && promoAt < flashAt, 'configured promotions follow categories and precede the Flash Sale panel');
-  assert.ok(flashAt > promoAt && flashAt < trustAt, 'Flash Sale remains in normal homepage flow before the trust strip');
-  assert.match(storefront, /return '<section class="shopmore-promo-section" id="shopmore-promotions"><div class="container">/);
+  assert.ok(gadgetHeroAt >= 0 && categoriesAt > gadgetHeroAt, 'gadget advertising hero precedes category navigation');
+  assert.ok(flashAt > categoriesAt && flashAt < trustAt, 'Flash Sale remains in normal homepage flow before the trust strip');
+  assert.doesNotMatch(home, /promotionShowcaseMarkup\(products\)/, 'old long-title promotion cards are not duplicated below the hero');
+  assert.match(storefront, /function gadgetAdvertisingHeroMarkup\(source\)/);
+  assert.match(storefront, /class="shopmore-gadget-ad-slider"/);
+  assert.match(storefront, /flashDealCampaign\(p\)/);
 });
 
 test('final homepage layout rule removes every top offset from the first hero section', () => {
