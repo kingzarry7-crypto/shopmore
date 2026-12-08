@@ -27,7 +27,7 @@ async function call(method, body) {
   await handler(req, res);
   return { statusCode: res.statusCode, payload: res.payload, writes };
 }
-const base = { title: 'Bag', category: 'Fashion', description: 'A bag', price: 8000, old_price: 10000, stock: 2 };
+const base = { title: 'Bag', category: 'Fashion', description: 'A bag', price: 8000, old_price: 10000, stock: 2, shipping_origin: 'nigeria' };
 
 test('product sale price requires a genuine higher previous price', async () => {
   const result = await call('POST', { ...base, old_price: 7000 });
