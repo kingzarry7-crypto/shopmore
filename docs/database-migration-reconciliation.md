@@ -252,3 +252,15 @@ The catalogue policy is therefore structurally supported by the live grants/RLS 
 The migration is intentionally limited to anon grants. Authenticated write privileges are left unchanged because although the inspected application pages showed no direct table mutations, the complete site may contain other client-side behavior and the live migration history still requires reconciliation.
 
 No production grants, policies, data, Auth settings, or Storage configuration were changed. Do not apply this migration until migration history is reconciled and anon/authenticated API smoke tests pass.
+
+### Read-only anonymous-role simulation
+
+Ran read-only production SQL inside transactions using `SET LOCAL ROLE anon` and rolled each transaction back. Results:
+- `public.products` active catalogue rows visible: 498.
+- `public.seller_accounts` rows visible through the narrow column grants and active-supplier RLS policy: 2.
+- `orders`, `order_items`, and `profiles` returned zero rows to anon under their current RLS policies.
+- `SELECT * FROM public.seller_accounts` failed with permission denied, confirming that anonymous users cannot read the full supplier record.
+- A limited select of the four explicitly granted supplier columns succeeded and returned only eligible supplier rows.
+
+This verifies the key policy dependency without exposing private supplier columns. The proposed grant migration is consistent with these observations: it preserves the four seller_accounts column grants and public product SELECT while removing unnecessary anon table privileges from customer/order tables and anonymous product writes. This is a role simulation against production metadata/data, not a live HTTP request with the public anon key; a real REST/browser request remains an optional final integration check.
+
