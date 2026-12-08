@@ -11,7 +11,9 @@ test('View Tracker opens the dedicated tracking lookup with the order code and c
   assert.match(source, /fetch\("\/api\/track-order"/);
   assert.match(source, /trackingCode:orderId,phone:phone/);
   assert.match(source, /var panel=shopMoreOrderTrackingPanel\(t,order\)/);
-  assert.doesNotMatch(source, /shopMoreOrderTrackingPanel\(tracking,o\)/);
+  assert.ok(source.includes('Track this order'));
+  assert.ok(source.includes('View Tracker'));
+  assert.ok(!source.includes('shopMoreOrderTrackingPanel(tracking,o)'));
 });
 
 test('tracking panel shows courier, location, history and honest proof-of-delivery availability', () => {
