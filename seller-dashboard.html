@@ -35,7 +35,7 @@ main{padding-bottom:30px}.hero{padding:25px 0 17px}.eyebrow{font-size:10px;lette
  <div class="profile-actions"><a class="btn primary" id="open-products" href="/supplier-listings.html">Open Dashboard <span aria-hidden="true">→</span></a><a class="btn ghost" href="/supplier-application.html">Manage account</a></div>
 </section>
 <section id="trial-card" class="card trial-card hidden" aria-live="polite">
- <div class="trial-head"><strong id="trial-title">7-day free trial is active</strong><span class="trial-days" id="trial-days"></span></div>
+ <div class="trial-head"><strong id="trial-title">7-day free trial is active</strong><span class="trial-days" id="trial-days">Days left in your free trial</span></div>
  <div class="progress" role="progressbar" aria-label="Free trial progress" aria-valuemin="0" aria-valuemax="100" id="trial-progress"><span id="trial-progress-fill"></span></div>
  <div class="trial-foot"><span id="trial-start-label">Trial started</span><strong id="trial-end-label">Expires —</strong></div>
  <div id="trial-action"></div>
@@ -86,7 +86,7 @@ function renderTrial(a,trialActive,trialDays,plan,subscriptionActive){
   $('trial-start-label').textContent='Started '+displayDate(started);$('trial-end-label').textContent='Expires '+displayDate(ends);
   if(trialActive){
    $('trial-title').textContent=trialDays<=3?'⚠ Trial ending soon':'7-day free trial is active';
-   $('trial-days').textContent=trialDays+' day'+(trialDays===1?'':'s')+' remaining';
+   $('trial-days').textContent=trialDays+' day'+(trialDays===1?'':'s')+' left in your free trial';
    card.classList.toggle('urgent',trialDays<=3);
    $('trial-action').innerHTML=trialDays<=3?'<div class="notice"><strong>Keep your products active.</strong> Upgrade your '+esc(plan||'supplier')+' plan before the trial ends to avoid interruption.<br><a class="btn" href="/supplier-application.html">Upgrade plan</a></div>':'';
   }else{
