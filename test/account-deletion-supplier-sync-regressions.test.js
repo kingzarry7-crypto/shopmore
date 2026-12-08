@@ -143,7 +143,7 @@ test('B2B customer orders block self-service account deletion with a support mes
   assert.match(sql, /from public\.supplier_b2b_orders where buyer_user_id = p_user_id/i);
   assert.match(sql, /raise exception 'B2B_ORDERS_REQUIRE_SUPPORT'/i);
   const api = read('api/account.js');
-  assert.match(api, /supplier_b2b_orders\\?buyer_user_id=eq\\./);
+  assert.match(api, /supplier_b2b_orders\?buyer_user_id=eq\./);
   assert.match(api, /B2B_ORDERS_REQUIRE_SUPPORT/);
   assert.match(api, /B2B supplier order records/);
 });
