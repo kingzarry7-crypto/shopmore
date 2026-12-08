@@ -49,6 +49,8 @@ module.exports=async function handler(req,res){
       });
     }
 
+    products=products.map(({seller_id,...product})=>product);
+
     // Product variants and sales enrichment are independent. Fetch concurrently
     // so a slow reporting query cannot delay the whole product catalogue.
     let variants=[],orders=null;
