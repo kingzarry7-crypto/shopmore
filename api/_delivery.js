@@ -9,8 +9,8 @@ function calculateDeliveryFees(items, productMap, city, state, settings, subtota
     const configuredDays = Number(product && product.estimated_delivery_days != null ? product.estimated_delivery_days : item.estimated_delivery_days);
     const days = Number.isInteger(configuredDays) && configuredDays > 0
       ? configuredDays : origin === 'overseas' ? 10 : origin === 'nigeria' ? 3 : null;
-    const configuredFee = product && product.delivery_fee != null
-      ? Number(product.product_delivery_fee) : resolveDeliveryFee(city, state, settings);
+    const configuredFee = origin !== 'unclassified' && product && product.delivery_fee != null
+      ? Number(product.delivery_fee) : resolveDeliveryFee(city, state, settings);
     if (!Number.isSafeInteger(configuredFee) || configuredFee < 0) {
       throw new Error('Delivery fee configuration is invalid for ' + (product && product.title || 'a cart product'));
     }
@@ -25,9 +25,6 @@ function calculateDeliveryFees(items, productMap, city, state, settings, subtota
   const freeShippingFrom = Number(settings && settings.free_shipping_from);
   const freeShipping = Number.isSafeInteger(freeShippingFrom) && freeShippingFrom >= 0 && Number(subtotal) >= freeShippingFrom;
   const deliveryFee = freeShipping ? 0 : rawDeliveryFee;
-  const deliveryFeeBreakdown = rows.map(group => ({
-    origin: group.origin, fee: freeShipping ? 0 : group.fee, products: group.products
-  }));
   const local = groups.get('nigeria'), overseas = groups.get('overseas'), unknown = groups.get('unclassified');
   const estimateParts = [];
   if (local) estimateParts.push('Local items: ' + (local.days === 3 ? 'within 72 hours' : local.days === 1 ? 'within 1 day' : 'within ' + local.days + ' days'));
