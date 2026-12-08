@@ -47,7 +47,7 @@ module.exports = async function(req, res) {
 
       const accountResponse = await supa(
         '/rest/v1/seller_accounts?user_id=eq.' + encodeURIComponent(session.user.id) +
-          '&select=user_id,business_name,verification_status,seller_status,subscription_status,selected_plan_id,current_period_start,current_period_end,verification_submitted_at,verification_reviewed_at,verification_rejection_reason&limit=1',
+          '&select=user_id,business_name,verification_status,seller_status,subscription_status,selected_plan_id,current_period_start,current_period_end,trial_started_at,trial_ends_at,trial_expired_at,verification_submitted_at,verification_reviewed_at,verification_rejection_reason&limit=1',
         {},
         true
       );
