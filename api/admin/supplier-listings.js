@@ -13,6 +13,16 @@ function queryValue(req, key) {
 function inFilter(ids) {
   return ids.map(id => '"' + String(id).replace(/"/g, '') + '"').join(',');
 }
+async function fetchAllRows(path, label) {
+  const rows=[];
+  for(let offset=0;offset<100000;offset+=1000){
+    const response=await supa(path+'&limit=1000&offset='+offset,{},true);
+    if(!response.ok)throw new Error('Could not load '+label+'.');
+    const page=await response.json();rows.push(...page);
+    if(page.length<1000)break;
+  }
+  return rows;
+}
 
 module.exports = async function(req, res) {
   const admin = await requireAdmin(req, res);
@@ -25,14 +35,10 @@ module.exports = async function(req, res) {
       return json(res, 400, { error: 'Choose valid supplier product listing statuses.' });
     }
     try {
-      const [accountsResponse, listingsResponse] = await Promise.all([
-        supa('/rest/v1/seller_accounts?select=user_id,business_name,business_category,business_description,business_address,contact_phone,cac_registration_number,business_registration_type,verification_status,seller_status,subscription_status,current_period_end,selected_plan_id,created_at&order=created_at.desc&limit=500', {}, true),
-        supa('/rest/v1/supplier_product_listings?select=id,supplier_id,title,description,category,brand,sku,image_url,images,minimum_order_quantity,available_quantity,status,review_note,submitted_at,reviewed_at,created_at,updated_at&order=updated_at.desc&limit=1000', {}, true)
+      const [accounts,allListings] = await Promise.all([
+        fetchAllRows('/rest/v1/seller_accounts?select=user_id,business_name,business_category,business_description,business_address,contact_phone,cac_registration_number,business_registration_type,verification_status,seller_status,subscription_status,current_period_end,selected_plan_id,created_at&order=created_at.desc','supplier business profiles'),
+        fetchAllRows('/rest/v1/supplier_product_listings?select=id,supplier_id,title,description,category,brand,sku,image_url,images,minimum_order_quantity,available_quantity,status,review_note,submitted_at,reviewed_at,created_at,updated_at&order=updated_at.desc','supplier product listings')
       ]);
-      if (!accountsResponse.ok) throw new Error('Could not load supplier business profiles.');
-      if (!listingsResponse.ok) throw new Error('Could not load supplier product listings.');
-      const accounts = await accountsResponse.json();
-      const allListings = await listingsResponse.json();
       const listings = selected.length ? allListings.filter(row => selected.includes(String(row.status))) : allListings;
       const supplierIds = accounts.map(row => String(row.user_id));
       const [profilesResponse, tiersResponse] = await Promise.all([
