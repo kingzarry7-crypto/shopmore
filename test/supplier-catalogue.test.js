@@ -205,3 +205,20 @@ test('admin moderation explicitly syncs the retail storefront while preserving t
   assert.match(retailMigration, /v_listing\.retail_price is not null and v_listing\.retail_price>0/i);
   assert.match(retailMigration, /update public\.products set active=false/i);
 });
+
+
+test('supplier add-product starts with category choices while product management shows category filters and image cards', () => {
+  const page = read('supplier-listings.html');
+  assert.match(page, /id="category-manager"/);
+  assert.match(page, /id="start-add-product"/);
+  assert.match(page, /id="category-grid"/);
+  assert.match(page, /id="products-heading">All your products/);
+  assert.match(page, /function renderCategories\(\)/);
+  assert.match(page, /function renderProductCards\(\)/);
+  assert.match(page, /data-category-filter/);
+  assert.match(page, /row\.image_url[\s\S]*loading="lazy"/);
+  assert.match(page, /id="show-all-products"/);
+  assert.match(page, /id="listing-form" class="panel hidden"/);
+  assert.match(page, /id="category"[^>]*required/);
+  assert.match(page, /if\(new URLSearchParams\(window\.location\.search\)\.get\('add'\)==='1'\)\{\$\('start-add-product'\)\.click\(\)\}/);
+});
