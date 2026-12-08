@@ -74,6 +74,7 @@ product_delivery_information
 
 The following prefixes are used by more than one local SQL file. Supabase migration versions must be unique; resolve these only after confirming which versions have been applied and whether files were renamed or split.
 
+- `202611030001`: `customer_addresses`, `product_image_gallery`
 - `20261103170000`: `harden_admin_policy_helper`, `shopmore_customer_preferences`, `shopmore_saved_items`
 - `20261203130000`: `fix_homepage_hero_admin_helper`, `restore_legacy_homepage_heroes`
 - `20261205120000`: `flash_text_overlay_settings`, `linkedin_social_profile_setting`
