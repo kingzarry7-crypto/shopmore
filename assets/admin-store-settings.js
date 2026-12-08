@@ -122,15 +122,13 @@
       button.textContent = 'Save store settings';
     }
   }
+  window.loadAdminStoreSettings = load;
   document.addEventListener('DOMContentLoaded', addTab);
   document.addEventListener('click', event => {
-    const button = event.target.closest('[data-tab="settings"], [data-open-popup-settings]');
+    const button = event.target.closest('[data-open-popup-settings]');
     if (!button) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    if (button.classList.contains('tab')) {
-      document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab === button));
-    }
     load();
   }, true);
   if (document.readyState !== 'loading') addTab();
