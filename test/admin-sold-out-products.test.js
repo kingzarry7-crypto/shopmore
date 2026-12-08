@@ -21,3 +21,19 @@ test('bulk delete requires admin access and rechecks current stock before deleti
  assert.match(api,/product_variants\?select=product_id,stock,active/);
  assert.match(api,/products\?id=/);
 });
+
+
+test('editing a sold-out simple product can set available stock through the audited inventory endpoint',()=>{
+ assert.match(admin,/stockLabel\.textContent=hasVariants\?'Stock is managed per variant':'Available stock'/);
+ assert.match(admin,/Set to 0 to mark sold out, or enter the new available quantity to restock this product/);
+ assert.match(admin,/productStockAdjustment=\{productId:editingId,quantityDelta:stockDelta/);
+ assert.match(admin,/api\('\/api\/admin\/inventory',productStockAdjustment\)/);
+ assert.match(admin,/Enter a reason for changing product availability/);
+ assert.match(api,/Use the audited inventory adjustment action to change existing stock/);
+});
+
+test('variant product stock remains edited per option and keeps the audit reason requirement',()=>{
+ assert.match(admin,/stockField\.disabled=hasVariants/);
+ assert.match(admin,/Update each option stock below; changes require a reason/);
+ assert.match(admin,/variant_stock_reason/);
+});
