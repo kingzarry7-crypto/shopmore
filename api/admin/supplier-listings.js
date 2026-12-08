@@ -41,12 +41,22 @@ module.exports = async function(req, res) {
       ]);
       const listings = selected.length ? allListings.filter(row => selected.includes(String(row.status))) : allListings;
       const supplierIds = accounts.map(row => String(row.user_id));
-      const [profilesResponse, tiersResponse] = await Promise.all([
-        supplierIds.length ? supa('/rest/v1/profiles?select=id,email,phone,full_name,avatar_url&id=in.(' + encodeURIComponent(inFilter(supplierIds)) + ')', {}, true) : Promise.resolve({ok:true,json:async()=>[]}),
-        listings.length ? supa('/rest/v1/supplier_wholesale_price_tiers?select=id,listing_id,minimum_quantity,unit_price,sort_order&listing_id=in.(' + encodeURIComponent(inFilter(listings.map(row => row.id))) + ')&order=sort_order.asc', {}, true) : Promise.resolve({ok:true,json:async()=>[]})
-      ]);
-      if (!profilesResponse.ok || !tiersResponse.ok) throw new Error('Could not load supplier profile or wholesale pricing details.');
-      const profiles = new Map((await profilesResponse.json()).map(row => [String(row.id), row]));
+      const listingIds = listings.map(row => String(row.id));
+      const profileBatches = [];
+      for (let index=0; index<supplierIds.length; index+=100) {
+        profileBatches.push(supa('/rest/v1/profiles?select=id,email,phone,full_name,avatar_url&id=in.(' + encodeURIComponent(inFilter(supplierIds.slice(index,index+100))) + ')', {}, true));
+      }
+      const tierBatches = [];
+      for (let index=0; index<listingIds.length; index+=100) {
+        tierBatches.push(supa('/rest/v1/supplier_wholesale_price_tiers?select=id,listing_id,minimum_quantity,unit_price,sort_order&listing_id=in.(' + encodeURIComponent(inFilter(listingIds.slice(index,index+100))) + ')&order=sort_order.asc', {}, true));
+      }
+      const [profileResponses,tierResponses] = await Promise.all([Promise.all(profileBatches),Promise.all(tierBatches)]);
+      if (profileResponses.some(response=>!response.ok) || tierResponses.some(response=>!response.ok)) {
+        throw new Error('Could not load supplier profile or wholesale pricing details.');
+      }
+      const profileRows = [];
+      for (const response of profileResponses) profileRows.push(...await response.json());
+      const profiles = new Map(profileRows.map(row => [String(row.id), row]));
       const supplierMap = new Map(accounts.map(row => {
         const profile = profiles.get(String(row.user_id)) || {};
         return [String(row.user_id), {
@@ -60,7 +70,8 @@ module.exports = async function(req, res) {
           product_count: 0
         }];
       }));
-      const tiers = await tiersResponse.json();
+      const tiers = [];
+      for (const response of tierResponses) tiers.push(...await response.json());
       const tierMap = new Map();
       tiers.forEach(tier => {
         const rows = tierMap.get(String(tier.listing_id)) || [];
