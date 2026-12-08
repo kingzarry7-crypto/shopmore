@@ -6,6 +6,7 @@ const path = require('node:path');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
 const migration = read('supabase/migrations/20261206141321_supplier_catalogue_wholesale_pricing.sql');
+const retailMigration = read('supabase/migrations/20261208120000_supplier_retail_storefront_publishing.sql');
 const autoPublishMigration = read('supabase/migrations/20261208000200_supplier_auto_publish_admin_controls.sql');
 const imageMigration = read('supabase/migrations/20261206203858_supplier_product_image_uploads.sql');
 const supplierApi = read('api/supplier/listings.js');
@@ -129,10 +130,16 @@ test('supplier product images upload from device with previews and owner-scoped 
   assert.ok(imageMigration.includes('create policy supplier_product_images_delete'));
 });
 
-test('supplier wholesale publication remains separate from retail product checkout', () => {
-  assert.doesNotMatch(migration + autoPublishMigration + supplierApi + adminApi, /insert into public\\.products|update public\\.products/i);
-  assert.match(supplierApi, /public_catalogue_enabled: action === 'submit'/);
-  assert.match(supplierPage, /Published products appear in the ShopMore wholesale marketplace/);
+test('supplier retail price is separate from wholesale tiers and approval syncs a seller-owned retail product', () => {
+  assert.match(supplierPage, /id=\"retail-price\"/);
+  assert.match(supplierApi, /p_retail_price: retailPrice/);
+  assert.match(supplierApi, /save_supplier_product_listing_with_retail_price/);
+  assert.match(retailMigration, /add column if not exists retail_price/);
+  assert.match(retailMigration, /after insert or update of status,retail_price/);
+  assert.match(retailMigration, /v_listing.retail_price/);
+  assert.match(retailMigration, /v_listing.supplier_id/);
+  assert.match(retailMigration, /save_supplier_product_listing_with_retail_price/);
+  assert.match(supplierPage, /Approved supplier products appear in the ShopMore homepage and wholesale marketplace/);
 });
 
 
