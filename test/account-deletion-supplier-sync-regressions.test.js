@@ -110,3 +110,22 @@ test('supplier storefront upsert refreshes all listing-owned product fields', ()
     assert.match(upsert, new RegExp('\\b' + field + '\\s*=', 'i'), field + ' should refresh from the supplier listing');
   }
 });
+
+test('referral review audit events survive customer and administrator account deletion', () => {
+  const sql = read('supabase/migrations/20261208180000_preserve_referral_review_audit_on_account_deletion.sql');
+  for (const column of ['referral_id','referrer_id','referred_user_id','actor_admin_id']) {
+    assert.match(sql, new RegExp('alter column ' + column + ' drop not null', 'i'));
+    assert.match(sql, new RegExp('foreign key \\(' + column + '\\)[\\s\\S]*?on delete set null', 'i'));
+  }
+  assert.match(sql, /customer_referral_review_events is[\\s\\S]*?retains decision, reason, and timestamp/i);
+});
+
+test('database account deletion blocks every allowlisted or admin-role account', () => {
+  const sql = read('supabase/migrations/20261208180000_preserve_referral_review_audit_on_account_deletion.sql');
+  assert.match(sql, /from public\\.admin_allowlist where user_id = p_user_id/i);
+  assert.match(sql, /from public\\.profiles where id = p_user_id and role = 'admin'/i);
+  assert.match(sql, /raise exception 'ADMIN_ACCOUNT_REQUIRES_SUPPORT'/i);
+  const api = read('api/account.js');
+  assert.match(api, /ADMIN_ACCOUNT_REQUIRES_SUPPORT/);
+  assert.match(api, /Administrator accounts cannot be deleted from the customer dashboard/);
+});
