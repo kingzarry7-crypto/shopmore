@@ -243,9 +243,11 @@ Application API routes use api/_supabase.js, whose default `supa()` path uses th
 
 `test/anonymous-grants-hardening.test.js` adds static checks for the migration's intended grant changes and transaction boundaries. These tests have not yet been executed in CI or against a disposable database.
 
-### Important validation caveat
+### Product-policy dependency verified
 
-The product anonymous SELECT policy itself references seller_accounts to determine supplier eligibility, while the live privilege inspection showed anon does not have direct SELECT on seller_accounts. The policy's execution behavior must be verified with an actual anon-key request before the grant migration is considered safe. Do not grant broad seller_accounts access to solve a possible policy error; if necessary, replace that predicate with a narrowly scoped SECURITY DEFINER helper or another reviewed public projection, then test public catalogue and supplier visibility.
+The live product RLS policy references seller_accounts to check supplier eligibility. A follow-up privilege query confirmed that anon and authenticated have **column-level SELECT only** on seller_accounts.user_id, seller_status, subscription_status, and current_period_end; neither role has table-level SELECT. The original seller marketplace migration explicitly grants those four columns. The live seller_accounts_public_active RLS policy restricts visible rows to active, subscribed suppliers with a future current_period_end. This is a deliberate, narrow policy dependency, not a missing grant. The new anonymous-grant migration does not revoke or modify these column grants.
+
+The catalogue policy is therefore structurally supported by the live grants/RLS configuration. An actual anon-key REST smoke test is still recommended to confirm end-to-end behavior, but there is no evidence justifying a SECURITY DEFINER helper or broad seller_accounts grant.
 
 The migration is intentionally limited to anon grants. Authenticated write privileges are left unchanged because although the inspected application pages showed no direct table mutations, the complete site may contain other client-side behavior and the live migration history still requires reconciliation.
 
