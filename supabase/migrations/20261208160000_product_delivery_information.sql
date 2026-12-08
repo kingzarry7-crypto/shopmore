@@ -56,7 +56,7 @@ begin
   -- A product-specific amount overrides the destination rate for that line.
   -- Otherwise snapshot the already-resolved order destination fee. The order
   -- later uses the highest line fee once, never a sum of per-item fees.
-  new.delivery_fee_snapshot := coalesce(v_product.delivery_fee, v_order.shipping, 0);
+  new.delivery_fee_snapshot := greatest(coalesce(v_product.delivery_fee, 0), coalesce(v_order.shipping, 0));
   return new;
 end;
 $$;
