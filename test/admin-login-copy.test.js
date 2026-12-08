@@ -27,7 +27,7 @@ test('owner login uses Supabase password auth and keeps a persistent refreshable
 
 test('owner can request and verify an 8-digit password reset code before setting a new password', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
-  assert.ok(html.includes('sb.auth.resetPasswordForEmail(email)'));
+  assert.ok(html.includes('sb.auth.resetPasswordForEmail(email,{captchaToken:requireAdminCaptchaToken()})'));
   assert.ok(html.includes('id="admin-password-reset-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" maxlength="8" minlength="8"'));
   assert.ok(html.includes("sb.auth.verifyOtp({email:pendingPasswordResetEmail,token:code,type:'recovery'})"));
   assert.ok(html.includes("Enter the complete 8-digit code from your email."));
@@ -47,7 +47,7 @@ test('password reset and login remain gated by the server-side admin check', () 
   const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
   assert.ok(html.includes('const allowed=await checkAdmin(data.session.access_token)'));
   assert.ok(html.includes("if(!r.ok||!j.isAdmin){err(j.error||'This account is not an admin.');return false}"));
-  assert.ok(html.includes("if(!allowed)await sb.auth.signOut()"));
+  assert.ok(html.includes("if(allowed===false)await sb.auth.signOut()"));
 });
 
 
