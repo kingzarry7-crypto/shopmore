@@ -54,10 +54,10 @@ test('wholesale tiers require MOQ-first, increasing quantities and non-increasin
 });
 
 test('supplier listing editing is restricted to private drafts and actionable rejections', () => {
-  assert.match(migration, /v_listing\.status not in \('draft','rejected','needs_information'\)/);
-  assert.match(migration, /Only drafts, rejected listings or listings needing information can be edited/);
+  const publishMigration = read('supabase/migrations/20261208000200_supplier_auto_publish_admin_controls.sql');
+  assert.match(publishMigration, /v_listing\.status not in \('draft','rejected','needs_information','suspended'\)/);
   assert.match(supplierPage, /Save private draft/);
-  assert.match(supplierPage, /Submit for review/);
+  assert.match(supplierPage, /Publish product/);
 });
 
 test('admin product moderation is authenticated, role-checked, serialized and audited', () => {
@@ -68,7 +68,7 @@ test('admin product moderation is authenticated, role-checked, serialized and au
   assert.match(migration, /insert into public\.supplier_product_listing_events/i);
   assert.match(migration, /revoke all on function public\.admin_review_supplier_product_listing/i);
   assert.match(migration, /to service_role/i);
-  assert.match(adminApi, /limit=100/);
+  assert.match(adminApi, /limit=1000/);
 });
 
 test('admin approval requires the supplier to remain verified with a current subscription', () => {
