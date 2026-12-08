@@ -24,7 +24,7 @@ main{padding-bottom:30px}.hero{padding:25px 0 17px}.eyebrow{font-size:10px;lette
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<header class="top"><div class="wrap top-inner"><a class="brand" href="/seller-dashboard.html">Shop<span>More</span> Business</a><nav class="top-links" aria-label="Seller navigation"><a class="active" href="/seller-dashboard.html">Dashboard</a><a href="/supplier-listings.html">Products</a><a href="/supplier-orders.html">Orders</a><a href="/supplier-application.html">Account</a></nav></div></header>
+<header class="top"><div class="wrap top-inner"><a class="brand" href="/seller-dashboard.html">Shop<span>More</span> Business</a><nav class="top-links" aria-label="Seller navigation"><a class="active" href="/seller-dashboard.html">Dashboard</a><a href="/supplier-listings.html">Products</a><a href="/supplier-orders.html">Orders</a><a href="/seller-messages.html">Messages</a><a href="/seller-settings.html">Account</a></nav></div></header>
 <main class="wrap">
 <section class="hero"><div class="eyebrow">ShopMore Seller Centre</div><h1>Dashboard</h1><p>Your business at a glance. Manage products, wholesale orders and your subscription.</p></section>
 <section id="dashboard-card" class="loading" aria-live="polite">Loading your seller account…</section>
@@ -49,14 +49,14 @@ main{padding-bottom:30px}.hero{padding:25px 0 17px}.eyebrow{font-size:10px;lette
 </section>
 <div class="section-title"><div><h2>Quick actions</h2><p>Get to the tools you use most</p></div></div>
 <section class="quick-grid">
- <a class="card quick" href="/supplier-listings.html"><span class="quick-icon" aria-hidden="true">＋</span><span><strong>Add product</strong><small>Create a wholesale listing</small></span><span class="quick-arrow">›</span></a>
+ <a class="card quick" href="/supplier-listings.html?add=1"><span class="quick-icon" aria-hidden="true">＋</span><span><strong>Add product</strong><small>Create a wholesale listing</small></span><span class="quick-arrow">›</span></a>
  <a class="card quick" href="/supplier-listings.html"><span class="quick-icon" aria-hidden="true">📦</span><span><strong>Products</strong><small>Manage catalogue</small></span><span class="quick-arrow">›</span></a>
  <a class="card quick" href="/supplier-orders.html"><span class="quick-icon" aria-hidden="true">🛒</span><span><strong>Orders</strong><small>Review buyer requests</small></span><span class="quick-arrow">›</span></a>
- <a class="card quick" href="/account"><span class="quick-icon" aria-hidden="true">💬</span><span><strong>Messages</strong><small>Open your ShopMore inbox</small></span><span class="quick-arrow">›</span></a>
+ <a class="card quick" href="/seller-messages.html"><span class="quick-icon" aria-hidden="true">💬</span><span><strong>Messages</strong><small>Seller messages and notices</small></span><span class="quick-arrow">›</span></a>
 </section>
 <section class="lower-grid">
- <article class="card info-card"><h2>Subscription details</h2><p>Your plan and renewal information.</p><div class="info-row"><span>Plan</span><strong id="info-plan">—</strong></div><div class="info-row"><span>Status</span><strong id="info-subscription">—</strong></div><div class="info-row"><span>Renewal / expiry</span><strong id="info-renewal">—</strong></div><div class="info-row"><span>Latest payment</span><strong id="info-payment">—</strong></div><div class="profile-actions"><a class="btn primary" href="/supplier-application.html">Subscription settings</a></div></article>
- <article class="card info-card"><h2>Seller account</h2><p>Keep your business information up to date.</p><div class="info-row"><span>Verification</span><strong id="info-verification">—</strong></div><div class="info-row"><span>Business</span><strong id="info-business">—</strong></div><div class="info-row"><span>Support</span><strong>ShopMore inbox</strong></div><div class="profile-actions"><a class="btn" href="/supplier-application.html">Account settings</a><a class="btn" href="/account">Get support</a></div></article>
+ <article class="card info-card"><h2>Subscription details</h2><p>Your plan and renewal information.</p><div class="info-row"><span>Plan</span><strong id="info-plan">—</strong></div><div class="info-row"><span>Status</span><strong id="info-subscription">—</strong></div><div class="info-row"><span>Renewal / expiry</span><strong id="info-renewal">—</strong></div><div class="info-row"><span>Latest payment</span><strong id="info-payment">—</strong></div><div class="profile-actions"><a class="btn primary" href="/seller-settings.html#subscription">Subscription settings</a></div></article>
+ <article class="card info-card"><h2>Seller account</h2><p>Keep your business information up to date.</p><div class="info-row"><span>Verification</span><strong id="info-verification">—</strong></div><div class="info-row"><span>Business</span><strong id="info-business">—</strong></div><div class="info-row"><span>Support</span><strong>ShopMore inbox</strong></div><div class="profile-actions"><a class="btn" href="/seller-settings.html">Account settings</a><a class="btn" href="/seller-messages.html">Messages & support</a></div></article>
 </section>
 </section>
 </main>
@@ -69,6 +69,28 @@ var session=null,client=null,subscriptionData=null;
 function esc(value){return String(value==null?'':value).replace(/[&<>'"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])})}
 function money(value){return new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(Number(value)||0)}
 function displayDate(value){if(!value)return '—';var d=new Date(value);return Number.isNaN(d.getTime())?'—':d.toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'})}
+async function restoreSellerSession(config){
+ const current=await client.auth.getSession();
+ if(current.data&&current.data.session)return current.data.session;
+ var projectRef='';
+ try{projectRef=new URL(config.supabaseUrl).hostname.split('.')[0]}catch(_e){}
+ var keys=[];
+ if(projectRef)keys.push('sb-'+projectRef+'-auth-token');
+ try{for(var i=0;i<localStorage.length;i++){var key=localStorage.key(i);if(key&&key.indexOf('sb-')===0&&key.endsWith('-auth-token')&&keys.indexOf(key)<0)keys.push(key)}}catch(_e){}
+ for(var k=0;k<keys.length;k++){
+  try{
+   var stored=JSON.parse(localStorage.getItem(keys[k])||'null');
+   var saved=stored&&(stored.currentSession||stored);
+   if(saved&&saved.access_token&&saved.refresh_token){
+    var restored=await client.auth.setSession({access_token:saved.access_token,refresh_token:saved.refresh_token});
+    if(restored.data&&restored.data.session)return restored.data.session;
+   }
+  }catch(_e){}
+ }
+ var refreshed=await client.auth.refreshSession();
+ return refreshed.data&&refreshed.data.session||null;
+}
+
 function setError(message){$('dashboard-card').innerHTML='<div class="card info-card"><p class="error">'+esc(message||'Could not load your seller dashboard.')+'</p><div class="profile-actions"><a class="btn primary" href="/account?returnTo=%2Fseller-dashboard.html">Sign in again</a><a class="btn" href="/supplier-application.html">Supplier account</a></div></div>'}
 async function api(path,method,body){
  var options={method:method||'GET',headers:{Authorization:'Bearer '+session.access_token,Accept:'application/json'},cache:'no-store'};
@@ -114,7 +136,7 @@ async function load(){
   var configResponse=await fetch('/api/config',{cache:'no-store'});if(!configResponse.ok)throw new Error('ShopMore sign-in is temporarily unavailable.');
   var config=await configResponse.json();if(!window.supabase||!config.supabaseUrl||!config.supabaseAnonKey)throw new Error('ShopMore sign-in is unavailable.');
   client=window.supabase.createClient(config.supabaseUrl,config.supabaseAnonKey,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
-  var auth=await client.auth.getSession();session=auth.data&&auth.data.session;
+  session=await restoreSellerSession(config);
   if(!session){$('dashboard-card').innerHTML='<div class="card info-card"><h2>Sign in to continue</h2><p class="muted">Use the ShopMore account linked to your supplier application.</p><div class="profile-actions"><a class="btn primary" href="/account?returnTo=%2Fseller-dashboard.html">Sign in to ShopMore</a><a class="btn" href="/supplier-application.html">Supplier application</a></div></div>';return}
   var params=new URLSearchParams(window.location.search),transactionId=params.get('transaction_id')||'',txRef=params.get('tx_ref')||'',paymentMessage='';
   if(transactionId&&txRef){
