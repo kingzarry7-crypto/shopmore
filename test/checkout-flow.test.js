@@ -104,8 +104,10 @@ test('product detail does not advertise unconfigured delivery dates, fees, or un
   const end = source.indexOf('\nfunction cartPage()', start);
   assert.ok(start >= 0 && end > start, 'product detail renderer should exist');
   const detail = source.slice(start, end);
-  assert.doesNotMatch(detail, /Estimated delivery|2–5 days|Fee from|Card · Bank transfer/);
-  assert.match(detail, /Delivery fee and available payment methods are shown at checkout/i);
+  assert.match(detail, /p\.shipping_origin==='nigeria'/);
+  assert.match(detail, /p\.shipping_origin==='overseas'/);
+  assert.match(detail, /Delivery origin to be confirmed/);
+  assert.doesNotMatch(detail, /2–5 days|Card · Bank transfer/);
 });
 
 test('product cards hide rating and review counts when the product has no verified rating data', () => {
