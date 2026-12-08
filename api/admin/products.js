@@ -17,11 +17,15 @@ function normalizeProductDelivery(body, required) {
  const origin = String(body.shipping_origin || '').trim().toLowerCase();
  const deliveryValuesPresent = Boolean(origin || String(body.estimated_delivery_days ?? '').trim() || String(body.delivery_fee ?? '').trim());
  if (!deliveryValuesPresent && !required) return {};
- if (!['nigeria','overseas'].includes(origin)) throw new Error('Choose whether this product ships from Nigeria or overseas');
- const rawDays = body.estimated_delivery_days === '' || body.estimated_delivery_days == null ? (origin === 'overseas' ? 10 : 3) : Number(body.estimated_delivery_days);
- if (!Number.isInteger(rawDays) || rawDays < 1 || rawDays > 90) throw new Error('Estimated delivery must be a whole number from 1 to 90 days');
+ const allowedOrigins = required ? ['nigeria', 'overseas'] : ['nigeria', 'overseas', 'unknown'];
+ if (!allowedOrigins.includes(origin)) throw new Error('Choose whether this product ships from Nigeria or overseas');
+ const rawDays = body.estimated_delivery_days === '' || body.estimated_delivery_days == null
+   ? (origin === 'overseas' ? 10 : origin === 'nigeria' ? 3 : null)
+   : Number(body.estimated_delivery_days);
+ if (rawDays !== null && (!Number.isInteger(rawDays) || rawDays < 1 || rawDays > 365)) throw new Error('Estimated delivery must be a whole number from 1 to 365 days');
  const rawFee = body.delivery_fee === '' || body.delivery_fee == null ? null : Number(body.delivery_fee);
- if (rawFee !== null && (!Number.isSafeInteger(rawFee) || rawFee < 0 || rawFee > 100000000)) throw new Error('Product delivery fee must be a valid NGN amount');
+ if (rawFee !== null && (!Number.isSafeInteger(rawFee) || rawFee < 0 || rawFee > 1000000000)) throw new Error('Product delivery fee must be a valid NGN amount');
+ if (origin === 'unknown' && (rawDays !== null || rawFee !== null)) throw new Error('Choose Nigeria or Overseas before setting delivery days or a product delivery fee');
  return { shipping_origin: origin, estimated_delivery_days: rawDays, delivery_fee: rawFee };
 }
 function validateManualSalesCount(value){const count=Number(value??0);if(!Number.isInteger(count)||count<0||count>1000000)throw new Error('Manual sold count must be a whole number from 0 to 1,000,000');return count}
