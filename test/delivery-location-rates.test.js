@@ -33,9 +33,9 @@ test('delivery settings accept city-specific NGN fees and checkout uses the sele
   assert.match(settingsUi, /City, State, delivery fee in NGN/);
   assert.match(settingsApi, /Each delivery fee must be a valid NGN amount/);
   assert.match(helper, /function resolveDeliveryFee\(city, state, settings\)/);
-  assert.match(orders, /rpc\\/create_shopmore_order/);
+  assert.match(orders, /rpc\/create_shopmore_order/);
   assert.match(read('supabase/migrations/20261208160000_product_delivery_information.sql'), /calculate_shopmore_delivery_quote/);
-  assert.match(read('supabase/migrations/20261208160000_product_delivery_information.sql'), /max\\(fee\\)[\\s\\S]*group by shipping_origin/);
+  assert.match(read('supabase/migrations/20261208160000_product_delivery_information.sql'), /max\(fee\)[\s\S]*group by shipping_origin/);
   assert.match(storefront, /updateDeliveryEstimate/);
 });
 
