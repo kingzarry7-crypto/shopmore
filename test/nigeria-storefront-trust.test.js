@@ -46,7 +46,8 @@ test('product pages show the verified Owerri pickup location and available Flutt
   assert.match(html, /Flutterwave secure checkout/);
   assert.match(html, /ATM \/ debit card/);
   assert.match(html, /Bank transfer/);
-  assert.match(html, /href=\x27\x27\+wa\+\x27\x27/);
+  assert.match(html, /href="#\\/flash-sale" class="shopmore-flash-feature-link"/);
+  assert.ok(html.includes('href="'+wa+'"'));
 });
 
 test('foreign carrier-template paragraphs are removed from customer-facing product descriptions', () => {
