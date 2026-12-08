@@ -5,73 +5,150 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#102b2a">
 <meta name="robots" content="noindex,nofollow">
-<title>Seller dashboard | ShopMore</title>
+<title>Seller dashboard | ShopMore Business</title>
 <style>
-:root{color-scheme:light;--ink:#162521;--muted:#65736d;--line:#dfe8e3;--green:#087f67;--dark:#102b2a;--gold:#d6ad5c;--soft:#f3f7f5}
-*{box-sizing:border-box}body{margin:0;background:var(--soft);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}a{color:inherit}.wrap{width:min(980px,calc(100% - 28px));margin:auto}.top{background:var(--dark);color:white}.top-inner{min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-weight:900;font-size:19px}.brand span{color:var(--gold)}.top nav{display:flex;gap:15px;flex-wrap:wrap}.top a{color:white;text-decoration:none;font-size:13px;font-weight:750}.hero{padding:32px 0 18px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.12em;font-weight:850;color:var(--green)}h1{font-size:clamp(27px,5vw,40px);line-height:1.1;letter-spacing:-1px;margin:7px 0}.hero p{color:var(--muted);margin:0}.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:clamp(16px,3vw,24px);margin:0 0 14px;box-shadow:0 8px 28px #102b2a08}.status-row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}.status-pill{display:inline-flex;border-radius:30px;padding:5px 11px;background:#e6f4ed;color:#176344;font-weight:850;font-size:12px}.status-pill.pending{background:#fff3d8;color:#79550d}.status-pill.blocked{background:#fae9e7;color:#9a3025}.muted{color:var(--muted)}.sub{font-size:13px;color:var(--muted);margin:5px 0 0}.details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}.detail{border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}.detail small{display:block;color:var(--muted);font-size:11px}.detail strong{display:block;font-size:14px;overflow-wrap:anywhere;margin-top:3px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.btn{border-radius:10px;min-height:43px;padding:10px 15px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:800;font-size:13px;border:1px solid var(--line);background:white;color:var(--dark)}.primary{background:var(--green);color:white;border-color:var(--green)}.notice{border:1px solid #efd89e;background:#fff9e9;color:#70530f;padding:13px;border-radius:12px;font-size:13px;margin-top:14px}.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tile{display:block;text-decoration:none;background:white;border:1px solid var(--line);border-radius:15px;padding:18px}.tile strong{display:block;font-size:16px}.tile span{display:block;color:var(--muted);font-size:12px;margin-top:5px}.error{color:#a32929;font-size:13px}.loading{padding:22px 0;color:var(--muted)}.foot{text-align:center;padding:20px 0 34px;color:var(--muted);font-size:11px}
-@media(max-width:640px){.details{grid-template-columns:1fr}.tiles{grid-template-columns:1fr}.top-inner{padding:9px 0}.hero{padding-top:25px}.actions .btn{flex:1}}
+:root{color-scheme:light;--ink:#172721;--muted:#68766f;--line:#e0e9e4;--green:#087f67;--dark:#102b2a;--gold:#d6ad5c;--soft:#f3f7f5;--white:#fff;--amber:#fff6df;--amber-ink:#75530c;--red:#fff0ed;--red-ink:#9c3528}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--soft);color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}a{color:inherit;text-decoration:none}button{font:inherit}.wrap{width:min(1060px,calc(100% - 30px));margin:auto}
+.top{background:var(--dark);color:#fff}.top-inner{min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{font-size:18px;font-weight:900;letter-spacing:-.3px}.brand span{color:var(--gold)}.top-links{display:flex;align-items:center;gap:7px}.top-links a{font-size:12px;font-weight:750;color:#e9f3ef;padding:8px 10px;border-radius:8px}.top-links a.active,.top-links a:hover{background:#ffffff18;color:#fff}
+main{padding-bottom:30px}.hero{padding:25px 0 17px}.eyebrow{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:850;color:var(--green)}h1{font-size:clamp(25px,4vw,34px);line-height:1.12;letter-spacing:-.8px;margin:5px 0}.hero p{margin:0;color:var(--muted);font-size:13px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 26px #102b2a08}.profile-card{padding:19px 20px;background:linear-gradient(115deg,#103b33,#0c6251);border:0;color:white;position:relative;overflow:hidden}.profile-card:after{content:"";position:absolute;width:210px;height:210px;border:1px solid #ffffff20;border-radius:50%;right:-75px;top:-110px;box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff06}.profile-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:relative;z-index:1}.profile-name{font-size:21px;font-weight:900;letter-spacing:-.4px;overflow-wrap:anywhere}.approved{display:inline-flex;align-items:center;gap:5px;color:#dff8e9;background:#ffffff18;border:1px solid #ffffff30;padding:5px 9px;border-radius:30px;font-size:11px;font-weight:800;white-space:nowrap}.plan-line{font-size:13px;color:#e2f2ec;margin-top:4px}.plan-line strong{color:#f2d78d}.profile-copy{font-size:12px;color:#d1e6dc;margin:10px 0 0;max-width:620px}.profile-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px;position:relative;z-index:1}.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--dark);font-size:12px;font-weight:850;cursor:pointer}.btn.primary{background:var(--green);border-color:var(--green);color:white}.profile-card .btn.primary{background:#f2d78d;border-color:#f2d78d;color:#173c32}.profile-card .btn.ghost{background:#ffffff12;border-color:#ffffff45;color:white}.btn:disabled{opacity:.55;cursor:wait}
+.trial-card{margin-top:12px;padding:15px 17px;border-color:#efdcae;background:#fffaf0}.trial-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.trial-head strong{font-size:13px}.trial-days{font-size:12px;font-weight:850;color:var(--amber-ink);white-space:nowrap}.progress{height:9px;background:#eee6d3;border-radius:20px;overflow:hidden;margin:11px 0 7px}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#d4a94d,#e8c66f);border-radius:20px;transition:width .25s}.trial-foot{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:#796b4c}.trial-card.urgent{background:#fff2e8;border-color:#efc7a9}.trial-card.expired{background:var(--red);border-color:#f0c8c1}.trial-card.expired .trial-days{color:var(--red-ink)}.trial-card.paid{background:#f1f8f4;border-color:#d7e9dd}.trial-card.paid .trial-days{color:var(--green)}
+.section-title{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:22px 0 10px}.section-title h2{font-size:16px;letter-spacing:-.2px;margin:0}.section-title p{margin:2px 0 0;color:var(--muted);font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stat{padding:14px 15px;min-width:0}.stat-label{font-size:11px;color:var(--muted);font-weight:700}.stat-value{font-size:clamp(19px,3vw,25px);font-weight:900;letter-spacing:-.7px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stat-note{font-size:10px;color:var(--muted);margin-top:1px}
+.quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.quick{display:flex;align-items:center;gap:11px;padding:14px;min-width:0;transition:transform .15s,border-color .15s}.quick:hover{transform:translateY(-2px);border-color:#b9d3c7}.quick-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#eaf4ef;font-size:19px;flex:0 0 auto}.quick strong{display:block;font-size:12px}.quick small{display:block;font-size:10px;color:var(--muted);margin-top:2px}.quick-arrow{margin-left:auto;color:var(--green);font-size:18px}
+.lower-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;margin-top:12px}.info-card{padding:16px}.info-card h2{font-size:14px;margin:0}.info-card p{font-size:12px;color:var(--muted);margin:5px 0 0}.info-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:11px}.info-row:last-child{border-bottom:0;padding-bottom:0}.info-row span{color:var(--muted)}.info-row strong{text-align:right;overflow-wrap:anywhere}
+.notice{padding:13px 15px;border-radius:12px;background:var(--amber);border:1px solid #efdcae;color:var(--amber-ink);font-size:12px;margin-top:12px}.notice.danger{background:var(--red);border-color:#f0c8c1;color:var(--red-ink)}.notice strong{display:block;font-size:13px;margin-bottom:3px}.notice .btn{margin-top:9px;background:#8a641b;color:#fff;border-color:#8a641b}.hidden{display:none!important}.loading{padding:24px 0;color:var(--muted)}.error{color:#a32929;font-size:12px}.foot{text-align:center;padding:18px 0 28px;color:var(--muted);font-size:10px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lower-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.wrap{width:calc(100% - 22px)}.top-inner{min-height:54px}.brand{font-size:16px}.top-links{gap:1px}.top-links a{font-size:10px;padding:7px 6px}.hero{padding:20px 0 13px}.profile-card{padding:16px;border-radius:14px}.profile-name{font-size:19px}.profile-card .btn{flex:1}.trial-card{padding:13px}.stats{gap:8px}.stat{padding:12px}.quick-grid{gap:8px}.quick{padding:11px;gap:8px}.quick-icon{width:34px;height:34px}.quick strong{font-size:11px}.section-title{margin-top:18px}.foot{padding-bottom:24px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<header class="top"><div class="wrap top-inner"><div class="brand">Shop<span>More</span> Business</div><nav><a href="/supplier-application.html">Supplier account</a><a href="/account">My profile</a><a href="/">ShopMore</a></nav></div></header>
+<header class="top"><div class="wrap top-inner"><a class="brand" href="/seller-dashboard.html">Shop<span>More</span> Business</a><nav class="top-links" aria-label="Seller navigation"><a class="active" href="/seller-dashboard.html">Dashboard</a><a href="/supplier-listings.html">Products</a><a href="/supplier-orders.html">Orders</a><a href="/supplier-application.html">Account</a></nav></div></header>
 <main class="wrap">
-<section class="hero"><div class="eyebrow">ShopMore Business</div><h1>Seller dashboard</h1><p>Your supplier approval, subscription and seller tools in one place.</p></section>
-<section class="panel" id="dashboard-card"><p class="loading">Loading your seller account…</p></section>
-<section class="tiles hidden" id="seller-tools">
-<a class="tile" href="/supplier-listings.html"><strong>Products & catalogue</strong><span>Create product drafts, set wholesale prices and track review decisions</span></a>
-<a class="tile" href="/supplier-orders.html"><strong>Wholesale orders</strong><span>View and process orders from business buyers</span></a>
+<section class="hero"><div class="eyebrow">ShopMore Seller Centre</div><h1>Dashboard</h1><p>Your business at a glance. Manage products, wholesale orders and your subscription.</p></section>
+<section id="dashboard-card" class="loading" aria-live="polite">Loading your seller account…</section>
+<section id="dashboard-content" class="hidden">
+<section class="card profile-card">
+ <div class="profile-top"><div><div class="profile-name" id="business-name">Your business</div><div class="plan-line" id="plan-line">ShopMore supplier</div></div><span class="approved" id="verification-pill">✓ Approved Supplier</span></div>
+ <p class="profile-copy" id="profile-copy">Your supplier workspace is ready.</p>
+ <div class="profile-actions"><a class="btn primary" id="open-products" href="/supplier-listings.html">Open Dashboard <span aria-hidden="true">→</span></a><a class="btn ghost" href="/supplier-application.html">Manage account</a></div>
+</section>
+<section id="trial-card" class="card trial-card hidden" aria-live="polite">
+ <div class="trial-head"><strong id="trial-title">7-day free trial is active</strong><span class="trial-days" id="trial-days">Days left in your free trial</span></div>
+ <div class="progress" role="progressbar" aria-label="Free trial progress" aria-valuemin="0" aria-valuemax="100" id="trial-progress"><span id="trial-progress-fill"></span></div>
+ <div class="trial-foot"><span id="trial-start-label">Trial started</span><strong id="trial-end-label">Expires —</strong></div>
+ <div id="trial-action"></div>
+</section>
+<div class="section-title"><div><h2>Business overview</h2><p>Live figures from your ShopMore supplier account</p></div></div>
+<section class="stats" aria-label="Seller statistics">
+ <article class="card stat"><div class="stat-label">Products</div><div class="stat-value" id="stat-products">—</div><div class="stat-note">Your wholesale catalogue</div></article>
+ <article class="card stat"><div class="stat-label">Orders</div><div class="stat-value" id="stat-orders">—</div><div class="stat-note">Wholesale buyer requests</div></article>
+ <article class="card stat"><div class="stat-label">Paid sales</div><div class="stat-value" id="stat-sales">—</div><div class="stat-note">Confirmed paid order value</div></article>
+ <article class="card stat"><div class="stat-label">Needs attention</div><div class="stat-value" id="stat-pending">—</div><div class="stat-note">Orders awaiting your response</div></article>
+</section>
+<div class="section-title"><div><h2>Quick actions</h2><p>Get to the tools you use most</p></div></div>
+<section class="quick-grid">
+ <a class="card quick" href="/supplier-listings.html"><span class="quick-icon" aria-hidden="true">＋</span><span><strong>Add product</strong><small>Create a wholesale listing</small></span><span class="quick-arrow">›</span></a>
+ <a class="card quick" href="/supplier-listings.html"><span class="quick-icon" aria-hidden="true">📦</span><span><strong>Products</strong><small>Manage catalogue</small></span><span class="quick-arrow">›</span></a>
+ <a class="card quick" href="/supplier-orders.html"><span class="quick-icon" aria-hidden="true">🛒</span><span><strong>Orders</strong><small>Review buyer requests</small></span><span class="quick-arrow">›</span></a>
+ <a class="card quick" href="/account"><span class="quick-icon" aria-hidden="true">💬</span><span><strong>Messages</strong><small>Open your ShopMore inbox</small></span><span class="quick-arrow">›</span></a>
+</section>
+<section class="lower-grid">
+ <article class="card info-card"><h2>Subscription details</h2><p>Your plan and renewal information.</p><div class="info-row"><span>Plan</span><strong id="info-plan">—</strong></div><div class="info-row"><span>Status</span><strong id="info-subscription">—</strong></div><div class="info-row"><span>Renewal / expiry</span><strong id="info-renewal">—</strong></div><div class="info-row"><span>Latest payment</span><strong id="info-payment">—</strong></div><div class="profile-actions"><a class="btn primary" href="/supplier-application.html">Subscription settings</a></div></article>
+ <article class="card info-card"><h2>Seller account</h2><p>Keep your business information up to date.</p><div class="info-row"><span>Verification</span><strong id="info-verification">—</strong></div><div class="info-row"><span>Business</span><strong id="info-business">—</strong></div><div class="info-row"><span>Support</span><strong>ShopMore inbox</strong></div><div class="profile-actions"><a class="btn" href="/supplier-application.html">Account settings</a><a class="btn" href="/account">Get support</a></div></article>
+</section>
 </section>
 </main>
-<footer class="wrap foot">ShopMore Business · Supplier access is protected by manual verification and an active subscription.</footer>
+<footer class="wrap foot">ShopMore Business · Seller Centre</footer>
 <script>
 (function(){
 'use strict';
 var $=function(id){return document.getElementById(id)};
+var session=null,client=null,subscriptionData=null;
 function esc(value){return String(value==null?'':value).replace(/[&<>'"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])})}
 function money(value){return new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(Number(value)||0)}
 function displayDate(value){if(!value)return '—';var d=new Date(value);return Number.isNaN(d.getTime())?'—':d.toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'})}
+function setError(message){$('dashboard-card').innerHTML='<div class="card info-card"><p class="error">'+esc(message||'Could not load your seller dashboard.')+'</p><div class="profile-actions"><a class="btn primary" href="/account?returnTo=%2Fseller-dashboard.html">Sign in again</a><a class="btn" href="/supplier-application.html">Supplier account</a></div></div>'}
+async function api(path,method,body){
+ var options={method:method||'GET',headers:{Authorization:'Bearer '+session.access_token,Accept:'application/json'},cache:'no-store'};
+ if(body!==undefined){options.headers['Content-Type']='application/json';options.body=JSON.stringify(body)}
+ var response=await fetch(path,options),data=await response.json().catch(function(){return{}});
+ if(!response.ok)throw new Error(data.error||'ShopMore could not load this information.');
+ return data;
+}
+function renderTrial(a,trialActive,trialDays,plan,subscriptionActive){
+ var card=$('trial-card'),started=a.trial_started_at,ends=a.trial_ends_at||a.current_period_end;
+ if(started&&a.trial_ends_at&&(trialActive||(!subscriptionActive&&Date.parse(a.trial_ends_at)<=Date.now()))){
+  card.classList.remove('hidden','paid','urgent','expired');
+  var total=Math.max(1,Date.parse(a.trial_ends_at)-Date.parse(started)),elapsed=Math.max(0,Math.min(total,Date.now()-Date.parse(started))),progress=Math.round(elapsed/total*100);
+  $('trial-progress-fill').style.width=progress+'%';$('trial-progress').setAttribute('aria-valuenow',String(progress));
+  $('trial-start-label').textContent='Started '+displayDate(started);$('trial-end-label').textContent='Expires '+displayDate(ends);
+  if(trialActive){
+   $('trial-title').textContent=trialDays<=3?'⚠ Trial ending soon':'7-day free trial is active';
+   $('trial-days').textContent=trialDays+' day'+(trialDays===1?'':'s')+' left in your free trial';
+   card.classList.toggle('urgent',trialDays<=3);
+   $('trial-action').innerHTML=trialDays<=3?'<div class="notice"><strong>Keep your products active.</strong> Upgrade your '+esc(plan||'supplier')+' plan before the trial ends to avoid interruption.<br><a class="btn" href="/supplier-application.html">Upgrade plan</a></div>':'';
+  }else{
+   document.getElementById('trial-card').classList.add('expired');$('trial-title').textContent='Your free trial has ended';$('trial-days').textContent='Subscription required';
+   $('trial-action').innerHTML='<div class="notice danger"><strong>Reactivate your seller tools.</strong> Choose or renew a plan to restore supplier access. Products that were active before expiry can be republished after renewal.<br><a class="btn" href="/supplier-application.html">Upgrade plan</a></div>';
+  }
+ }else if(subscriptionActive){
+  card.classList.remove('hidden','urgent','expired');card.classList.add('paid');
+  $('trial-title').textContent='Subscription active';$('trial-days').textContent='Plan in good standing';
+  $('trial-progress-fill').style.width='100%';$('trial-progress').setAttribute('aria-valuenow','100');
+  $('trial-start-label').textContent='Billing active';$('trial-end-label').textContent='Renews / ends '+displayDate(ends);
+  $('trial-action').innerHTML='';
+ }else{card.classList.add('hidden')}
+}
+async function loadMetrics(){
+ var results=await Promise.allSettled([api('/api/supplier/listings'),api('/api/supplier/orders')]);
+ if(results[0].status==='fulfilled')$('stat-products').textContent=String((results[0].value.listings||[]).length);
+ if(results[1].status==='fulfilled'){
+  var orders=results[1].value.orders||[],paid=orders.filter(function(o){return String(o.payment_status||'').toLowerCase()==='paid'}),paidTotal=paid.reduce(function(sum,o){return sum+Number(o.subtotal||0)},0),pending=orders.filter(function(o){return ['requested','pending'].includes(String(o.status||'').toLowerCase())}).length;
+  $('stat-orders').textContent=String(orders.length);$('stat-sales').textContent=money(paidTotal);$('stat-pending').textContent=String(pending);
+ }
+}
 async function load(){
  try{
-  var configResponse=await fetch('/api/config',{cache:'no-store'});
-  if(!configResponse.ok)throw new Error('ShopMore sign-in is temporarily unavailable.');
-  var config=await configResponse.json();
-  if(!window.supabase||!config.supabaseUrl||!config.supabaseAnonKey)throw new Error('ShopMore sign-in is unavailable.');
-  var client=window.supabase.createClient(config.supabaseUrl,config.supabaseAnonKey,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
-  var auth=await client.auth.getSession(),session=auth.data&&auth.data.session;
-  if(!session){$('dashboard-card').innerHTML='<h2>Sign in to continue</h2><p class="sub">Use the ShopMore account linked to your supplier application.</p><div class="actions"><a class="btn primary" href="/account?returnTo=%2Fseller-dashboard.html">Sign in to ShopMore</a><a class="btn" href="/supplier-application.html">Supplier application</a></div>';return}
+  var configResponse=await fetch('/api/config',{cache:'no-store'});if(!configResponse.ok)throw new Error('ShopMore sign-in is temporarily unavailable.');
+  var config=await configResponse.json();if(!window.supabase||!config.supabaseUrl||!config.supabaseAnonKey)throw new Error('ShopMore sign-in is unavailable.');
+  client=window.supabase.createClient(config.supabaseUrl,config.supabaseAnonKey,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
+  var auth=await client.auth.getSession();session=auth.data&&auth.data.session;
+  if(!session){$('dashboard-card').innerHTML='<div class="card info-card"><h2>Sign in to continue</h2><p class="muted">Use the ShopMore account linked to your supplier application.</p><div class="profile-actions"><a class="btn primary" href="/account?returnTo=%2Fseller-dashboard.html">Sign in to ShopMore</a><a class="btn" href="/supplier-application.html">Supplier application</a></div></div>';return}
   var params=new URLSearchParams(window.location.search),transactionId=params.get('transaction_id')||'',txRef=params.get('tx_ref')||'',paymentMessage='';
   if(transactionId&&txRef){
-   try{
-    var verifiedResponse=await fetch('/api/supplier/subscription?transaction_id='+encodeURIComponent(transactionId)+'&tx_ref='+encodeURIComponent(txRef),{headers:{Authorization:'Bearer '+session.access_token,Accept:'application/json'},cache:'no-store'});
-    var verified=await verifiedResponse.json().catch(function(){return{}});
-    if(!verifiedResponse.ok)throw new Error(verified.error||'Payment verification is still pending.');
-    paymentMessage=verified.paid?'Payment confirmed. Your supplier subscription is now active.':'Payment is not confirmed yet. Do not pay again; refresh this page while Flutterwave completes the confirmation.';
-   }catch(paymentError){paymentMessage=paymentError.message||'Payment verification is still pending. Do not pay again.'}
+   try{var verified=await api('/api/supplier/subscription?transaction_id='+encodeURIComponent(transactionId)+'&tx_ref='+encodeURIComponent(txRef));paymentMessage=verified.paid?'Payment confirmed. Your supplier subscription is now active.':'Payment is not confirmed yet. Do not pay again; refresh this page while Flutterwave completes the confirmation.'}
+   catch(e){paymentMessage=e.message||'Payment verification is still pending. Do not pay again.'}
    window.history.replaceState({},document.title,'/seller-dashboard.html');
   }else if(params.get('status')==='cancelled'||params.get('status')==='failed'){
-   paymentMessage='The payment was not completed. Your supplier approval remains in place; you can retry when ready.';
-   window.history.replaceState({},document.title,'/seller-dashboard.html');
+   paymentMessage='The payment was not completed. Your supplier approval remains in place; you can retry when ready.';window.history.replaceState({},document.title,'/seller-dashboard.html');
   }
-  var response=await fetch('/api/supplier/subscription',{headers:{Authorization:'Bearer '+session.access_token,Accept:'application/json'},cache:'no-store'});
-  var data=await response.json().catch(function(){return{}});
-  if(!response.ok)throw new Error(data.error||'Could not load your seller account.');
+  var data=await api('/api/supplier/subscription');subscriptionData=data;
   var a=data.application;
-  if(!a){$('dashboard-card').innerHTML='<h2>No supplier application found</h2><p class="sub">Apply with your existing ShopMore account to begin selling.</p><div class="actions"><a class="btn primary" href="/supplier-application.html">Become a supplier</a></div>';return}
-  var state=String(a.verification_status||'not_submitted'),verified=state==='verified',subActive=a.subscription_status==='active'&&a.current_period_end&&Date.parse(a.current_period_end)>Date.now(),canSell=verified&&subActive&&a.seller_status==='active';
+  if(!a){$('dashboard-card').innerHTML='<div class="card info-card"><h2>No supplier application found</h2><p class="muted">Apply with your existing ShopMore account to begin selling.</p><div class="profile-actions"><a class="btn primary" href="/supplier-application.html">Become a supplier</a></div></div>';return}
+  var verified=a.verification_status==='verified',subActive=a.subscription_status==='active'&&a.current_period_end&&Date.parse(a.current_period_end)>Date.now(),canSell=verified&&subActive&&a.seller_status==='active';
   var trialActive=Boolean(a.trial_started_at&&a.trial_ends_at&&Date.parse(a.trial_ends_at)>Date.now()&&subActive),trialDays=trialActive?Math.max(1,Math.ceil((Date.parse(a.trial_ends_at)-Date.now())/86400000)):0;
-  var title=verified?'Approved':state==='pending'?'Awaiting review':state==='under_review'?'Under review':state==='rejected'?'Not approved':state.replace(/_/g,' ');
-  var pill=verified?'':state==='rejected'?' blocked':' pending';
-  var detail=verified?(trialActive?'Your 7-day free trial is active. Explore your supplier dashboard and test the tools before it ends.':subActive?'Your business is approved and your subscription is active. Seller tools are unlocked.':'Your business has been approved. Your trial or subscription has ended. Update your subscription to unlock supplier tools again.'):(state==='pending'?'ShopMore has received your application. We will update this page when the review is complete.':state==='under_review'?'The ShopMore team is reviewing your business details.':'Your supplier application needs attention. Open the application page for the latest review note.');
-  $('dashboard-card').innerHTML='<div class="status-row"><div><div class="eyebrow">Supplier profile</div><h2 style="margin:5px 0">'+esc(a.business_name||'Your business')+'</h2><p class="sub">'+esc(detail)+'</p></div><span class="status-pill'+pill+'">'+esc(title)+'</span></div><div class="details"><div class="detail"><small>Verification</small><strong>'+esc(title)+'</strong></div><div class="detail"><small>Subscription</small><strong>'+esc(String(a.subscription_status||'inactive').replace(/_/g,' '))+'</strong></div><div class="detail"><small>Selected plan</small><strong>'+esc(data.selected_plan&&data.selected_plan.name||'Not selected')+'</strong></div><div class="detail"><small>Approved on</small><strong>'+esc(displayDate(a.verification_reviewed_at&&verified?a.verification_reviewed_at:null))+'</strong></div><div class="detail"><small>'+(a.trial_started_at?'Free trial ends':'Subscription ends')+'</small><strong>'+esc(displayDate(a.trial_ends_at||a.current_period_end))+'</strong></div><div class="detail"><small>Latest payment</small><strong>'+esc(data.latest_invoice&&data.latest_invoice.status||'No payment recorded')+'</strong></div></div>'+(trialActive?'<div class="notice"><strong>'+trialDays+' day'+(trialDays===1?'':'s')+' left in your free trial.</strong> Your 7-day trial began after supplier approval. When it expires, supplier tools will lock and your active products will be unpublished until you subscribe.</div>':'')+(a.trial_expired_at?'<div class="notice"><strong>Your free trial has ended.</strong> Your supplier workspace and products are locked until you update your subscription. Complete payment below to restore access and republish the products that were active before expiry.</div>':'')+(a.verification_rejection_reason?'<div class="notice">ShopMore review note: '+esc(a.verification_rejection_reason)+'</div>':'')+(verified&&!subActive?'<div class="notice">Approval does not take payment automatically. Your seller subscription must be paid and confirmed before you can submit products for review or manage wholesale sales.</div>':'')+(verified&&!subActive&&!data.payment_enabled?'<div class="notice">Supplier payments are not configured on the payment server yet. Contact ShopMore support to arrange subscription activation.</div>':'')+(paymentMessage?'<div class="notice" role="status">'+esc(paymentMessage)+'</div>':'')+'<div class="actions">'+(verified&&!subActive?data.payment_enabled?'<button class="btn primary" id="dashboard-pay" type="button">'+(data.latest_invoice&&data.latest_invoice.status==='pending'?'Continue subscription payment':'Pay subscription')+'</button>':'':verified?'<a class="btn primary" href="/supplier-application.html">Manage supplier account</a>':'<a class="btn primary" href="/supplier-application.html">View supplier application</a>')+'<a class="btn" href="/account">My profile</a></div>';
-  var pay=$('dashboard-pay');
-  if(pay)pay.addEventListener('click',async function(){
-   pay.disabled=true;pay.textContent='Preparing secure checkout…';
-   try{var checkout=await fetch('/api/supplier/subscription',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',Accept:'application/json'},body:'{}'});var payload=await checkout.json().catch(function(){return{}});if(!checkout.ok)throw new Error(payload.error||'Could not start subscription payment');if(!payload.paymentLink)throw new Error('Flutterwave did not return a payment link');window.location.assign(payload.paymentLink)}
-   catch(e){pay.disabled=false;pay.textContent='Pay subscription';$('dashboard-card').insertAdjacentHTML('beforeend','<p class="error">'+esc(e.message||'Payment could not be started')+'</p>')}
-  });
-  if(canSell)$('seller-tools').classList.remove('hidden');
- }catch(error){$('dashboard-card').innerHTML='<p class="error">'+esc(error.message||'Could not load your seller dashboard.')+'</p><div class="actions"><a class="btn" href="/supplier-application.html">Supplier account</a><a class="btn" href="/account">My profile</a></div>'}
+  var plan=data.selected_plan&&data.selected_plan.name||'Supplier plan',business=a.business_name||'Your business';
+  $('dashboard-card').classList.add('hidden');$('dashboard-content').classList.remove('hidden');
+  $('business-name').textContent=business;$('plan-line').innerHTML=esc(plan)+' <strong>· '+(trialActive?'Free trial':subActive?'Active subscription':'Subscription inactive')+'</strong>';
+  $('verification-pill').textContent=verified?'✓ Approved Supplier':String(a.verification_status||'Not verified').replace(/_/g,' ');
+  $('profile-copy').textContent=verified?(canSell?'Your wholesale seller tools are unlocked. Manage your products and buyer orders from here.':'Your business is approved. Renew your subscription to unlock seller tools again.'):'Your supplier application is '+String(a.verification_status||'not submitted').replace(/_/g,' ')+'. Open Account for updates from ShopMore.';
+  $('open-products').textContent=canSell?'Open products dashboard →':'View supplier account →';$('open-products').href=canSell?'/supplier-listings.html':'/supplier-application.html';
+  $('info-plan').textContent=plan;$('info-subscription').textContent=String(a.subscription_status||'inactive').replace(/_/g,' ');$('info-renewal').textContent=displayDate(a.trial_ends_at||a.current_period_end);$('info-payment').textContent=data.latest_invoice&&data.latest_invoice.status||'No payment recorded';$('info-verification').textContent=String(a.verification_status||'not submitted').replace(/_/g,' ');$('info-business').textContent=business;
+  renderTrial(a,trialActive,trialDays,plan,subActive);
+  if(!canSell){
+   $('stat-products').textContent='—';$('stat-orders').textContent='—';$('stat-sales').textContent='—';$('stat-pending').textContent='—';
+   $('dashboard-content').insertAdjacentHTML('afterbegin','<div class="notice danger"><strong>Seller tools are locked.</strong> '+esc(verified?'Your trial or paid subscription is inactive. Upgrade to restore product and order access.':'Your supplier profile is not yet approved. Complete any requested updates in Account.')+'<br><a class="btn" href="/supplier-application.html">'+(verified?'Upgrade plan':'View account')+'</a></div>');
+   document.querySelectorAll('.quick-grid a').forEach(function(link){if(link.getAttribute('href')!='/account'){link.setAttribute('aria-disabled','true');link.style.opacity='.55';link.addEventListener('click',function(e){e.preventDefault();window.location.href='/supplier-application.html'})}});
+  }else{loadMetrics().catch(function(){})}
+  if(paymentMessage)$('dashboard-content').insertAdjacentHTML('afterbegin','<div class="notice" role="status">'+esc(paymentMessage)+'</div>');
+  if(verified&&!subActive&&data.payment_enabled){
+   var pay=document.createElement('button');pay.className='btn primary';pay.textContent=data.latest_invoice&&data.latest_invoice.status==='pending'?'Continue subscription payment':'Pay subscription';
+   pay.addEventListener('click',async function(){pay.disabled=true;pay.textContent='Preparing secure checkout…';try{var checkout=await api('/api/supplier/subscription','POST',{});if(!checkout.paymentLink)throw new Error('Flutterwave did not return a payment link.');window.location.assign(checkout.paymentLink)}catch(e){pay.disabled=false;pay.textContent='Pay subscription';$('dashboard-content').insertAdjacentHTML('afterbegin','<div class="notice danger">'+esc(e.message||'Could not start payment.')+'</div>')}});
+   $('trial-action').appendChild(pay);$('trial-card').classList.remove('hidden');
+  }
+ }catch(error){setError(error.message||'Could not load your seller dashboard.')}
 }
 load();
 })();
