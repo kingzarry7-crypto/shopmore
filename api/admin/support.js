@@ -37,7 +37,7 @@ module.exports=async function(req,res){
        let signedPath=String(payload.signedURL||payload.signedUrl||'');
        if(signedPath.startsWith('/object/'))signedPath='/storage/v1'+signedPath;
        const url = /^https?:\/\//i.test(signedPath) ? signedPath : SUPABASE_URL + signedPath;
-       const name=String(attachment.name||'Image').replace(/[\\u0000-\\u001f\\u007f]/g,' ').trim().slice(0,120)||'Image';
+       const name=String(attachment.name||'Image').replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,120)||'Image';
        return {name,type,path,url};
       }catch(_error){return {name:'Attachment',type,path,url:''};}
      }));
