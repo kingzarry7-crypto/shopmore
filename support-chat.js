@@ -126,7 +126,7 @@ async function request(action,data){
   return {r,j};
  }
  let result=await perform(action,data,true);
- if(!result.r.ok&&result.r.status===404&&action!=='start'&&action!=='resume'&&action!=='clear'&&/conversation not found/i.test(String(result.j.error||''))){
+ if(!result.r.ok&&result.r.status===404&&action!=='start'&&action!=='resume'&&action!=='clear'&&action!=='cleanup_unattached'&&/conversation not found/i.test(String(result.j.error||''))){
   // A deleted, expired, or account-mismatched thread must never poison later messages.
   state.id='';state.guestToken='';
   try{localStorage.removeItem(KEY)}catch(e){}
