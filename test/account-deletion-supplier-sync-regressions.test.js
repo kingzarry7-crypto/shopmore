@@ -53,3 +53,25 @@ test('supplier storefront publication requires approved listing and active verif
   assert.match(sql, /v_supplier\.current_period_end>now\(\)/i);
   assert.match(sql, /update public\.products set active=false/i);
 });
+
+test('account storage cleanup paginates and recursively traverses nested folders', () => {
+  const api = read('api/account.js');
+  assert.match(api, /const STORAGE_PAGE_SIZE = 100/);
+  assert.match(api, /offset \+= entries\.length/);
+  assert.match(api, /entries\.length < STORAGE_PAGE_SIZE/);
+  assert.match(api, /await walk\(prefix \? prefix \+ '\/' \+ entry\.name : entry\.name\)/);
+  assert.match(api, /files\.push\(\(prefix \? prefix \+ '\/' : ''\) \+ entry\.name\)/);
+});
+
+test('account deletion does not proceed when storage ownership cannot be enumerated', () => {
+  const api = read('api/account.js');
+  assert.match(api, /if \(!response\.ok\) throw new Error\('Could not safely list account storage objects/);
+  assert.match(api, /if \(!conversations\.ok\) throw new Error\('Could not safely verify support attachment ownership/);
+  assert.ok(api.indexOf('await listStorageFiles') < api.indexOf('/rpc/delete_shopmore_customer_account'));
+});
+
+test('account deletion reports incomplete storage cleanup instead of false full success', () => {
+  const api = read('api/account.js');
+  assert.match(api, /storage_cleanup_pending: true/);
+  assert.match(api, /return json\(res, 207,/);
+});
