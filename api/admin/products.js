@@ -42,10 +42,6 @@ function normalizeShippingFields(raw, includeDefaults) {
  }
  return result;
 }
- const previous=Number(oldPrice||0),current=Number(price);
- if(!Number.isFinite(previous)||previous<0)throw new Error('Old price must be zero or a valid positive amount');
- if(previous>0&&previous<=current)throw new Error('Old price must be greater than the sale price');
-}
 module.exports=async function(req,res){
  const admin=await requireAdmin(req,res);if(!admin)return;
  try{
