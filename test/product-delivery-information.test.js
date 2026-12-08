@@ -51,5 +51,5 @@ test('the existing order creation route keeps the database RPC authoritative for
   const orders = read('api/orders.js');
   assert.match(orders, /rpc\/create_shopmore_order/);
   assert.match(orders, /created\.order/);
-  assert.match(orders, /delivery_fee: deliveryFee/);
+  assert.doesNotMatch(orders, /resolveDeliveryFee|delivery_fee: deliveryFee/);
 });
