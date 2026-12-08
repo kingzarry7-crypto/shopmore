@@ -18,13 +18,14 @@ test('the removed December ticker is absent from the homepage and shared shell',
   assert.doesNotMatch(html, /promotion-countdown\.js|floating-promo\.(?:js|css)|december-slap-sale\.css/);
 });
 
-test('the separate promotion showcase stays between category navigation and Flash Sale', () => {
+test('the gadget advertising hero replaces the old homepage promotion card row', () => {
   const homeStart = html.indexOf('function home()');
   const home = html.slice(homeStart, html.indexOf('\nfunction ', homeStart + 10));
   const categoriesAt = home.indexOf('<section class="lux-categories"');
-  const offersAt = home.indexOf("promotionShowcaseMarkup(products)");
+  const heroAt = home.indexOf('gadgetAdvertisingHeroMarkup(products)');
   const flashAt = home.indexOf("flashDealShelfMarkup(products,'home')");
-  assert.ok(categoriesAt >= 0 && offersAt > categoriesAt && flashAt > offersAt);
+  assert.ok(heroAt >= 0 && categoriesAt > heroAt && flashAt > categoriesAt);
+  assert.doesNotMatch(home, /promotionShowcaseMarkup\(products\)/);
 });
 
 test('the promotion showcase handles SPA mounting and fetches only active offers', () => {
