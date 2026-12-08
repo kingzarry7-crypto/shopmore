@@ -79,7 +79,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $
+as $$
 declare
   v_listing_id uuid;
 begin
@@ -95,7 +95,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists seller_account_supplier_product_visibility on public.seller_accounts;
 create trigger seller_account_supplier_product_visibility
