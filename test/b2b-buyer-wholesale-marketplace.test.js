@@ -91,10 +91,11 @@ test('Node and Cloudflare explicitly allow the isolated buyer page and catalogue
   assert.match(build, /Required public storefront asset missing/);
 });
 
-test('existing B2C retail catalogue and checkout continue excluding supplier-owned listings', () => {
-  assert.match(productsApi, /seller_id=is\.null/);
-  assert.match(retailOrdersApi, /seller_id=is\.null/);
+test('approved retail supplier products share the B2C catalogue while wholesale requests remain separate', () => {
+  assert.doesNotMatch(productsApi, /seller_id=is\.null/);
+  assert.doesNotMatch(retailOrdersApi, /seller_id=is\.null/);
   assert.doesNotMatch(api, /public\.products/);
+  assert.match(read('supabase/migrations/20261208120000_supplier_retail_storefront_publishing.sql'), /sync_supplier_listing_to_storefront/);
 });
 
 test('existing buyer orders endpoint does not reveal supplier commission ledger data', () => {
