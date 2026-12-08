@@ -20,7 +20,7 @@ module.exports = async function (req, res) {
     const productIds = Array.from(new Set(items.map(item => item.product_id)));
     const filter = productIds.map(id => '"' + id.replace(/"/g, '') + '"').join(',');
     const productsResponse = await supa(
-      '/rest/v1/products?id=in.(' + encodeURIComponent(filter) + ')&active=eq.true&select=id,price',
+      '/rest/v1/products?id=in.(' + encodeURIComponent(filter) + ')&active=eq.true&select=id,title,price',
       {}, true
     );
     if (!productsResponse.ok) throw new Error('Could not verify products for delivery');
@@ -50,7 +50,7 @@ module.exports = async function (req, res) {
       if (item.variant_id && (!variant || String(variant.product_id) !== item.product_id || variant.active === false)) {
         throw new Error('The selected product option is no longer available');
       }
-      if (!item.variant_id && (variantsByProduct.get(item.product_id) || []).some(option => option.active !== false)) {
+      if (!item.variant_id && (variantsByProduct.get(item.product_id) || []).length > 0) {
         throw new Error('Choose an available option for ' + String(product.title || 'this product'));
       }
       const unitPrice = variant ? Number(variant.price) : Number(product.price);
