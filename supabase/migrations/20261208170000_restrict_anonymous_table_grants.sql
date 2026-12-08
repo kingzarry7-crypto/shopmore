@@ -14,9 +14,9 @@ revoke all privileges on table
   public.profiles
 from anon;
 
-revoke insert, update, delete, truncate, references, trigger
-on table public.products
-from anon;
+-- Revoke every anonymous privilege, including newer PostgreSQL privileges
+-- such as MAINTAIN, then restore only SELECT for the public catalogue.
+revoke all privileges on table public.products from anon;
 
 -- Explicitly retain only the public catalogue read privilege.
 grant select on table public.products to anon;
