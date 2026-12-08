@@ -160,3 +160,43 @@ These checks used the live PostgreSQL catalog and migration history (read-only).
 - Confirmed by migration history: the local customer-deletion migration and supplier retail storefront publishing migration are not recorded under their exact local names.
 - Not yet established: whether these were intentionally superseded by differently named production migrations, or were simply never deployed. Full semantic review of the historical migrations and current function bodies is still required.
 - No production DDL, data updates, auth-user deletion, supplier listing edits, or checkout/payment actions were performed.
+
+## Third security pass: anonymous-access and overlapping-policy classification (read-only)
+
+The Supabase security/performance advisors currently report 19 anonymous-access findings and five multiple-permissive-policy findings. These are not all confirmed data exposures. The live policy and privilege catalog was inspected to classify them before changing access.
+
+### Anonymous-access findings: policy and grant context
+
+- **Customer addresses, messages, and seller finance tables:** their relevant policies are scoped to authenticated, and direct anon SELECT privileges were not present for customer addresses or messages. The advisor warning alone does not establish anonymous row access.
+- **Broadcasts:** the only listed SELECT policy is broadcasts_admin_read for authenticated, with private.is_admin(); it is not a public-read policy.
+- **Human-AI-Created tables:** listed policies use authenticated and owner checks based on (select auth.uid()); no public-read policy was found in this inspection.
+- **Homepage hero banners:** homepage_hero_public_read deliberately exposes only active banners within their start/end window to anon and authenticated; admin management remains behind private.is_admin().
+- **Product reviews:** the public SELECT policy exposes only rows with status = 'approved'.
+- **Products:** the anonymous SELECT policy exposes active products and checks seller eligibility for seller-owned products. Public product browsing is intentional. However, anon has broad table-level privileges in the current grants catalog; RLS still blocks writes unless an applicable write policy allows them. Review grants separately and reduce them to required operations as a dedicated hardening change, not by changing storefront behavior blindly.
+- **Storage:** the private Human-AI-Created bucket is marked private and its policies scope access to the authenticated user's folder. The hero-banner and product-image buckets are public for storefront display. The profile-avatar bucket is also public; confirm that users are told avatar images are publicly retrievable and avoid storing private documents there.
+- **Seller accounts:** a public-active SELECT policy exists, but direct anon and authenticated table SELECT privileges were both false in the inspected privilege check. Therefore that policy was not shown to be reachable through the Data API in the current grants state. Importantly, the table contains sensitive operational columns (Flutterwave customer email/plan identifiers, business address, identity/bank verification references, and bank-account last four digits). Do not grant broad SELECT on this base table. If public seller profile display is required, expose a narrow view/RPC with only public business fields and suitable security-invoker/authorization behavior.
+
+The Supabase anonymous-access advisor should therefore be treated as a review queue, not as proof that every flagged table is publicly readable. Anonymous Auth users may use the authenticated database role, so every authenticated policy still needs a per-user ownership/admin predicate. The inspected customer-owned policies generally include such predicates.
+
+### Multiple permissive policy findings
+
+- **messages:** messages_customer_read and messages_self_read have identical SELECT predicates (user_id = auth.uid() OR private.is_admin()). One is redundant and is a low-risk consolidation candidate after confirming no external migration or client depends on policy names.
+- **homepage_hero_banners:** admin ALL plus time-windowed public SELECT are intentionally different access paths; retain both semantics.
+- **order_items:** customer/admin order ownership and seller ownership are distinct read paths; retain both.
+- **products:** general active-product/admin/seller visibility plus seller-own visibility overlap for seller rows. Consolidation may be possible, but only after checking the full policy history and tests.
+- **seller_accounts:** public-active and own-account policies overlap for active sellers. The base table contains sensitive columns, so the key requirement is not to grant public table SELECT; public profile needs should use a narrow projection.
+
+### Additional hardening items
+
+- Leaked-password protection is disabled in Supabase Auth. Enable it in Auth security settings after checking the current signup/password-reset behavior and communicating any user-facing password rejection changes. This is an Auth configuration change, not a SQL migration.
+- All 57 public tables in the inspected inventory had RLS enabled. This is a positive baseline, but it does not prove the policies are correct or that views/functions/grants are safe.
+- The current read-only inspection did not change grants, policies, storage buckets, Auth settings, or user data.
+
+### Recommended repair order
+
+1. Review and narrow public Data API grants for tables such as products and orders, while preserving required storefront reads and backend write paths.
+2. Keep seller_accounts base-table SELECT ungranted to public roles; create a minimal public seller projection only if the storefront needs it.
+3. Remove the exact duplicate messages_self_read policy only in a reviewed migration, retaining the equivalent customer/admin policy.
+4. Review products policy overlap and tests before consolidating; do not change homepage or order-item policies without a concrete benefit.
+5. Coordinate enabling leaked-password protection as a separate Auth configuration change.
+6. Re-run Supabase advisors and endpoint-level authorization tests after each isolated change.
