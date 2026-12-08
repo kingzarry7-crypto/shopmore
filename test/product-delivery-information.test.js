@@ -22,12 +22,21 @@ test('local delivery uses the NGN 2,000 default when no city override exists', (
   assert.equal(result.deliveryFee, 2000);
 });
 
+test('admin does not preselect a shipping origin or delivery duration for new products', () => {
+  const admin = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'admin.html'), 'utf8');
+  assert.match(admin, /<select name="shipping_origin"><option value="">Choose origin<\/option>/);
+  assert.doesNotMatch(admin, /<option value="nigeria" selected>/);
+  assert.match(admin, /name="estimated_delivery_days" type="number" min="1" max="90" step="1" placeholder="Auto: 3 local \/ 10 overseas"/);
+});
+
 test('overseas shipment is labelled international and estimates ten days', () => {
   const products = new Map([['overseas-1', { id: 'overseas-1', title: 'Imported item', shipping_origin: 'overseas' }]]);
   const result = calculateDeliveryFees([{ product_id: 'overseas-1', shipping_origin: 'overseas' }], products, 'Lekki', 'Lagos', settings, 4150);
   assert.equal(result.deliveryFee, 3000);
   assert.equal(result.deliveryEstimate, 'Approximately 10 days');
   assert.equal(result.deliveryOriginSummary, 'International');
+  const storefront = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(storefront, /International delivery from ₦2,000/);
 });
 
 test('mixed-origin cart charges once per origin group, not once per product line', () => {
@@ -61,6 +70,11 @@ test('legacy products with no configured origin are not falsely classified', () 
   assert.equal(result.deliveryOriginSummary, 'Origin to be confirmed');
 });
 
+test('selecting a saved address refreshes the checkout delivery estimate', () => {
+  const storefront = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(storefront, /updateDeliveryEstimate\(cf\)/);
+});
+
 test('admin and customer screens expose configurable delivery and immutable order snapshots', () => {
   const admin = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'admin.html'), 'utf8');
   const storefront = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
@@ -71,6 +85,10 @@ test('admin and customer screens expose configurable delivery and immutable orde
   assert.match(storefront, /data-checkout-delivery-location/);
   assert.match(storefront, /data-checkout-delivery-estimate/);
   assert.match(storefront, /delivery_estimate\|\|'To be confirmed by ShopMore'/);
+  assert.match(storefront, /o\.delivery_method\|\|'Standard delivery'/);
+  assert.match(storefront, /o\.delivery_origin_summary\|\|'To be confirmed'/);
+  assert.match(storefront, /money\(o\.shipping\)/);
+  assert.match(storefront, /money\(o\.total\)/);
   assert.match(migration, /delivery_fee_breakdown jsonb/);
   assert.match(migration, /product_delivery_fee_snapshot/);
   assert.match(migration, /v_product\.shipping_origin/);

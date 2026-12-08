@@ -13,7 +13,7 @@ alter table public.products
 
 alter table public.products drop constraint if exists products_shipping_origin_check;
 alter table public.products add constraint products_shipping_origin_check
-  check (shipping_origin is null or shipping_origin in ('nigeria','overseas'));
+  check (shipping_origin is null or shipping_origin in ('nigeria','overseas','unknown'));
 alter table public.products drop constraint if exists products_estimated_delivery_days_check;
 alter table public.products add constraint products_estimated_delivery_days_check
   check (estimated_delivery_days is null or estimated_delivery_days between 1 and 90);
@@ -25,6 +25,21 @@ alter table public.orders
   add column if not exists delivery_estimate text,
   add column if not exists delivery_origin_summary text,
   add column if not exists delivery_fee_breakdown jsonb not null default '[]'::jsonb;
+
+-- Preserve legacy delivery values from the first delivery-information rollout.
+-- The live catalog currently uses 'unknown' for unclassified products; retain it
+-- so the migration never guesses a local or international origin.
+update public.products
+set product_delivery_fee = delivery_fee
+where product_delivery_fee is null and delivery_fee is not null;
+
+update public.orders
+set delivery_estimate = estimated_delivery
+where delivery_estimate is null;
+
+update public.orders
+set delivery_fee_breakdown = delivery_breakdown
+where delivery_fee_breakdown = '[]'::jsonb and delivery_breakdown is not null;
 
 alter table public.orders drop constraint if exists orders_delivery_estimate_length_check;
 alter table public.orders add constraint orders_delivery_estimate_length_check
@@ -40,7 +55,7 @@ alter table public.order_items
 
 alter table public.order_items drop constraint if exists order_items_shipping_origin_check;
 alter table public.order_items add constraint order_items_shipping_origin_check
-  check (shipping_origin is null or shipping_origin in ('nigeria','overseas'));
+  check (shipping_origin is null or shipping_origin in ('nigeria','overseas','unknown'));
 alter table public.order_items drop constraint if exists order_items_estimated_delivery_days_check;
 alter table public.order_items add constraint order_items_estimated_delivery_days_check
   check (estimated_delivery_days is null or estimated_delivery_days between 1 and 90);

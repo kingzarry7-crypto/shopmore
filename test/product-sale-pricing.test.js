@@ -27,8 +27,15 @@ async function call(method, body) {
   await handler(req, res);
   return { statusCode: res.statusCode, payload: res.payload, writes };
 }
-const base = { title: 'Bag', category: 'Fashion', description: 'A bag', price: 8000, old_price: 10000, stock: 2 };
+const base = { title: 'Bag', category: 'Fashion', description: 'A bag', price: 8000, old_price: 10000, stock: 2, shipping_origin: 'nigeria' };
 
+test('new products must explicitly declare their shipping origin', async () => {
+  const { shipping_origin, ...unclassified } = base;
+  const result = await call('POST', unclassified);
+  assert.equal(result.statusCode, 400);
+  assert.match(result.payload.error, /choose whether this product ships from Nigeria or overseas/i);
+  assert.equal(result.writes.length, 0);
+});
 test('product sale price requires a genuine higher previous price', async () => {
   const result = await call('POST', { ...base, old_price: 7000 });
   assert.equal(result.statusCode, 400);
