@@ -1782,11 +1782,12 @@ return '<div class="container page cart-page"><div class="cart-page-top"><a href
 function shopmoreDeliveryPreview(city,state,settings){
  var value=settings||{},groups={};
  var cityKey=String(city||'').trim().replace(/\s+/g,' ').toLowerCase(),stateKey=String(state||'').trim().replace(/\s+/g,' ').toLowerCase();
- var locationFee=Number(value.shipping_fee);if(!Number.isSafeInteger(locationFee)||locationFee<0)locationFee=2000;
- var areas=Array.isArray(value.delivery_areas)?value.delivery_areas:[];
- var match=areas.find(function(area){return area&&String(area.city||'').trim().replace(/\s+/g,' ').toLowerCase()===cityKey&&String(area.state||'').trim().replace(/\s+/g,' ').toLowerCase()===stateKey});
- if(match&&Number.isSafeInteger(Number(match.fee))&&Number(match.fee)>=0)locationFee=Number(match.fee);
- cart.forEach(function(line){var product=P(line.id);if(!product)return;var origin=product.shipping_origin==='nigeria'||product.shipping_origin==='overseas'?product.shipping_origin:'unclassified';var days=Number(product.estimated_delivery_days)||(origin==='overseas'?10:origin==='nigeria'?3:0);var configured=origin==='unclassified'||product.delivery_fee==null?locationFee:Number(product.delivery_fee);if(!Number.isSafeInteger(configured)||configured<0)configured=locationFee;var group=groups[origin]||(groups[origin]={fee:0,days:0,count:0});group.fee=Math.max(group.fee,configured);group.days=Math.max(group.days,days);group.count++});
+ if(['abuja','abuja (fct)','federal capital territory','federal capital territory (abuja)'].includes(stateKey))stateKey='fct';
+ var defaultFee=Number(value.shipping_fee);if(!Number.isSafeInteger(defaultFee)||defaultFee<0)defaultFee=2000;
+ var cityRate=null,areas=Array.isArray(value.delivery_areas)?value.delivery_areas:[];
+ var match=areas.find(function(area){var areaState=String(area&&area.state||'').trim().replace(/\s+/g,' ').toLowerCase();if(['abuja','abuja (fct)','federal capital territory','federal capital territory (abuja)'].includes(areaState))areaState='fct';return area&&String(area.city||'').trim().replace(/\s+/g,' ').toLowerCase()===cityKey&&areaState===stateKey});
+ if(match&&Number.isSafeInteger(Number(match.fee))&&Number(match.fee)>=0)cityRate=Number(match.fee);
+ cart.forEach(function(line){var product=P(line.id);if(!product)return;var origin=product.shipping_origin==='nigeria'||product.shipping_origin==='overseas'?product.shipping_origin:'unclassified';var days=Number(product.estimated_delivery_days)||(origin==='overseas'?10:origin==='nigeria'?3:0);var configured=origin==='unclassified'?(cityRate==null?defaultFee:cityRate):product.delivery_fee!=null?Number(product.delivery_fee):cityRate!=null?cityRate:origin==='nigeria'?2000:defaultFee;if(!Number.isSafeInteger(configured)||configured<0)configured=locationFee;var group=groups[origin]||(groups[origin]={fee:0,days:0,count:0});group.fee=Math.max(group.fee,configured);group.days=Math.max(group.days,days);group.count++});
  var rows=Object.keys(groups).map(function(origin){var g=groups[origin];return{origin:origin,fee:g.fee,days:g.days,count:g.count}}),fee=rows.reduce(function(sum,row){return sum+row.fee},0),subtotal=sub(),free=Number(value.free_shipping_from);
  if(Number.isSafeInteger(free)&&free>=0&&subtotal>=free)fee=0;
  var estimateParts=[],local=groups.nigeria,overseas=groups.overseas,unknown=groups.unclassified;
