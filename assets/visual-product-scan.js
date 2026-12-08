@@ -223,15 +223,16 @@
     const button = overlay.querySelector('[data-smvs-request]');
     if (button) button.disabled = true;
     scanButton.disabled = true;
+    let conversation = null;
+    const attachments = [];
     try {
       setStatus('Preparing your product request…');
-      const conversation = await postJson('/api/support/chat', {
+      conversation = await postJson('/api/support/chat', {
         action: 'start',
         name: 'ShopMore product request',
         subject: 'Product request from visual scanner'
       });
       if (!conversation.conversationId) throw new Error('Could not open a secure support request.');
-      const attachments = [];
       for (let index = 0; index < files.length; index += 1) {
         setStatus('Uploading product photo ' + (index + 1) + ' of ' + files.length + '…');
         const data = await imageToDataUrl(files[index]);
@@ -275,6 +276,18 @@
       success.append(heading, detail);
       results.appendChild(success);
     } catch (error) {
+      if (conversation && conversation.conversationId && attachments.length) {
+        try {
+          await postJson('/api/support/chat', {
+            action: 'cleanup_unattached',
+            conversationId: conversation.conversationId,
+            guestToken: conversation.guestToken || '',
+            attachments
+          });
+        } catch (cleanupError) {
+          console.warn('ShopMore could not clean up unlinked visual-search uploads:', cleanupError);
+        }
+      }
       setStatus(error.message || 'Your request could not be sent. Please try again.');
       if (button) button.disabled = false;
     } finally {
