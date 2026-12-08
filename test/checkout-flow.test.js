@@ -409,3 +409,18 @@ test('product URLs support direct paths, hash routes, and browser history naviga
   assert.match(source, /window\.addEventListener\("popstate",function\(\)\{galleryHistoryOpen=false;closeModal\(\);render\(false\)\}/);
   assert.match(source, /href="\/product\/'\+encodeURIComponent\(p\.slug\)\+'/);
 });
+
+
+test('checkout payment card uses a white high-contrast panel and places trust badges below card logos', () => {
+  const source = checkout();
+  const stylesSource = styles();
+  const logos = source.indexOf('class="checkout-card-brands"');
+  const trust = source.indexOf('class="checkout-trust-strip"');
+  assert.ok(logos >= 0 && trust > logos, 'security and shopper trust badges must sit below card-network logos');
+  assert.match(source, /Secure, encrypted payment/);
+  assert.match(source, /Trusted by thousands of shoppers/);
+  assert.match(source, /checkout-trusted-shoppers/);
+  assert.doesNotMatch(source, /checkout-payment-disclaimer|ShopMore does not accept payments sent to personal/i);
+  assert.match(stylesSource, /\.checkout-payment-flutterwave\.active\s*\{\s*background:#fff!important/);
+  assert.match(stylesSource, /\.checkout-trust-strip/);
+});
