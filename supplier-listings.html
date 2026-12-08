@@ -201,8 +201,8 @@ $('listing-form').addEventListener('submit',async function(event){
  finally{$('image-status').textContent='';if(button)button.disabled=!canSubmit&&button.dataset.action==='submit'}
 });
 (async function init(){
- try{await configAndAuth();if(!session){show('auth-panel');hide('workspace');return}await loadListings();}
- catch(error){show('auth-panel');showError(error.message)}
+ try{await configAndAuth();if(!session){show('auth-panel');hide('workspace');return}await loadListings();if(new URLSearchParams(window.location.search).get('add')==='1'){$('listing-form').scrollIntoView({behavior:'smooth',block:'start'});$('title').focus({preventScroll:true})}}
+ catch(error){if(!session){show('auth-panel');hide('workspace')}else{hide('auth-panel');show('workspace')}showError(error.message)}
 })();
 })();
 </script>
