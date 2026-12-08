@@ -26,11 +26,42 @@ async function currentUser(req) {
   return { token, user: await r.json() };
 }
 
-async function profileFor(userId) {
-  const r = await supa(`/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=*`, {}, true);
-  if (!r.ok) throw new Error(`Profile lookup failed: ${r.status}`);
-  const rows = await r.json();
-  return rows[0] || null;
+async function profileFor(userId, authUser) {
+  const profilePath = `/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=*`;
+  const lookup = async () => {
+    const response = await supa(profilePath, {}, true);
+    if (!response.ok) throw new Error(`Profile lookup failed: ${response.status}`);
+    const rows = await response.json();
+    return rows[0] || null;
+  };
+
+  let profile = await lookup();
+  if (profile || !authUser) return profile;
+
+  // Some OAuth/provider sign-ups can reach the app before the auth.users
+  // profile trigger has completed (or when an older project missed that
+  // trigger). Create only the missing profile, using the verified auth user.
+  // Ignore a concurrent trigger insert rather than overwriting profile data.
+  const metadata = authUser.user_metadata || {};
+  const fullName = String(
+    metadata.full_name || metadata.name || metadata.display_name || ''
+  ).trim().slice(0, 120);
+  const payload = {
+    id: userId,
+    email: String(authUser.email || '').trim().toLowerCase() || null,
+    phone: String(authUser.phone || '').trim() || null,
+    full_name: fullName || null
+  };
+  const created = await supa('/rest/v1/profiles?on_conflict=id', {
+    method: 'POST',
+    headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
+    body: JSON.stringify(payload)
+  }, true);
+  if (!created.ok) throw new Error(`Profile synchronization failed: ${created.status}`);
+
+  profile = await lookup();
+  if (!profile) throw new Error('Customer profile could not be created after sign-in');
+  return profile;
 }
 
 function adminEmails() {
@@ -45,7 +76,7 @@ async function requireUser(req, res) {
   try {
     const auth = await currentUser(req);
     if (!auth) { json(res, 401, { error: 'Login required' }); return null; }
-    const profile = await profileFor(auth.user.id);
+    const profile = await profileFor(auth.user.id, auth.user);
     return { ...auth, profile };
   } catch (err) { json(res, 500, { error: err.message || 'Authentication error' }); return null; }
 }
