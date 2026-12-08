@@ -102,5 +102,5 @@ test('route and JavaScript syntax are valid without changing retail order routes
     .filter(source => source.trim());
   assert.ok(scripts.length > 0);
   for (const source of scripts) assert.doesNotThrow(() => new vm.Script(source));
-  assert.match(read('api/orders.js'), /seller_id=is\.null/);
+  assert.match(read('api/orders.js'), /active=eq\.true&select=id,title,category,price,stock,seller_id/);
 });
