@@ -14,7 +14,7 @@ function normalizeVariants(variants,productId,title){
  });
 }
 function normalizeProductDelivery(body, required) {
- const origin = String(body.shipping_origin || '').trim().toLowerCase();
+ const origin = String(body.shipping_origin || (required ? 'nigeria' : '')).trim().toLowerCase();
  const deliveryValuesPresent = Boolean(origin || String(body.estimated_delivery_days ?? '').trim() || String(body.product_delivery_fee ?? '').trim());
  if (!deliveryValuesPresent && !required) return {};
  if (!['nigeria','overseas'].includes(origin)) throw new Error('Choose whether this product ships from Nigeria or overseas');
