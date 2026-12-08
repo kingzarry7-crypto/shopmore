@@ -2659,3 +2659,26 @@ html body #app #view .hero-banner .hero-slider .hero-slide .hero-photo:after{
 .shopmore-account-route .lux-mobile-nav a[href="#/account"]{color:#a77a20!important}
 .shopmore-account-route .lux-mobile-nav small{font-size:11px!important}
 .shopmore-account-route .lux-mobile-nav-copyright{display:none!important}
+
+
+/* Guest account reference-match: make the shopper portrait clear and trust figures readable. */
+@media(max-width:700px){
+ .guest-welcome-hero{min-height:390px;background:linear-gradient(110deg,#f4d99b 0%,#f7e8c5 58%,#e7c77e 100%)}
+ .guest-welcome-photo{right:0;bottom:0;width:57%;height:88%;opacity:1;overflow:hidden}
+ .guest-welcome-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 25%;mix-blend-mode:normal;mask-image:none;-webkit-mask-image:none}
+ .guest-welcome-copy{width:70%;padding:28px 20px;z-index:3}
+ .guest-hero-benefits{z-index:5}
+}
+.guest-trust-strip>div:nth-child(3)>span{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:#e2f5e9;color:#16834c;font-size:29px}
+.guest-trust-strip>div:nth-child(1)>span,.guest-trust-strip>div:nth-child(2)>span{font-size:30px}
+.guest-trust-strip strong{line-height:1.25}
+@media(max-width:390px){
+ .guest-welcome-hero{min-height:370px}
+ .guest-welcome-photo{width:59%;height:82%}
+ .guest-welcome-copy{width:73%;padding:24px 15px}
+ .guest-trust-strip{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .guest-trust-strip>div{gap:4px}
+ .guest-trust-strip>div:nth-child(3)>span{width:30px;height:30px;flex-basis:30px;font-size:21px}
+ .guest-trust-strip strong{font-size:10px}
+ .guest-trust-strip small{font-size:9px}
+}
