@@ -53,17 +53,20 @@ test('homepage and product promotions show live countdowns and animate percentag
   assert.match(styles, /minmax\(min\(100%,245px\),300px\)/);
 });
 
-test('homepage mounts the configured campaign cards and Flash Sale panel in normal page flow', () => {
+test('homepage integrates active gadget campaigns into the advertising hero without duplicate offer cards', () => {
   const homeStart = html.indexOf('function home()');
   const homeEnd = html.indexOf('\nfunction ', homeStart + 10);
   const home = html.slice(homeStart, homeEnd);
-  const heroEnd = home.indexOf('</section>');
+  const hero = home.indexOf('gadgetAdvertisingHeroMarkup(products)');
   const categories = home.indexOf('<section class="lux-categories"');
-  const promoSection = home.indexOf("promotionShowcaseMarkup(products)");
   const flashSale = home.indexOf("flashDealShelfMarkup(products,'home')");
   const trust = home.indexOf('<section class="lux-trust');
-  assert.ok(heroEnd >= 0 && categories > heroEnd && promoSection > categories);
-  assert.ok(flashSale > promoSection && flashSale < trust);
+  assert.ok(hero >= 0 && categories > hero && flashSale > categories && flashSale < trust);
+  assert.doesNotMatch(home, /promotionShowcaseMarkup\(products\)/);
+  assert.match(html, /function gadgetAdvertisingHeroMarkup\(source\)/);
+  assert.match(html, /flashDealCampaign\(p\)/);
+  assert.match(html, /shopmore-gadget-ad-discount/);
+  assert.match(html, /shopmore-gadget-ad-art/);
   assert.doesNotMatch(home, /class="promo"/);
   const shellStart = html.indexOf('function shell(view)');
   const shell = html.slice(shellStart, html.indexOf('\nfunction ', shellStart + 10));
