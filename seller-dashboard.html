@@ -79,7 +79,7 @@ async function api(path,method,body){
 }
 function renderTrial(a,trialActive,trialDays,plan,subscriptionActive){
  var card=$('trial-card'),started=a.trial_started_at,ends=a.trial_ends_at||a.current_period_end;
- if(started&&a.trial_ends_at&&trialActive){
+ if(started&&a.trial_ends_at&&(trialActive||(!subscriptionActive&&Date.parse(a.trial_ends_at)<=Date.now()))){
   card.classList.remove('hidden','paid','urgent','expired');
   var total=Math.max(1,Date.parse(a.trial_ends_at)-Date.parse(started)),elapsed=Math.max(0,Math.min(total,Date.now()-Date.parse(started))),progress=Math.round(elapsed/total*100);
   $('trial-progress-fill').style.width=progress+'%';$('trial-progress').setAttribute('aria-valuenow',String(progress));
@@ -90,8 +90,8 @@ function renderTrial(a,trialActive,trialDays,plan,subscriptionActive){
    card.classList.toggle('urgent',trialDays<=3);
    $('trial-action').innerHTML=trialDays<=3?'<div class="notice"><strong>Keep your products active.</strong> Upgrade your '+esc(plan||'supplier')+' plan before the trial ends to avoid interruption.<br><a class="btn" href="/supplier-application.html">Upgrade plan</a></div>':'';
   }else{
-   card.classList.add('expired');$('trial-title').textContent='Free trial ended';$('trial-days').textContent='Subscription required';
-   $('trial-action').innerHTML='<div class="notice danger"><strong>Reactivate your seller tools.</strong> Choose or renew a plan to restore supplier access.<br><a class="btn" href="/supplier-application.html">Upgrade plan</a></div>';
+   card.classList.add('expired');$('trial-title').textContent='Your free trial has ended';$('trial-days').textContent='Subscription required';
+   $('trial-action').innerHTML='<div class="notice danger"><strong>Reactivate your seller tools.</strong> Choose or renew a plan to restore supplier access. Products that were active before expiry can be republished after renewal.<br><a class="btn" href="/supplier-application.html">Upgrade plan</a></div>';
   }
  }else if(subscriptionActive){
   card.classList.remove('hidden','urgent','expired');card.classList.add('paid');
