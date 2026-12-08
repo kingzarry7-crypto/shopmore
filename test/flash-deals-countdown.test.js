@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 
 test('Flash Sale renders a dedicated panel with a feature tile and selected active products', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
@@ -47,6 +48,23 @@ test('Flash Sale selects only active, unexpired, in-stock products and deduplica
   assert.match(fn, /seen\.has\(String\(product\.id\)\)/);
   assert.match(fn, /if\(!campaign\|\|seen\.has/);
   assert.match(fn, /inStock/);
+});
+
+
+test('Flash Sale accepts active promotions without an expiry date and rejects expired or not-yet-started deals', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const start = html.indexOf('function flashDealCampaign(product)');
+  const end = html.indexOf('function flashDealCardMarkup(product)', start);
+  assert.ok(start >= 0 && end > start, 'Flash Sale campaign selector is present');
+  const context = { Date: { now: () => Date.parse('2026-12-08T12:00:00.000Z'), parse: Date.parse } };
+  vm.runInNewContext(html.slice(start, end) + ';this.selectCampaign=flashDealCampaign;', context);
+  const select = context.selectCampaign;
+  const noExpiry = { id: 'no-expiry', active: true, discount_type: 'percentage', discount_value: 15 };
+  assert.equal(select({ promotions: [noExpiry] }).id, 'no-expiry');
+  assert.equal(select({ promotions: [{ id: 'expired', active: true, ends_at: '2026-12-08T11:59:59.000Z' }] }), null);
+  assert.equal(select({ promotions: [{ id: 'future', active: true, starts_at: '2026-12-08T12:00:01.000Z' }] }), null);
+  assert.equal(select({ promotions: [{ id: 'paused', active: false }] }), null);
+  assert.equal(select({ promotions: [{ id: 'invalid-end', active: true, ends_at: 'not-a-date' }] }), null);
 });
 
 test('Flash Sale countdown uses the earliest selected campaign end time', () => {
