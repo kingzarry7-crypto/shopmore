@@ -29,28 +29,17 @@ alter table public.orders
 -- Preserve legacy delivery values from the first delivery-information rollout.
 -- The live catalog currently uses 'unknown' for unclassified products; retain it
 -- so the migration never guesses a local or international origin.
-do $
-begin
-  if exists (
-    select 1 from information_schema.columns
-    where table_schema = 'public' and table_name = 'products' and column_name = 'delivery_fee'
-  ) then
-    execute 'update public.products set product_delivery_fee = delivery_fee where product_delivery_fee is null and delivery_fee is not null';
-  end if;
-  if exists (
-    select 1 from information_schema.columns
-    where table_schema = 'public' and table_name = 'orders' and column_name = 'estimated_delivery'
-  ) then
-    execute 'update public.orders set delivery_estimate = estimated_delivery where delivery_estimate is null';
-  end if;
-  if exists (
-    select 1 from information_schema.columns
-    where table_schema = 'public' and table_name = 'orders' and column_name = 'delivery_breakdown'
-  ) then
-    execute 'update public.orders set delivery_fee_breakdown = delivery_breakdown where delivery_fee_breakdown = ''[]''::jsonb and delivery_breakdown is not null';
-  end if;
-end;
-$;
+update public.products
+set product_delivery_fee = delivery_fee
+where product_delivery_fee is null and delivery_fee is not null;
+
+update public.orders
+set delivery_estimate = estimated_delivery
+where delivery_estimate is null;
+
+update public.orders
+set delivery_fee_breakdown = delivery_breakdown
+where delivery_fee_breakdown = '[]'::jsonb and delivery_breakdown is not null;
 
 alter table public.orders drop constraint if exists orders_delivery_estimate_length_check;
 alter table public.orders add constraint orders_delivery_estimate_length_check
