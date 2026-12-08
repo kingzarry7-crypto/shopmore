@@ -285,12 +285,25 @@ module.exports=async function(req,res){
    const timelineR=await supa('/rest/v1/order_status_history?order_id=eq.'+encodeURIComponent(verifiedOrder.id)+'&select=from_status,to_status,changed_at&order=changed_at.asc&limit=15',{},true);
    verifiedOrder.timeline=timelineR.ok?await timelineR.json():[];
   }
-  const context=await contextFor(message,verifiedOrder);context.orderVerificationAttempted=!!code;
+  let context;
+  try{
+   context=await contextFor(message,verifiedOrder);
+   context.orderVerificationAttempted=!!code;
+  }catch(contextError){
+   console.warn('ShopMore support context lookup failed after customer message was saved:',contextError.message);
+   context={products:[],productCatalogCount:0,productCategoryCounts:{},faqs:[],settings:{},verifiedOrder,orderVerificationAttempted:!!code};
+  }
 
   let answer;
   try{answer=await askAI(message,history,context)}catch(e){answer=fallback(message,context);}
   const productAttachments=buildProductCards(message,answer,context.products);
-  const assistantMessage=await saveMessage(id,'assistant',null,answer,productAttachments);
+  let assistantMessage=null;
+  try{assistantMessage=await saveMessage(id,'assistant',null,answer,productAttachments);}
+  catch(assistantSaveError){
+   console.warn('ShopMore could not save an automated support reply; customer message remains saved:',assistantSaveError.message);
+   await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:'pending_support',priority:'high',last_message_at:new Date().toISOString(),updated_at:new Date().toISOString(),order_id:verifiedOrder?.id||conversation.order_id||null,order_number:verifiedOrder?.tracking_code||code||conversation.order_number||''})},true).catch(error=>console.warn('ShopMore could not flag support conversation for human follow-up:',error.message));
+   return json(res,200,{messages:[customerMessage],humanAvailable:true,waitingForHuman:true,assistantUnavailable:true});
+  }
   await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:'pending_customer',last_message_at:new Date().toISOString(),updated_at:new Date().toISOString(),order_id:verifiedOrder?.id||conversation.order_id||null,order_number:verifiedOrder?.tracking_code||code||conversation.order_number||''})},true);
   return json(res,200,{messages:[customerMessage,assistantMessage],humanAvailable:true});
  }catch(e){return json(res,['AI_RATE_LIMIT_UNAVAILABLE','CLIENT_IP_ASSERTION_UNAVAILABLE'].includes(e.code)?503:500,{error:['AI_RATE_LIMIT_UNAVAILABLE','CLIENT_IP_ASSERTION_UNAVAILABLE'].includes(e.code)?'Support chat is temporarily unavailable. Please try again shortly.':e.message||'Support chat is temporarily unavailable'});}
