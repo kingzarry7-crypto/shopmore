@@ -15,7 +15,10 @@ test('owner admin page uses email and password sign-in with a separate recovery-
 
 test('owner login uses Supabase password auth and keeps a persistent refreshable session', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
-  assert.ok(html.includes('sb.auth.signInWithPassword({email,password})'));
+  assert.ok(html.includes("sb.auth.signInWithPassword({email,password,options:{captchaToken:requireAdminCaptchaToken()}})"));
+  assert.ok(html.includes('id="admin-turnstile"'));
+  assert.ok(html.includes('function mountAdminTurnstile()'));
+  assert.ok(html.includes('function requireAdminCaptchaToken()'));
   assert.ok(html.includes('autoRefreshToken:true,persistSession:true,detectSessionInUrl:true'));
   assert.ok(html.includes("fetch('/api/me',{headers:{Authorization:'Bearer '+t}}"));
   assert.ok(html.includes("if(!r.ok||!j.isAdmin)"));
