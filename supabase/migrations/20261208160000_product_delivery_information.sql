@@ -1,52 +1,54 @@
--- Set the local standard delivery default to NGN 2,000. Existing explicitly
--- configured city rates remain authoritative.
+-- Align with ShopMore's existing product_delivery_information schema.
+-- Existing listings keep their explicit origin; unknown listings remain unknown
+-- until an administrator configures them.
 alter table public.store_settings alter column shipping_fee set default 2000;
 update public.store_settings set shipping_fee = 2000 where shipping_fee = 1500;
 
--- Per-product shipping origin and immutable delivery snapshots.
--- Existing products remain unclassified until an administrator sets their origin;
--- this avoids falsely labelling every legacy listing as local or international.
 alter table public.products
-  add column if not exists shipping_origin text,
+  add column if not exists shipping_origin text not null default 'unknown',
   add column if not exists estimated_delivery_days integer,
-  add column if not exists product_delivery_fee numeric(12,2);
+  add column if not exists delivery_fee numeric(12,2);
 
 alter table public.products drop constraint if exists products_shipping_origin_check;
 alter table public.products add constraint products_shipping_origin_check
-  check (shipping_origin is null or shipping_origin in ('nigeria','overseas'));
+  check (shipping_origin in ('nigeria','overseas','unknown'));
 alter table public.products drop constraint if exists products_estimated_delivery_days_check;
 alter table public.products add constraint products_estimated_delivery_days_check
-  check (estimated_delivery_days is null or estimated_delivery_days between 1 and 90);
-alter table public.products drop constraint if exists products_product_delivery_fee_check;
-alter table public.products add constraint products_product_delivery_fee_check
-  check (product_delivery_fee is null or product_delivery_fee between 0 and 100000000);
+  check (estimated_delivery_days is null or estimated_delivery_days between 1 and 365);
+alter table public.products drop constraint if exists products_delivery_fee_check;
+alter table public.products add constraint products_delivery_fee_check
+  check (delivery_fee is null or delivery_fee between 0 and 1000000000);
 
 alter table public.orders
-  add column if not exists delivery_estimate text,
-  add column if not exists delivery_origin_summary text,
-  add column if not exists delivery_fee_breakdown jsonb not null default '[]'::jsonb;
+  add column if not exists delivery_location text,
+  add column if not exists delivery_method text not null default 'Standard delivery',
+  add column if not exists estimated_delivery text not null default 'To be confirmed',
+  add column if not exists delivery_breakdown jsonb not null default '[]'::jsonb;
 
-alter table public.orders drop constraint if exists orders_delivery_estimate_length_check;
-alter table public.orders add constraint orders_delivery_estimate_length_check
-  check (delivery_estimate is null or char_length(delivery_estimate) <= 240);
-alter table public.orders drop constraint if exists orders_delivery_origin_summary_length_check;
-alter table public.orders add constraint orders_delivery_origin_summary_length_check
-  check (delivery_origin_summary is null or char_length(delivery_origin_summary) <= 120);
+alter table public.orders drop constraint if exists orders_delivery_breakdown_check;
+alter table public.orders add constraint orders_delivery_breakdown_check
+  check (jsonb_typeof(delivery_breakdown) = 'array');
+alter table public.orders drop constraint if exists orders_delivery_location_length_check;
+alter table public.orders add constraint orders_delivery_location_length_check
+  check (delivery_location is null or char_length(delivery_location) <= 160);
+alter table public.orders drop constraint if exists orders_estimated_delivery_length_check;
+alter table public.orders add constraint orders_estimated_delivery_length_check
+  check (char_length(estimated_delivery) <= 240);
 
 alter table public.order_items
   add column if not exists shipping_origin text,
   add column if not exists estimated_delivery_days integer,
-  add column if not exists product_delivery_fee_snapshot numeric(12,2);
+  add column if not exists delivery_fee_snapshot numeric(12,2);
 
 alter table public.order_items drop constraint if exists order_items_shipping_origin_check;
 alter table public.order_items add constraint order_items_shipping_origin_check
-  check (shipping_origin is null or shipping_origin in ('nigeria','overseas'));
+  check (shipping_origin is null or shipping_origin in ('nigeria','overseas','unknown'));
 alter table public.order_items drop constraint if exists order_items_estimated_delivery_days_check;
 alter table public.order_items add constraint order_items_estimated_delivery_days_check
-  check (estimated_delivery_days is null or estimated_delivery_days between 1 and 90);
-alter table public.order_items drop constraint if exists order_items_product_delivery_fee_snapshot_check;
-alter table public.order_items add constraint order_items_product_delivery_fee_snapshot_check
-  check (product_delivery_fee_snapshot is null or product_delivery_fee_snapshot between 0 and 100000000);
+  check (estimated_delivery_days is null or estimated_delivery_days between 1 and 365);
+alter table public.order_items drop constraint if exists order_items_delivery_fee_snapshot_check;
+alter table public.order_items add constraint order_items_delivery_fee_snapshot_check
+  check (delivery_fee_snapshot is null or delivery_fee_snapshot between 0 and 1000000000);
 
 -- Keep the existing atomic order/stock/discount transaction and add delivery snapshots.
 -- Create an order, its immutable line snapshots, discounts, and inventory reservation
@@ -213,7 +215,7 @@ begin
     user_id, status, payment_method, payment_status, payment_provider,
     payment_expires_at, first_name, last_name, phone, email, address,
     city, state, subtotal, shipping, total, currency,
-    delivery_estimate, delivery_origin_summary, delivery_fee_breakdown
+    delivery_method, estimated_delivery, delivery_location, delivery_breakdown
   ) values (
     p_user_id, 'pending', p_order->>'payment_method', 'pending',
     p_order->>'payment_provider', (p_order->>'payment_expires_at')::timestamptz,
@@ -225,9 +227,10 @@ begin
     left(trim(p_order->>'city'), 100),
     left(trim(p_order->>'state'), 100),
     v_subtotal, v_shipping, v_subtotal + v_shipping, 'NGN',
-    left(coalesce(p_order->>'delivery_estimate', 'Delivery estimate confirmed by ShopMore'), 240),
-    left(coalesce(p_order->>'delivery_origin_summary', 'To be confirmed'), 120),
-    coalesce(p_order->'delivery_fee_breakdown', '[]'::jsonb)
+    left(coalesce(p_order->>'delivery_method', 'Standard delivery'), 80),
+    left(coalesce(p_order->>'estimated_delivery', 'To be confirmed'), 240),
+    left(coalesce(p_order->>'delivery_location', concat_ws(', ', p_order->>'city', p_order->>'state')), 160),
+    coalesce(p_order->'delivery_breakdown', '[]'::jsonb)
   ) returning * into v_order;
 
   -- Insert immutable item snapshots from the now-locked catalog.
@@ -249,7 +252,7 @@ begin
     insert into public.order_items (
       order_id, product_id, variant_id, variant_label, seller_id,
       title, price, quantity, size, color,
-      shipping_origin, estimated_delivery_days, product_delivery_fee_snapshot
+      shipping_origin, estimated_delivery_days, delivery_fee_snapshot
     ) values (
       v_order.id, v_product.id, v_variant_id, coalesce(v_variant_label, ''),
       v_product.seller_id, v_product.title, v_price, v_quantity,
@@ -257,7 +260,7 @@ begin
       left(coalesce(v_input->>'color', ''), 40),
       v_product.shipping_origin,
       coalesce(v_product.estimated_delivery_days, case when v_product.shipping_origin = 'overseas' then 10 when v_product.shipping_origin = 'nigeria' then 3 else null end),
-      v_product.product_delivery_fee
+      v_product.delivery_fee
     );
     v_cart_items := v_cart_items || jsonb_build_array(jsonb_build_object(
       'product_id', v_product.id,
