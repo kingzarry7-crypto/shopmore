@@ -76,8 +76,8 @@ test('Flash Sale add-to-cart uses the storefront option-aware cart handler', () 
 
 test('Flash Sale remains usable when the catalogue request fails', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-  assert.ok(html.includes('route.route==="flash-sale"?(productsLoaded?Promise.resolve(shopMoreDedicatedFlashSale()):loadProducts().then(shopMoreDedicatedFlashSale,function(error){'));
-  assert.ok(html.includes('return shopMoreDedicatedFlashSale()}))'));
+  assert.ok(html.includes('route.route==="flash-sale"?(productsLoaded?Promise.resolve().then(function(){return window.shopMoreDedicatedFlashSale()}):loadProducts().then(function(){return window.shopMoreDedicatedFlashSale()})).catch(function(error){return shopMoreFlashSaleErrorView(error)})'));
+  assert.ok(html.includes('function shopMoreFlashSaleErrorView(error)'));
 });
 
 test('Flash Sale renderer errors are isolated and show a dedicated retry state', () => {
