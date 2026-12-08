@@ -73,3 +73,9 @@ test('Flash Sale add-to-cart uses the storefront option-aware cart handler', () 
   assert.ok(page.includes('Array.isArray(p.variants)&&p.variants.length'));
   assert.ok(page.includes('OFF AT CHECKOUT'));
 });
+
+test('Flash Sale remains usable when the catalogue request fails', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(html.includes('route.route==="flash-sale"?(productsLoaded?Promise.resolve(shopMoreDedicatedFlashSale()):loadProducts().then(shopMoreDedicatedFlashSale,function(error){'));
+  assert.ok(html.includes('return shopMoreDedicatedFlashSale()}))'));
+});
