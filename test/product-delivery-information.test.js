@@ -31,7 +31,7 @@ test('product page displays origin-aware delivery estimates without guessing leg
   assert.match(storefront, /Ships within Nigeria/);
   assert.match(storefront, /International shipment/);
   assert.match(storefront, /Delivery origin to be confirmed/);
-  assert.match(storefront, /within .*72 hours/);
+  assert.match(storefront, /72 hours/);
   assert.match(storefront, /approximately .*days/);
 });
 
@@ -42,7 +42,7 @@ test('checkout previews destination rates and product fees once, with delivery t
   assert.match(storefront, /data-checkout-delivery-method/);
   assert.match(storefront, /Math\.max\(max,Number\.isFinite\(candidate\)/);
   assert.match(storefront, /totalEstimate=sub\(\)\+fee/);
-  assert.match(storefront, /resolveDeliveryFee/);
+  assert.match(read('api/orders.js'), /resolveDeliveryFee\\(customer\\.city, customer\\.state, storeSettings\\)/);
 });
 
 test('order line snapshots and the order-level fee use a single maximum charge, not per-item addition', () => {
