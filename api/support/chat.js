@@ -2,7 +2,7 @@ const crypto = require('crypto');
 const { json, currentUser, supa, SUPABASE_URL } = require('../_supabase');
 const { consumeAiRateLimit, requestIp } = require('../_ai-rate-limit');
 const { mapShopMoreCategory } = require('../../lib/suppliers/shopmore-categories');
-const { normalizeSupportAttachments } = require('../../lib/support/attachments');
+const { normalizeSupportAttachments, validSupportAttachmentPath } = require('../../lib/support/attachments');
 const { listSupportAttachmentPaths, removeSupportAttachmentPaths } = require('../../lib/support/storage');
 function hash(value) { return crypto.createHash('sha256').update(String(value)).digest('hex'); }
 function parseBody(req) { return typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {}); }
@@ -207,6 +207,31 @@ module.exports=async function(req,res){
    const r=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(id)+'&is_internal=eq.false&select=id,sender_type,body,attachments,created_at&order=created_at.asc&limit=100',{},true);
    if(!r.ok)throw new Error('Could not load conversation history');
    return json(res,200,{messages:await r.json(),status:conversation.status});
+  }
+  if(action==='cleanup_unattached'){
+   const requested=Array.isArray(body.attachments)?body.attachments:[];
+   if(!requested.length)return json(res,200,{ok:true,removed:0,preserved:0});
+   if(requested.length>6)return json(res,400,{error:'Too many attachments to clean up.'});
+   const paths=[];
+   for(const item of requested){
+    const path=String(item&&item.path||'');
+    const type=String(item&&item.type||'').toLowerCase();
+    if(!validSupportAttachmentPath(id,path,type))return json(res,400,{error:'An attachment path is invalid.'});
+    paths.push(path);
+   }
+   const history=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(id)+'&select=attachments&limit=1000',{},true);
+   if(!history.ok)throw new Error('Could not verify whether uploaded images were saved. No files were removed.');
+   const rows=await history.json();
+   if(!Array.isArray(rows))throw new Error('Could not verify saved attachments. No files were removed.');
+   const referenced=new Set();
+   for(const row of rows){
+    for(const attachment of Array.isArray(row.attachments)?row.attachments:[]){
+     if(attachment&&typeof attachment.path==='string')referenced.add(attachment.path);
+    }
+   }
+   const removable=paths.filter(path=>!referenced.has(path));
+   if(removable.length)await removeSupportAttachmentPaths(supa,removable);
+   return json(res,200,{ok:true,removed:removable.length,preserved:paths.length-removable.length});
   }
   if(action==='clear'){
    // Enumerate and remove every object before deleting the conversation.
