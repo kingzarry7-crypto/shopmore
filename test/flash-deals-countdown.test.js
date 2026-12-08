@@ -92,6 +92,43 @@ test('Flash Sale add-to-cart uses the storefront option-aware cart handler', () 
   assert.ok(page.includes('OFF AT CHECKOUT'));
 });
 
+
+test('dedicated Flash Sale renderer builds an active featured deal without throwing', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'assets', 'flash-sale-page.js'), 'utf8');
+  const context = {
+    window: {},
+    Date: { now: () => Date.parse('2026-12-08T12:00:00.000Z'), parse: Date.parse },
+    products: [{
+      id: 'flash-product-1',
+      slug: 'test-flash-product',
+      title: 'Test Flash Product',
+      description: 'A test product description',
+      category: 'Electronics',
+      price: 8000,
+      old_price: 10000,
+      stock: 7,
+      promotions: [{
+        id: 'flash-promo-1',
+        active: true,
+        discount_type: 'percentage',
+        discount_value: 20,
+        starts_at: '2026-12-08T11:00:00.000Z',
+        ends_at: '2026-12-09T12:00:00.000Z'
+      }]
+    }],
+    flashDealCampaign: product => (product.promotions || []).find(p => p.active),
+    esc: value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])),
+    productDescriptionForDisplay: description => description,
+    sanitizeProductDescriptionHtml: description => description
+  };
+  vm.runInNewContext(page, context);
+  const markup = context.window.shopMoreDedicatedFlashSale();
+  assert.match(markup, /Test Flash Product/);
+  assert.match(markup, /Deal of the Day/);
+  assert.match(markup, /20%/);
+  assert.match(markup, /sm-fsale-card/);
+});
+
 test('Flash Sale remains usable when the catalogue request fails', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.ok(html.includes('route.route==="flash-sale"?(productsLoaded?Promise.resolve().then(function(){return window.shopMoreDedicatedFlashSale()}):loadProducts().then(function(){return window.shopMoreDedicatedFlashSale()})).catch(function(error){return shopMoreFlashSaleErrorView(error)})'));
