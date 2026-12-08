@@ -25,15 +25,15 @@ module.exports = async function(req, res) {
       return json(res, 400, { error: 'Choose valid supplier product listing statuses.' });
     }
     try {
-      const statusFilter = selected.length ? '&status=in.(' + encodeURIComponent(inFilter(selected)) + ')' : '';
       const [accountsResponse, listingsResponse] = await Promise.all([
         supa('/rest/v1/seller_accounts?select=user_id,business_name,business_category,business_description,business_address,contact_phone,cac_registration_number,business_registration_type,verification_status,seller_status,subscription_status,current_period_end,selected_plan_id,created_at&order=created_at.desc&limit=500', {}, true),
-        supa('/rest/v1/supplier_product_listings?select=id,supplier_id,title,description,category,brand,sku,image_url,images,minimum_order_quantity,available_quantity,status,review_note,submitted_at,reviewed_at,created_at,updated_at' + statusFilter + '&order=updated_at.desc&limit=1000', {}, true)
+        supa('/rest/v1/supplier_product_listings?select=id,supplier_id,title,description,category,brand,sku,image_url,images,minimum_order_quantity,available_quantity,status,review_note,submitted_at,reviewed_at,created_at,updated_at&order=updated_at.desc&limit=1000', {}, true)
       ]);
       if (!accountsResponse.ok) throw new Error('Could not load supplier business profiles.');
       if (!listingsResponse.ok) throw new Error('Could not load supplier product listings.');
       const accounts = await accountsResponse.json();
-      const listings = await listingsResponse.json();
+      const allListings = await listingsResponse.json();
+      const listings = selected.length ? allListings.filter(row => selected.includes(String(row.status))) : allListings;
       const supplierIds = accounts.map(row => String(row.user_id));
       const [profilesResponse, tiersResponse] = await Promise.all([
         supplierIds.length ? supa('/rest/v1/profiles?select=id,email,phone,full_name,avatar_url&id=in.(' + encodeURIComponent(inFilter(supplierIds)) + ')', {}, true) : Promise.resolve({ok:true,json:async()=>[]}),
@@ -61,7 +61,7 @@ module.exports = async function(req, res) {
         rows.push(tier);
         tierMap.set(String(tier.listing_id), rows);
       });
-      listings.forEach(row => {
+      allListings.forEach(row => {
         const supplier = supplierMap.get(String(row.supplier_id));
         if (supplier) supplier.product_count++;
       });
