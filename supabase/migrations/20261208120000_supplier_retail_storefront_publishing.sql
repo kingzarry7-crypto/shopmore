@@ -73,6 +73,32 @@ revoke all on function public.sync_supplier_listing_to_storefront(uuid) from pub
 revoke all on function public.trigger_sync_supplier_listing_to_storefront() from public,anon,authenticated;
 grant execute on function public.sync_supplier_listing_to_storefront(uuid) to service_role;
 
+
+create or replace function public.sync_supplier_listing_stock_from_storefront()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $
+begin
+  if new.seller_id is not null and old.stock is distinct from new.stock then
+    update public.supplier_product_listings
+       set available_quantity=new.stock,updated_at=now()
+     where id::text=new.id and supplier_id=new.seller_id
+       and available_quantity is distinct from new.stock;
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists storefront_stock_sync_supplier_listing on public.products;
+create trigger storefront_stock_sync_supplier_listing
+after update of stock on public.products
+for each row
+when (old.stock is distinct from new.stock)
+execute function public.sync_supplier_listing_stock_from_storefront();
+revoke all on function public.sync_supplier_listing_stock_from_storefront() from public,anon,authenticated;
+
 create or replace function public.save_supplier_product_listing_with_retail_price(
   p_supplier_id uuid,
   p_listing_id uuid,
@@ -113,6 +139,7 @@ begin
       if v_supplier.verification_status<>'verified'
          or v_supplier.seller_status<>'active'
          or v_supplier.subscription_status<>'active'
+         or v_supplier.current_period_end is null
          or v_supplier.current_period_end<=now() then
         raise exception 'An active verified supplier subscription is required to update a published retail price';
       end if;
