@@ -159,6 +159,9 @@ module.exports = async function(req, res) {
               console.warn('Supplier inbox message saved; push delivery failed:', pushError.message);
             }
           }
+        } else {
+          messageSent = false;
+          messageError = 'The supplier product could not be found for inbox messaging.';
         }
       } else {
         messageSent = false;
