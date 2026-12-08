@@ -3,7 +3,6 @@ create extension if not exists pgcrypto;
 create role anon;
 create role authenticated;
 create role service_role;
-create schema public;
 create table public.profiles(id uuid primary key, role text not null default 'customer');
 create function public.set_updated_at() returns trigger language plpgsql as $$
 begin new.updated_at=now(); return new; end $$;
