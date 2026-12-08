@@ -79,3 +79,18 @@ test('signed-in settings page exposes a working payments destination and chat me
   assert.match(settings, /data-setting-pref="chatMessages"/);
   assert.match(settings, /data-setting-pref="activitySharing"/);
 });
+
+
+test('footer shows a real lock icon, ShopMore.best security text and Flutterwave payment mark below copyright', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const footerStart = html.indexOf('<div class="footer-bottom"><span class="footer-copyright-brand">');
+  const footerEnd = html.indexOf('</div></footer>', footerStart);
+  assert.ok(footerStart >= 0 && footerEnd > footerStart, 'footer bottom must exist');
+  const footer = html.slice(footerStart, footerEnd);
+  assert.match(footer, /© 2026 Shop More/);
+  assert.match(footer, /<svg class="footer-lock-icon"/);
+  assert.match(footer, /Secured by <strong>ShopMore\.best<\/strong>/);
+  assert.match(footer, /src="https:\/\/www\.flutterwave\.com\/brand\/Logo%20pack\/Icon_FullColor\.svg"/);
+  assert.match(footer, /Payment secured by <strong>Flutterwave<\/strong>/);
+  assert.match(html, /shopmore-footer-security-trust-v1/);
+});
