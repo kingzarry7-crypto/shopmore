@@ -203,3 +203,12 @@ test('support inbox search is validated and applied across customer name, email,
   assert.match(admin, /#support-filter-search,#support-filter-status/);
   assert.match(admin, /event\.key==='Enter'/);
 });
+
+test('support inbox distinguishes empty search results and ignores stale refresh responses', () => {
+  assert.match(admin, /No conversations found for “'\+escapeHtml\(searchValue\)\+'”/);
+  assert.match(admin, /No conversations match these filters on this page/);
+  assert.match(admin, /let supportInboxLoadSequence=0/);
+  assert.match(admin, /const requestSequence=\+\+supportInboxLoadSequence/);
+  assert.match(admin, /if\(requestSequence!==supportInboxLoadSequence\)return/);
+  assert.match(admin, /Inbox refresh failed\. Your previous conversation selection is unchanged/);
+});
