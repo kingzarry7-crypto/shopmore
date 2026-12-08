@@ -10,7 +10,7 @@ const output = process.env.CLOUDFLARE_OUTPUT_DIR
 async function build() {
   fs.rmSync(output, { recursive: true, force: true });
   fs.mkdirSync(output, { recursive: true });
-  for (const file of ['index.html', 'storefront-settings.js', 'support-chat.js', 'support-chat.css', 'shopmore-assistant-avatar.jpg', 'shopmore-assistant-avatar.svg', 'manifest.webmanifest', 'service-worker.js', 'robots.txt', 'privacy.html', 'terms.html', 'shipping.html', 'supplier-application.html', 'seller-dashboard.html', 'supplier-listings.html', 'supplier-orders.html', 'wholesale.html']) fs.copyFileSync(path.join(root, file), path.join(output, file));
+  for (const file of ['index.html', 'storefront-settings.js', 'support-chat.js', 'support-chat.css', 'shopmore-assistant-avatar.jpg', 'shopmore-assistant-avatar.svg', 'manifest.webmanifest', 'service-worker.js', 'robots.txt', 'privacy.html', 'terms.html', 'shipping.html', 'supplier-application.html', 'seller-dashboard.html', 'supplier-listings.html', 'supplier-orders.html', 'seller-messages.html', 'seller-settings.html', 'wholesale.html']) fs.copyFileSync(path.join(root, file), path.join(output, file));
   fs.cpSync(path.join(root, 'assets'), path.join(output, 'assets'), { recursive: true });
   const logo = path.join(root, 'assets', 'shopmore-owner-logo.png');
   for (const size of [192, 512]) await sharp(logo).resize(size, size, { fit: 'contain' }).png().toFile(path.join(output, 'assets', 'shop-more-icon-' + size + '.png'));
