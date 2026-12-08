@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 
 test('Flash Sale renders a dedicated panel with a feature tile and selected active products', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
@@ -49,6 +50,23 @@ test('Flash Sale selects only active, unexpired, in-stock products and deduplica
   assert.match(fn, /inStock/);
 });
 
+
+test('Flash Sale accepts active promotions without an expiry date and rejects expired or not-yet-started deals', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const start = html.indexOf('function flashDealCampaign(product)');
+  const end = html.indexOf('function flashDealCardMarkup(product)', start);
+  assert.ok(start >= 0 && end > start, 'Flash Sale campaign selector is present');
+  const context = { Date: { now: () => Date.parse('2026-12-08T12:00:00.000Z'), parse: Date.parse } };
+  vm.runInNewContext(html.slice(start, end) + ';this.selectCampaign=flashDealCampaign;', context);
+  const select = context.selectCampaign;
+  const noExpiry = { id: 'no-expiry', active: true, discount_type: 'percentage', discount_value: 15 };
+  assert.equal(select({ promotions: [noExpiry] }).id, 'no-expiry');
+  assert.equal(select({ promotions: [{ id: 'expired', active: true, ends_at: '2026-12-08T11:59:59.000Z' }] }), null);
+  assert.equal(select({ promotions: [{ id: 'future', active: true, starts_at: '2026-12-08T12:00:01.000Z' }] }), null);
+  assert.equal(select({ promotions: [{ id: 'paused', active: false }] }), null);
+  assert.equal(select({ promotions: [{ id: 'invalid-end', active: true, ends_at: 'not-a-date' }] }), null);
+});
+
 test('Flash Sale countdown uses the earliest selected campaign end time', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.match(html, /deals\.map\(function\(product\)\{return flashDealCampaign\(product\)\.ends_at;\}\)/);
@@ -72,6 +90,50 @@ test('Flash Sale add-to-cart uses the storefront option-aware cart handler', () 
   assert.ok(page.includes('typeof window.add==="function"){window.add(id,1,b);return'));
   assert.ok(page.includes('Array.isArray(p.variants)&&p.variants.length'));
   assert.ok(page.includes('OFF AT CHECKOUT'));
+});
+
+
+test('dedicated Flash Sale renderer builds an active featured deal without throwing', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'assets', 'flash-sale-page.js'), 'utf8');
+  const context = {
+    window: {},
+    Date: { now: () => Date.parse('2026-12-08T12:00:00.000Z'), parse: Date.parse },
+    products: [{
+      id: 'flash-product-1',
+      slug: 'test-flash-product',
+      title: 'Test Flash Product',
+      description: 'A test product description',
+      category: 'Electronics',
+      price: 8000,
+      old_price: 8000,
+      stock: 7,
+      promotions: [{
+        id: 'flash-promo-1',
+        active: true,
+        discount_type: 'percentage',
+        discount_value: 20,
+        starts_at: '2026-12-08T11:00:00.000Z',
+        ends_at: '2026-12-09T12:00:00.000Z'
+      }]
+    }],
+    flashDealCampaign: product => (product.promotions || []).find(p => p.active),
+    esc: value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])),
+    productDescriptionForDisplay: description => description,
+    sanitizeProductDescriptionHtml: description => description
+  };
+  vm.runInNewContext(page, context);
+  const markup = context.window.shopMoreDedicatedFlashSale();
+  assert.match(markup, /Test Flash Product/);
+  assert.match(markup, /Deal of the Day/);
+  assert.match(markup, /20%/);
+  assert.match(markup, /sm-fsale-card/);
+
+  context.products[0].promotions[0].discount_type = 'fixed';
+  context.products[0].promotions[0].discount_value = 500;
+  const fixedMarkup = context.window.shopMoreDedicatedFlashSale();
+  assert.match(fixedMarkup, /SAVE/);
+  assert.match(fixedMarkup, /AT CHECKOUT/);
+  assert.match(fixedMarkup, /₦500/);
 });
 
 test('Flash Sale remains usable when the catalogue request fails', () => {
