@@ -22,3 +22,11 @@ test('grant migration is transactional and warns against unreviewed production a
   assert.match(migration, /commit;/i);
   assert.match(migration, /Do not apply until production migration history has been reconciled/i);
 });
+
+test('supplier eligibility policy retains its narrow column-level dependency', () => {
+  const supplierMigration = fs.readFileSync(
+    path.join(__dirname, '..', 'supabase/migrations/20261105014500_seller_marketplace_flutterwave.sql'),
+    'utf8'
+  );
+  assert.match(supplierMigration, /grant select \(user_id,seller_status,subscription_status,current_period_end\) on public\.seller_accounts to anon, authenticated/i);
+});
