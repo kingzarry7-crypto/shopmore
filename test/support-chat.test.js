@@ -236,3 +236,16 @@ test('assistant shows a complete photo product card whenever its reply names a l
  assert.match(css,/\.sm-chat-product-image\{[\s\S]*?width:100%/);
  assert.match(css,/\.sm-chat-product-description\{/);
 });
+
+
+test('assistant automatically replaces stale conversations and retries the customer action',()=>{
+ const widget=fs.readFileSync(path.join(root,'support-chat.js'),'utf8');
+ assert.match(widget,/result\.r\.status===404/);
+ assert.match(widget,/conversation not found/i);
+ assert.match(widget,/localStorage\.removeItem\(KEY\)/);
+ assert.match(widget,/perform\('start',\{name:'',subject:'Customer support'\},false\)/);
+ assert.match(widget,/result=await perform\(action,data,true\)/);
+ assert.match(widget,/if\(r\.status===404&&\/conversation not found\/i/);
+ assert.match(widget,/await request\('history',\{\}\)/);
+ assert.match(widget,/20261208-stale-conversation-recovery1/);
+});
