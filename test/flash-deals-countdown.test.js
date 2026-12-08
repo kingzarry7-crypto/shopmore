@@ -56,3 +56,20 @@ test('Flash Sale countdown uses the earliest selected campaign end time', () => 
   assert.match(html, /function updateShopMoreFlashCountdowns\(\)/);
   assert.match(html, /setInterval\(updateShopMoreFlashCountdowns,1000\)/);
 });
+
+
+
+test('Flash Sale module loads before storefront routing can render the route', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const flashScript = html.indexOf('/assets/flash-sale-page.js?v=20261208-load-order1');
+  const appScript = html.lastIndexOf('<script', html.indexOf('function render(scroll)'));
+  assert.ok(flashScript >= 0 && appScript > flashScript);
+  assert.equal(html.includes('flash-sale-page.js?v=20261207-complete2" defer'), false);
+});
+
+test('Flash Sale add-to-cart uses the storefront option-aware cart handler', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'assets', 'flash-sale-page.js'), 'utf8');
+  assert.ok(page.includes('typeof window.add==="function"){window.add(id,1,b);return'));
+  assert.ok(page.includes('Array.isArray(p.variants)&&p.variants.length'));
+  assert.ok(page.includes('OFF AT CHECKOUT'));
+});
