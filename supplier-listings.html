@@ -153,7 +153,7 @@ async function loadListings(){
  const s=data.supplier_status||{};
  $('account-status').textContent='Verification: '+String(s.verification_status||'not submitted').replace(/_/g,' ')+' · Subscription: '+String(s.subscription_status||'inactive')+'. '+(canSubmit?'You can publish products directly to the wholesale marketplace. Admin can unpublish or request updates at any time.':'You may save private drafts. Publishing unlocks after supplier verification and an active subscription.');
  $('submit-review').disabled=!canSubmit;
- $('submit-review').title=canSubmit?'Submit a product for manual review':'Manual verification and an active subscription are required';
+ $('submit-review').title=canSubmit?'Publish this product to the wholesale marketplace':'Manual supplier verification and an active subscription are required';
  renderListings();show('workspace');hide('auth-panel');hide('not-supplier');
 }
 $('minimum-quantity').addEventListener('input',syncFirstTier);
