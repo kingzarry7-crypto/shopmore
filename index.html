@@ -1806,15 +1806,15 @@ window.__shopMoreDeliveryQuote=function(city,state){
  if(["abuja","abuja (fct)","federal capital territory","federal capital territory (abuja)"].includes(stateKey))stateKey="fct";
  var rates=Array.isArray(settings.delivery_areas)?settings.delivery_areas:[],area=rates.find(function(row){var rowState=String(row&&row.state||"").trim().replace(/\s+/g," ").toLocaleLowerCase("en-NG");if(["abuja","abuja (fct)","federal capital territory","federal capital territory (abuja)"].includes(rowState))rowState="fct";return row&&String(row.city||"").trim().replace(/\s+/g," ").toLocaleLowerCase("en-NG")===cityKey&&rowState===stateKey}),cityFee=area&&Number.isFinite(Number(area.fee))?Number(area.fee):null;
  var unique=new Map();cart.forEach(function(item){var product=P(item.id);if(product&&!unique.has(String(product.id)))unique.set(String(product.id),product)});
- var local=0,overseas=0,unknown=0,localDays=3,overseasDays=10,fee=0;
+ var local=0,overseas=0,unknown=0,localDays=0,overseasDays=0,fee=0;
  unique.forEach(function(product){var origin=String(product.shipping_origin||"unknown").toLowerCase(),configured=product.delivery_fee!==null&&product.delivery_fee!==undefined&&product.delivery_fee!=="",productFee=configured?Number(product.delivery_fee):cityFee!==null?cityFee:origin==="nigeria"?2000:Number(settings.shipping_fee||2000);
  if(origin==="nigeria"){local++;localDays=Math.max(localDays,Number(product.estimated_delivery_days)||3);fee+=productFee}
  else if(origin==="overseas"){overseas++;overseasDays=Math.max(overseasDays,Number(product.estimated_delivery_days)||10);fee+=productFee}
  else unknown++;
  });
  if(unknown)fee+=cityFee!==null?cityFee:Number(settings.shipping_fee||2000);
- var threshold=Number(settings.free_shipping_from||0),free=threshold>0&&sub()>=threshold;if(free)fee=0;
- var method=local&&overseas?"Local and international shipments":overseas?"International shipment":local?"Local delivery":"Standard delivery (origin not confirmed)";
+ var threshold=Number(settings.free_shipping_from||0),free=sub()>=threshold;if(free)fee=0;
+ var method=unknown&&(local||overseas)?"Multiple delivery origins (some unconfirmed)":local&&overseas?"Local and international shipments":overseas?"International shipment":local?"Local delivery":"Standard delivery (origin not confirmed)";
  var estimate=[local?"Local items: "+(localDays===3?"within 72 hours":localDays===1?"within 1 day":"within "+localDays+" days"):"",overseas?"International items: approximately "+overseasDays+" days":"",unknown?"Other items: delivery time to be confirmed":""].filter(Boolean).join(" · ")||"To be confirmed";
  return{delivery_fee:fee,delivery_method:method,estimated_delivery:estimate,location:city&&state?String(city).trim()+", "+String(state).trim():"Enter your city and state",free_shipping:free};
 };
