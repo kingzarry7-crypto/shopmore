@@ -1,0 +1,6 @@
+'use strict';
+const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');
+const read=file=>fs.readFileSync(path.join(__dirname,'..',file),'utf8');
+test('admin product editor exposes origin, estimate and per-product fee',()=>{const html=read('admin.html');assert.match(html,/name="shipping_origin"/);assert.match(html,/name="delivery_days"/);assert.match(html,/name="delivery_fee"/);assert.match(html,/shipping_origin:String\(f\.get\('shipping_origin'\)/)});
+test('product page and checkout show delivery information',()=>{const html=read('index.html');assert.match(html,/International shipment/);assert.match(html,/Within 72 hours/);assert.match(html,/data-checkout-estimate/);assert.match(html,/data-checkout-location/);assert.match(html,/data-checkout-address/)});
+test('backend recalculates delivery and stores immutable order snapshots',()=>{const api=read('api/orders.js'),sql=read('supabase/migrations/20261208200000_product_delivery_information.sql');assert.match(api,/resolveOrderDelivery/);assert.match(api,/delivery_details: deliveryPlan\.delivery_details/);assert.match(sql,/delivery_details jsonb not null default/);assert.match(sql,/estimated_delivery/);assert.match(sql,/v_shipping := v_delivery_fee/);assert.match(sql,/supplier_product_listings/)});
