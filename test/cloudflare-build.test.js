@@ -171,6 +171,13 @@ test('Cloudflare Worker serves the canonical root asset for SPA routes without a
 
 test('Cloudflare serves clean seller message and settings routes as standalone workspace pages', async () => {
   const { default: worker } = await import('../cloudflare/worker.mjs');
+  const originalHTMLRewriter = globalThis.HTMLRewriter;
+  // Cloudflare provides HTMLRewriter in production; this route test only needs
+  // to verify asset selection, so use an identity transformer in Node.
+  globalThis.HTMLRewriter = class {
+    on() { return this; }
+    transform(response) { return response; }
+  };
   const requested = [];
   const env = {
     API_ORIGIN: 'https://shopmore-api.example',
@@ -181,13 +188,18 @@ test('Cloudflare serves clean seller message and settings routes as standalone w
       }
     }
   };
-  const messages = await worker.fetch(new Request('https://shop.example/seller-messages'), env);
-  const settings = await worker.fetch(new Request('https://shop.example/seller-settings'), env);
-  assert.equal(messages.status, 200);
-  assert.equal(settings.status, 200);
-  assert.deepEqual(requested, ['/seller-messages', '/seller-settings']);
-  assert.match(await messages.text(), /seller workspace page/);
-  assert.match(await settings.text(), /seller workspace page/);
+  try {
+    const messages = await worker.fetch(new Request('https://shop.example/seller-messages'), env);
+    const settings = await worker.fetch(new Request('https://shop.example/seller-settings'), env);
+    assert.equal(messages.status, 200);
+    assert.equal(settings.status, 200);
+    assert.deepEqual(requested, ['/seller-messages', '/seller-settings']);
+    assert.match(await messages.text(), /seller workspace page/);
+    assert.match(await settings.text(), /seller workspace page/);
+  } finally {
+    if (originalHTMLRewriter === undefined) delete globalThis.HTMLRewriter;
+    else globalThis.HTMLRewriter = originalHTMLRewriter;
+  }
 });
 
 test('Cloudflare serves clean privacy and terms routes from their static trust pages', async () => {
