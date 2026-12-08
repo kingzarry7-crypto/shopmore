@@ -1752,7 +1752,7 @@ html body #app .lux-footer .footer-brand .footer-brand-name{
 #app .sm-order-event{grid-template-columns:14px minmax(0,1fr);gap:11px;padding-bottom:17px}
 #app .sm-order-event-card{min-width:0;padding:13px 14px;border:1px solid #e4eee7;border-radius:14px;background:linear-gradient(145deg,#fff 0%,#f8fbf8 100%);box-shadow:0 3px 12px rgba(24,73,43,.045)}
 #app .sm-order-event.is-current .sm-order-event-card{border-color:#a9d9b8;background:linear-gradient(145deg,#f5fff7 0%,#fff 100%);box-shadow:0 5px 18px rgba(21,148,71,.09)}
-#app .sm-order-event-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+#app .sm-order-event-head{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:7px}
 #app .sm-order-event-head>div{display:grid;gap:3px;min-width:0}
 #app .sm-order-event-type{font-size:9px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:#77877c}
 #app .sm-order-event-head strong{font-size:13px;color:#243c2d}
