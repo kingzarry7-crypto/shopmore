@@ -111,7 +111,7 @@ module.exports=async function(req,res){
    if(!id)return json(res,400,{error:'Conversation ID is required'});
    const patch={};if(['open','pending_customer','pending_support','resolved'].includes(b.status))patch.status=b.status;
    if(['low','normal','high','urgent'].includes(b.priority))patch.priority=b.priority;
-   if(b.claim===true){patch.assigned_admin_id=adminSession.user.id;if(!b.status)patch.status='pending_support';}
+   if(b.claim===true){patch.assigned_admin_id=adminSession.user.id;if(!b.status)patch.status='pending_support';patch.resolved_at=null;}
    if(b.release===true)patch.assigned_admin_id=null;
    if(b.status==='resolved')patch.resolved_at=new Date().toISOString();
    if(b.status&&b.status!=='resolved')patch.resolved_at=null;
