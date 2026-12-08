@@ -287,7 +287,7 @@ test('checkout presents a real standard delivery choice and never invents pickup
 
 test('checkout shows a clear item, delivery and discount calculation note', () => {
   const source = checkout();
-  assert.match(source, /Item\(s\) total/);
+  assert.match(source, /Product subtotal/);
   assert.match(source, /Discounts/);
   assert.match(source, /verified when your order is created/);
   assert.match(source, /Order total/);
