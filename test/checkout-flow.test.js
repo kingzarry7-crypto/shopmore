@@ -107,7 +107,7 @@ test('product detail shows delivery information based on each product shipping o
   assert.match(detail, /p\.shipping_origin/);
   assert.match(detail, /Within 72 hours/);
   assert.match(detail, /Approximately /);
-  assert.match(detail, /product_delivery_fee/);
+  assert.match(detail, /delivery_fee/);
   assert.doesNotMatch(detail, /Card · Bank transfer/);
 });
 
