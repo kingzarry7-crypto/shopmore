@@ -6,18 +6,25 @@ const path = require('node:path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(__dirname, '..', 'assets', 'premium.css'), 'utf8');
 
-test('full tracking page uses dedicated responsive layout classes', () => {
-  assert.match(html, /class="container page sm-track-page"/);
+test('full tracking page reuses the customer My Orders tracking panel and live lookup', () => {
+  assert.match(html, /fetch\("\/api\/track-order"/);
+  assert.match(html, /shopMoreOrderTrackingPanel\(t,order\)/);
+  assert.match(html, /class="sm-order-tracking"/);
   assert.match(html, /id="track-form" class="panel sm-track-form"/);
-  assert.match(html, /class="sm-track-result-grid"/);
-  assert.match(html, /class="panel sm-track-timeline-card"/);
-  assert.match(html, /class="panel sm-track-details-card"/);
-  assert.match(html, /class="panel sm-track-help-card"/);
+  assert.match(html, /Back to My Orders/);
+  assert.doesNotMatch(html, /class="sm-track-result-grid"/);
+  assert.doesNotMatch(html, /class="panel sm-track-timeline-card"/);
 });
 
-test('full tracking page defines readable high-contrast text and mobile layout', () => {
-  assert.match(css, /#app \.sm-track-page>h1[^}]*color:#172b22/s);
-  assert.match(css, /#app \.sm-track-form \.field input[^}]*color:#172b22!important/s);
-  assert.match(css, /#app \.sm-track-timeline-card \.small[^}]*color:#64766b!important/s);
-  assert.match(css, /@media\(max-width:680px\)[\s\S]*#app \.sm-track-result-grid\{grid-template-columns:minmax\(0,1fr\)/);
+test('latest real tracking stop carries the animated cargo marker', () => {
+  assert.match(html, /sm-order-event-cargo/);
+  assert.match(html, /latest recorded stop/);
+  assert.match(css, /@keyframes smCargoTravel/);
+  assert.match(css, /prefers-reduced-motion:reduce\)\{#app \.sm-order-event-cargo/);
+});
+
+test('tracking lookup still verifies code and checkout phone through the existing endpoint', () => {
+  assert.match(html, /JSON\.stringify\(\{trackingCode:orderId,phone:phone\}\)/);
+  assert.match(html, /\/api\/track-order/);
+  assert.match(html, /function shopMoreOrderTrackingPanel\(t,o\)/);
 });
