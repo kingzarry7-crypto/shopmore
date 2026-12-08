@@ -3,6 +3,14 @@
 const { json, requireUser, supa } = require('../_supabase');
 const { notifyB2bOrderParticipant } = require('../_b2b-notifications');
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+function isCurrentlyEligible(account) {
+  return Boolean(account &&
+    account.verification_status === 'verified' &&
+    account.seller_status === 'active' &&
+    account.subscription_status === 'active' &&
+    account.current_period_end &&
+    Date.parse(account.current_period_end) > Date.now());
+}
 
 module.exports = async function(req, res) {
   const session = await requireUser(req, res);
