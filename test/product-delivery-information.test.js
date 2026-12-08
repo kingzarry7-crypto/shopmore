@@ -33,7 +33,7 @@ test('overseas shipment is labelled international and estimates ten days', () =>
 test('mixed-origin cart charges once per origin group, not once per product line', () => {
   const products = new Map([
     ['local-1', { id: 'local-1', title: 'Local A', shipping_origin: 'nigeria' }],
-    ['local-2', { id: 'local-2', title: 'Local B', shipping_origin: 'nigeria', product_delivery_fee: 3500 }],
+    ['local-2', { id: 'local-2', title: 'Local B', shipping_origin: 'nigeria', delivery_fee: 3500 }],
     ['overseas-1', { id: 'overseas-1', title: 'Imported', shipping_origin: 'overseas' }]
   ]);
   const items = [
@@ -67,11 +67,11 @@ test('admin and customer screens expose configurable delivery and immutable orde
   const migration = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'supabase/migrations/20261208160000_product_delivery_information.sql'), 'utf8');
   assert.match(admin, /name="shipping_origin"/);
   assert.match(admin, /name="estimated_delivery_days"/);
-  assert.match(admin, /name="product_delivery_fee"/);
+  assert.match(admin, /name="delivery_fee"/);
   assert.match(storefront, /data-checkout-delivery-location/);
   assert.match(storefront, /data-checkout-delivery-estimate/);
   assert.match(storefront, /delivery_estimate\|\|'To be confirmed by ShopMore'/);
-  assert.match(migration, /delivery_fee_breakdown jsonb/);
-  assert.match(migration, /product_delivery_fee_snapshot/);
+  assert.match(migration, /delivery_breakdown jsonb/);
+  assert.match(migration, /delivery_fee_snapshot/);
   assert.match(migration, /v_product\.shipping_origin/);
 });
