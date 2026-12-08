@@ -18,6 +18,9 @@ module.exports = async function (req, res) {
       return json(res, 400, { error: 'Delivery quote products or quantities are invalid' });
     }
     const productIds = Array.from(new Set(items.map(item => item.product_id)));
+    const city = String(body.city || '').trim().slice(0, 100);
+    const state = String(body.state || '').trim().slice(0, 100);
+    if (!city || !state) return json(res, 400, { error: 'Enter your delivery city and state' });
     const filter = productIds.map(id => '"' + id.replace(/"/g, '') + '"').join(',');
     const productsResponse = await supa(
       '/rest/v1/products?id=in.(' + encodeURIComponent(filter) + ')&active=eq.true&select=id,title,price',
@@ -58,9 +61,6 @@ module.exports = async function (req, res) {
       verifiedSubtotal += unitPrice * item.quantity;
     }
 
-    const city = String(body.city || '').trim().slice(0, 100);
-    const state = String(body.state || '').trim().slice(0, 100);
-    if (!city || !state) return json(res, 400, { error: 'Enter your delivery city and state' });
     if (!Number.isFinite(verifiedSubtotal) || verifiedSubtotal < 0 || verifiedSubtotal > 1000000000) {
       return json(res, 400, { error: 'Product subtotal is invalid' });
     }
