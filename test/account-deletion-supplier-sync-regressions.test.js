@@ -122,8 +122,8 @@ test('referral review audit events survive customer and administrator account de
 
 test('database account deletion blocks every allowlisted or admin-role account', () => {
   const sql = read('supabase/migrations/20261208180000_preserve_referral_review_audit_on_account_deletion.sql');
-  assert.match(sql, /from public\\.admin_allowlist where user_id = p_user_id/i);
-  assert.match(sql, /from public\\.profiles where id = p_user_id and role = 'admin'/i);
+  assert.match(sql, /from public\.admin_allowlist where user_id = p_user_id/i);
+  assert.match(sql, /from public\.profiles where id = p_user_id and role = 'admin'/i);
   assert.match(sql, /raise exception 'ADMIN_ACCOUNT_REQUIRES_SUPPORT'/i);
   const api = read('api/account.js');
   assert.match(api, /ADMIN_ACCOUNT_REQUIRES_SUPPORT/);
@@ -133,14 +133,14 @@ test('database account deletion blocks every allowlisted or admin-role account',
 
 test('promotion redemption audit survives customer account deletion', () => {
   const sql = read('supabase/migrations/20261208180000_preserve_referral_review_audit_on_account_deletion.sql');
-  assert.match(sql, /alter table public\\.promotion_redemptions alter column user_id drop not null/i);
+  assert.match(sql, /alter table public\.promotion_redemptions alter column user_id drop not null/i);
   assert.match(sql, /promotion_redemptions_user_id_fkey[\\s\\S]*references auth\\.users\\(id\\) on delete set null/i);
-  assert.match(sql, /update public\\.promotion_redemptions set user_id = null/i);
+  assert.match(sql, /update public\.promotion_redemptions set user_id = null/i);
 });
 
 test('B2B customer orders block self-service account deletion with a support message', () => {
   const sql = read('supabase/migrations/20261208180000_preserve_referral_review_audit_on_account_deletion.sql');
-  assert.match(sql, /from public\\.supplier_b2b_orders where buyer_user_id = p_user_id/i);
+  assert.match(sql, /from public\.supplier_b2b_orders where buyer_user_id = p_user_id/i);
   assert.match(sql, /raise exception 'B2B_ORDERS_REQUIRE_SUPPORT'/i);
   const api = read('api/account.js');
   assert.match(api, /supplier_b2b_orders\\?buyer_user_id=eq\\./);
