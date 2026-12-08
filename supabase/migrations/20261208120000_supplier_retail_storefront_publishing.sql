@@ -135,6 +135,7 @@ begin
     select * into v_listing from public.supplier_product_listings
       where id=p_listing_id and supplier_id=p_supplier_id for update;
     if found and v_listing.status='approved' then
+      if p_retail_price is null then raise exception 'A published retail product must keep a retail selling price'; end if;
       select * into v_supplier from public.seller_accounts where user_id=p_supplier_id;
       if v_supplier.verification_status<>'verified'
          or v_supplier.seller_status<>'active'
