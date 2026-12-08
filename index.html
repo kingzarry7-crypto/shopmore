@@ -1692,7 +1692,7 @@ function sanitizeProductDescriptionHtml(input){
 }
 function productDescriptionPlainText(input){
   var parser=new DOMParser(),doc=parser.parseFromString(normalizeProductDescriptionMarkup(input),"text/html");
-  return String(doc.body.textContent||"").replace(/\\s+/g," ").trim();
+  return String(doc.body.textContent||"").replace(/\s+/g," ").trim();
 }
 function thumbsForCurrentProduct(n){var wantedSlug=String(route.slug||"").trim().toLowerCase();var p=products.find(function(x){return String(x&&x.slug||"").trim().toLowerCase()===wantedSlug});var a=p&&Array.isArray(p.images)?p.images:[];return a[Number(n)]||""}
 function recentlyViewedProducts(currentId) {
@@ -1781,10 +1781,10 @@ if(!cart.length)return '<div class="container page cart-page"><div class="cart-p
 return '<div class="container page cart-page"><div class="cart-page-top"><a href="#/" class="cart-back-link">‹ Back to shop</a>'+topArtwork+'</div><div class="cart-heading"><div><h1>Your cart</h1><p>'+count()+' '+(count()===1?'item':'items')+' in your bag</p></div><button type="button" class="cart-clear-button" data-cart-clear>▤ Clear cart</button></div>'+cartProgressMarkup()+'<div class="cart-layout"><section class="panel cart-lines" aria-label="Cart items">'+lines+'<div class="cart-continue"><a href="/shop">← Continue shopping</a></div></section><aside class="panel summary cart-summary"><h3>▣ Order summary</h3><div class="sum"><span>Subtotal ('+count()+' items)</span><strong>'+money(amount)+'</strong></div><div class="sum"><span>Delivery</span><span class="cart-delivery-note">Calculated at checkout</span></div><div class="total"><span>Total before delivery</span><strong>'+money(amount)+'</strong></div>'+(unlocked?'<a class="btn primary cart-checkout" href="#/checkout">🔒 Go to checkout →</a>':'<button class="btn primary cart-checkout is-locked" type="button" disabled aria-disabled="true">🔒 Add '+money(remaining)+' to unlock checkout</button>')+'<a class="cart-whatsapp '+(unlocked?'':'is-locked')+'" '+(unlocked?'href="https://wa.me/2349121392118?text='+waMsg+'" target="_blank" rel="noopener"':'aria-disabled="true" tabindex="-1"')+'>◉ Order on WhatsApp</a><p class="cart-secure-note">'+(unlocked?'Your order is ready for secure checkout. Delivery is calculated from your address.':'Checkout and WhatsApp ordering unlock when your products subtotal reaches '+money(minimum)+'.')+'</p></aside></div>'+recMarkup+'</div>'}
 function shopmoreDeliveryPreview(city,state,settings){
  var value=settings||{},groups={};
- var cityKey=String(city||'').trim().replace(/\\s+/g,' ').toLowerCase(),stateKey=String(state||'').trim().replace(/\\s+/g,' ').toLowerCase();
+ var cityKey=String(city||'').trim().replace(/\s+/g,' ').toLowerCase(),stateKey=String(state||'').trim().replace(/\s+/g,' ').toLowerCase();
  var locationFee=Number(value.shipping_fee);if(!Number.isSafeInteger(locationFee)||locationFee<0)locationFee=2000;
  var areas=Array.isArray(value.delivery_areas)?value.delivery_areas:[];
- var match=areas.find(function(area){return area&&String(area.city||'').trim().replace(/\\s+/g,' ').toLowerCase()===cityKey&&String(area.state||'').trim().replace(/\\s+/g,' ').toLowerCase()===stateKey});
+ var match=areas.find(function(area){return area&&String(area.city||'').trim().replace(/\s+/g,' ').toLowerCase()===cityKey&&String(area.state||'').trim().replace(/\s+/g,' ').toLowerCase()===stateKey});
  if(match&&Number.isSafeInteger(Number(match.fee))&&Number(match.fee)>=0)locationFee=Number(match.fee);
  cart.forEach(function(line){var product=P(line.id);if(!product)return;var origin=product.shipping_origin==='nigeria'||product.shipping_origin==='overseas'?product.shipping_origin:'unclassified';var days=Number(product.estimated_delivery_days)||(origin==='overseas'?10:origin==='nigeria'?3:0);var configured=product.product_delivery_fee==null?locationFee:Number(product.product_delivery_fee);if(!Number.isSafeInteger(configured)||configured<0)configured=locationFee;var group=groups[origin]||(groups[origin]={fee:0,days:0,count:0});group.fee=Math.max(group.fee,configured);group.days=Math.max(group.days,days);group.count++});
  var rows=Object.keys(groups).map(function(origin){var g=groups[origin];return{origin:origin,fee:g.fee,days:g.days,count:g.count}}),fee=rows.reduce(function(sum,row){return sum+row.fee},0),subtotal=sub(),free=Number(value.free_shipping_from);
