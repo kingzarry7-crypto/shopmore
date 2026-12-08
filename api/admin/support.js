@@ -21,8 +21,6 @@ module.exports=async function(req,res){
     const c=await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id)+'&select=*&limit=1',{},true);
     if(!c.ok)throw new Error('Could not load conversation');
     const conversation=(await c.json())[0];if(!conversation)return json(res,404,{error:'Conversation not found'});
-    const readUpdate=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(id)+'&sender_type=eq.customer&is_internal=eq.false&is_read=eq.false',{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({is_read:true,read_at:new Date().toISOString()})},true);
-    if(!readUpdate.ok)console.warn('ShopMore could not update administrator support read receipts:',readUpdate.status);
     const m=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(id)+'&select=*&order=created_at.asc&limit=200',{},true);
     if(!m.ok)throw new Error('Could not load conversation messages');
     const messages=await m.json();
@@ -44,13 +42,29 @@ module.exports=async function(req,res){
       }catch(_error){return {name:'Attachment',type,path,url:''};}
      }));
     }
+    const readUpdate=await supa('/rest/v1/support_messages?conversation_id=eq.'+encodeURIComponent(id)+'&sender_type=eq.customer&is_internal=eq.false&is_read=eq.false',{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({is_read:true,read_at:new Date().toISOString()})},true);
+    if(!readUpdate.ok)console.warn('ShopMore could not update administrator support read receipts:',readUpdate.status);
     return json(res,200,{conversation,messages});
    }
    const status=String(req.query?.status||'');
    const filter=status?'&status=eq.'+encodeURIComponent(status):'';
    const r=await supa('/rest/v1/support_conversations?select=id,user_id,guest_name,guest_email,order_number,subject,status,priority,channel,last_message_at,created_at,updated_at&order=last_message_at.desc&limit=150'+filter,{},true);
    if(!r.ok)throw new Error('Could not load support conversations');
-   return json(res,200,{conversations:await r.json()});
+   const conversations=await r.json();
+   const unreadCounts={};
+   if(conversations.length){
+    const ids=conversations.map(item=>item.id).filter(Boolean);
+    for(let offset=0;offset<50000;offset+=1000){
+     const unread=await supa('/rest/v1/support_messages?conversation_id=in.('+ids.join(',')+')&sender_type=eq.customer&is_internal=eq.false&is_read=eq.false&select=conversation_id&order=created_at.asc&limit=1000&offset='+offset,{},true);
+     if(!unread.ok)throw new Error('Could not load support unread counts');
+     const rows=await unread.json();
+     if(!Array.isArray(rows))throw new Error('Could not load support unread counts');
+     rows.forEach(row=>{unreadCounts[row.conversation_id]=(unreadCounts[row.conversation_id]||0)+1;});
+     if(rows.length<1000)break;
+    }
+   }
+   conversations.forEach(item=>{item.unread_count=unreadCounts[item.id]||0;});
+   return json(res,200,{conversations});
   }
   const b=bodyOf(req),id=String(b.conversationId||'');
   if(req.method==='POST'){
