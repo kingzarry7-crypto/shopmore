@@ -139,3 +139,21 @@ test('default support inbox prioritizes unresolved urgent conversations and olde
   assert.match(admin, /Urgent first · oldest waiting/);
   assert.match(admin, /inbox loads up to 150 at a time/);
 });
+
+test('admin support API paginates conversations with bounded limit and safe offset', () => {
+  assert.match(adminApi, /requestedLimit=Number\.parseInt\(req\.query\?\.limit,10\)/);
+  assert.match(adminApi, /Math\.min\(100,Math\.max\(1,requestedLimit\)\)/);
+  assert.match(adminApi, /pageOffset=Number\.isFinite\(requestedOffset\)\?Math\.min\(1000000,Math\.max\(0,requestedOffset\)\):0/);
+  assert.match(adminApi, /'&offset='\+pageOffset/);
+  assert.match(adminApi, /hasMore:conversations\.length===pageLimit,limit:pageLimit,offset:pageOffset/);
+});
+
+test('admin support inbox navigation loads older conversations and preserves unread baselines', () => {
+  assert.match(admin, /supportInboxPage=0,supportInboxHasMore=false/);
+  assert.match(admin, /limit='\+supportInboxPageSize\+'&offset='\+\(supportInboxPage\*supportInboxPageSize\)/);
+  assert.match(admin, /id="support-inbox-pagination"/);
+  assert.match(admin, /supportInboxPage\+\+;loadSupport\(\)/);
+  assert.match(admin, /supportInboxPage--;loadSupport\(\)/);
+  assert.match(admin, /const nextUnread=\{\.\.\.\(supportUnreadSnapshot\|\|\{\}\)\}/);
+  assert.match(admin, /supportInboxHasMore=!!data\.hasMore/);
+});
