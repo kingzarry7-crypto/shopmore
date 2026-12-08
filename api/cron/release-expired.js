@@ -7,6 +7,7 @@ function timingSafeStringEqual(a, b) {
 }
 const { cleanupExpiredOrders } = require('../_cleanup');
 const { supa } = require('../_supabase');
+const { notifyUsers } = require('../_push');
 
 module.exports = async function (req, res) {
   const secret = String(process.env.CRON_SECRET || '');
@@ -28,12 +29,26 @@ module.exports = async function (req, res) {
       const detail = (await trialResponse.text()).slice(0, 250);
       throw new Error(detail || 'Supplier trial expiry could not be processed');
     }
-    const trials = await trialResponse.json();
+    const trialPayload = await trialResponse.json();
+    const trials = Array.isArray(trialPayload) ? trialPayload[0] || {} : trialPayload;
+    const expiredIds = Array.isArray(trials.expired_seller_ids) ? trials.expired_seller_ids : [];
+    if (expiredIds.length) {
+      try {
+        await notifyUsers(expiredIds, {
+          title: 'Your ShopMore free trial has ended',
+          body: 'Your supplier workspace is locked and your products are unpublished. Update your subscription to restore access.',
+          tag: 'shopmore-supplier-trial-expired',
+          url: '/seller-dashboard.html'
+        });
+      } catch (notificationError) {
+        console.warn('Supplier trial expiry notification failed:', notificationError.message);
+      }
+    }
     return json(res, 200, {
       ok: true,
       released: result.released,
       scanned: result.scanned,
-      supplier_trials: Array.isArray(trials) ? trials[0] || {} : trials
+      supplier_trials: { expired_suppliers: trials.expired_suppliers || 0, products_unpublished: trials.products_unpublished || 0 }
     });
   } catch (error) {
     return json(res, 500, { error: error.message || 'Cleanup failed' });
