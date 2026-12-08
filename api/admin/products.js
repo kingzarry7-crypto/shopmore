@@ -71,7 +71,7 @@ module.exports=async function(req,res){
    if(Object.prototype.hasOwnProperty.call(b,'stock'))throw new Error('Use the audited inventory adjustment action to change existing stock');
    if(Object.prototype.hasOwnProperty.call(b,'low_stock_threshold'))throw new Error('Use the audited inventory adjustment action to change the low-stock threshold');
    if(Object.prototype.hasOwnProperty.call(b,'manual_sales_count'))b.manual_sales_count=validateManualSalesCount(b.manual_sales_count);
-   const delivery=normalizeProductDelivery(b,false);Object.assign(b,delivery);
+   const delivery=normalizeProductDelivery(b,false);if(Object.keys(delivery).length)Object.assign(b,delivery);else{delete b.shipping_origin;delete b.estimated_delivery_days;delete b.product_delivery_fee;}
    if(b.price!==undefined||b.old_price!==undefined){
     const currentResponse=await supa('/rest/v1/products?id=eq.'+encodeURIComponent(id)+'&select=price,old_price',{},true);
     if(!currentResponse.ok)throw new Error('Could not load current product pricing');
