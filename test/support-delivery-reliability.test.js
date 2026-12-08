@@ -7,6 +7,7 @@ const root = path.join(__dirname, '..');
 const chat = fs.readFileSync(path.join(root, 'api/support/chat.js'), 'utf8');
 const admin = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
 const adminApi = fs.readFileSync(path.join(root, 'api/admin/support.js'), 'utf8');
+const readReceipts = fs.readFileSync(path.join(root, 'supabase/migrations/20261208190000_support_message_read_receipts.sql'), 'utf8');
 
 test('saved customer support messages are not reported as failed when automated context lookup fails', () => {
   const customerSave = chat.indexOf("const customerMessage=await saveMessage(id,'customer'");
@@ -40,4 +41,22 @@ test('administrator reply remains successful when conversation metadata update f
   assert.match(adminApi, /return json\(res,201,\{message:savedMessage,conversationUpdatePending\}\)/);
   assert.match(admin, /Reply saved, but the conversation status could not be updated/);
   assert.match(admin, /finally\{if\(submit\)submit\.disabled=false\}/);
+});
+
+test('support message read receipts are stored with a targeted unread lookup index', () => {
+  assert.match(readReceipts, /add column if not exists is_read boolean not null default false/i);
+  assert.match(readReceipts, /add column if not exists read_at timestamptz/i);
+  assert.match(readReceipts, /support_messages_unread_by_conversation_idx/);
+  assert.match(readReceipts, /where is_internal = false and is_read = false/i);
+});
+
+test('customer chat marks admin and assistant messages read when history is opened', () => {
+  assert.match(chat, /sender_type=in\.\(admin,assistant\)&is_internal=eq\.false&is_read=eq\.false/);
+  assert.match(chat, /is_read:true,read_at:new Date\(\)\.toISOString\(\)/);
+  assert.match(chat, /select=id,sender_type,body,attachments,created_at,is_read,read_at/);
+});
+
+test('administrator conversation view marks customer messages read', () => {
+  assert.match(adminApi, /sender_type=eq\.customer&is_internal=eq\.false&is_read=eq\.false/);
+  assert.match(adminApi, /is_read:true,read_at:new Date\(\)\.toISOString\(\)/);
 });
