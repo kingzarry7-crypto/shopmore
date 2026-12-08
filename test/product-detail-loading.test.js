@@ -51,12 +51,17 @@ test('header and footer logo images show an SM fallback if the original emblem f
 });
 ;
 
-test('homepage hero photos request JPEG explicitly but defer their network priority behind product data', () => {
+test('gadget hero prioritizes its lead image and defers the remaining campaign images', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  const hero = html.slice(html.indexOf('function home()'), html.indexOf('function shop()'));
-  assert.equal((hero.match(/fm=jpg/g) || []).length, 6, 'all six homepage hero slides should request explicit JPEG images');
-  assert.equal((hero.match(/loading="lazy" decoding="async" fetchpriority="low"/g) || []).length, 3, "the first hero slides should defer image loading until after product content");
-  assert.ok(!hero.includes('auto=format'));
+  const heroStart = html.indexOf('function gadgetAdvertisingHeroMarkup(source)');
+  const heroEnd = html.indexOf('\nfunction home()', heroStart);
+  assert.ok(heroStart >= 0 && heroEnd > heroStart, 'gadget hero renderer exists');
+  const hero = html.slice(heroStart, heroEnd);
+  assert.match(hero, /index===0\?'fetchpriority="high"':'loading="lazy"'/);
+  assert.match(hero, /decoding="async"/);
+  assert.match(hero, /image:'https:\/\/images\.unsplash\.com/);
+  assert.match(hero, /rows\.slice\(0,3\)/);
+  assert.match(hero, /fallbacks\.forEach\(function\(item\)\{if\(slides\.length<3\)slides\.push\(item\)\}/);
 });
 
 test('assistant launcher has an iOS-safe visible fallback while its avatar image loads or fails', () => {

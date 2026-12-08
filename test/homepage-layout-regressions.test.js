@@ -44,11 +44,17 @@ test('checkout review follows delivery details and stacks below them on smaller 
 });
 
 
-test('homepage slides contain real image elements rather than relying only on CSS backgrounds', () => {
-  const home = html.slice(html.indexOf('function home()'), html.indexOf('function syncShopMoreSEO'));
-  assert.match(home, /class="hero-photo photo-one"><img class="hero-photo-image" src="https:\/\/images\.unsplash\.com/);
-  assert.match(home, /class="hero-photo photo-two"><img class="hero-photo-image" src="https:\/\/images\.unsplash\.com/);
-  assert.match(home, /class="hero-photo photo-three"><img class="hero-photo-image" src="https:\/\/images\.unsplash\.com/);
+test('gadget advertising hero renders real product and fallback image elements', () => {
+  const heroStart = html.indexOf('function gadgetAdvertisingHeroMarkup(source)');
+  const heroEnd = html.indexOf('\nfunction home()', heroStart);
+  assert.ok(heroStart >= 0 && heroEnd > heroStart, 'gadget advertising hero renderer exists');
+  const hero = html.slice(heroStart, heroEnd);
+  assert.match(hero, /var image=p\.image\|\|/);
+  assert.match(hero, /image:image/);
+  assert.match(hero, /image:'https:\/\/images\.unsplash\.com/);
+  assert.match(hero, /class="shopmore-gadget-ad-art"><img src=/);
+  assert.match(hero, /decoding="async"/);
+  assert.match(hero, /loading="lazy"/);
 });
 
 test('footer branding includes the ShopMore wordmark beside the emblem', () => {
