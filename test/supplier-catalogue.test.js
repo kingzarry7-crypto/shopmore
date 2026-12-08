@@ -6,6 +6,7 @@ const path = require('node:path');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
 const migration = read('supabase/migrations/20261206141321_supplier_catalogue_wholesale_pricing.sql');
+const autoPublishMigration = read('supabase/migrations/20261208000200_supplier_auto_publish_admin_controls.sql');
 const imageMigration = read('supabase/migrations/20261206203858_supplier_product_image_uploads.sql');
 const supplierApi = read('api/supplier/listings.js');
 const adminApi = read('api/admin/supplier-listings.js');
@@ -63,19 +64,19 @@ test('supplier listing editing is restricted to private drafts and actionable re
 test('admin product moderation is authenticated, role-checked, serialized and audited', () => {
   assert.match(adminApi, /requireAdmin\(req, res\)/);
   assert.ok(adminApi.indexOf('requireAdmin(req, res)') < adminApi.indexOf("if (req.method === 'GET')"));
-  assert.match(migration, /where id=p_admin_id and role='admin'/);
-  assert.match(migration, /where id=p_listing_id for update/i);
-  assert.match(migration, /insert into public\.supplier_product_listing_events/i);
-  assert.match(migration, /revoke all on function public\.admin_review_supplier_product_listing/i);
-  assert.match(migration, /to service_role/i);
+  assert.match(autoPublishMigration, /where id=p_admin_id and role='admin'/);
+  assert.match(autoPublishMigration, /where id=p_listing_id for update/i);
+  assert.match(autoPublishMigration, /insert into public\.supplier_product_listing_events/i);
+  assert.match(autoPublishMigration, /revoke all on function public\.admin_review_supplier_product_listing/i);
+  assert.match(autoPublishMigration, /to service_role/i);
   assert.match(adminApi, /limit=1000/);
 });
 
 test('admin approval requires the supplier to remain verified with a current subscription', () => {
-  assert.match(migration, /v_listing\.status<>'under_review'/);
-  assert.match(migration, /v_supplier\.verification_status<>'verified'/);
-  assert.match(migration, /v_supplier\.subscription_status<>'active'/);
-  assert.match(migration, /v_supplier\.current_period_end<=now\(\)/);
+  assert.match(autoPublishMigration, /v_listing\.status<>'under_review'/);
+  assert.match(autoPublishMigration, /v_supplier\.verification_status<>'verified'/);
+  assert.match(autoPublishMigration, /v_supplier\.subscription_status<>'active'/);
+  assert.match(autoPublishMigration, /v_supplier\.current_period_end<=now\(\)/);
 });
 
 test('supplier page and APIs are registered in Node and Cloudflare without exposing private admin files', () => {
