@@ -84,7 +84,7 @@ begin
   with requested as (
     select distinct nullif(trim(value->>'product_id'), '') as product_id
     from jsonb_array_elements(p_items)
-  ), rows as (
+  ), product_rows as (
     select p.id, p.title, p.shipping_origin,
       coalesce(p.estimated_delivery_days,
         case when p.shipping_origin = 'nigeria' then 3
@@ -117,7 +117,7 @@ begin
   into v_local_count, v_overseas_count, v_unknown_count,
        v_local_days, v_overseas_days, v_known_fee,
        v_known_breakdown, v_unknown_ids, v_unknown_titles
-  from rows;
+  from product_rows;
 
   if v_unknown_count > 0 then
     v_breakdown := v_known_breakdown || jsonb_build_array(jsonb_build_object(
