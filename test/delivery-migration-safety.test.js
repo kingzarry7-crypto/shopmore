@@ -35,7 +35,7 @@ test('delivery history is private and the delivery RPC is service-role-only', ()
 });
 
 test('product delivery migration preserves legacy unknown origins and old delivery snapshots', () => {
-  const sql = fs.readFileSync(path.join(__dirname, '..', 'supabase/migrations/20261208160000_product_delivery_information.sql'), 'utf8');
+  const sql = fs.readFileSync(path.join(__dirname, '..', 'supabase/migrations/20261208120511_product_delivery_information_legacy_origin_compat.sql'), 'utf8');
   assert.match(sql, /shipping_origin in \('nigeria','overseas','unknown'\)/);
   assert.match(sql, /product_delivery_fee = delivery_fee/);
   assert.match(sql, /delivery_estimate = estimated_delivery/);
