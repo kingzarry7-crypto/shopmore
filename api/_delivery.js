@@ -9,7 +9,7 @@ function calculateDeliveryFees(items, productMap, city, state, settings, subtota
     const configuredDays = Number(product && product.estimated_delivery_days != null ? product.estimated_delivery_days : item.estimated_delivery_days);
     const days = Number.isInteger(configuredDays) && configuredDays > 0
       ? configuredDays : origin === 'overseas' ? 10 : origin === 'nigeria' ? 3 : null;
-    const configuredFee = product && product.product_delivery_fee != null
+    const configuredFee = product && product.delivery_fee != null
       ? Number(product.product_delivery_fee) : resolveDeliveryFee(city, state, settings);
     if (!Number.isSafeInteger(configuredFee) || configuredFee < 0) {
       throw new Error('Delivery fee configuration is invalid for ' + (product && product.title || 'a cart product'));
