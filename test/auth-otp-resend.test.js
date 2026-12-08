@@ -7,7 +7,7 @@ test('signup email OTP resend uses Supabase signup resend and requires eight dig
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.ok(html.includes('id="auth-email-code" inputmode="numeric" pattern="[0-9]{8}" maxlength="8"'));
   assert.match(html, /verifyOtp\(\{email:pendingEmailSignup\.email,token:code,type:"signup"\}\)/);
-  assert.match(html, /resend\(\{type:"signup",email:pendingEmailSignup\.email\}\)/);
+  assert.match(html, /resend\(\{type:"signup",email:pendingEmailSignup\.email\},\{captchaToken:requireShopMoreCaptchaToken\(\)\}\)/);
   assert.match(html, /if\(!\/\^\\d\{8\}\$\/\.test\(code\)\).*8-digit email code/);
   assert.match(html, /startAuthResendCooldown\(document\.getElementById\("auth-email-resend"\),"signup"\)/);
 });
@@ -15,7 +15,7 @@ test('signup email OTP resend uses Supabase signup resend and requires eight dig
 test('forgot password sends, resends, verifies the configured recovery OTP, then updates password', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.ok(html.includes('id="forgot-code" inputmode="numeric" pattern="[0-9]{6,8}" maxlength="8"'));
-  assert.match(html, /resetPasswordForEmail\(pendingPasswordResetEmail\)/);
+  assert.match(html, /resetPasswordForEmail\(pendingPasswordResetEmail,\{captchaToken:requireShopMoreCaptchaToken\(\)\}\)/);
   assert.match(html, /verifyOtp\(\{email:pendingPasswordResetEmail,token:code,type:"recovery"\}\)/);
   assert.match(html, /if\(!\/\^\\d\{6,8\}\$\/\.test\(code\)\).*password reset code from your email/);
   assert.match(html, /updateUser\(\{password:p1\}\)/);
