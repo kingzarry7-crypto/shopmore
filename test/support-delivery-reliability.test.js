@@ -1,0 +1,30 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..');
+const chat = fs.readFileSync(path.join(root, 'api/support/chat.js'), 'utf8');
+const admin = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
+
+test('saved customer support messages are not reported as failed when automated context lookup fails', () => {
+  const customerSave = chat.indexOf("const customerMessage=await saveMessage(id,'customer'");
+  const contextTry = chat.indexOf('try{\n   context=await contextFor(message,verifiedOrder);', customerSave);
+  assert.ok(customerSave >= 0 && contextTry > customerSave);
+  assert.match(chat, /support context lookup failed after customer message was saved/);
+  assert.match(chat, /products:\[\],productCatalogCount:0,productCategoryCounts:\{\},faqs:\[\],settings:\{\}/);
+});
+
+test('failed automated reply persistence queues the saved customer message for human support', () => {
+  assert.match(chat, /assistantSaveError/);
+  assert.match(chat, /status:'pending_support',priority:'high'/);
+  assert.match(chat, /messages:\[customerMessage\],humanAvailable:true,waitingForHuman:true,assistantUnavailable:true/);
+});
+
+test('admin support inbox and selected conversation refresh while visible', () => {
+  assert.match(admin, /setInterval\(async\(\)=>/);
+  assert.match(admin, /document\.visibilityState!=='visible'/);
+  assert.match(admin, /sb\.auth\.getSession\(\)/);
+  assert.match(admin, /if\(supportState\.current\)await openSupport\(supportState\.current\)/);
+  assert.match(admin, /},30000\)/);
+});
