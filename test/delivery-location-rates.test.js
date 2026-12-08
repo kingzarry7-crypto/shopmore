@@ -25,6 +25,14 @@ test('customer tracking exposes the current location and each historical stop', 
   assert.match(storefront, /function shopMoreOrderTimeline\(t\)/);
 });
 
+test('My Orders opens the dedicated working tracker instead of duplicating tracking inline', () => {
+  const storefront = read('index.html');
+  assert.match(storefront, /Track this order[\\s\\S]*?View Tracker/);
+  assert.match(storefront, /href="#\\/track\\?order='\+encodeURIComponent\(o\.tracking_code\|\|'\)/);
+  assert.match(storefront, /var panel=shopMoreOrderTrackingPanel\(t,order\)/);
+  assert.doesNotMatch(storefront, /shopMoreOrderTrackingPanel\(tracking,o\)/);
+});
+
 test('delivery settings accept city-specific NGN fees and checkout uses the selected destination', () => {
   const settingsUi = read('admin-store-settings.js');
   const settingsApi = read('api/admin/store-settings.js');
