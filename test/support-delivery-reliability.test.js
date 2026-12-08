@@ -136,7 +136,7 @@ test('default support inbox prioritizes unresolved urgent conversations and olde
   assert.match(admin, /status:'unresolved',priority:'all',assignment:'all',sort:'priority'/);
   assert.match(admin, /const priorityRank=\{urgent:0,high:1,normal:2,low:3\}/);
   assert.match(admin, /return aTime-bTime/);
-  assert.match(admin, /Urgent first · oldest waiting/);
+  assert.match(admin, /Priority first · within page/);
   assert.match(admin, /supportInboxPageSize=100/);
 });
 
@@ -170,13 +170,7 @@ test('support inbox status, priority, and assignment filters apply before API pa
   assert.match(admin, /supportInboxPage=0;loadSupport\(\)/);
 });
 
-test('changing support inbox filters restarts at the first page while sorting remains local', () => {
-  assert.match(admin, /matches\('#support-filter-status,#support-filter-priority,#support-filter-assignment'\)\)\{supportInboxPage=0;loadSupport\(\);return\}/);
-  assert.match(admin, /matches\('#support-filter-sort'\)\)renderSupportInbox\(\)/);
-  assert.match(admin, /encodeURIComponent\(status\)/);
-  assert.match(admin, /encodeURIComponent\(priority\)/);
-  assert.match(admin, /encodeURIComponent\(assignment\)/);
-});
+test('support inbox filter and sort changes reload the selected server-side query from the first page', () => {\n  assert.match(admin, /matches\('#support-filter-search,#support-filter-status,#support-filter-priority,#support-filter-assignment,#support-filter-sort'\)\)\{supportInboxPage=0;loadSupport\(\)\}/);\n  assert.match(admin, /function supportInboxQuery\(\)/);\n  assert.match(admin, /'&sort='\+encodeURIComponent\(sort\)/);\n  assert.match(admin, /'&search='\+encodeURIComponent\(search\)/);\n  assert.match(admin, /Priority first · within page/);\n});
 
 test('support inbox chronological sorting is applied by the API before pagination', () => {
   assert.match(adminApi, /sort==='oldest'\?'last_message_at\.asc':'last_message_at\.desc'/);
