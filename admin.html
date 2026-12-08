@@ -1878,6 +1878,20 @@ document.addEventListener('submit',async function(e){
  if(e.target.id==='support-settings-form'){e.preventDefault();const f=new FormData(e.target),data={kind:'settings'};['assistant_name','welcome_message','system_instructions','whatsapp_number','support_email','business_hours','delivery_policy','returns_policy','payment_methods'].forEach(k=>data[k]=f.get(k)||'');data.ai_enabled=e.target.elements.ai_enabled.checked;try{await api('/api/admin/support',data,'PATCH');msg('Support settings saved')}catch(x){msg(x.message)}}
  if(e.target.id==='support-faq-form'){e.preventDefault();const f=new FormData(e.target);try{await api('/api/admin/support',{kind:'faq',question:f.get('question'),answer:f.get('answer'),category:f.get('category')});e.target.reset();loadSupport();msg('FAQ added')}catch(x){msg(x.message)}}
 });
+let supportPollBusy=false;
+setInterval(async()=>{
+ if(supportPollBusy||document.visibilityState!=='visible'||!sb?.auth||!['support','product-requests'].includes(tab))return;
+ supportPollBusy=true;
+ try{
+  const session=await sb.auth.getSession();
+  if(!session.data?.session)return;
+  if(tab==='support'){
+   if(supportState.current)await openSupport(supportState.current);
+   else await loadSupport();
+  }else await loadProductRequests();
+ }catch(error){console.warn('ShopMore support inbox refresh failed:',error.message)}
+ finally{supportPollBusy=false}
+},30000);
 </script><style id="shopmore-admin-monochrome">
 :root{--ink:#111!important;--muted:#626262!important;--line:#e5e5e5!important;--soft:#f5f5f5!important;--dark:#111!important;--brand:#111!important;--green:#16803c!important}
 html,body{width:100%;max-width:100%;min-width:0;background:#fff!important;color:#111!important;font-size:13px!important;line-height:1.5!important}
