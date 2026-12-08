@@ -77,14 +77,14 @@ async function api(path,method,body){
  if(!response.ok)throw new Error(data.error||'ShopMore could not load this information.');
  return data;
 }
-function renderTrial(a,active,trialDays,plan){
+function renderTrial(a,trialActive,trialDays,plan,subscriptionActive){
  var card=$('trial-card'),started=a.trial_started_at,ends=a.trial_ends_at||a.current_period_end;
- if(started&&a.trial_ends_at){
+ if(started&&a.trial_ends_at&&trialActive){
   card.classList.remove('hidden','paid','urgent','expired');
   var total=Math.max(1,Date.parse(a.trial_ends_at)-Date.parse(started)),elapsed=Math.max(0,Math.min(total,Date.now()-Date.parse(started))),progress=Math.round(elapsed/total*100);
   $('trial-progress-fill').style.width=progress+'%';$('trial-progress').setAttribute('aria-valuenow',String(progress));
   $('trial-start-label').textContent='Started '+displayDate(started);$('trial-end-label').textContent='Expires '+displayDate(ends);
-  if(active){
+  if(trialActive){
    $('trial-title').textContent=trialDays<=3?'⚠ Trial ending soon':'Free trial progress';
    $('trial-days').textContent=trialDays+' day'+(trialDays===1?'':'s')+' remaining';
    card.classList.toggle('urgent',trialDays<=3);
@@ -93,7 +93,7 @@ function renderTrial(a,active,trialDays,plan){
    card.classList.add('expired');$('trial-title').textContent='Free trial ended';$('trial-days').textContent='Subscription required';
    $('trial-action').innerHTML='<div class="notice danger"><strong>Reactivate your seller tools.</strong> Choose or renew a plan to restore supplier access.<br><a class="btn" href="/supplier-application.html">Upgrade plan</a></div>';
   }
- }else if(active){
+ }else if(subscriptionActive){
   card.classList.remove('hidden','urgent','expired');card.classList.add('paid');
   $('trial-title').textContent='Subscription active';$('trial-days').textContent='Plan in good standing';
   $('trial-progress-fill').style.width='100%';$('trial-progress').setAttribute('aria-valuenow','100');
@@ -136,7 +136,7 @@ async function load(){
   $('profile-copy').textContent=verified?(canSell?'Your wholesale seller tools are unlocked. Manage your products and buyer orders from here.':'Your business is approved. Renew your subscription to unlock seller tools again.'):'Your supplier application is '+String(a.verification_status||'not submitted').replace(/_/g,' ')+'. Open Account for updates from ShopMore.';
   $('open-products').textContent=canSell?'Open products dashboard →':'View supplier account →';$('open-products').href=canSell?'/supplier-listings.html':'/supplier-application.html';
   $('info-plan').textContent=plan;$('info-subscription').textContent=String(a.subscription_status||'inactive').replace(/_/g,' ');$('info-renewal').textContent=displayDate(a.trial_ends_at||a.current_period_end);$('info-payment').textContent=data.latest_invoice&&data.latest_invoice.status||'No payment recorded';$('info-verification').textContent=String(a.verification_status||'not submitted').replace(/_/g,' ');$('info-business').textContent=business;
-  renderTrial(a,trialActive,trialDays,plan);
+  renderTrial(a,trialActive,trialDays,plan,subActive);
   if(!canSell){
    $('stat-products').textContent='—';$('stat-orders').textContent='—';$('stat-sales').textContent='—';$('stat-pending').textContent='—';
    $('dashboard-content').insertAdjacentHTML('afterbegin','<div class="notice danger"><strong>Seller tools are locked.</strong> '+esc(verified?'Your trial or paid subscription is inactive. Upgrade to restore product and order access.':'Your supplier profile is not yet approved. Complete any requested updates in Account.')+'<br><a class="btn" href="/supplier-application.html">'+(verified?'Upgrade plan':'View account')+'</a></div>');
