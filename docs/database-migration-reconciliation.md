@@ -200,3 +200,32 @@ The Supabase anonymous-access advisor should therefore be treated as a review qu
 4. Review products policy overlap and tests before consolidating; do not change homepage or order-item policies without a concrete benefit.
 5. Coordinate enabling leaked-password protection as a separate Auth configuration change.
 6. Re-run Supabase advisors and endpoint-level authorization tests after each isolated change.
+## Fourth security pass: ShopMore API and table-grant trace (read-only)
+
+### Backend access model
+
+- `api/_supabase.js` uses the Supabase service-role key by default for `supa(path, options, true)`. User-facing protected routes separately validate the bearer token through Supabase Auth (`currentUser` / `requireUser`); admin routes additionally use the configured server-side email allowlist.
+- `api/products.js` is a public GET endpoint. It reads active products, supplier listing eligibility, product variants, promotions, and paid-order item data to calculate aggregate product sales counts. It returns catalogue data and aggregate counts, not raw order rows.
+- `api/account.js` checks the signed-in user's open orders and seller account before attempting account deletion. Its seller-account lookup is a service-role API request, not a browser direct-table request.
+- Supplier application, supplier subscription/listings/orders, B2B catalogue/orders, and admin supplier verification/settlement endpoints also use the server-side helper. Admin routes perform server-side admin checks.
+- The repository search for direct browser Supabase table queries did not find `.from('orders')` or `.from('products')` usage. Supplier-facing HTML pages do initialize the Supabase client, so a complete client-side SDK audit remains required before changing authenticated grants.
+
+### Live table grants and RLS
+
+Privilege metadata shows `anon` currently has broad table privileges (SELECT, INSERT, UPDATE, DELETE, plus REFERENCES/TRIGGER/TRUNCATE) on `orders`, `order_items`, `products`, and `profiles`. `authenticated` has similarly broad grants on these tables. RLS is enabled, and the inspected policies currently show:
+
+- `orders`: authenticated SELECT only for the owner or admin; no anon policy was listed.
+- `order_items`: authenticated SELECT only through customer/admin order ownership or seller ownership; no anon policy was listed.
+- `profiles`: authenticated SELECT only for the owner or admin; no anon policy was listed.
+- `products`: anon SELECT only for active products with seller eligibility; authenticated SELECT for admin, seller-owned rows, or active eligible products. Authenticated INSERT/UPDATE/DELETE policies are admin-only.
+- `seller_accounts`: no direct anon or authenticated SELECT grant was found in the privilege check, despite a policy that would otherwise permit public seller profile fields. Do not grant broad SELECT on this sensitive base table.
+
+### Security conclusion and safe repair direction
+
+The broad grants on orders, order_items, and profiles are excessive relative to their current RLS policies and the server-side service-role API architecture. This is a confirmed least-privilege hardening opportunity, but no grants were changed in this pass. The public catalogue still needs anonymous SELECT on products; it does not need anonymous write privileges. Authenticated product writes are currently restricted by admin-only RLS policies, but grants should still be narrowed.
+
+Before applying a grants migration, complete a browser-side audit of the supplier HTML SDK initialization and any Realtime subscriptions, then test public catalogue reads, customer checkout/order creation, order tracking, customer order history, seller product/order pages, admin product management, and supplier marketplace pages. Server-side service-role calls will not be broken by removing direct anon/authenticated write grants, but direct browser SDK usage must be accounted for.
+
+Suggested isolated migration (not yet created or applied): revoke anon and authenticated INSERT/UPDATE/DELETE/TRUNCATE/REFERENCES/TRIGGER on orders and order_items; revoke anon write privileges on products while retaining anon SELECT; revoke authenticated product INSERT/UPDATE/DELETE only if browser admin writes are confirmed absent; and remove anon table privileges on profiles. Keep authenticated owner-scoped SELECT for orders/order_items/profiles only if direct browser reads are actually required; otherwise move reads through authenticated server endpoints and revoke direct table SELECT too. Do not grant seller_accounts SELECT.
+
+No production grants, policies, rows, Auth settings, storage objects, or application code were changed during this pass.
