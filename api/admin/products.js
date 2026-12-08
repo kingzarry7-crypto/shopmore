@@ -19,6 +19,29 @@ function validateSalePrice(price, oldPrice) {
  if(!Number.isFinite(previous)||previous<0)throw new Error('Old price must be zero or a valid positive amount');
  if(previous>0&&previous<=current)throw new Error('Old price must be greater than the sale price');
 }
+function normalizeShippingFields(raw, includeDefaults) {
+ const result={},has=key=>Object.prototype.hasOwnProperty.call(raw,key);
+ if(includeDefaults||has('shipping_origin')){
+  const origin=String(raw.shipping_origin||'unknown').trim().toLowerCase();
+  if(!['nigeria','overseas','unknown'].includes(origin))throw new Error('Choose Nigeria, Overseas or Not confirmed as the shipping origin');
+  result.shipping_origin=origin;
+ }
+ const origin=result.shipping_origin||String(raw.shipping_origin||'unknown').trim().toLowerCase();
+ if(includeDefaults||has('shipping_origin')||has('estimated_delivery_days')){
+  const rawDays=has('estimated_delivery_days')?raw.estimated_delivery_days:undefined;
+  const input=rawDays===null||rawDays===''||rawDays===undefined?(origin==='nigeria'?3:origin==='overseas'?10:null):rawDays;
+  const days=input===null?null:Number(input);
+  if(days!==null&&(!Number.isInteger(days)||days<1||days>365))throw new Error('Estimated delivery must be a whole number from 1 to 365 days');
+  result.estimated_delivery_days=days;
+ }
+ if(includeDefaults||has('delivery_fee')){
+  const input=raw.delivery_fee;
+  const fee=input===null||input===''||input===undefined?null:Number(input);
+  if(fee!==null&&(!Number.isFinite(fee)||fee<0||fee>1000000000))throw new Error('Delivery fee must be a valid NGN amount');
+  result.delivery_fee=fee;
+ }
+ return result;
+}
 module.exports=async function(req,res){
  const admin=await requireAdmin(req,res);if(!admin)return;
  try{
@@ -26,7 +49,7 @@ module.exports=async function(req,res){
    const b=typeof req.body==='string'?JSON.parse(req.body):(req.body||{}),title=String(b.title||'').trim(),category=String(b.category||'').trim(),description=String(b.description||'').trim(),price=Number(b.price);
    if(!title||!category||!description||!(price>0))throw new Error('Title, category, description and valid price are required');
    validateSalePrice(price,b.old_price);
-   const stock=Number(b.stock??0);if(!Number.isInteger(stock)||stock<0||stock>1000000)throw new Error('Opening stock must be a whole number from 0 to 1,000,000');const payload={id:String(b.id||('p_'+Date.now().toString(36))),slug:slugify(b.slug||title),title:title.slice(0,150),category:category.slice(0,60),brand:String(b.brand||'').trim().slice(0,80),description:description.slice(0,1500),price,old_price:Number(b.old_price||0),manual_sales_count:validateManualSalesCount(b.manual_sales_count),rating:Number(b.rating||0),reviews:Number(b.reviews||0),badge:String(b.badge||'').slice(0,40),options:Array.isArray(b.options)?b.options.slice(0,20):[],colors:Array.isArray(b.colors)?b.colors.slice(0,20):[],image_url:String(b.image_url||'').slice(0,1000),images:Array.isArray(b.images)?b.images.filter(x=>typeof x==='string').slice(0,12):[],stock,active:b.active!==false};
+   const stock=Number(b.stock??0);if(!Number.isInteger(stock)||stock<0||stock>1000000)throw new Error('Opening stock must be a whole number from 0 to 1,000,000');const payload={id:String(b.id||('p_'+Date.now().toString(36))),slug:slugify(b.slug||title),title:title.slice(0,150),category:category.slice(0,60),brand:String(b.brand||'').trim().slice(0,80),description:description.slice(0,1500),price,old_price:Number(b.old_price||0),manual_sales_count:validateManualSalesCount(b.manual_sales_count),rating:Number(b.rating||0),reviews:Number(b.reviews||0),badge:String(b.badge||'').slice(0,40),options:Array.isArray(b.options)?b.options.slice(0,20):[],colors:Array.isArray(b.colors)?b.colors.slice(0,20):[],image_url:String(b.image_url||'').slice(0,1000),images:Array.isArray(b.images)?b.images.filter(x=>typeof x==='string').slice(0,12):[],...normalizeShippingFields(b,true),stock,active:b.active!==false};
    const r=await supa('/rest/v1/products',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(payload)},true);if(!r.ok)throw new Error(await r.text());const product=(await r.json())[0];
    if(Array.isArray(b.variants)&&b.variants.length){
     const variants=normalizeVariants(b.variants,product.id,product.title);
@@ -57,6 +80,7 @@ module.exports=async function(req,res){
   }
   if(req.method==='PATCH'){
    const b=typeof req.body==='string'?JSON.parse(req.body):(req.body||{}),id=String(b.id||'');if(!id)throw new Error('Product id required');
+   Object.assign(b,normalizeShippingFields(b,false));
    if(Object.prototype.hasOwnProperty.call(b,'stock'))throw new Error('Use the audited inventory adjustment action to change existing stock');
    if(Object.prototype.hasOwnProperty.call(b,'low_stock_threshold'))throw new Error('Use the audited inventory adjustment action to change the low-stock threshold');
    if(Object.prototype.hasOwnProperty.call(b,'manual_sales_count'))b.manual_sales_count=validateManualSalesCount(b.manual_sales_count);

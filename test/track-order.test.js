@@ -43,7 +43,8 @@ test('tracking lookup verifies phone and returns only safe delivery fields', asy
     status: 'pending', delivery_status: 'in_transit',
     delivery_courier: 'Local Courier', delivery_tracking_reference: 'COURIER-12',
     delivery_updated_at: '2026-11-03T11:00:00Z', delivered_at: null,
-    city: 'Benin City', state: 'Edo', address: 'PRIVATE ADDRESS',
+    city: 'Benin City', state: 'Edo', address: 'PRIVATE ADDRESS', shipping: 2000,
+    delivery_method: 'Local delivery', estimated_delivery: 'Within 72 hours',
     payment_reference: 'PRIVATE PAYMENT REF', email: 'private@example.com'
   }];
   historyRows = [{ from_status: 'packed', to_status: 'dispatched', courier: 'Local Courier', tracking_reference: 'COURIER-12', delivery_note: 'Parcel collected', changed_at: '2026-11-03T11:00:00Z' }];
@@ -57,6 +58,9 @@ test('tracking lookup verifies phone and returns only safe delivery fields', asy
   assert.equal(result.payload.tracking.orderHistory.length, 1);
   assert.equal(result.payload.tracking.orderHistory[0].to, 'processing');
   assert.equal(result.payload.tracking.history.length, 1);
+  assert.equal(result.payload.tracking.deliveryMethod, 'Local delivery');
+  assert.equal(result.payload.tracking.estimatedDelivery, 'Within 72 hours');
+  assert.equal(result.payload.tracking.deliveryFee, 2000);
   assert.equal(JSON.stringify(result.payload).includes('PRIVATE ADDRESS'), false);
   assert.equal(JSON.stringify(result.payload).includes('PRIVATE PAYMENT REF'), false);
   assert.equal(JSON.stringify(result.payload).includes('private@example.com'), false);
