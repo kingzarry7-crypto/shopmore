@@ -9,7 +9,7 @@ async function listStorageFiles(bucket, userPrefix) {
     while (true) {
       const response = await supa('/storage/v1/object/list/' + bucket, {
         method: 'POST',
-        body: JSON.stringify({ prefix, limit: STORAGE_PAGE_SIZE, offset, sortBy: { column: 'name', order: 'asc' } })
+        body: JSON.stringify({ prefix: prefix ? prefix + '/' : '', limit: STORAGE_PAGE_SIZE, offset, sortBy: { column: 'name', order: 'asc' } })
       }, true);
       if (!response.ok) throw new Error('Could not safely list account storage objects in ' + bucket + '.');
       const entries = await response.json();
