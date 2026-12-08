@@ -8,7 +8,7 @@ alter table public.seller_accounts
 
 create table if not exists public.supplier_trial_product_visibility (
   seller_id uuid not null references public.seller_accounts(user_id) on delete cascade,
-  product_id uuid not null references public.products(id) on delete cascade,
+  product_id text not null references public.products(id) on delete cascade,
   was_active boolean not null default true,
   unpublished_at timestamptz not null default now(),
   primary key (seller_id, product_id)
