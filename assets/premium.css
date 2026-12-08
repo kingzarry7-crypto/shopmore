@@ -2814,3 +2814,13 @@ html body #app #view .hero-banner .hero-slider .hero-slide .hero-photo:after{
 html.shopmore-android #app #view .hero-banner .hero-slider .hero-slide .hero-photo:after{
   background:linear-gradient(180deg,rgba(8,22,16,.025) 5%,rgba(8,22,16,.07) 38%,rgba(8,22,16,.43) 100%)!important;
 }
+
+/* The parcel marker follows the latest timestamped order/courier event. */
+#app .sm-order-event.is-current{padding-right:4px}
+#app .sm-order-event-cargo{position:relative;z-index:2;grid-column:1;grid-row:1;align-self:start;justify-self:center;width:30px;height:22px;margin-left:-8px;margin-top:-5px;display:grid;place-items:center;color:#14783c;filter:drop-shadow(0 2px 2px rgba(20,120,60,.22));animation:smCargoTravel 1.8s ease-in-out infinite}
+#app .sm-order-event-cargo svg{display:block;width:30px;height:22px;overflow:visible}
+#app .sm-order-event.is-current .sm-order-event-dot{background:#f0a326;box-shadow:0 0 0 3px rgba(240,163,38,.18)}
+@keyframes smCargoTravel{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){#app .sm-order-event-cargo{animation:none!important}}
+#app .sm-track-error{margin-top:16px;padding:16px;border:1px solid #f1c8c8;background:#fff8f8;color:#7c2929}
+#app .sm-track-error p{margin:6px 0 0;font-size:13px}
