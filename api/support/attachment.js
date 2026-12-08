@@ -37,7 +37,7 @@ module.exports=async function(req,res){
   let signedPath=String(result.signedURL||result.signedUrl||'');
   if(signedPath.startsWith('/object/'))signedPath='/storage/v1'+signedPath;
   const signedUrl=/^https?:\/\//i.test(signedPath)?signedPath:SUPABASE_URL+signedPath;
-  const name=String(b.name||'Image').replace(/[\\u0000-\\u001f\\u007f]/g,' ').trim().slice(0,120)||'Image';
+  const name=String(b.name||'Image').replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,120)||'Image';
   return json(res,201,{attachment:{name,type:mime,path,url:signedUrl}});
  }catch(e){return json(res,500,{error:e.message||'Attachment upload failed'});}
 };
