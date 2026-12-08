@@ -105,7 +105,7 @@ test('dedicated Flash Sale renderer builds an active featured deal without throw
       description: 'A test product description',
       category: 'Electronics',
       price: 8000,
-      old_price: 10000,
+      old_price: 8000,
       stock: 7,
       promotions: [{
         id: 'flash-promo-1',
@@ -127,6 +127,13 @@ test('dedicated Flash Sale renderer builds an active featured deal without throw
   assert.match(markup, /Deal of the Day/);
   assert.match(markup, /20%/);
   assert.match(markup, /sm-fsale-card/);
+
+  context.products[0].promotions[0].discount_type = 'fixed';
+  context.products[0].promotions[0].discount_value = 500;
+  const fixedMarkup = context.window.shopMoreDedicatedFlashSale();
+  assert.match(fixedMarkup, /SAVE/);
+  assert.match(fixedMarkup, /AT CHECKOUT/);
+  assert.match(fixedMarkup, /₦500/);
 });
 
 test('Flash Sale remains usable when the catalogue request fails', () => {
