@@ -168,9 +168,14 @@ begin
   end loop;
 
   -- Insert item snapshots only after the parent order exists.
-  -- The trusted API has already applied local free-shipping rules and grouped
-  -- local/international shipment fees. Store the final shipping amount once.
-  v_shipping := v_delivery_fee;
+  -- New checkout requests include a delivery_breakdown snapshot and already
+  -- contain the final backend-calculated fee. Older deployed clients omit it,
+  -- so retain the existing free-shipping threshold behavior until they update.
+  if p_order ? 'delivery_breakdown' then
+    v_shipping := v_delivery_fee;
+  else
+    v_shipping := case when v_subtotal >= v_free_shipping_from then 0 else v_delivery_fee end;
+  end if;
 
   if coalesce(p_order->>'delivery_method','Standard delivery') not in ('Standard delivery','Multiple shipments')
      or jsonb_typeof(coalesce(p_order->'delivery_breakdown','[]'::jsonb)) <> 'array'
