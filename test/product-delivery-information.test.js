@@ -28,6 +28,8 @@ test('overseas shipment is labelled international and estimates ten days', () =>
   assert.equal(result.deliveryFee, 3000);
   assert.equal(result.deliveryEstimate, 'Approximately 10 days');
   assert.equal(result.deliveryOriginSummary, 'International');
+  const storefront = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(storefront, /International delivery from ₦2,000/);
 });
 
 test('mixed-origin cart charges once per origin group, not once per product line', () => {
