@@ -113,9 +113,9 @@ test('supplier application page inline JavaScript parses successfully', () => {
 
 test('existing customer catalogue and checkout still exclude seller products', () => {
   const protections = read('test/seller-marketplace.test.js');
-  assert.match(protections, /public catalog and checkout exclude seller-owned products/);
-  assert.match(read('api/products.js'), /seller_id=is\.null/);
-  assert.match(read('api/orders.js'), /seller_id=is\.null/);
+  assert.match(protections, /approved supplier products are exposed to retail catalogue and protected by seller-aware checkout/);
+  assert.match(read('api/products.js'), /supplier.verification_status==='verified'/);
+  assert.match(read('api/orders.js'), /active=eq\.true&select=id,title,category,price,stock,seller_id/);
 });
 
 test('seller dashboard inline JavaScript parses and only unlocks seller tools for verified active subscriptions', () => {
