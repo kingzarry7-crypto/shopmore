@@ -179,7 +179,7 @@ root.querySelector('#sm-chat-close').addEventListener('click',closeAssistant);
 root.querySelector('#sm-chat-avatar-toggle').addEventListener('click',closeAssistant);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('is-open'))closeAssistant()});
 root.querySelector('#sm-chat-new').addEventListener('click',async()=>{try{await start(true)}catch(e){addMessage(e.message,'assistant')}});
-root.querySelector('#sm-chat-clear').addEventListener('click',async()=>{if(!confirm('Permanently clear this conversation?'))return;try{const cleared=state.id?await request('clear',{}):null;await start(true);if(cleared&&cleared.storage_cleanup_pending)addMessage('Your conversation was cleared, but some uploaded images still need storage cleanup.','assistant')}catch(e){addMessage(e.message,'assistant')}});
+root.querySelector('#sm-chat-clear').addEventListener('click',async()=>{if(!confirm('Permanently clear this conversation?'))return;try{if(state.id)await request('clear',{});await start(true)}catch(e){addMessage(e.message,'assistant')}});
 root.querySelector('#sm-chat-human').addEventListener('click',humanForm);
 loadConfig();
 })();
