@@ -6,6 +6,7 @@ const path = require('node:path');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
 const migration = read('supabase/migrations/20261206141321_supplier_catalogue_wholesale_pricing.sql');
+const autoPublishMigration = read('supabase/migrations/20261208000200_supplier_auto_publish_admin_controls.sql');
 const imageMigration = read('supabase/migrations/20261206203858_supplier_product_image_uploads.sql');
 const supplierApi = read('api/supplier/listings.js');
 const adminApi = read('api/admin/supplier-listings.js');
@@ -54,28 +55,27 @@ test('wholesale tiers require MOQ-first, increasing quantities and non-increasin
 });
 
 test('supplier listing editing is restricted to private drafts and actionable rejections', () => {
-  assert.match(migration, /v_listing\.status not in \('draft','rejected','needs_information'\)/);
-  assert.match(migration, /Only drafts, rejected listings or listings needing information can be edited/);
+  assert.match(autoPublishMigration, /v_listing\.status not in \('draft','rejected','needs_information','suspended'\)/);
   assert.match(supplierPage, /Save private draft/);
-  assert.match(supplierPage, /Submit for review/);
+  assert.match(supplierPage, /Publish product/);
 });
 
 test('admin product moderation is authenticated, role-checked, serialized and audited', () => {
   assert.match(adminApi, /requireAdmin\(req, res\)/);
   assert.ok(adminApi.indexOf('requireAdmin(req, res)') < adminApi.indexOf("if (req.method === 'GET')"));
-  assert.match(migration, /where id=p_admin_id and role='admin'/);
-  assert.match(migration, /where id=p_listing_id for update/i);
-  assert.match(migration, /insert into public\.supplier_product_listing_events/i);
-  assert.match(migration, /revoke all on function public\.admin_review_supplier_product_listing/i);
-  assert.match(migration, /to service_role/i);
-  assert.match(adminApi, /limit=100/);
+  assert.match(autoPublishMigration, /where id=p_admin_id and role='admin'/);
+  assert.match(autoPublishMigration, /where id=p_listing_id for update/i);
+  assert.match(autoPublishMigration, /insert into public\.supplier_product_listing_events/i);
+  assert.match(autoPublishMigration, /revoke all on function public\.admin_review_supplier_product_listing/i);
+  assert.match(autoPublishMigration, /to service_role/i);
+  assert.match(adminApi, /limit=1000/);
 });
 
 test('admin approval requires the supplier to remain verified with a current subscription', () => {
-  assert.match(migration, /v_listing\.status<>'under_review'/);
-  assert.match(migration, /v_supplier\.verification_status<>'verified'/);
-  assert.match(migration, /v_supplier\.subscription_status<>'active'/);
-  assert.match(migration, /v_supplier\.current_period_end<=now\(\)/);
+  assert.match(autoPublishMigration, /v_listing\.status<>'under_review'/);
+  assert.match(autoPublishMigration, /v_supplier\.verification_status<>'verified'/);
+  assert.match(autoPublishMigration, /v_supplier\.subscription_status<>'active'/);
+  assert.match(autoPublishMigration, /v_supplier\.current_period_end<=now\(\)/);
 });
 
 test('supplier page and APIs are registered in Node and Cloudflare without exposing private admin files', () => {
@@ -129,10 +129,52 @@ test('supplier product images upload from device with previews and owner-scoped 
   assert.ok(imageMigration.includes('create policy supplier_product_images_delete'));
 });
 
-test('supplier product approval does not publish into the retail products table or enable checkout', () => {
-  assert.doesNotMatch(migration + supplierApi + adminApi, /insert into public\.products|update public\.products/i);
-  assert.match(supplierApi, /public_catalogue_enabled: false/);
-  assert.match(supplierPage, /Customer-store publishing is not enabled/);
+test('supplier wholesale publication remains separate from retail product checkout', () => {
+  assert.doesNotMatch(migration + autoPublishMigration + supplierApi + adminApi, /insert into public\\.products|update public\\.products/i);
+  assert.match(supplierApi, /public_catalogue_enabled: action === 'submit'/);
+  assert.match(supplierPage, /Published products appear in the ShopMore wholesale marketplace/);
+});
+
+
+test('supplier product form locks the first wholesale tier to MOQ and validates tiers before uploads', () => {
+  assert.match(supplierPage, /function refreshTierControls\(\)/);
+  assert.match(supplierPage, /quantity\.readOnly=index===0/);
+  assert.match(supplierPage, /minimum_quantity:index===0\?minimum/);
+  assert.match(supplierPage, /function validateTiersBeforeSave\(minimum\)/);
+  assert.match(supplierPage, /const priceTiers=validateTiersBeforeSave\(min\)/);
+  assert.match(supplierPage, /Each additional price tier must have a quantity greater than the previous tier/);
+});
+
+
+test('eligible supplier publish immediately makes the listing visible in the wholesale marketplace', () => {
+  const b2bCatalogue = read('api/b2b/catalogue.js');
+  assert.match(autoPublishMigration, /then 'approved' else 'draft'/);
+  assert.match(autoPublishMigration, /Supplier published product to the wholesale marketplace/);
+  assert.match(b2bCatalogue, /status=eq\.approved/);
+  assert.match(supplierApi, /public_catalogue_enabled: action === 'submit'/);
+  assert.match(supplierPage, /Publish product/);
+  assert.match(supplierPage, /Published products appear in the ShopMore wholesale marketplace/);
+});
+
+test('admin supplier workspace lists every supplier profile and every product with uploader details', () => {
+  assert.match(adminApi, /business_address,contact_phone,cac_registration_number/);
+  assert.match(adminApi, /profiles\?select=id,email,phone,full_name,avatar_url/);
+  assert.match(adminApi, /suppliers: \[\.\.\.supplierMap\.values\(\)\]/);
+  assert.match(adminApi, /listings: listings\.map/);
+  assert.match(adminPage, /supplier-profile-directory/);
+  assert.match(adminPage, /Account phone/);
+  assert.match(adminPage, /Products uploaded/);
+});
+
+test('admin can unpublish supplier listings and automatically message the supplier inbox', () => {
+  assert.match(adminApi, /admin_review_supplier_product_listing/);
+  assert.match(adminApi, /ShopMore admin reviewed/);
+  assert.match(adminApi, /rest\/v1\/messages/);
+  assert.match(adminApi, /notifyUsers\(\[listing\.supplier_id\]/);
+  assert.match(adminPage, /Unpublish & request update/);
+  assert.match(adminPage, /Unpublish \/ suspend/);
+  assert.match(autoPublishMigration, /v_listing\.status not in \('pending','under_review','approved'\)/);
+  assert.match(autoPublishMigration, /v_listing\.status not in \('draft','rejected','needs_information','suspended'\)/);
 });
 
 

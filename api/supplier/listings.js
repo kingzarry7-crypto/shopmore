@@ -106,7 +106,7 @@ module.exports = async function(req, res) {
           subscription_status: account.subscription_status,
           current_period_end: account.current_period_end
         },
-        public_catalogue_enabled: false
+        public_catalogue_enabled: true
       });
     }
 
@@ -147,10 +147,10 @@ module.exports = async function(req, res) {
     catch (error) { return json(res, 400, { error: error.message }); }
 
     if (action === 'submit' && !isCurrentlyEligible(account)) {
-      return json(res, 403, { error: 'Your business must be verified and your supplier subscription active before submitting products for review. You can save private drafts meanwhile.' });
+      return json(res, 403, { error: 'Your business must be verified and your supplier subscription active before publishing products. You can save private drafts meanwhile.' });
     }
     if (action === 'submit' && availableQuantity < minimumOrderQuantity) {
-      return json(res, 400, { error: 'Available quantity must cover your minimum order quantity before review.' });
+      return json(res, 400, { error: 'Available quantity must cover your minimum order quantity before publishing.' });
     }
 
     const response = await supa('/rest/v1/rpc/save_supplier_product_listing', {
@@ -180,10 +180,10 @@ module.exports = async function(req, res) {
     const result = await response.json();
     return json(res, action === 'submit' ? 201 : 200, {
       result,
-      public_catalogue_enabled: false,
+      public_catalogue_enabled: action === 'submit',
       message: action === 'submit'
-        ? 'Product submitted for manual review. It is not visible in the customer store.'
-        : 'Private product draft saved. It is not visible in the customer store.'
+        ? 'Product published to the ShopMore wholesale marketplace. Admin can review, unpublish or request changes at any time.'
+        : 'Private product draft saved. It is not visible in the wholesale marketplace.'
     });
   } catch (error) {
     return json(res, 400, { error: error.message || 'Supplier product request failed.' });
