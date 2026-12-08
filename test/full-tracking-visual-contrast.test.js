@@ -9,7 +9,7 @@ const css = fs.readFileSync(path.join(__dirname, '..', 'assets', 'premium.css'),
 test('full tracking page reuses the customer My Orders tracking panel and live lookup', () => {
   assert.match(html, /fetch\("\/api\/track-order"/);
   assert.match(html, /shopMoreOrderTrackingPanel\(t,order\)/);
-  assert.match(html, /class="sm-order-tracking"/);
+  assert.match(html, /class=\\?"panel sm-order-tracking/);
   assert.match(html, /id="track-form" class="panel sm-track-form"/);
   assert.match(html, /Back to My Orders/);
   assert.doesNotMatch(html, /class="sm-track-result-grid"/);
