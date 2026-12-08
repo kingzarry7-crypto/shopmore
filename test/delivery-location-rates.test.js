@@ -33,7 +33,7 @@ test('delivery settings accept city-specific NGN fees and checkout uses the sele
   assert.match(settingsUi, /City, State, delivery fee in NGN/);
   assert.match(settingsApi, /Each delivery fee must be a valid NGN amount/);
   assert.match(helper, /function resolveDeliveryFee\(city, state, settings\)/);
-  const deliveryMigration = read('supabase/migrations/20261208160000_product_delivery_information.sql');
+  const deliveryMigration = read('supabase/migrations/20261208113405_product_delivery_information.sql');
   assert.match(deliveryMigration, /p_city text/);
   assert.match(deliveryMigration, /p_state text/);
   assert.match(deliveryMigration, /v_city_rate/);
