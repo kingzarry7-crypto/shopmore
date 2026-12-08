@@ -247,5 +247,5 @@ test('assistant automatically replaces stale conversations and retries the custo
  assert.match(widget,/result=await perform\(action,data,true\)/);
  assert.match(widget,/if\(r\.status===404&&\/conversation not found\/i/);
  assert.match(widget,/await request\('history',\{\}\)/);
- assert.match(widget,/20261208-stale-conversation-recovery1/);
+ assert.match(html,/20261208-stale-conversation-recovery1/);
 });
