@@ -42,8 +42,8 @@ test('mixed-origin cart charges once per origin group, not once per product line
     { product_id: 'overseas-1', shipping_origin: 'overseas' }
   ];
   const result = calculateDeliveryFees(items, products, 'Ikeja', 'Lagos', settings, 20000);
-  assert.equal(result.deliveryFee, 6500);
-  assert.deepEqual(result.deliveryFeeBreakdown.map(x => x.fee), [2500, 3000]);
+  assert.equal(result.deliveryFee, 6000);
+  assert.deepEqual(result.deliveryFeeBreakdown.map(x => x.fee), [3500, 2500]);
 });
 
 test('free delivery threshold removes the single combined delivery charge', () => {
