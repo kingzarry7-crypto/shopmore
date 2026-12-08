@@ -2733,3 +2733,35 @@ html body #app #view .hero-banner .hero-slider .hero-slide .hero-photo:after{
  .saved-reminder-panel p{font-size:11px}
  .saved-desktop-break{display:none}
 }
+
+/* Guest welcome polish: cleaner trust strip, ShopMore category mark, centered hero subject. */
+.guest-welcome-hero{background:linear-gradient(115deg,#f8e8bf 0%,#f4d68e 48%,#f8e9c6 100%)!important}
+.guest-welcome-photo{right:28%!important;left:28%!important;width:44%!important;height:100%!important;justify-content:center!important;align-items:flex-end!important;overflow:hidden!important}
+.guest-welcome-photo img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 24%!important;mix-blend-mode:multiply!important;mask-image:radial-gradient(ellipse 48% 55% at 50% 48%,#000 55%,rgba(0,0,0,.88) 70%,transparent 100%)!important;-webkit-mask-image:radial-gradient(ellipse 48% 55% at 50% 48%,#000 55%,rgba(0,0,0,.88) 70%,transparent 100%)!important}
+.guest-trust-strip{align-items:stretch!important;gap:0!important;padding:16px 12px!important}
+.guest-trust-strip>div{gap:9px!important;padding:0 9px!important}
+.guest-trust-strip>div>span{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border-radius:12px;font-size:0!important}
+.guest-trust-strip svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.guest-trust-people{background:#f4e8d4;color:#27362d!important}
+.guest-trust-orders{background:#f3e8d7;color:#a87835!important}
+.guest-trust-secure{background:#e0f3e7;color:#15934b!important}
+.guest-trust-strip p{min-width:0}
+.guest-trust-strip strong{font-size:14px!important;line-height:1.25!important}
+.guest-trust-strip small{font-size:10px!important;line-height:1.25!important}
+.guest-all-categories-icon{display:grid;place-items:center;width:38px;height:38px;color:#16834c!important}
+.guest-all-categories-icon svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:700px){
+ .guest-welcome-hero{min-height:220px!important}
+ .guest-welcome-copy{width:55%!important;padding:22px 16px!important}
+ .guest-welcome-copy h1{font-size:clamp(25px,6vw,34px)!important}
+ .guest-welcome-copy p{font-size:12px!important;max-width:220px!important}
+ .guest-signin-cta{min-height:42px!important;padding:0 12px!important;font-size:11px!important;width:100%!important}
+ .guest-welcome-photo{right:18%!important;left:28%!important;width:54%!important}
+ .guest-hero-benefits,.guest-happy-note{display:none!important}
+ .guest-trust-strip{padding:13px 6px!important;gap:0!important}
+ .guest-trust-strip>div{gap:5px!important;padding:0 5px!important}
+ .guest-trust-strip>div>span{flex-basis:32px!important;width:32px!important;height:32px!important;border-radius:9px!important}
+ .guest-trust-strip svg{width:23px!important;height:23px!important}
+ .guest-trust-strip strong{font-size:10px!important;line-height:1.2!important}
+ .guest-trust-strip small{font-size:9px!important}
+}
