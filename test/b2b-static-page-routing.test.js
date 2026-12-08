@@ -11,7 +11,7 @@ test('standalone B2B pages bypass the storefront SPA shell', () => {
 });
 
 test('B2B static route allowlist covers both registration and buyer workspaces', () => {
-  for (const route of ['/supplier-application', '/supplier-listings', '/supplier-orders', '/wholesale']) {
+  for (const route of ['/supplier-application', '/seller-dashboard', '/supplier-listings', '/supplier-orders', '/seller-messages', '/seller-settings', '/wholesale']) {
     assert.ok(worker.includes("'" + route + "'"), 'Missing static B2B route: ' + route);
   }
 });
