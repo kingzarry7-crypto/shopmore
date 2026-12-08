@@ -57,10 +57,20 @@ module.exports = async function handler(req, res) {
     const avatarPaths = await listStorageFiles('profile-avatars', userId);
     if (avatarPaths.length) storageCleanup.push({ bucket: 'profile-avatars', prefixes: avatarPaths });
 
-    const conversations = await supa('/rest/v1/support_conversations?user_id=eq.' + encodeURIComponent(userId) + '&select=id', {}, true);
-    if (!conversations.ok) throw new Error('Could not safely verify support attachment ownership.');
-    for (const conversation of await conversations.json()) {
-      const attachmentPaths = await listStorageFiles('support-attachments', String(conversation.id));
+    const conversationIds = [];
+    for (let offset = 0; ; offset += 1000) {
+      const conversations = await supa(
+        '/rest/v1/support_conversations?user_id=eq.' + encodeURIComponent(userId) + '&select=id&limit=1000&offset=' + offset,
+        {}, true
+      );
+      if (!conversations.ok) throw new Error('Could not safely verify support attachment ownership.');
+      const page = await conversations.json();
+      if (!Array.isArray(page)) throw new Error('Unexpected support conversation listing response.');
+      conversationIds.push(...page.map(conversation => conversation.id));
+      if (page.length < 1000) break;
+    }
+    for (const conversationId of conversationIds) {
+      const attachmentPaths = await listStorageFiles('support-attachments', String(conversationId));
       if (attachmentPaths.length) storageCleanup.push({ bucket: 'support-attachments', prefixes: attachmentPaths });
     }
 
@@ -77,10 +87,16 @@ module.exports = async function handler(req, res) {
     const cleanupFailures = [];
     for (const cleanup of storageCleanup) {
       try {
-        const removedObjects = await supa('/storage/v1/object/' + cleanup.bucket, {
-          method: 'DELETE', body: JSON.stringify({ prefixes: cleanup.prefixes })
-        }, true);
-        if (!removedObjects.ok) cleanupFailures.push(cleanup.bucket);
+        for (let offset = 0; offset < cleanup.prefixes.length; offset += 100) {
+          const batch = cleanup.prefixes.slice(offset, offset + 100);
+          const removedObjects = await supa('/storage/v1/object/' + cleanup.bucket, {
+            method: 'DELETE', body: JSON.stringify({ prefixes: batch })
+          }, true);
+          if (!removedObjects.ok) {
+            cleanupFailures.push(cleanup.bucket);
+            break;
+          }
+        }
       } catch (storageError) {
         console.warn('ShopMore account storage cleanup failed:', storageError);
         cleanupFailures.push(cleanup.bucket);
