@@ -134,7 +134,7 @@ function renderListings(){
   const editable=['draft','rejected','needs_information','suspended'].includes(row.status);
   const tiers=(row.price_tiers||[]).map(function(tier){return Number(tier.minimum_quantity).toLocaleString('en-NG')+'+ units: '+money(tier.unit_price)+'/unit'}).join(' · ');
   const note=row.review_note?'<p><strong>ShopMore admin message:</strong> '+esc(row.review_note)+'</p>':'';
-  return '<article class="item"><div class="item-top"><div><h3>'+esc(row.title)+'</h3><div class="hint">'+esc(row.category)+' · MOQ '+Number(row.minimum_order_quantity).toLocaleString('en-NG')+' · Available '+Number(row.available_quantity).toLocaleString('en-NG')+'</div></div><span class="pill">'+esc(String(row.status).replace(/_/g,' '))+'</span></div><div class="price-line">'+esc(tiers||'No price tiers')+'</div>'+note+(editable?'<div class="actions"><button class="btn secondary" type="button" data-edit="'+esc(row.id)+'">Edit and publish again</button></div>':'')+'</article>';
+  return '<article class="item"><div class="item-top"><div><h3>'+esc(row.title)+'</h3><div class="hint">'+esc(row.category)+' · MOQ '+Number(row.minimum_order_quantity).toLocaleString('en-NG')+' · Available '+Number(row.available_quantity).toLocaleString('en-NG')+'</div></div><span class="pill">'+esc(row.status==='approved'?'Published':String(row.status).replace(/_/g,' '))+'</span></div><div class="price-line">'+esc(tiers||'No price tiers')+'</div>'+note+(editable?'<div class="actions"><button class="btn secondary" type="button" data-edit="'+esc(row.id)+'">Edit and publish again</button></div>':'')+'</article>';
  }).join('');
  root.querySelectorAll('[data-edit]').forEach(function(button){button.onclick=function(){editListing(button.dataset.edit)}});
 }
