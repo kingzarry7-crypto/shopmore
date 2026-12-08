@@ -129,3 +129,21 @@ test('database account deletion blocks every allowlisted or admin-role account',
   assert.match(api, /ADMIN_ACCOUNT_REQUIRES_SUPPORT/);
   assert.match(api, /Administrator accounts cannot be deleted from the customer dashboard/);
 });
+
+
+test('promotion redemption audit survives customer account deletion', () => {
+  const sql = read('supabase/migrations/20261208180000_preserve_referral_review_audit_on_account_deletion.sql');
+  assert.match(sql, /alter table public\\.promotion_redemptions alter column user_id drop not null/i);
+  assert.match(sql, /promotion_redemptions_user_id_fkey[\\s\\S]*references auth\\.users\\(id\\) on delete set null/i);
+  assert.match(sql, /update public\\.promotion_redemptions set user_id = null/i);
+});
+
+test('B2B customer orders block self-service account deletion with a support message', () => {
+  const sql = read('supabase/migrations/20261208180000_preserve_referral_review_audit_on_account_deletion.sql');
+  assert.match(sql, /from public\\.supplier_b2b_orders where buyer_user_id = p_user_id/i);
+  assert.match(sql, /raise exception 'B2B_ORDERS_REQUIRE_SUPPORT'/i);
+  const api = read('api/account.js');
+  assert.match(api, /supplier_b2b_orders\\?buyer_user_id=eq\\./);
+  assert.match(api, /B2B_ORDERS_REQUIRE_SUPPORT/);
+  assert.match(api, /B2B supplier order records/);
+});
