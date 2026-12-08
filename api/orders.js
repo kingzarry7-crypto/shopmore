@@ -136,7 +136,6 @@ module.exports = async function (req, res) {
       city: String(customer.city).slice(0, 100),
       state: String(customer.state).slice(0, 100),
       currency: 'NGN'
-      currency: 'NGN'
     };
 
     const createResponse = await supa('/rest/v1/rpc/create_shopmore_order', {
