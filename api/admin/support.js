@@ -48,7 +48,7 @@ module.exports=async function(req,res){
    }
    const status=String(req.query?.status||'');
    const filter=status?'&status=eq.'+encodeURIComponent(status):'';
-   const r=await supa('/rest/v1/support_conversations?select=id,user_id,guest_name,guest_email,order_number,subject,status,priority,channel,last_message_at,created_at,updated_at&order=last_message_at.desc&limit=150'+filter,{},true);
+   const r=await supa('/rest/v1/support_conversations?select=id,user_id,guest_name,guest_email,order_number,subject,status,priority,channel,assigned_admin_id,last_message_at,created_at,updated_at&order=last_message_at.desc&limit=150'+filter,{},true);
    if(!r.ok)throw new Error('Could not load support conversations');
    const conversations=await r.json();
    const unreadCounts={};
@@ -111,12 +111,17 @@ module.exports=async function(req,res){
    if(!id)return json(res,400,{error:'Conversation ID is required'});
    const patch={};if(['open','pending_customer','pending_support','resolved'].includes(b.status))patch.status=b.status;
    if(['low','normal','high','urgent'].includes(b.priority))patch.priority=b.priority;
+   if(b.claim===true){patch.assigned_admin_id=adminSession.user.id;if(!b.status)patch.status='pending_support';}
+   if(b.release===true)patch.assigned_admin_id=null;
    if(b.status==='resolved')patch.resolved_at=new Date().toISOString();
    if(b.status&&b.status!=='resolved')patch.resolved_at=null;
    patch.updated_at=new Date().toISOString();
-   const r=await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(patch)},true);
+   const claimFilter=b.claim===true?'&assigned_admin_id=is.null':'';
+   const r=await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id)+claimFilter,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(patch)},true);
    if(!r.ok)throw new Error('Could not update conversation');
-   return json(res,200,{conversation:(await r.json())[0]||null});
+   const updatedRows=await r.json();
+   if(b.claim===true&&!updatedRows.length)return json(res,409,{error:'This conversation has already been assigned. Refresh the inbox.'});
+   return json(res,200,{conversation:updatedRows[0]||null});
   }
   if(req.method==='DELETE'&&String(req.query?.kind||'')==='faq'){
    const faqId=String(req.query?.id||'');if(!faqId)return json(res,400,{error:'FAQ ID is required'});
