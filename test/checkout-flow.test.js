@@ -17,8 +17,9 @@ const checkout = () => {
 test('checkout uses fetched store settings and fails closed when they are unavailable', () => {
   const source = checkout();
   assert.match(source, /\/api\/store-settings/);
-  assert.match(source, /shipping_fee/);
-  assert.match(source, /free_shipping_from/);
+  assert.match(source, /window\.__shopMoreSettings=settings/);
+  assert.match(source, /\/api\/delivery-quote/);
+  assert.match(source, /Calculating delivery estimate/);
   assert.match(source, /settings unavailable|could not load store settings|try again/i);
 });
 
@@ -279,7 +280,9 @@ test('checkout presents a real standard delivery choice and never invents pickup
   const source = checkout();
   assert.match(source, /checkout-delivery-option/);
   assert.match(source, /Standard delivery/);
-  assert.match(source, /shipping===0\?'FREE':money\(shipping\)/);
+  assert.match(source, /data-checkout-delivery-option-price/);
+  assert.match(source, /quote\.delivery_method\|\|"Standard delivery"/);
+  assert.match(source, /quote\.estimated_delivery/);
   assert.doesNotMatch(source, /Pickup:|pickup address/i);
   assert.match(source, /ShopMore Delivery Guarantee/);
 });
