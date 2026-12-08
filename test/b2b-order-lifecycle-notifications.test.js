@@ -87,5 +87,5 @@ test('buyer and supplier page inline scripts parse without breaking the retail o
     assert.ok(scripts.length > 0);
     for (const source of scripts) assert.doesNotThrow(() => new vm.Script(source));
   }
-  assert.match(read('api/orders.js'), /seller_id=is\.null/);
+  assert.match(read('api/orders.js'), /active=eq\.true&select=id,title,category,price,stock,seller_id/);
 });
