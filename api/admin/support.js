@@ -62,8 +62,18 @@ module.exports=async function(req,res){
    const message=String(b.message||'').trim();if(!message||message.length>8000)return json(res,400,{error:'Enter a reply under 8,000 characters'});
    const r=await supa('/rest/v1/support_messages',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({conversation_id:id,sender_type:'admin',sender_id:adminSession.user.id,body:message})},true);
    if(!r.ok)throw new Error('Could not send reply');
-   await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:'pending_customer',assigned_admin_id:adminSession.user.id,last_message_at:new Date().toISOString(),updated_at:new Date().toISOString()})},true);
-   return json(res,201,{message:(await r.json())[0]});
+   const savedMessage=(await r.json())[0];
+   let conversationUpdatePending=false;
+   try{
+    const updated=await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:'pending_customer',assigned_admin_id:adminSession.user.id,last_message_at:new Date().toISOString(),updated_at:new Date().toISOString()})},true);
+    if(!updated.ok)conversationUpdatePending=true;
+   }catch(updateError){
+    conversationUpdatePending=true;
+    console.warn('ShopMore saved the administrator reply but could not update conversation status:',updateError.message);
+   }
+   // The message is durable. Never return an error that could cause the admin UI
+   // to retry and create a duplicate merely because queue metadata failed.
+   return json(res,201,{message:savedMessage,conversationUpdatePending});
   }
   if(req.method==='PATCH'){
    if(b.kind==='settings'){
