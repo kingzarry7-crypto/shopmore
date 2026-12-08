@@ -2479,3 +2479,12 @@ html body #app #view .hero-banner .hero-slider .hero-slide .hero-photo:after{
 .checkout-sticky-submit{background:#0F6E56!important;color:#fff!important;border-radius:999px!important;min-height:54px!important}
 .checkout-sticky-total strong{color:#0F6E56!important}
 @media(max-width:640px){.checkout-progress{gap:2px;margin:0 -3px 12px}.checkout-progress-step{display:grid;justify-items:center;gap:4px;padding:5px 2px;text-align:center}.checkout-progress-icon{width:34px;height:34px;flex-basis:34px}.checkout-progress-step strong{font-size:10px}.checkout-progress-step small{font-size:9px}.checkout-benefit summary{min-height:66px;padding:10px 12px}.checkout-benefit-body{padding-left:56px}.checkout-sticky-bar{display:grid;grid-template-columns:minmax(100px,.7fr) minmax(0,1.3fr);gap:10px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}}
+
+/* Distinct ShopMore checkout step icon colours */
+.checkout-progress-icon svg{display:block;width:21px;height:21px;stroke:currentColor;fill:none}
+.checkout-progress-step:nth-child(1) .checkout-progress-icon{background:#E1F5EE;color:#0F6E56}
+.checkout-progress-step:nth-child(2) .checkout-progress-icon{background:#E8F2FC;color:#1769AA}
+.checkout-progress-step:nth-child(3) .checkout-progress-icon{background:#E8F5EC;color:#16804D}
+.checkout-progress-step:nth-child(4) .checkout-progress-icon{background:#FAEEDA;color:#9A6410}
+.checkout-benefit-guarantee .checkout-benefit-icon{background:#E1F5EE;color:#0F6E56}
+.checkout-benefit-returns .checkout-benefit-icon{background:#E8F5EC;color:#16804D}
