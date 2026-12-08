@@ -93,3 +93,31 @@ test('admin and customer screens expose configurable delivery and immutable orde
   assert.match(migration, /product_delivery_fee_snapshot/);
   assert.match(migration, /v_product\.shipping_origin/);
 });
+
+
+test('admin must explicitly choose shipping origin without forcing legacy API callers into a false origin', () => {
+  const admin = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'admin.html'), 'utf8');
+  const api = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'api/admin/products.js'), 'utf8');
+  assert.match(admin, /name="shipping_origin" required/);
+  assert.match(admin, /<option value="" selected>Choose origin<\/option>/);
+  assert.match(api, /shipping_origin: null, estimated_delivery_days: null, product_delivery_fee: null/);
+  assert.match(api, /Choose whether this product ships from Nigeria or overseas/);
+  assert.doesNotMatch(api, /body\.shipping_origin \|\| \(required \? 'nigeria'/);
+});
+
+test('server delivery calculation feeds the saved order and Flutterwave charges the saved order total', () => {
+  const orders = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'api/orders.js'), 'utf8');
+  const payment = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'api/flutterwave/create.js'), 'utf8');
+  assert.match(orders, /calculateDeliveryFees\(orderItems, productMap, customer\.city, customer\.state, storeSettings, verifiedCartSubtotal\)/);
+  assert.match(orders, /delivery_fee: rawDeliveryFee/);
+  assert.match(orders, /delivery_estimate: delivery\.deliveryEstimate/);
+  assert.match(payment, /amount:Number\(order\.total\)\.toFixed\(2\)/);
+});
+
+test('checkout labels the product subtotal and one combined delivery fee clearly', () => {
+  const storefront = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(storefront, /<span>Product subtotal<\/span>/);
+  assert.match(storefront, /<span>Delivery fee<\/span>/);
+  assert.match(storefront, /data-checkout-delivery-estimate/);
+  assert.match(storefront, /data-checkout-delivery-location/);
+});
