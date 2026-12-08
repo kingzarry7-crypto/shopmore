@@ -424,3 +424,16 @@ test('checkout payment card uses a white high-contrast panel and places trust ba
   assert.match(stylesSource, /\.checkout-payment-flutterwave\.active\s*\{\s*background:#fff!important/);
   assert.match(stylesSource, /\.checkout-trust-strip/);
 });
+
+test('guest checkout opens the current ShopMore auth modal and keeps the cart for post-login checkout', () => {
+  const source = html();
+  const view = checkout();
+  assert.match(view, /authMode="login";authMethod="email"/);
+  assert.match(view, /requestAnimationFrame\(function\(\)\{if\(route&&route\.route==="checkout"&&!profile\)loginModal\(\)\}\)/);
+  assert.match(view, /Your cart is saved/);
+  assert.match(view, /data-login/);
+  assert.doesNotMatch(view, /<h2>Login required<\/h2>/);
+  assert.match(source, /function loginModal\(\).*renderAuthForm\(\)/);
+  assert.match(source, /if\(lr\.data\.session\)await hydrate\(lr\.data\.session\.access_token\);closeModal\(\);toast\("Signed in"\);render\(false\)/);
+  assert.match(source, /if\(vr\.data\.session\)\{await hydrate\(vr\.data\.session\.access_token\);pendingEmailSignup=null;closeModal\(\);toast\("Email verified"\);render\(false\)/);
+});
