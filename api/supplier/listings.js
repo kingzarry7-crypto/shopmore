@@ -184,7 +184,7 @@ module.exports = async function(req, res) {
     const result = await response.json();
     return json(res, action === 'submit' ? 201 : 200, {
       result,
-      public_catalogue_enabled: action === 'submit',
+      public_catalogue_enabled: result.status === 'approved' || result.retail_price_updated === true,
       message: result.retail_price_updated
         ? 'Your retail selling price has been updated on the ShopMore homepage.'
         : action === 'submit'
