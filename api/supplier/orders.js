@@ -11,12 +11,21 @@ module.exports = async function(req, res) {
   try {
     const accountResponse = await supa(
       '/rest/v1/seller_accounts?user_id=eq.' + encodeURIComponent(session.user.id) +
-      '&select=user_id,business_name,verification_status,seller_status,subscription_status,current_period_end&limit=1',
+      '&select=user_id,business_name,verification_status,seller_status,subscription_status,current_period_end,trial_ends_at&limit=1',
       {}, true
     );
     if (!accountResponse.ok) throw new Error('Could not verify your supplier account.');
     const account = (await accountResponse.json())[0] || null;
     if (!account) return json(res, 403, { error: 'A supplier application is required.' });
+
+    if (!isCurrentlyEligible(account)) {
+      return json(res, 402, {
+        error: 'Your 7-day supplier trial or paid subscription has ended. Update your subscription to unlock supplier tools.',
+        subscription_required: true,
+        trial_ends_at: account.trial_ends_at || null,
+        upgrade_url: '/seller-dashboard.html'
+      });
+    }
 
     if (req.method === 'GET') {
       const response = await supa(
