@@ -18,6 +18,8 @@ test('Cloudflare build contains public storefront assets but no admin files', ()
     assert.equal(result.status, 0, result.stderr || result.stdout);
     assert.equal(fs.existsSync(path.join(dist, 'index.html')), true);
     assert.equal(fs.existsSync(path.join(dist, 'seller.html')), false);
+    assert.equal(fs.existsSync(path.join(dist, 'seller-messages.html')), true);
+    assert.equal(fs.existsSync(path.join(dist, 'seller-settings.html')), true);
     assert.equal(fs.existsSync(path.join(dist, 'storefront-settings.js')), true);
     assert.equal(fs.existsSync(path.join(dist, 'support-chat.js')), true);
     assert.equal(fs.existsSync(path.join(dist, 'support-chat.css')), true);
@@ -165,6 +167,28 @@ test('Cloudflare Worker serves the canonical root asset for SPA routes without a
   assert.match(await product.text(), /storefront/);
 });
 
+
+
+test('Cloudflare serves clean seller message and settings routes as standalone workspace pages', async () => {
+  const { default: worker } = await import('../cloudflare/worker.mjs');
+  const requested = [];
+  const env = {
+    API_ORIGIN: 'https://shopmore-api.example',
+    ASSETS: {
+      fetch: async request => {
+        requested.push(new URL(request.url).pathname);
+        return new Response('seller workspace page', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+      }
+    }
+  };
+  const messages = await worker.fetch(new Request('https://shop.example/seller-messages'), env);
+  const settings = await worker.fetch(new Request('https://shop.example/seller-settings'), env);
+  assert.equal(messages.status, 200);
+  assert.equal(settings.status, 200);
+  assert.deepEqual(requested, ['/seller-messages', '/seller-settings']);
+  assert.match(await messages.text(), /seller workspace page/);
+  assert.match(await settings.text(), /seller workspace page/);
+});
 
 test('Cloudflare serves clean privacy and terms routes from their static trust pages', async () => {
   const { default: worker } = await import('../cloudflare/worker.mjs');
