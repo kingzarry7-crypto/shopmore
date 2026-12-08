@@ -209,17 +209,13 @@ module.exports=async function(req,res){
    return json(res,200,{messages:await r.json(),status:conversation.status});
   }
   if(action==='clear'){
-   // Enumerate every object first. If enumeration is incomplete, keep the thread intact.
+   // Enumerate and remove every object before deleting the conversation.
+   // If listing or deletion fails, retain the thread so cleanup can be retried.
    const attachmentPaths=await listSupportAttachmentPaths(supa,id);
+   await removeSupportAttachmentPaths(supa,attachmentPaths);
    const deleted=await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'DELETE'},true);
-   if(!deleted.ok)throw new Error('Could not clear this conversation');
-   try{
-    await removeSupportAttachmentPaths(supa,attachmentPaths);
-    return json(res,200,{ok:true,storage_cleanup_pending:false});
-   }catch(cleanupError){
-    console.warn('ShopMore support conversation was cleared but attachment cleanup is pending:',cleanupError);
-    return json(res,200,{ok:true,storage_cleanup_pending:true,message:'Conversation cleared. Some uploaded files still need storage cleanup.'});
-   }
+   if(!deleted.ok)throw new Error('Attachments were removed, but the conversation could not be cleared. Please try again.');
+   return json(res,200,{ok:true});
   }
   if(action==='escalate'){
    const note=String(body.message||'The customer requested a human support agent.').slice(0,2000);
