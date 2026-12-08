@@ -1633,11 +1633,25 @@ async function loadProductRequests(){
   if(list)list.innerHTML=requests.length?requests.map(c=>'<button type="button" class="light" data-support-open="'+escapeAttr(c.id)+'" style="text-align:left;padding:12px;border:1px solid var(--line);border-radius:12px;background:'+(supportState.current===c.id?'#f0fdf4':'#fff')+'"><strong>'+escapeHtml(c.guest_name||c.guest_email||'Customer')+'</strong><div class="small">'+escapeHtml(c.subject||'Product request')+' · '+escapeHtml(c.status)+'</div><div class="small muted">Submitted '+new Date(c.created_at||c.last_message_at).toLocaleString('en-NG')+'</div></button>').join(''):'<p class="muted">No product requests have been submitted yet. New customer pictures and messages will appear here.</p>';
  }catch(e){if(list)list.textContent=e.message||'Could not load product requests'}
 }
+let supportUnreadSnapshot=null;
 async function loadSupport(){
  const list=$('#support-conversations');if(list)list.textContent='Loading conversations…';
  try{
   const [data,config]=await Promise.all([api('/api/admin/support',undefined,'GET'),api('/api/admin/support?resources=management',undefined,'GET')]);
   supportState.conversations=data.conversations||[];supportState.faqs=config.faqs||[];supportState.settings=config.settings||{};
+  // Only alert on increases after the first successful baseline. Keep the
+  // alert generic: customer names, email addresses, order numbers and message
+  // contents never enter the notification.
+  if(data.unreadCountsAvailable!==false){
+   const nextUnread={};let newUnread=0;
+   supportState.conversations.forEach(conversation=>{
+    const count=Math.max(0,Number(conversation.unread_count)||0);
+    nextUnread[conversation.id]=count;
+    if(supportUnreadSnapshot&&count>(supportUnreadSnapshot[conversation.id]||0))newUnread+=count-(supportUnreadSnapshot[conversation.id]||0);
+   });
+   if(supportUnreadSnapshot&&newUnread>0)msg(newUnread+' new unread customer support message'+(newUnread===1?'':'s')+'.');
+   supportUnreadSnapshot=nextUnread;
+  }
   const trends=$('#support-complaint-stats');if(trends){const stats=config.complaintStats||{};trends.innerHTML=Object.entries(stats).map(([k,v])=>'<span class="status status-info">'+escapeHtml(k)+': '+Number(v||0)+'</span>').join('')}
   if(list)list.innerHTML=supportState.conversations.length?supportState.conversations.map(c=>'<button type="button" class="light" data-support-open="'+escapeAttr(c.id)+'" style="text-align:left;padding:12px;border:1px solid var(--line);border-radius:12px;background:'+(supportState.current===c.id?'#fff3e9':'#fff')+'"><strong>'+escapeHtml(c.guest_name||c.guest_email||'Signed-in customer')+'</strong><div class="small">'+escapeHtml(c.subject||'Customer support')+' · '+escapeHtml(c.status)+' · '+escapeHtml(c.priority)+(Number(c.unread_count)>0?' · <span class="status status-info">'+Number(c.unread_count)+' unread</span>':'')+'</div><div class="small muted">Order: '+escapeHtml(c.order_number||'Not supplied')+' · '+new Date(c.last_message_at).toLocaleString('en-NG')+'</div></button>').join(''):'<p class="muted">No support conversations yet.</p>';
   const form=$('#support-settings-form');if(form)Object.keys(supportState.settings).forEach(k=>{const el=form.elements[k];if(el){if(el.type==='checkbox')el.checked=!!supportState.settings[k];else el.value=supportState.settings[k]||''}});
