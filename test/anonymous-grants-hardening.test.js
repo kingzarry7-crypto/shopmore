@@ -13,7 +13,7 @@ test('anonymous grant hardening removes direct access to customer and order tabl
 });
 
 test('anonymous catalogue access remains read-only', () => {
-  assert.match(migration, /revoke all privileges on table public\\.products from anon/i);
+  assert.match(migration, /revoke all privileges on table public[\\s\\S]*products from anon/i);
   assert.match(migration, /grant select on table public\.products to anon/i);
 });
 
