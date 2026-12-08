@@ -49,9 +49,13 @@ test('storefront announcement and shipping estimate use the public store setting
   assert.match(script, /dispatchEvent\(new Event\('hashchange'\)\)/);
 });
 
-test('checkout calculates shipping from persisted settings on the server', () => {
+test('checkout delivery is calculated from persisted settings inside the database transaction', () => {
   const orders = read('api/orders.js');
+  const migration = read('supabase/migrations/20261208113405_product_delivery_information.sql');
   assert.match(orders, /loadStoreSettings\(supa\)/);
-  assert.match(orders, /storeSettings\.free_shipping_from/);
-  assert.match(orders, /resolveDeliveryFee\(customer\.city, customer\.state, storeSettings\)/);
+  assert.match(orders, /isDeliveryAreaSupported\(customer\.city, customer\.state/);
+  assert.doesNotMatch(orders, /resolveDeliveryFee|free_shipping_from:/);
+  assert.match(migration, /v_settings\.free_shipping_from/);
+  assert.match(migration, /v_settings\.delivery_areas/);
+  assert.match(migration, /calculate_shopmore_delivery_quote/);
 });
