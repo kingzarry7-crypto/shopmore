@@ -107,7 +107,7 @@ test('product detail does not advertise unconfigured delivery dates, fees, or un
   assert.ok(start >= 0 && end > start, 'product detail renderer should exist');
   const detail = source.slice(start, end);
   assert.match(detail, /p\.shipping_origin/);
-  assert.match(detail, /p\.delivery_days/);
+  assert.match(detail, /p\.estimated_delivery_days/);
   assert.match(detail, /p\.delivery_fee/);
   assert.match(detail, /Within 72 hours/);
   assert.match(detail, /International shipment/);
