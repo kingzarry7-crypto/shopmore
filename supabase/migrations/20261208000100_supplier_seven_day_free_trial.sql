@@ -125,6 +125,8 @@ declare
   v_seller record;
   v_expired integer := 0;
   v_unpublished integer := 0;
+  v_this_unpublished integer := 0;
+  v_expired_ids uuid[] := '{}'::uuid[];
 begin
   for v_seller in
     select user_id from public.seller_accounts
@@ -144,7 +146,9 @@ begin
 
     update public.products set active=false,updated_at=now()
     where seller_id=v_seller.user_id and active=true;
-    get diagnostics v_unpublished = row_count;
+    get diagnostics v_this_unpublished = row_count;
+    v_unpublished := v_unpublished + v_this_unpublished;
+    v_expired_ids := array_append(v_expired_ids, v_seller.user_id);
 
     update public.seller_accounts
     set subscription_status='past_due',
@@ -154,7 +158,7 @@ begin
     where user_id=v_seller.user_id;
     v_expired:=v_expired+1;
   end loop;
-  return jsonb_build_object('expired_suppliers',v_expired,'products_unpublished',v_unpublished);
+  return jsonb_build_object('expired_suppliers',v_expired,'products_unpublished',v_unpublished,'expired_seller_ids',to_jsonb(v_expired_ids));
 end;
 $$;
 
