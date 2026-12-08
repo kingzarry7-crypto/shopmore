@@ -98,15 +98,19 @@ test('checkout contains no manual transfer form, transfer reference submission o
 });
 
 
-test('product detail does not advertise unconfigured delivery dates, fees, or unsupported payment methods', () => {
+test('product detail shows delivery information based on each product shipping origin', () => {
   const source = html();
   const start = source.indexOf('function detail()');
   const end = source.indexOf('\nfunction cartPage()', start);
   assert.ok(start >= 0 && end > start, 'product detail renderer should exist');
   const detail = source.slice(start, end);
-  assert.doesNotMatch(detail, /Estimated delivery|2–5 days|Fee from|Card · Bank transfer/);
-  assert.match(detail, /Delivery fee and available payment methods are shown at checkout/i);
+  assert.match(detail, /p\.shipping_origin/);
+  assert.match(detail, /Within 72 hours/);
+  assert.match(detail, /Approximately /);
+  assert.match(detail, /product_delivery_fee/);
+  assert.doesNotMatch(detail, /Card · Bank transfer/);
 });
+
 
 test('product cards hide rating and review counts when the product has no verified rating data', () => {
   const source = html();

@@ -53,5 +53,5 @@ test('checkout calculates shipping from persisted settings on the server', () =>
   const orders = read('api/orders.js');
   assert.match(orders, /loadStoreSettings\(supa\)/);
   assert.match(orders, /storeSettings\.free_shipping_from/);
-  assert.match(orders, /resolveDeliveryFee\(customer\.city, customer\.state, storeSettings\)/);
+  assert.match(orders, /calculateDeliveryFees\(orderItems, productMap, customer\.city, customer\.state, storeSettings, verifiedCartSubtotal\)/);
 });
