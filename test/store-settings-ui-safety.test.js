@@ -49,9 +49,11 @@ test('storefront announcement and shipping estimate use the public store setting
   assert.match(script, /dispatchEvent\(new Event\('hashchange'\)\)/);
 });
 
-test('checkout calculates shipping from persisted settings on the server', () => {
+test('checkout delegates final shipping and total calculation to the database quote RPC', () => {
   const orders = read('api/orders.js');
-  assert.match(orders, /loadStoreSettings\(supa\)/);
-  assert.match(orders, /storeSettings\.free_shipping_from/);
-  assert.match(orders, /calculateDeliveryFees\(orderItems, productMap, customer\.city, customer\.state, storeSettings, verifiedCartSubtotal\)/);
+  const migration = read('supabase/migrations/20261208160000_product_delivery_information.sql');
+  assert.match(orders, /loadStoreSettings\\(supa\\)/);
+  assert.match(orders, /rpc\\/create_shopmore_order/);
+  assert.match(migration, /calculate_shopmore_delivery_quote/);
+  assert.match(migration, /v_shipping := \\(v_delivery_quote->>'delivery_fee'\\)::numeric/);
 });
