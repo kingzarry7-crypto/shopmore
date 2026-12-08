@@ -52,19 +52,21 @@ module.exports=async function(req,res){
    if(!r.ok)throw new Error('Could not load support conversations');
    const conversations=await r.json();
    const unreadCounts={};
+   let unreadCountsAvailable=true;
    if(conversations.length){
     const ids=conversations.map(item=>item.id).filter(Boolean);
     for(let offset=0;offset<50000;offset+=1000){
      const unread=await supa('/rest/v1/support_messages?conversation_id=in.('+ids.join(',')+')&sender_type=eq.customer&is_internal=eq.false&is_read=eq.false&select=conversation_id&order=created_at.asc&limit=1000&offset='+offset,{},true);
-     if(!unread.ok)throw new Error('Could not load support unread counts');
+     if(!unread.ok){unreadCountsAvailable=false;console.warn('ShopMore could not load support unread counts:',unread.status);break;}
      const rows=await unread.json();
-     if(!Array.isArray(rows))throw new Error('Could not load support unread counts');
+     if(!Array.isArray(rows)){unreadCountsAvailable=false;console.warn('ShopMore received invalid support unread-count data');break;}
      rows.forEach(row=>{unreadCounts[row.conversation_id]=(unreadCounts[row.conversation_id]||0)+1;});
      if(rows.length<1000)break;
+     if(offset>=49000){unreadCountsAvailable=false;console.warn('ShopMore unread-count pagination reached its safety limit');}
     }
    }
-   conversations.forEach(item=>{item.unread_count=unreadCounts[item.id]||0;});
-   return json(res,200,{conversations});
+   if(unreadCountsAvailable)conversations.forEach(item=>{item.unread_count=unreadCounts[item.id]||0;});
+   return json(res,200,{conversations,unreadCountsAvailable});
   }
   const b=bodyOf(req),id=String(b.conversationId||'');
   if(req.method==='POST'){
