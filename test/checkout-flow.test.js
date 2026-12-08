@@ -54,7 +54,7 @@ test('checkout progress buttons scroll to the matching sections without changing
 
 test('Flutterwave payment card displays brand identity and coloured card-network marks', () => {
   const view = checkout();
-  assert.match(view, /class="checkout-payment-flutterwave active"/);
+  assert.match(view, /class="checkout-payment checkout-payment-flutterwave active"/);
   assert.match(view, /class="flutterwave-brand"/);
   assert.match(view, /flutterwave-wordmark/);
   assert.match(view, /checkout-brand-visa/);
