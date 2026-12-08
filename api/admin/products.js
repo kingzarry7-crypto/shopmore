@@ -16,7 +16,9 @@ function normalizeVariants(variants,productId,title){
 function normalizeProductDelivery(body, required) {
  const origin = String(body.shipping_origin || '').trim().toLowerCase();
  const deliveryValuesPresent = Boolean(origin || String(body.estimated_delivery_days ?? '').trim() || String(body.product_delivery_fee ?? '').trim());
- if (!deliveryValuesPresent && !required) return {};
+ if (!deliveryValuesPresent) return required
+   ? { shipping_origin: null, estimated_delivery_days: null, product_delivery_fee: null }
+   : {};
  if (!['nigeria','overseas'].includes(origin)) throw new Error('Choose whether this product ships from Nigeria or overseas');
  const rawDays = body.estimated_delivery_days === '' || body.estimated_delivery_days == null ? (origin === 'overseas' ? 10 : 3) : Number(body.estimated_delivery_days);
  if (!Number.isInteger(rawDays) || rawDays < 1 || rawDays > 90) throw new Error('Estimated delivery must be a whole number from 1 to 90 days');
