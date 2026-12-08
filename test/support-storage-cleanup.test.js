@@ -76,3 +76,17 @@ test('clearing support conversations enumerates first and never silently ignores
   assert.ok(chat.indexOf('await removeSupportAttachmentPaths(supa,attachmentPaths)') < chat.indexOf("supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'DELETE'}", chat.indexOf("if(action==='clear')")));
   assert.doesNotMatch(chat, /if\(listed\.ok\).*catch\(_cleanupError\)\{\}/);
 });
+
+test('unlinked upload cleanup verifies conversation ownership and preserves message-linked files', () => {
+  const chatApi = fs.readFileSync(path.join(__dirname, '../api/support/chat.js'), 'utf8');
+  const customerChat = fs.readFileSync(path.join(__dirname, '../support-chat.js'), 'utf8');
+  const scanner = fs.readFileSync(path.join(__dirname, '../assets/visual-product-scan.js'), 'utf8');
+  assert.match(chatApi, /action==='cleanup_unattached'/);
+  assert.match(chatApi, /validSupportAttachmentPath\(id,path,type\)/);
+  assert.match(chatApi, /support_messages\?conversation_id=eq\./);
+  assert.match(chatApi, /referenced\.add\(attachment\.path\)/);
+  assert.match(chatApi, /paths\.filter\(path=>!referenced\.has\(path\)\)/);
+  assert.match(chatApi, /removeSupportAttachmentPaths\(supa,removable\)/);
+  assert.match(customerChat, /cleanup_unattached/);
+  assert.match(scanner, /action: 'cleanup_unattached'/);
+});
