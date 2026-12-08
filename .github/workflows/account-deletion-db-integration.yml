@@ -1,0 +1,52 @@
+name: Account Deletion PostgreSQL Integration
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "supabase/migrations/20261202160000_customer_account_deletion.sql"
+      - "supabase/migrations/20261208180000_preserve_referral_review_audit_on_account_deletion.sql"
+      - "supabase/migrations/20261208190000_support_message_read_receipts.sql"
+      - "test/sql/account-deletion-*.sql"
+      - ".github/workflows/account-deletion-db-integration.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  account-deletion-postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: shopmore_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d shopmore_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Prepare disposable Supabase-compatible schema
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d shopmore_test -v ON_ERROR_STOP=1 -f test/sql/account-deletion-schema.sql
+      - name: Apply account deletion, referral audit and read receipt migrations
+        env:
+          PGPASSWORD: postgres
+        run: >-
+          psql -h localhost -U postgres -d shopmore_test -v ON_ERROR_STOP=1
+          -f supabase/migrations/20261202160000_customer_account_deletion.sql
+          -f supabase/migrations/20261208180000_preserve_referral_review_audit_on_account_deletion.sql
+          -f supabase/migrations/20261208190000_support_message_read_receipts.sql
+      - name: Exercise deletion protections and retained audit history
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d shopmore_test -v ON_ERROR_STOP=1 -f test/sql/account-deletion.integration.sql
