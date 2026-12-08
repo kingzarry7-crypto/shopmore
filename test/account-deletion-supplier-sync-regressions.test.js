@@ -73,6 +73,9 @@ test('account deletion does not proceed when storage ownership cannot be enumera
 test('account deletion reports incomplete storage cleanup instead of false full success', () => {
   const api = read('api/account.js');
   assert.match(api, /storage_cleanup_pending: true/);
+  const storefront = read('index.html');
+  assert.match(storefront, /deletionResult&&deletionResult\.storage_cleanup_pending/);
+  assert.match(storefront, /some uploaded files still need cleanup/);
   assert.match(api, /return json\(res, 207,/);
 });
 
