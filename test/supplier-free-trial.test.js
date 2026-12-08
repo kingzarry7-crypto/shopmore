@@ -55,7 +55,7 @@ test('supplier dashboard explains trial days, expiry and subscription renewal', 
   assert.match(dashboard, /left in your free trial/);
   assert.match(dashboard, /Your free trial has ended/);
   assert.match(dashboard, /!subscriptionActive&&Date\.parse\(a\.trial_ends_at\)<=Date\.now\(\)/);
-  assert.match(dashboard, /trial-card\.classList\.add\('expired'\)/);
+  assert.match(dashboard, /document\.getElementById\('trial-card'\)\.classList\.add\('expired'\)/);
   assert.match(dashboard, /republished after renewal/);
   const scripts = [...dashboard.matchAll(/<script>([\s\S]*?)<\/script>/g)];
   assert.equal(scripts.length, 1);
