@@ -95,12 +95,12 @@ test('admin and customer screens expose configurable delivery and immutable orde
 });
 
 
-test('admin must explicitly choose shipping origin without forcing legacy API callers into a false origin', () => {
+test('admin and API require an explicit shipping origin for new products', () => {
   const admin = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'admin.html'), 'utf8');
   const api = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'api/admin/products.js'), 'utf8');
   assert.match(admin, /name="shipping_origin" required/);
   assert.match(admin, /<option value="" selected>Choose origin<\/option>/);
-  assert.match(api, /shipping_origin: null, estimated_delivery_days: null, product_delivery_fee: null/);
+  assert.match(api, /const delivery=normalizeProductDelivery\(b,true\)/);
   assert.match(api, /Choose whether this product ships from Nigeria or overseas/);
   assert.doesNotMatch(api, /body\.shipping_origin \|\| \(required \? 'nigeria'/);
 });
