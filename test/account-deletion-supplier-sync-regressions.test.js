@@ -117,7 +117,7 @@ test('referral review audit events survive customer and administrator account de
     assert.match(sql, new RegExp('alter column ' + column + ' drop not null', 'i'));
     assert.match(sql, new RegExp('foreign key \\(' + column + '\\)[\\s\\S]*?on delete set null', 'i'));
   }
-  assert.match(sql, /customer_referral_review_events is[\\s\\S]*?retains decision, reason, and timestamp/i);
+  assert.match(sql, /comment on table public\.customer_referral_review_events is[\s\S]*?retains decision, reason, and timestamp/i);
 });
 
 test('database account deletion blocks every allowlisted or admin-role account', () => {
@@ -134,7 +134,7 @@ test('database account deletion blocks every allowlisted or admin-role account',
 test('promotion redemption audit survives customer account deletion', () => {
   const sql = read('supabase/migrations/20261208180000_preserve_referral_review_audit_on_account_deletion.sql');
   assert.match(sql, /alter table public\.promotion_redemptions alter column user_id drop not null/i);
-  assert.match(sql, /promotion_redemptions_user_id_fkey[\\s\\S]*references auth\\.users\\(id\\) on delete set null/i);
+  assert.match(sql, /promotion_redemptions_user_id_fkey[\s\S]*references auth\.users\(id\) on delete set null/i);
   assert.match(sql, /update public\.promotion_redemptions set user_id = null/i);
 });
 
