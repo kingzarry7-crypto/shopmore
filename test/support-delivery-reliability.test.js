@@ -17,6 +17,8 @@ test('saved customer support messages are not reported as failed when automated 
 
 test('failed automated reply persistence queues the saved customer message for human support', () => {
   assert.match(chat, /assistantSaveError/);
+  assert.match(chat, /optional order context after saving the customer message/);
+  assert.match(chat, /saved support messages but could not refresh conversation queue metadata/);
   assert.match(chat, /status:'pending_support',priority:'high'/);
   assert.match(chat, /messages:\[customerMessage\],humanAvailable:true,waitingForHuman:true,assistantUnavailable:true/);
 });
