@@ -20,7 +20,7 @@ test('products expose shipping origin, estimate and product delivery fee', () =>
 });
 
 test('existing products are not guessed local or international by the migration', () => {
-  const migration = read('supabase/migrations/20261208160000_product_delivery_information.sql');
+  const migration = read('supabase/migrations/20261208113405_product_delivery_information.sql');
   assert.match(migration, /shipping_origin text not null default 'unknown'/i);
   assert.match(migration, /shipping_origin in \('nigeria', 'overseas', 'unknown'\)/i);
   assert.match(migration, /estimated_delivery_days between 1 and 365/i);
@@ -29,7 +29,7 @@ test('existing products are not guessed local or international by the migration'
 });
 
 test('database calculates delivery from products and destination, with local and overseas defaults', () => {
-  const migration = read('supabase/migrations/20261208160000_product_delivery_information.sql');
+  const migration = read('supabase/migrations/20261208113405_product_delivery_information.sql');
   assert.match(migration, /calculate_shopmore_delivery_quote/);
   assert.match(migration, /p\.shipping_origin = 'nigeria' then 2000/i);
   assert.match(migration, /p\.shipping_origin = 'overseas' then 10/i);
@@ -67,7 +67,7 @@ test('product and order detail pages show the correct delivery origin and saved 
 
 test('backend order creation does not accept a browser-calculated delivery fee', () => {
   const orders = read('api/orders.js');
-  const migration = read('supabase/migrations/20261208160000_product_delivery_information.sql');
+  const migration = read('supabase/migrations/20261208113405_product_delivery_information.sql');
   assert.match(orders, /loadStoreSettings\(supa\)/);
   assert.match(orders, /isDeliveryAreaSupported\(customer\.city, customer\.state/);
   assert.doesNotMatch(orders, /resolveDeliveryFee|delivery_fee:\s*deliveryFee/);
