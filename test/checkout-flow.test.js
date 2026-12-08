@@ -18,7 +18,7 @@ test('checkout uses fetched store settings and fails closed when they are unavai
   const source = checkout();
   assert.match(source, /\/api\/store-settings/);
   assert.match(source, /window\.__shopMoreSettings=settings/);
-  assert.match(source, /Calculating delivery estimate/);
+  assert.match(source, /Enter your delivery location to calculate arrival/);
   assert.match(source, /settings unavailable|could not load store settings|try again/i);
 });
 
