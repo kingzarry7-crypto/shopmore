@@ -267,23 +267,28 @@ module.exports=async function(req,res){
   // Once a customer requests a human agent, keep the thread in the admin queue.
   // Do not let the automated assistant answer over a human support conversation.
   if(conversation.status==='pending_support'||conversation.assigned_admin_id){
-   const waiting=await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:'pending_support',last_message_at:new Date().toISOString(),updated_at:new Date().toISOString()})},true);
-   if(!waiting.ok)throw new Error('Could not update your support conversation');
+   try{await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:'pending_support',last_message_at:new Date().toISOString(),updated_at:new Date().toISOString()})},true);}
+   catch(waitingError){console.warn('ShopMore saved a customer reply but could not refresh the human-support queue timestamp:',waitingError.message);}
    return json(res,200,{messages:[customerMessage],humanAvailable:true,waitingForHuman:true});
   }
   let verifiedOrder=null;
   const code=String(body.orderNumber||'').trim();
-  if(code && auth){
-   const filter=/^[0-9a-f-]{36}$/i.test(code)?'id':'tracking_code';
-   const orderR=await supa('/rest/v1/orders?'+filter+'=eq.'+encodeURIComponent(code)+'&user_id=eq.'+encodeURIComponent(auth.user.id)+'&select=id,tracking_code,status,delivery_status,delivery_courier,delivery_tracking_reference,delivered_at,created_at,total&limit=1',{},true);
-   if(orderR.ok)verifiedOrder=(await orderR.json())[0]||null;
-  } else if(code && body.phone) {
-   const orderR=await supa('/rest/v1/orders?tracking_code=eq.'+encodeURIComponent(code.toUpperCase())+'&select=id,tracking_code,status,delivery_status,delivery_courier,delivery_tracking_reference,delivered_at,created_at,total,phone&limit=1',{},true);
-   if(orderR.ok){const found=(await orderR.json())[0];if(found&&samePhone(found.phone,body.phone)){verifiedOrder={...found};delete verifiedOrder.phone;}}
-  }
-  if(verifiedOrder){
-   const timelineR=await supa('/rest/v1/order_status_history?order_id=eq.'+encodeURIComponent(verifiedOrder.id)+'&select=from_status,to_status,changed_at&order=changed_at.asc&limit=15',{},true);
-   verifiedOrder.timeline=timelineR.ok?await timelineR.json():[];
+  try{
+   if(code && auth){
+    const filter=/^[0-9a-f-]{36}$/i.test(code)?'id':'tracking_code';
+    const orderR=await supa('/rest/v1/orders?'+filter+'=eq.'+encodeURIComponent(code)+'&user_id=eq.'+encodeURIComponent(auth.user.id)+'&select=id,tracking_code,status,delivery_status,delivery_courier,delivery_tracking_reference,delivered_at,created_at,total&limit=1',{},true);
+    if(orderR.ok)verifiedOrder=(await orderR.json())[0]||null;
+   } else if(code && body.phone) {
+    const orderR=await supa('/rest/v1/orders?tracking_code=eq.'+encodeURIComponent(code.toUpperCase())+'&select=id,tracking_code,status,delivery_status,delivery_courier,delivery_tracking_reference,delivered_at,created_at,total,phone&limit=1',{},true);
+    if(orderR.ok){const found=(await orderR.json())[0];if(found&&samePhone(found.phone,body.phone)){verifiedOrder={...found};delete verifiedOrder.phone;}}
+   }
+   if(verifiedOrder){
+    const timelineR=await supa('/rest/v1/order_status_history?order_id=eq.'+encodeURIComponent(verifiedOrder.id)+'&select=from_status,to_status,changed_at&order=changed_at.asc&limit=15',{},true);
+    verifiedOrder.timeline=timelineR.ok?await timelineR.json():[];
+   }
+  }catch(orderContextError){
+   console.warn('ShopMore could not retrieve optional order context after saving the customer message:',orderContextError.message);
+   verifiedOrder=null;
   }
   let context;
   try{
@@ -304,7 +309,9 @@ module.exports=async function(req,res){
    await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:'pending_support',priority:'high',last_message_at:new Date().toISOString(),updated_at:new Date().toISOString(),order_id:verifiedOrder?.id||conversation.order_id||null,order_number:verifiedOrder?.tracking_code||code||conversation.order_number||''})},true).catch(error=>console.warn('ShopMore could not flag support conversation for human follow-up:',error.message));
    return json(res,200,{messages:[customerMessage],humanAvailable:true,waitingForHuman:true,assistantUnavailable:true});
   }
-  await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:'pending_customer',last_message_at:new Date().toISOString(),updated_at:new Date().toISOString(),order_id:verifiedOrder?.id||conversation.order_id||null,order_number:verifiedOrder?.tracking_code||code||conversation.order_number||''})},true);
+  try{
+   await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:'pending_customer',last_message_at:new Date().toISOString(),updated_at:new Date().toISOString(),order_id:verifiedOrder?.id||conversation.order_id||null,order_number:verifiedOrder?.tracking_code||code||conversation.order_number||''})},true);
+  }catch(queueUpdateError){console.warn('ShopMore saved support messages but could not refresh conversation queue metadata:',queueUpdateError.message);}
   return json(res,200,{messages:[customerMessage,assistantMessage],humanAvailable:true});
  }catch(e){return json(res,['AI_RATE_LIMIT_UNAVAILABLE','CLIENT_IP_ASSERTION_UNAVAILABLE'].includes(e.code)?503:500,{error:['AI_RATE_LIMIT_UNAVAILABLE','CLIENT_IP_ASSERTION_UNAVAILABLE'].includes(e.code)?'Support chat is temporarily unavailable. Please try again shortly.':e.message||'Support chat is temporarily unavailable'});}
 };
