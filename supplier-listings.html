@@ -68,7 +68,7 @@ async function api(path,body,method){
  const options={method:method||'GET',headers:{Authorization:'Bearer '+session.access_token,Accept:'application/json'}};
  if(body!==undefined){options.headers['Content-Type']='application/json';options.body=JSON.stringify(body)}
  const response=await fetch(path,options),payload=await response.json().catch(function(){return{}});
- if(!response.ok)throw new Error(payload.error||'ShopMore could not complete this request.');
+ if(!response.ok)throw new Error(payload.error||('ShopMore could not complete this request (HTTP '+response.status+'). Please check your connection and try again.'));
  return payload;
 }
 function showError(message){$('form-error').textContent=message||'Could not complete the request.'}
@@ -103,10 +103,27 @@ $('additional-image-files').addEventListener('change',function(){var files=Array
 $('main-image-preview').addEventListener('click',function(event){if(event.target.closest('[data-remove-main]')){releaseImage(mainImage);mainImage=null;renderImagePreviews()}});
 $('additional-images-preview').addEventListener('click',function(event){var button=event.target.closest('[data-remove-additional]');if(!button)return;var index=Number(button.dataset.removeAdditional);if(!Number.isInteger(index)||index<0||index>=additionalImages.length)return;releaseImage(additionalImages[index]);additionalImages.splice(index,1);renderImagePreviews()});
 function tierRow(quantity,price){return '<div class="tier"><div><label>Minimum quantity</label><input data-tier-qty type="number" min="1" max="1000000" step="1" value="'+esc(quantity)+'" required></div><div><label>Unit price (NGN)</label><input data-tier-price type="number" min="0.01" max="1000000000" step="0.01" value="'+esc(price)+'" required></div><button class="btn danger remove" type="button" data-remove-tier>Remove</button></div>'}
-function addTier(quantity,price){const root=$('tiers');if(root.children.length>=10)return showError('You can add up to 10 price tiers.');root.insertAdjacentHTML('beforeend',tierRow(quantity||'',price||''));root.lastElementChild.querySelector('[data-remove-tier]').onclick=function(){this.closest('.tier').remove()}}
-function syncFirstTier(){const first=$('tiers').querySelector('[data-tier-qty]');if(first)first.value=$('minimum-quantity').value}
+function refreshTierControls(){
+ const rows=Array.from($('tiers').querySelectorAll('.tier'));
+ rows.forEach(function(row,index){const quantity=row.querySelector('[data-tier-qty]');quantity.readOnly=index===0;quantity.setAttribute('aria-label',index===0?'First tier quantity follows minimum order quantity':'Tier minimum quantity');if(index===0)quantity.value=$('minimum-quantity').value;});
+}
+function addTier(quantity,price){const root=$('tiers');if(root.children.length>=10)return showError('You can add up to 10 price tiers.');root.insertAdjacentHTML('beforeend',tierRow(quantity||'',price||''));root.lastElementChild.querySelector('[data-remove-tier]').onclick=function(){this.closest('.tier').remove();refreshTierControls()};refreshTierControls()}
+function syncFirstTier(){refreshTierControls()}
 function readTiers(){
- return Array.from($('tiers').querySelectorAll('.tier')).map(function(row){return{minimum_quantity:Number(row.querySelector('[data-tier-qty]').value),unit_price:Number(row.querySelector('[data-tier-price]').value)}});
+ const minimum=Number($('minimum-quantity').value);
+ return Array.from($('tiers').querySelectorAll('.tier')).map(function(row,index){return{minimum_quantity:index===0?minimum:Number(row.querySelector('[data-tier-qty]').value),unit_price:Number(row.querySelector('[data-tier-price]').value)}});
+}
+function validateTiersBeforeSave(minimum){
+ const tiers=readTiers();if(!tiers.length)throw new Error('Add at least one wholesale price tier.');
+ let previousQuantity=0,previousPrice=null;
+ tiers.forEach(function(tier,index){
+  if(!Number.isSafeInteger(tier.minimum_quantity)||tier.minimum_quantity<1||!Number.isFinite(tier.unit_price)||tier.unit_price<=0)throw new Error('Enter a valid minimum quantity and unit price for every tier.');
+  if(index===0&&tier.minimum_quantity!==minimum)throw new Error('The first price tier has been set to your minimum order quantity.');
+  if(tier.minimum_quantity<=previousQuantity)throw new Error('Each additional price tier must have a quantity greater than the previous tier and your minimum order quantity.');
+  if(previousPrice!==null&&tier.unit_price>previousPrice)throw new Error('A higher quantity tier must have the same or a lower unit price.');
+  previousQuantity=tier.minimum_quantity;previousPrice=tier.unit_price;
+ });
+ return tiers;
 }
 function resetForm(){
  editingId='';$('listing-form').reset();clearImageState();$('minimum-quantity').value='10';$('available-quantity').value='100';$('tiers').innerHTML='';addTier(10,1000);hide('cancel-edit');$('form-title').textContent='Add a product';$('form-error').textContent='';
@@ -150,8 +167,10 @@ $('listing-form').addEventListener('submit',async function(event){
  const min=Number($('minimum-quantity').value),stock=Number($('available-quantity').value),button=event.submitter,uploadedPaths=[];
  if(button)button.disabled=true;
  try{
+  if(!Number.isSafeInteger(min)||min<1||min>1000000)throw new Error('Minimum order quantity must be a whole number between 1 and 1,000,000.');
+  const priceTiers=validateTiersBeforeSave(min);
   const imageValues=await uploadedImageValues(uploadedPaths);
-  const body={listingId:editingId||null,title:$('title').value.trim(),category:$('category').value,brand:$('brand').value.trim(),sku:$('sku').value.trim(),imageUrl:imageValues.imageUrl,images:imageValues.images,minimumOrderQuantity:min,availableQuantity:stock,description:$('description').value.trim(),priceTiers:readTiers(),action:action};
+  const body={listingId:editingId||null,title:$('title').value.trim(),category:$('category').value,brand:$('brand').value.trim(),sku:$('sku').value.trim(),imageUrl:imageValues.imageUrl,images:imageValues.images,minimumOrderQuantity:min,availableQuantity:stock,description:$('description').value.trim(),priceTiers:priceTiers,action:action};
   await api('/api/supplier/listings',body,'POST');resetForm();await loadListings();
   $('account-status').textContent=action==='submit'?'Product submitted for manual review. It is not published to customers.':'Private product draft saved.';
  }catch(error){if(uploadedPaths.length){try{await client.storage.from(IMAGE_BUCKET).remove(uploadedPaths)}catch(_cleanupError){}}showError(error.message||'Could not save the product.')}

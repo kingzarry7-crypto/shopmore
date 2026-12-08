@@ -134,3 +134,13 @@ test('supplier product approval does not publish into the retail products table 
   assert.match(supplierApi, /public_catalogue_enabled: false/);
   assert.match(supplierPage, /Customer-store publishing is not enabled/);
 });
+
+
+test('supplier product form locks the first wholesale tier to MOQ and validates tiers before uploads', () => {
+  assert.match(supplierPage, /function refreshTierControls\(\)/);
+  assert.match(supplierPage, /quantity\.readOnly=index===0/);
+  assert.match(supplierPage, /minimum_quantity:index===0\?minimum/);
+  assert.match(supplierPage, /function validateTiersBeforeSave\(minimum\)/);
+  assert.match(supplierPage, /const priceTiers=validateTiersBeforeSave\(min\)/);
+  assert.match(supplierPage, /Each additional price tier must have a quantity greater than the previous tier/);
+});
