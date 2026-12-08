@@ -88,7 +88,7 @@ test('footer shows a real lock icon, ShopMore.best security text and Flutterwave
   assert.ok(footerStart >= 0 && footerEnd > footerStart, 'footer bottom must exist');
   const footer = html.slice(footerStart, footerEnd);
   assert.match(footer, /© 2026 Shop More/);
-  assert.match(footer, /<svg class="footer-lock-icon"/);
+  assert.match(footer, /<svg class="footer-lock-icon"[^>]*viewBox="0 0 24 24"/);\n  assert.match(footer, /<circle cx="12" cy="15" r="1\\.25"/);
   assert.match(footer, /Secured by <strong>ShopMore\.best<\/strong>/);
   assert.match(footer, /src="https:\/\/www\.flutterwave\.com\/brand\/Logo%20pack\/Icon_FullColor\.svg"/);
   assert.match(footer, /Payment secured by <strong>Flutterwave<\/strong>/);
