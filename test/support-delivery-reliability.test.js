@@ -12,7 +12,8 @@ const readReceipts = fs.readFileSync(path.join(root, 'supabase/migrations/202612
 
 test('saved customer support messages are not reported as failed when automated context lookup fails', () => {
   const customerSave = chat.indexOf("const customerMessage=await saveMessage(id,'customer'");
-  const contextTry = chat.indexOf('try{\n   context=await contextFor(message,verifiedOrder);', customerSave);
+  const contextTry = chat.indexOf('try{
+   context=await contextFor(message,verifiedOrder);', customerSave);
   assert.ok(customerSave >= 0 && contextTry > customerSave);
   assert.match(chat, /support context lookup failed after customer message was saved/);
   assert.match(chat, /products:\[\],productCatalogCount:0,productCategoryCounts:\{\},faqs:\[\],settings:\{\}/);
@@ -170,7 +171,13 @@ test('support inbox status, priority, and assignment filters apply before API pa
   assert.match(admin, /supportInboxPage=0;loadSupport\(\)/);
 });
 
-test('support inbox filter and sort changes reload the selected server-side query from the first page', () => {\n  assert.match(admin, /matches\('#support-filter-search,#support-filter-status,#support-filter-priority,#support-filter-assignment,#support-filter-sort'\)\)\{supportInboxPage=0;loadSupport\(\)\}/);\n  assert.match(admin, /function supportInboxQuery\(\)/);\n  assert.match(admin, /'&sort='\+encodeURIComponent\(sort\)/);\n  assert.match(admin, /'&search='\+encodeURIComponent\(search\)/);\n  assert.match(admin, /Priority first · within page/);\n});
+test('support inbox filter and sort changes reload the selected server-side query from the first page', () => {
+  assert.match(admin, /matches\('#support-filter-search,#support-filter-status,#support-filter-priority,#support-filter-assignment,#support-filter-sort'\)\)\{supportInboxPage=0;loadSupport\(\)\}/);
+  assert.match(admin, /function supportInboxQuery\(\)/);
+  assert.match(admin, /'&sort='\+encodeURIComponent\(sort\)/);
+  assert.match(admin, /'&search='\+encodeURIComponent\(search\)/);
+  assert.match(admin, /Priority first · within page/);
+});
 
 test('support inbox chronological sorting is applied by the API before pagination', () => {
   assert.match(adminApi, /sort==='oldest'\?'last_message_at\.asc':'last_message_at\.desc'/);
