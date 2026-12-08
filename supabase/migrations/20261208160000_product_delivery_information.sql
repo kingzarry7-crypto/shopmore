@@ -1,3 +1,8 @@
+-- Set the local standard delivery default to NGN 2,000. Existing explicitly
+-- configured city rates remain authoritative.
+alter table public.store_settings alter column shipping_fee set default 2000;
+update public.store_settings set shipping_fee = 2000 where shipping_fee = 1500;
+
 -- Per-product shipping origin and immutable delivery snapshots.
 -- Existing products remain unclassified until an administrator sets their origin;
 -- this avoids falsely labelling every legacy listing as local or international.
