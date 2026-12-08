@@ -4,8 +4,9 @@ function calculateDeliveryFees(items, productMap, city, state, settings, subtota
   const groups = new Map();
   (Array.isArray(items) ? items : []).forEach(item => {
     const product = productMap.get(String(item.product_id));
-    const origin = item.shipping_origin === 'nigeria' || item.shipping_origin === 'overseas' ? item.shipping_origin : 'unclassified';
-    const configuredDays = Number(item.estimated_delivery_days);
+    const productOrigin = product && product.shipping_origin;
+    const origin = productOrigin === 'nigeria' || productOrigin === 'overseas' ? productOrigin : 'unclassified';
+    const configuredDays = Number(product && product.estimated_delivery_days != null ? product.estimated_delivery_days : item.estimated_delivery_days);
     const days = Number.isInteger(configuredDays) && configuredDays > 0
       ? configuredDays : origin === 'overseas' ? 10 : origin === 'nigeria' ? 3 : null;
     const configuredFee = product && product.product_delivery_fee != null
