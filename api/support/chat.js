@@ -3,6 +3,7 @@ const { json, currentUser, supa, SUPABASE_URL } = require('../_supabase');
 const { consumeAiRateLimit, requestIp } = require('../_ai-rate-limit');
 const { mapShopMoreCategory } = require('../../lib/suppliers/shopmore-categories');
 const { normalizeSupportAttachments } = require('../../lib/support/attachments');
+const { listSupportAttachmentPaths, removeSupportAttachmentPaths } = require('../../lib/support/storage');
 function hash(value) { return crypto.createHash('sha256').update(String(value)).digest('hex'); }
 function parseBody(req) { return typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {}); }
 function normalizePhone(value) { return String(value || '').replace(/\D/g, ''); }
@@ -208,13 +209,17 @@ module.exports=async function(req,res){
    return json(res,200,{messages:await r.json(),status:conversation.status});
   }
   if(action==='clear'){
-   try{
-    const listed=await supa('/storage/v1/object/list/support-attachments',{method:'POST',body:JSON.stringify({prefix:id,limit:1000})},true);
-    if(listed.ok){const objects=await listed.json();const prefixes=(objects||[]).filter(x=>x&&x.name).map(x=>id+'/'+x.name);if(prefixes.length)await supa('/storage/v1/object/support-attachments',{method:'DELETE',body:JSON.stringify({prefixes})},true);}
-   }catch(_cleanupError){}
+   // Enumerate every object first. If enumeration is incomplete, keep the thread intact.
+   const attachmentPaths=await listSupportAttachmentPaths(supa,id);
    const deleted=await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'DELETE'},true);
    if(!deleted.ok)throw new Error('Could not clear this conversation');
-   return json(res,200,{ok:true});
+   try{
+    await removeSupportAttachmentPaths(supa,attachmentPaths);
+    return json(res,200,{ok:true,storage_cleanup_pending:false});
+   }catch(cleanupError){
+    console.warn('ShopMore support conversation was cleared but attachment cleanup is pending:',cleanupError);
+    return json(res,200,{ok:true,storage_cleanup_pending:true,message:'Conversation cleared. Some uploaded files still need storage cleanup.'});
+   }
   }
   if(action==='escalate'){
    const note=String(body.message||'The customer requested a human support agent.').slice(0,2000);
