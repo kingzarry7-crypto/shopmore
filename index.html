@@ -1579,7 +1579,7 @@ function promotionShowcaseMarkup(source){
  return '<section class="shopmore-promo-section" id="shopmore-promotions"><div class="container"><div class="section-head"><div><h2>ShopMore Promotions</h2><p>Current offers on selected products.</p></div><a class="text-link" href="#/flash-sale">View all offers →</a></div><div class="shopmore-promo-grid" id="shopmore-promotion-grid" aria-live="polite">'+cards+'</div></div></section>';
 }
 function gadgetAdvertisingHeroMarkup(source){
- var words=/\b(phone|smartphone|iphone|android|laptop|notebook|tablet|ipad|camera|smartwatch|watch|earbuds|headphones|headset|speaker|power bank|charger|electronics|gaming|console|projector|monitor|keyboard|mouse|gadget)\b/i;
+ var words=/phone|smartphone|iphone|android|laptop|notebook|tablet|ipad|camera|smartwatch|watch|earbuds|headphones|headset|speaker|power bank|charger|electronics|gaming|console|projector|monitor|keyboard|mouse|gadget/i;
  var rows=(Array.isArray(source)?source:[]).filter(function(p){
   var text=[p.title,p.category,p.description].filter(Boolean).join(' ');
   var variants=Array.isArray(p.variants)?p.variants:[];
