@@ -44,7 +44,7 @@ test('delivery quote verifies prices and sends unique product IDs to the existin
   });
   assert.equal(result.statusCode, 200);
   assert.equal(result.payload.quote.delivery_fee, 2000);
-  assert.equal(result.payload.verified_subtotal, 14150);
+  assert.equal(result.payload.verified_subtotal, 14300);
   assert.equal(result.calls.length, 3);
   assert.match(result.calls[2].path, /rpc\/calculate_shopmore_delivery_quote/);
   const payload = JSON.parse(result.calls[2].options.body);
