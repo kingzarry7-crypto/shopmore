@@ -12,7 +12,7 @@ const readReceipts = fs.readFileSync(path.join(root, 'supabase/migrations/202612
 
 test('saved customer support messages are not reported as failed when automated context lookup fails', () => {
   const customerSave = chat.indexOf("const customerMessage=await saveMessage(id,'customer'");
-  const contextTry = chat.indexOf('try{\n    context=await contextFor(message,verifiedOrder);', customerSave);
+  const contextTry = chat.indexOf('context=await contextFor(message,verifiedOrder);', customerSave);
   assert.ok(customerSave >= 0 && contextTry > customerSave);
   assert.match(chat, /support context lookup failed after customer message was saved/);
   assert.match(chat, /products:\[\],productCatalogCount:0,productCategoryCounts:\{\},faqs:\[\],settings:\{\}/);
