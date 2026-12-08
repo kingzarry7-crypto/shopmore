@@ -51,7 +51,9 @@ test('storefront announcement and shipping estimate use the public store setting
 
 test('checkout calculates shipping from persisted settings on the server', () => {
   const orders = read('api/orders.js');
+  const delivery = read('lib/delivery.js');
   assert.match(orders, /loadStoreSettings\(supa\)/);
-  assert.match(orders, /storeSettings\.free_shipping_from/);
-  assert.match(orders, /resolveDeliveryFee\(customer\.city, customer\.state, storeSettings\)/);
+  assert.match(orders, /resolveOrderDelivery/);
+  assert.match(delivery, /settings\.free_shipping_from/);
+  assert.match(delivery, /resolveDeliveryFee\(city,state,settings\)/);
 });
