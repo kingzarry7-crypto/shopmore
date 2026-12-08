@@ -85,6 +85,10 @@ test('admin and customer screens expose configurable delivery and immutable orde
   assert.match(storefront, /data-checkout-delivery-location/);
   assert.match(storefront, /data-checkout-delivery-estimate/);
   assert.match(storefront, /delivery_estimate\|\|'To be confirmed by ShopMore'/);
+  assert.match(storefront, /o\.delivery_method\|\|'Standard delivery'/);
+  assert.match(storefront, /o\.delivery_origin_summary\|\|'To be confirmed'/);
+  assert.match(storefront, /money\(o\.shipping\)/);
+  assert.match(storefront, /money\(o\.total\)/);
   assert.match(migration, /delivery_fee_breakdown jsonb/);
   assert.match(migration, /product_delivery_fee_snapshot/);
   assert.match(migration, /v_product\.shipping_origin/);
