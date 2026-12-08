@@ -73,6 +73,6 @@ test('clearing support conversations enumerates first and never silently ignores
   const chat = fs.readFileSync(path.join(__dirname, '../api/support/chat.js'), 'utf8');
   assert.match(chat, /listSupportAttachmentPaths\(supa,id\)/);
   assert.match(chat, /removeSupportAttachmentPaths\(supa,attachmentPaths\)/);
-  assert.match(chat, /storage_cleanup_pending:true/);
+  assert.ok(chat.indexOf('await removeSupportAttachmentPaths(supa,attachmentPaths)') < chat.indexOf("supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'DELETE'}", chat.indexOf("if(action==='clear')")));
   assert.doesNotMatch(chat, /if\(listed\.ok\).*catch\(_cleanupError\)\{\}/);
 });
