@@ -39,6 +39,7 @@ const API_ROUTES = {
   '/api/newsletter': './api/newsletter.js',
   '/api/unsubscribe': './api/unsubscribe.js',
   '/api/orders': './api/orders.js',
+  '/api/delivery-quote': './api/delivery-quote.js',
   '/api/track-order': './api/track-order.js',
   '/api/supplier/plans': './api/supplier/plans.js',
   '/api/supplier/application': './api/supplier/application.js',
