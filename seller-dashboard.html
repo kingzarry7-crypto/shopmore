@@ -90,7 +90,7 @@ function renderTrial(a,trialActive,trialDays,plan,subscriptionActive){
    card.classList.toggle('urgent',trialDays<=3);
    $('trial-action').innerHTML=trialDays<=3?'<div class="notice"><strong>Keep your products active.</strong> Upgrade your '+esc(plan||'supplier')+' plan before the trial ends to avoid interruption.<br><a class="btn" href="/supplier-application.html">Upgrade plan</a></div>':'';
   }else{
-   card.classList.add('expired');$('trial-title').textContent='Your free trial has ended';$('trial-days').textContent='Subscription required';
+   document.getElementById('trial-card').classList.add('expired');$('trial-title').textContent='Your free trial has ended';$('trial-days').textContent='Subscription required';
    $('trial-action').innerHTML='<div class="notice danger"><strong>Reactivate your seller tools.</strong> Choose or renew a plan to restore supplier access. Products that were active before expiry can be republished after renewal.<br><a class="btn" href="/supplier-application.html">Upgrade plan</a></div>';
   }
  }else if(subscriptionActive){
