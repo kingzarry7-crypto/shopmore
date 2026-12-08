@@ -2341,6 +2341,7 @@ function routeLoadingView(routeName){
   var messages={product:"Loading product details…",categories:"Loading categories and products…",account:"Loading your account…","account-section":"Loading account section…",orders:"Loading your orders…",track:"Loading tracking details…",checkout:"Loading checkout items and delivery fees…"};
   return '<section class="container shopmore-route-loading">'+shopmoreZigzagLoaderMarkup(messages[routeName]||"Loading page, please wait.")+(routeName==="categories"?'<span class="shopmore-route-loading-label">Loading your discoveries…</span>':'')+'</section>';
 }
+function runShopMoreEnhancement(name,callback){try{callback()}catch(error){console.error("ShopMore "+name+" enhancement failed:",error)}}
 function shopMoreFlashSaleErrorView(error){console.error("ShopMore Flash Sale renderer failed:",error);return '<main class="sm-fsale-page"><section class="sm-fsale-empty"><div class="sm-fsale-empty-icon">⚡</div><h1>Flash Sale</h1><p>We could not load the latest deals just now. Please try again.</p><button type="button" class="sm-fsale-cta" onclick="render(true)">Try again</button></section></main>'}
 function navigateToCheckout(){if(location.hash!=="#/checkout")history.pushState({shopMoreRoute:"checkout"},"","#/checkout");render(true)}
 function render(scroll){
@@ -2370,8 +2371,8 @@ function render(scroll){
     if(navigationRenderId!==renderId)return;
     appRoot=document.getElementById("app");currentView=appRoot&&appRoot.querySelector("#view");var keepServerProductFallback=route.route==="product"&&!!(currentView&&currentView.querySelector("[data-shopmore-seo-fallback]"))&&(!productsLoaded||!products.some(function(item){return item.slug===route.slug}));
     if(currentView){if(!keepServerProductFallback)currentView.innerHTML=view;}else if(appRoot)appRoot.innerHTML=shell(view);var promotionSection=currentView&&currentView.querySelector("#shopmore-promotions");if(promotionSection&&promotionSection.querySelector(".shopmore-promo-card"))promotionSection.hidden=false;
-    loadFooterSocialLinks();updateHeader();bind();initHeroSlider();updateShopMoreFlashCountdowns();if(route.route==="flash-sale"){shopMoreFlashSaleBind();shopMoreFlashSaleTick();}syncShopMoreSEO();
-    if(route.route==="product")loadProductReviews();if(route.route==="checkout")syncAbandonedCart();
+    runShopMoreEnhancement("footer links",loadFooterSocialLinks);runShopMoreEnhancement("header",updateHeader);runShopMoreEnhancement("event binding",bind);runShopMoreEnhancement("hero slider",initHeroSlider);runShopMoreEnhancement("promotion countdowns",updateShopMoreFlashCountdowns);if(route.route==="flash-sale")runShopMoreEnhancement("Flash Sale controls",function(){shopMoreFlashSaleBind();shopMoreFlashSaleTick()});runShopMoreEnhancement("SEO metadata",syncShopMoreSEO);
+    if(route.route==="product")runShopMoreEnhancement("product reviews",loadProductReviews);if(route.route==="checkout")runShopMoreEnhancement("abandoned cart sync",syncAbandonedCart);
     setNavigationLoading(false);
     if(!window.__shopmoreInitialRenderComplete){window.__shopmoreInitialRenderComplete=true;var launchScreen=document.getElementById("shopmore-launch-screen");if(launchScreen){launchScreen.classList.add("is-leaving");window.setTimeout(function(){launchScreen.hidden=true;},240);}}
     if(scroll&&!routeChanged)restoreShopMoreViewport(previousY);
