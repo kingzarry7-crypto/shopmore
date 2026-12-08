@@ -118,3 +118,24 @@ test('administrator support alerts notify only on new unread-count increases and
   assert.match(admin, /customer names, email addresses, order numbers and message/);
   assert.match(admin, /supportUnreadSnapshot=nextUnread/);
 });
+
+test('admin support inbox filters status, priority, and assignment without losing polling state', () => {
+  assert.match(admin, /id="support-filter-status"/);
+  assert.match(admin, /id="support-filter-priority"/);
+  assert.match(admin, /id="support-filter-assignment"/);
+  assert.match(admin, /id="support-filter-sort"/);
+  assert.match(admin, /supportInboxFilters\.status==='unresolved'&&status==='resolved'/);
+  assert.match(admin, /supportInboxFilters\.priority!=='all'&&priority!==supportInboxFilters\.priority/);
+  assert.match(admin, /supportInboxFilters\.assignment==='unassigned'/);
+  assert.match(admin, /supportInboxFilters\.assignment==='assigned'/);
+  assert.match(admin, /renderSupportInbox\(\)/);
+  assert.match(admin, /support-filter-count/);
+});
+
+test('default support inbox prioritizes unresolved urgent conversations and oldest waiting first', () => {
+  assert.match(admin, /status:'unresolved',priority:'all',assignment:'all',sort:'priority'/);
+  assert.match(admin, /const priorityRank=\{urgent:0,high:1,normal:2,low:3\}/);
+  assert.match(admin, /return aTime-bTime/);
+  assert.match(admin, /Urgent first · oldest waiting/);
+  assert.match(admin, /inbox loads up to 150 at a time/);
+});
