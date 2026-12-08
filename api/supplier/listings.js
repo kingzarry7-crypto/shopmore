@@ -186,8 +186,8 @@ module.exports = async function(req, res) {
       result,
       public_catalogue_enabled: action === 'submit',
       message: action === 'submit'
-        ? 'Product submitted for admin review. After approval, it will appear in the ShopMore homepage with your retail selling price.'
-        : 'Private product draft saved. It is not visible in the wholesale marketplace.'
+        ? '(result.retail_price_updated ? 'Your retail selling price has been updated on the ShopMore homepage.' : 'Product submitted for admin review. After approval, it will appear in the ShopMore homepage with your retail selling price.')
+        : 'Private product draft saved. It is not visible in the ShopMore homepage or wholesale marketplace.'
     });
   } catch (error) {
     return json(res, 400, { error: error.message || 'Supplier product request failed.' });
