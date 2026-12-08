@@ -157,13 +157,13 @@ function validateTiersBeforeSave(minimum){
 function resetForm(){
  editingId='';$('listing-form').reset();clearImageState();$('minimum-quantity').value='10';$('available-quantity').value='100';$('tiers').innerHTML='';addTier(10,1000);hide('cancel-edit');$('form-title').textContent='Add a product';$('form-error').textContent='';show('category-manager');hide('listing-form');
 }
-var activeCategory='';
+var activeCategory='',addMode=false;
 var PRODUCT_CATEGORIES=['Fashion','Electronics','Home','Beauty','Grocery','Sports & Fitness','Phones & Accessories','Baby & Kids','Toys & Games','Automotive','Kitchen & Dining','Books & Stationery','Health & Personal Care'];
 function renderCategories(){
  var counts={};PRODUCT_CATEGORIES.forEach(function(name){counts[name]=0});
  listings.forEach(function(row){if(Object.prototype.hasOwnProperty.call(counts,row.category))counts[row.category]++});
  $('category-grid').innerHTML=PRODUCT_CATEGORIES.map(function(name){return '<button type="button" class="category-tile'+(activeCategory===name?' active':'')+'" data-category-filter="'+esc(name)+'"><strong>'+esc(name)+'</strong><small>'+counts[name]+' product'+(counts[name]===1?'':'s')+'</small></button>'}).join('');
- $('category-grid').querySelectorAll('[data-category-filter]').forEach(function(button){button.onclick=function(){activeCategory=button.dataset.categoryFilter;renderCategories();renderProductCards()}});
+ $('category-grid').querySelectorAll('[data-category-filter]').forEach(function(button){button.onclick=function(){if(addMode){$('category').value=button.dataset.categoryFilter;$('form-title').textContent='Add product to '+button.dataset.categoryFilter;addMode=false;show('listing-form');hide('category-manager');$('listing-form').scrollIntoView({behavior:'smooth',block:'start'});return}activeCategory=button.dataset.categoryFilter;renderCategories();renderProductCards()}});
 }
 function renderProductCards(){
  var visible=listings.filter(function(row){return !activeCategory||row.category===activeCategory});
@@ -194,8 +194,8 @@ async function loadListings(){
  $('submit-review').title=canSubmit?'Submit this product for admin review; approved products appear in the ShopMore homepage':'Manual supplier verification and an active subscription are required';
  renderListings();show('workspace');hide('auth-panel');hide('not-supplier');show('category-manager');hide('listing-form');
 }
-$('start-add-product').addEventListener('click',function(){editingId='';$('form-title').textContent='Add a product';$('category').value='';show('category-manager');hide('listing-form');activeCategory='';renderCategories();$('category-grid').scrollIntoView({behavior:'smooth',block:'start'});});
-$('show-all-products').addEventListener('click',function(){activeCategory='';renderCategories();renderProductCards()});
+$('start-add-product').addEventListener('click',function(){editingId='';addMode=true;$('form-title').textContent='Add a product';$('category').value='';$('products-heading').textContent='Choose a category to add your product';show('category-manager');hide('listing-form');activeCategory='';renderCategories();$('category-grid').scrollIntoView({behavior:'smooth',block:'start'});});
+$('show-all-products').addEventListener('click',function(){addMode=false;activeCategory='';$('products-heading').textContent='All your products';renderCategories();renderProductCards()});
 $('category').addEventListener('change',function(){if(this.value){show('listing-form');hide('category-manager');$('form-title').textContent='Add product to '+this.value;$('listing-form').scrollIntoView({behavior:'smooth',block:'start'})}});
 $('minimum-quantity').addEventListener('input',syncFirstTier);
 $('add-tier').addEventListener('click',function(){addTier('','')});
