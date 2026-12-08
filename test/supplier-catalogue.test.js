@@ -102,6 +102,9 @@ test('approved supplier retail listings sync into the homepage and checkout vali
   assert.match(retailMigration, /listing.status='approved'/);
   assert.match(retailMigration, /listing.retail_price = public\.products.price/);
   assert.match(retailMigration, /sync_supplier_listing_stock_from_storefront/);
+  assert.match(read('api/products.js'), /supplier_product_listings\\?select=id,supplier_id,status,retail_price/);
+  assert.match(read('api/products.js'), /supplier.verification_status==='verified'/);
+  assert.match(read('api/products.js'), /supplier.subscription_status==='active'/);
 });
 
 test('supplier listing page makes no payment calls and its inline JavaScript parses', () => {
