@@ -106,10 +106,7 @@ module.exports = async function (req, res) {
         variant_id: variant ? String(variant.id) : null,
         quantity: Number(item.qty),
         size: String(item.size || '').slice(0, 40),
-        color: String(item.color || '').slice(0, 40),
-        shipping_origin: p.shipping_origin || null,
-        estimated_delivery_days: p.estimated_delivery_days == null ? null : Number(p.estimated_delivery_days),
-        product_delivery_fee_snapshot: p.product_delivery_fee == null ? null : Number(p.product_delivery_fee)
+        color: String(item.color || '').slice(0, 40)
       };
     });
 
