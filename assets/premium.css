@@ -2445,3 +2445,37 @@ html body #app #view .hero-banner .hero-slider .hero-slide .hero-photo:after{
 #app #view .sm-referral-social-grid .more{background:#8b9690!important;color:#fff!important}
 #app #view .sm-referral-social-grid small{display:block;font-size:10px;line-height:1.25;text-align:center;white-space:normal}
 @media(max-width:480px){#app #view .sm-referral-social-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 3px}#app #view .sm-referral-social-grid>a>span,#app #view .sm-referral-social-grid>button>span{width:44px;height:44px}#app #view .sm-referral-social-grid> a>span svg,#app #view .sm-referral-social-grid>button>span svg{width:23px;height:23px}}
+
+
+/* Checkout reference layout — ShopMore green identity */
+.checkout-progress{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 16px;padding:0;list-style:none}
+.checkout-progress-step{display:flex;align-items:center;gap:9px;min-width:0;color:#172B25;text-decoration:none;padding:8px 6px;border-radius:12px}
+.checkout-progress-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:50%;background:#0F6E56;color:#fff;font-size:17px;font-weight:900}
+.checkout-progress-step.is-current .checkout-progress-icon{background:#E1F5EE;color:#0F6E56;border:2px solid #0F6E56}
+.checkout-progress-step strong,.checkout-progress-step small{display:block;white-space:nowrap}
+.checkout-progress-step strong{font-size:12px;font-weight:850}
+.checkout-progress-step small{margin-top:3px;color:#718078;font-size:10px}
+.checkout-card-heading .checkout-number{background:#E1F5EE;color:#0F6E56}
+.checkout-payment-mark{background:#E1F5EE!important;color:#0F6E56!important}
+.checkout-benefit-accordions{display:grid;margin-top:14px;border:1px solid #E5ECE8;border-radius:16px;overflow:hidden;background:#fff}
+.checkout-benefit{border-bottom:1px solid #E5ECE8;background:#fff}
+.checkout-benefit:last-child{border-bottom:0}
+.checkout-benefit summary{display:flex;align-items:center;gap:12px;min-height:70px;padding:12px 14px;cursor:pointer;list-style:none}
+.checkout-benefit summary::-webkit-details-marker{display:none}
+.checkout-benefit-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:#E1F5EE;color:#0F6E56;font-size:20px;font-weight:900}
+.checkout-benefit-returns .checkout-benefit-icon{background:#E8F5EC;color:#16804D}
+.checkout-benefit-help .checkout-benefit-icon{background:#E6F2FA;color:#176A9B}
+.checkout-benefit summary>span:nth-child(2){flex:1;min-width:0}
+.checkout-benefit summary strong,.checkout-benefit summary small{display:block}
+.checkout-benefit summary strong{font-size:13px;color:#172B25}
+.checkout-benefit summary small{margin-top:3px;color:#718078;font-size:11px}
+.checkout-benefit summary>b{font-size:19px;color:#172B25;transition:transform .18s}
+.checkout-benefit[open] summary>b{transform:rotate(180deg)}
+.checkout-benefit-body{padding:0 16px 15px 60px;color:#64756C;font-size:11px;line-height:1.6}
+.checkout-benefit-body p{margin:0 0 8px}
+.checkout-benefit-body a{display:inline-block;margin:3px 12px 0 0;color:#0F6E56;font-weight:800;text-decoration:none}
+.checkout-benefit-body .checkout-support{text-align:left;margin:5px 0}
+.checkout-sticky-bar{background:rgba(255,255,255,.97);border-top:1px solid #E5ECE8;box-shadow:0 -5px 22px rgba(18,59,44,.07)}
+.checkout-sticky-submit{background:#0F6E56!important;color:#fff!important;border-radius:999px!important;min-height:54px!important}
+.checkout-sticky-total strong{color:#0F6E56!important}
+@media(max-width:640px){.checkout-progress{gap:2px;margin:0 -3px 12px}.checkout-progress-step{display:grid;justify-items:center;gap:4px;padding:5px 2px;text-align:center}.checkout-progress-icon{width:34px;height:34px;flex-basis:34px}.checkout-progress-step strong{font-size:10px}.checkout-progress-step small{font-size:9px}.checkout-benefit summary{min-height:66px;padding:10px 12px}.checkout-benefit-body{padding-left:56px}.checkout-sticky-bar{display:grid;grid-template-columns:minmax(100px,.7fr) minmax(0,1.3fr);gap:10px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}}
