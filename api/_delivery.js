@@ -1,7 +1,16 @@
-const { resolveDeliveryFee } = require('./_store-settings');
+function normalizeStateKey(value) {
+  const key = String(value || '').trim().replace(/\\s+/g, ' ').toLowerCase();
+  return ['abuja', 'abuja (fct)', 'federal capital territory', 'federal capital territory (abuja)'].includes(key) ? 'fct' : key;
+}
 
 function calculateDeliveryFees(items, productMap, city, state, settings, subtotal) {
   const groups = new Map();
+  const cityKey = String(city || '').trim().replace(/\\s+/g, ' ').toLowerCase();
+  const stateKey = normalizeStateKey(state);
+  const areas = Array.isArray(settings && settings.delivery_areas) ? settings.delivery_areas : [];
+  const cityArea = areas.find(area => area && String(area.city || '').trim().replace(/\\s+/g, ' ').toLowerCase() === cityKey && normalizeStateKey(area.state) === stateKey);
+  const cityRate = cityArea && cityArea.fee != null ? Number(cityArea.fee) : null;
+  const defaultFee = Number.isSafeInteger(Number(settings && settings.shipping_fee)) ? Number(settings.shipping_fee) : 2000;
   (Array.isArray(items) ? items : []).forEach(item => {
     const product = productMap.get(String(item.product_id));
     const productOrigin = product && product.shipping_origin;
@@ -9,8 +18,10 @@ function calculateDeliveryFees(items, productMap, city, state, settings, subtota
     const configuredDays = Number(product && product.estimated_delivery_days != null ? product.estimated_delivery_days : item.estimated_delivery_days);
     const days = Number.isInteger(configuredDays) && configuredDays > 0
       ? configuredDays : origin === 'overseas' ? 10 : origin === 'nigeria' ? 3 : null;
-    const configuredFee = origin !== 'unclassified' && product && product.delivery_fee != null
-      ? Number(product.delivery_fee) : resolveDeliveryFee(city, state, settings);
+    const configuredFee = origin === 'unclassified'
+      ? (cityRate == null ? defaultFee : cityRate)
+      : product && product.delivery_fee != null ? Number(product.delivery_fee)
+      : cityRate != null ? cityRate : origin === 'nigeria' ? 2000 : defaultFee;
     if (!Number.isSafeInteger(configuredFee) || configuredFee < 0) {
       throw new Error('Delivery fee configuration is invalid for ' + (product && product.title || 'a cart product'));
     }
