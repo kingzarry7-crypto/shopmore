@@ -17,16 +17,12 @@ alter table public.products add constraint products_delivery_fee_check
   check (delivery_fee is null or delivery_fee between 0 and 1000000000);
 
 alter table public.orders
-  add column if not exists delivery_location text,
   add column if not exists delivery_method text not null default 'Standard delivery',
   add column if not exists estimated_delivery text not null default 'To be confirmed',
   add column if not exists delivery_breakdown jsonb not null default '[]'::jsonb;
 alter table public.orders drop constraint if exists orders_delivery_breakdown_check;
 alter table public.orders add constraint orders_delivery_breakdown_check
   check (jsonb_typeof(delivery_breakdown) = 'array');
-alter table public.orders drop constraint if exists orders_delivery_location_length_check;
-alter table public.orders add constraint orders_delivery_location_length_check
-  check (delivery_location is null or char_length(delivery_location) <= 160);
 alter table public.orders drop constraint if exists orders_estimated_delivery_length_check;
 alter table public.orders add constraint orders_estimated_delivery_length_check
   check (char_length(estimated_delivery) <= 240);
@@ -369,7 +365,7 @@ begin
   insert into public.orders (
     user_id, status, payment_method, payment_status, payment_provider,
     payment_expires_at, first_name, last_name, phone, email, address,
-    city, state, delivery_location, delivery_method, estimated_delivery, delivery_breakdown,
+    city, state, delivery_method, estimated_delivery, delivery_breakdown,
     subtotal, shipping, total, currency
   ) values (
     p_user_id, 'pending', p_order->>'payment_method', 'pending',
@@ -381,7 +377,6 @@ begin
     left(trim(p_order->>'address'), 500),
     left(trim(p_order->>'city'), 100),
     left(trim(p_order->>'state'), 100),
-    left(concat_ws(', ', trim(p_order->>'city'), trim(p_order->>'state')), 160),
     v_delivery_quote->>'delivery_method',
     v_delivery_quote->>'estimated_delivery',
     coalesce(v_delivery_quote->'delivery_breakdown', '[]'::jsonb),
