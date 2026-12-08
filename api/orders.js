@@ -7,7 +7,7 @@ async function loadCheckoutProducts(items) {
   const ids = Array.from(new Set(items.map(function (item) { return String(item.id || '').trim(); }).filter(Boolean)));
   if (!ids.length) throw new Error('Invalid cart item');
   const filter = ids.map(function (id) { return '"' + id.replace(/"/g, '') + '"'; }).join(',');
-  const productResponse = await supa('/rest/v1/products?id=in.(' + encodeURIComponent(filter) + ')&active=eq.true&select=id,title,category,price,stock,seller_id', {}, true);
+  const productResponse = await supa('/rest/v1/products?id=in.(' + encodeURIComponent(filter) + ')&active=eq.true&select=id,title,category,price,stock,seller_id,shipping_origin,estimated_delivery_days,product_delivery_fee', {}, true);
   if (!productResponse.ok) throw new Error('Could not load products');
   const products = await productResponse.json();
   const productMap = new Map(products.map(function (product) { return [String(product.id), product]; }));
@@ -105,7 +105,10 @@ module.exports = async function (req, res) {
         variant_id: variant ? String(variant.id) : null,
         quantity: Number(item.qty),
         size: String(item.size || '').slice(0, 40),
-        color: String(item.color || '').slice(0, 40)
+        color: String(item.color || '').slice(0, 40),
+        shipping_origin: p.shipping_origin || null,
+        estimated_delivery_days: p.estimated_delivery_days == null ? null : Number(p.estimated_delivery_days),
+        product_delivery_fee_snapshot: p.product_delivery_fee == null ? null : Number(p.product_delivery_fee)
       };
     });
 
@@ -123,7 +126,35 @@ module.exports = async function (req, res) {
     }
 
     const paymentExpiresAt = new Date(Date.now() + 20 * 60 * 1000).toISOString();
-    const deliveryFee = resolveDeliveryFee(customer.city, customer.state, storeSettings);
+    const deliveryGroups = new Map();
+    orderItems.forEach(function (item) {
+      const product = productMap.get(String(item.product_id));
+      const origin = item.shipping_origin === 'nigeria' || item.shipping_origin === 'overseas' ? item.shipping_origin : 'unclassified';
+      const days = Number.isInteger(Number(item.estimated_delivery_days)) && Number(item.estimated_delivery_days) > 0
+        ? Number(item.estimated_delivery_days) : origin === 'overseas' ? 10 : origin === 'nigeria' ? 3 : null;
+      const configuredFee = product && product.product_delivery_fee != null ? Number(product.product_delivery_fee) : resolveDeliveryFee(customer.city, customer.state, storeSettings);
+      if (!Number.isSafeInteger(configuredFee) || configuredFee < 0) throw new Error('Delivery fee configuration is invalid for ' + (product && product.title || 'a cart product'));
+      const group = deliveryGroups.get(origin) || { origin, fee: 0, days: null, products: 0 };
+      group.fee = Math.max(group.fee, configuredFee);
+      if (days != null) group.days = Math.max(group.days || 0, days);
+      group.products += 1;
+      deliveryGroups.set(origin, group);
+    });
+    const freeShippingFrom = Number(storeSettings.free_shipping_from);
+    const rawDeliveryFee = Array.from(deliveryGroups.values()).reduce((sum, group) => sum + group.fee, 0);
+    const deliveryFee = Number.isSafeInteger(freeShippingFrom) && freeShippingFrom >= 0 && verifiedCartSubtotal >= freeShippingFrom ? 0 : rawDeliveryFee;
+    const deliveryFeeBreakdown = Array.from(deliveryGroups.values()).map(function (group) {
+      return { origin: group.origin, fee: deliveryFee === 0 ? 0 : group.fee, products: group.products };
+    });
+    const estimateParts = Array.from(deliveryGroups.values()).map(function (group) {
+      if (group.origin === 'nigeria') return 'Within ' + (group.days === 3 ? '72 hours' : group.days + ' days');
+      if (group.origin === 'overseas') return 'Approximately ' + group.days + ' days';
+      return 'To be confirmed by ShopMore';
+    });
+    const deliveryEstimate = Array.from(new Set(estimateParts)).join(' · ') || 'To be confirmed by ShopMore';
+    const deliveryOriginSummary = Array.from(deliveryGroups.keys()).map(function (origin) {
+      return origin === 'nigeria' ? 'Local' : origin === 'overseas' ? 'International' : 'Origin to be confirmed';
+    }).join(' + ');
     const orderPayload = {
       payment_method: 'flutterwave',
       payment_provider: paymentProvider,
@@ -135,8 +166,11 @@ module.exports = async function (req, res) {
       address: String(customer.address).slice(0, 500),
       city: String(customer.city).slice(0, 100),
       state: String(customer.state).slice(0, 100),
-      delivery_fee: deliveryFee,
+      delivery_fee: rawDeliveryFee,
       free_shipping_from: Number(storeSettings.free_shipping_from),
+      delivery_estimate: deliveryEstimate,
+      delivery_origin_summary: deliveryOriginSummary,
+      delivery_fee_breakdown: deliveryFeeBreakdown,
       currency: 'NGN'
     };
 
