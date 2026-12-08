@@ -1401,12 +1401,12 @@ function productDescriptionForDisplay(input,product){
  var variants=Array.isArray(product&&product.variants)?product.variants:[];
  var hasColor=variants.some(function(v){return Object.keys(v.attributes||{}).some(function(k){return /^(colou?r)$/i.test(k)})});
  var hasSize=variants.some(function(v){return Object.keys(v.attributes||{}).some(function(k){return /^size$/i.test(k)})});
- var hasForeignShipping=/\\b(?:USPS|FedEx|UPS)\\b/i.test(source);
+ var hasForeignShipping=/USPS|FedEx|UPS/i.test(source);
  if(!hasColor&&!hasSize&&!hasForeignShipping)return source;
  var doc=new DOMParser().parseFromString(source,'text/html');
  var removedForeignShipping=false;
  Array.from(doc.querySelectorAll('p,li')).forEach(function(block){
-  if(/\b(?:USPS|FedEx|UPS)\b/i.test(block.textContent||'')){block.remove();removedForeignShipping=true;}
+    if(/USPS|FedEx|UPS/i.test(block.textContent||'')){block.remove();removedForeignShipping=true;}
  });
  var walker=doc.createTreeWalker(doc.body,NodeFilter.SHOW_TEXT),nodes=[],node;
  while((node=walker.nextNode()))nodes.push(node);
