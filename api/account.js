@@ -15,7 +15,12 @@ async function listStorageFiles(bucket, userPrefix) {
       const entries = await response.json();
       if (!Array.isArray(entries)) throw new Error('Unexpected storage listing response for ' + bucket + '.');
       for (const entry of entries) {
-        if (entry.id === null || entry.metadata === null) {
+        if (!entry || typeof entry.name !== 'string' || !entry.name || entry.name === '.' || entry.name === '..' || entry.name.includes('/')) {
+          throw new Error('Unexpected storage object name in ' + bucket + '.');
+        }
+        // Supabase Storage represents virtual folders with both id and metadata null.
+        // A file with a missing metadata value must still be collected for deletion.
+        if (entry.id === null && entry.metadata === null) {
           await walk(prefix ? prefix + '/' + entry.name : entry.name);
         } else {
           files.push((prefix ? prefix + '/' : '') + entry.name);
@@ -60,7 +65,7 @@ module.exports = async function handler(req, res) {
     const conversationIds = [];
     for (let offset = 0; ; offset += 1000) {
       const conversations = await supa(
-        '/rest/v1/support_conversations?user_id=eq.' + encodeURIComponent(userId) + '&select=id&limit=1000&offset=' + offset,
+        '/rest/v1/support_conversations?user_id=eq.' + encodeURIComponent(userId) + '&select=id&order=id.asc&limit=1000&offset=' + offset,
         {}, true
       );
       if (!conversations.ok) throw new Error('Could not safely verify support attachment ownership.');
