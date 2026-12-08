@@ -2814,3 +2814,14 @@ html body #app #view .hero-banner .hero-slider .hero-slide .hero-photo:after{
 html.shopmore-android #app #view .hero-banner .hero-slider .hero-slide .hero-photo:after{
   background:linear-gradient(180deg,rgba(8,22,16,.025) 5%,rgba(8,22,16,.07) 38%,rgba(8,22,16,.43) 100%)!important;
 }
+
+
+/* ShopMore product delivery information */
+#app .shopmore-delivery-information{display:flex;align-items:flex-start;gap:13px;margin:14px 0 16px;padding:15px;border:1px solid #f1d7bd;border-radius:14px;background:linear-gradient(135deg,#fffaf5,#fff);color:#171717;box-shadow:0 5px 18px rgba(32,22,12,.045)}
+#app .shopmore-delivery-information-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:12px;background:#fff0e2;color:#e87513;font-size:22px}
+#app .shopmore-delivery-information-copy{display:grid;gap:6px;min-width:0;font-size:13px;line-height:1.45}
+#app .shopmore-delivery-information-copy>strong{font-size:14px;font-weight:850;color:#171717}
+#app .shopmore-delivery-information-copy b{font-weight:800;color:#343434}
+#app .shopmore-delivery-shipment{width:max-content;max-width:100%;padding:3px 8px;border-radius:999px;background:#fff0e2;color:#a94d08;font-size:10px;font-weight:850;letter-spacing:.04em;text-transform:uppercase}
+#app .shopmore-delivery-information-copy small{color:#69635e;font-size:11px;line-height:1.45}
+@media(max-width:640px){#app .shopmore-delivery-information{gap:10px;padding:12px;border-radius:12px}#app .shopmore-delivery-information-icon{flex-basis:38px;width:38px;height:38px;font-size:20px}#app .shopmore-delivery-information-copy{font-size:12px}}
