@@ -88,5 +88,6 @@ test('unlinked upload cleanup verifies conversation ownership and preserves mess
   assert.match(chatApi, /paths\.filter\(path=>!referenced\.has\(path\)\)/);
   assert.match(chatApi, /removeSupportAttachmentPaths\(supa,removable\)/);
   assert.match(customerChat, /cleanup_unattached/);
+  assert.match(customerChat, /requestData&&Array\.isArray\(requestData\.attachments\)&&requestData\.attachments\.length/);
   assert.match(scanner, /action: 'cleanup_unattached'/);
 });
