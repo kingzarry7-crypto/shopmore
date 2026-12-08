@@ -74,7 +74,7 @@ module.exports = async function(req, res) {
 
     if (req.method === 'GET') {
       const response = await supa(
-        '/rest/v1/supplier_product_listings?select=id,title,description,category,brand,sku,image_url,images,minimum_order_quantity,available_quantity,status,review_note,submitted_at,reviewed_at,created_at,updated_at&supplier_id=eq.' +
+        '/rest/v1/supplier_product_listings?select=id,title,description,category,brand,sku,image_url,images,retail_price,minimum_order_quantity,available_quantity,status,review_note,submitted_at,reviewed_at,created_at,updated_at&supplier_id=eq.' +
         encodeURIComponent(session.user.id) + '&order=updated_at.desc&limit=100',
         {}, true
       );
@@ -121,6 +121,7 @@ module.exports = async function(req, res) {
     const sku = String(body.sku || '').trim();
     const imageUrl = String(body.imageUrl || '').trim();
     const images = Array.isArray(body.images) ? body.images : [];
+    const retailPrice = body.retailPrice === '' || body.retailPrice == null ? null : Number(body.retailPrice);
     const minimumOrderQuantity = Number(body.minimumOrderQuantity);
     const availableQuantity = Number(body.availableQuantity);
     const action = String(body.action || 'save_draft');
@@ -140,6 +141,8 @@ module.exports = async function(req, res) {
     if (!Number.isSafeInteger(availableQuantity) || availableQuantity < 0 || availableQuantity > 1000000) {
       return json(res, 400, { error: 'Available quantity must be between 0 and 1,000,000.' });
     }
+    if (retailPrice !== null && (!Number.isFinite(retailPrice) || retailPrice <= 0 || retailPrice > 1000000000)) return json(res, 400, { error: 'Retail selling price must be a valid NGN amount greater than zero.' });
+    if (action === 'submit' && retailPrice === null) return json(res, 400, { error: 'Enter your retail selling price before publishing to the ShopMore homepage.' });
     if (!['save_draft', 'submit'].includes(action)) return json(res, 400, { error: 'Choose Save draft or Submit for review.' });
 
     let priceTiers;
@@ -153,7 +156,7 @@ module.exports = async function(req, res) {
       return json(res, 400, { error: 'Available quantity must cover your minimum order quantity before publishing.' });
     }
 
-    const response = await supa('/rest/v1/rpc/save_supplier_product_listing', {
+    const response = await supa('/rest/v1/rpc/save_supplier_product_listing_with_retail_price', {
       method: 'POST',
       headers: { Prefer: 'return=representation' },
       body: JSON.stringify({
@@ -168,6 +171,7 @@ module.exports = async function(req, res) {
         p_images: images,
         p_minimum_order_quantity: minimumOrderQuantity,
         p_available_quantity: availableQuantity,
+        p_retail_price: retailPrice,
         p_price_tiers: priceTiers,
         p_action: action
       })
@@ -180,10 +184,12 @@ module.exports = async function(req, res) {
     const result = await response.json();
     return json(res, action === 'submit' ? 201 : 200, {
       result,
-      public_catalogue_enabled: action === 'submit',
-      message: action === 'submit'
-        ? 'Product published to the ShopMore wholesale marketplace. Admin can review, unpublish or request changes at any time.'
-        : 'Private product draft saved. It is not visible in the wholesale marketplace.'
+      public_catalogue_enabled: result.status === 'approved' || result.retail_price_updated === true,
+      message: result.retail_price_updated
+        ? 'Your retail selling price has been updated on the ShopMore homepage.'
+        : action === 'submit'
+          ? 'Product submitted for admin review. After approval, it will appear in the ShopMore homepage with your retail selling price.'
+          : 'Private product draft saved. It is not visible in the ShopMore homepage or wholesale marketplace.'
     });
   } catch (error) {
     return json(res, 400, { error: error.message || 'Supplier product request failed.' });

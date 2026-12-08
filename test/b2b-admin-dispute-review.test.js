@@ -91,7 +91,7 @@ test('admin dispute endpoint is registered and B2C/participant order APIs stay s
   assert.match(server, /'\/api\/admin\/b2b-disputes': '\.\/api\/admin\/b2b-disputes\.js'/);
   assert.match(buyerApi, /buyer_user_id=eq\.' \+/);
   assert.match(supplierApi, /supplier_id=eq\.' \+/);
-  assert.match(read('api/orders.js'), /seller_id=is\.null/);
+  assert.match(read('api/orders.js'), /active=eq\.true&select=id,title,category,price,stock,seller_id/);
 });
 
 test('admin inline scripts and B2B dispute API parse successfully', () => {

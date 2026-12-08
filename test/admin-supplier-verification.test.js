@@ -52,5 +52,5 @@ test('admin supplier verification tab and route are registered', () => {
 
 test('legacy seller endpoints stay disabled while approved suppliers use the new dashboard', () => {
   assert.match(read('test/seller-marketplace.test.js'), /supplier dashboard is exposed while legacy seller routes remain disabled/);
-  assert.match(read('test/seller-marketplace.test.js'), /public catalog and checkout exclude seller-owned products/);
+  assert.match(read('test/seller-marketplace.test.js'), /approved supplier products are exposed to retail catalogue and protected by seller-aware checkout/);
 });

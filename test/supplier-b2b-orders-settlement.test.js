@@ -149,10 +149,10 @@ test('B2B order and supplier pages contain valid inline JavaScript and no paymen
   assert.doesNotMatch(buyerApi+supplierApi+adminApi+supplierPage,/api\.flutterwave\.com|api\.paystack\.co|FLW_SECRET_KEY|PAYSTACK_SECRET_KEY|checkout_url|payment_link/i);
 });
 
-test('existing B2C catalogue and checkout code remain unchanged and supplier-owned products stay excluded', () => {
+test('B2C catalogue and checkout include only active products while supplier wholesale orders stay separate', () => {
   const products=read('api/products.js');
   const orders=read('api/orders.js');
-  assert.match(products,/seller_id=is\.null/);
-  assert.match(orders,/seller_id=is\.null/);
+  assert.match(products,/supplier.verification_status==='verified'/);
+  assert.match(orders,/active=eq\.true&select=id,title,category,price,stock,seller_id/);
   assert.doesNotMatch(buyerApi+supplierApi,/\/rest\/v1\/orders|\/rest\/v1\/order_items/);
 });

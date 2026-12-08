@@ -77,5 +77,5 @@ test('B2B order storage remains separate from the retail order flow', () => {
   assert.match(runbook, /separate from the existing ShopMore retail catalogue/i);
   assert.match(b2bOrdersSql, /create table if not exists public\.supplier_b2b_orders/i);
   assert.doesNotMatch(b2bOrdersSql, /create table if not exists public\.orders\s*\(/i);
-  assert.match(retailOrders, /seller_id=is\.null/);
+  assert.match(retailOrders, /active=eq\.true&select=id,title,category,price,stock,seller_id/);
 });

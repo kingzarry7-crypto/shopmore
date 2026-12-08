@@ -246,5 +246,5 @@ test('finance handoff and notifications remain scoped without changing retail ch
   assert.match(disputeApi, /money_moved: false/);
   assert.match(settlementApi, /money_moved: false/);
   assert.match(notificationHelper, /recipientRole === 'supplier' \? '\/supplier-orders\.html' : '\/wholesale\.html#orders'/);
-  assert.match(retailOrdersApi, /seller_id=is\.null/);
+  assert.match(retailOrdersApi, /active=eq\.true&select=id,title,category,price,stock,seller_id/);
 });

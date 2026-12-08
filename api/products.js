@@ -22,9 +22,34 @@ function aggregateProductSales(products, orders) {
 module.exports=async function handler(req,res){
   if(req.method!=='GET')return json(res,405,{error:'Method not allowed'});
   try{
-    const r=await supa('/rest/v1/products?select=id,slug,title,category,brand,price,old_price,rating,reviews,badge,description,options,colors,image_url,images,stock,manual_sales_count&active=eq.true&seller_id=is.null&order=created_at.desc',{},true);
+    const r=await supa('/rest/v1/products?select=id,slug,title,category,brand,price,old_price,rating,reviews,badge,description,options,colors,image_url,images,stock,manual_sales_count,seller_id&active=eq.true&order=created_at.desc',{},true);
     if(!r.ok)throw new Error('Product database unavailable');
-    const products=(await r.json()).map(product=>{const description=normalizeSupplierProductDescription(product.description);return {...product,description,category:mapShopMoreCategory(product.category,product.title,description)};});
+    let products=(await r.json()).map(product=>{const description=normalizeSupplierProductDescription(product.description);return {...product,description,category:mapShopMoreCategory(product.category,product.title,description)};});
+    const supplierProducts=products.filter(product=>product.seller_id);
+    if(supplierProducts.length){
+      const listingIds=supplierProducts.map(product=>String(product.id)).filter(id=>/^[0-9a-f-]{36}$/i.test(id));
+      const supplierIds=[...new Set(supplierProducts.map(product=>String(product.seller_id)).filter(id=>/^[0-9a-f-]{36}$/i.test(id)))];
+      let approvedListings=[],eligibleSuppliers=[];
+      if(listingIds.length&&supplierIds.length){
+        const [listingResponse,supplierResponse]=await Promise.all([
+          supa('/rest/v1/supplier_product_listings?select=id,supplier_id,status,retail_price&id=in.('+encodeURIComponent(listingIds.join(','))+')',{},true),
+          supa('/rest/v1/seller_accounts?select=user_id,verification_status,seller_status,subscription_status,current_period_end&user_id=in.('+encodeURIComponent(supplierIds.join(','))+')',{},true)
+        ]);
+        if(listingResponse.ok)approvedListings=await listingResponse.json();
+        if(supplierResponse.ok)eligibleSuppliers=await supplierResponse.json();
+      }
+      const listingsById=new Map(approvedListings.map(listing=>[String(listing.id),listing]));
+      const suppliersById=new Map(eligibleSuppliers.map(supplier=>[String(supplier.user_id),supplier]));
+      const now=Date.now();
+      products=products.filter(product=>{
+        if(!product.seller_id)return true;
+        const listing=listingsById.get(String(product.id));
+        const supplier=suppliersById.get(String(product.seller_id));
+        return Boolean(listing&&listing.supplier_id===product.seller_id&&listing.status==='approved'&&Number(listing.retail_price)===Number(product.price)&&supplier&&supplier.verification_status==='verified'&&supplier.seller_status==='active'&&supplier.subscription_status==='active'&&Date.parse(supplier.current_period_end)>now);
+      });
+    }
+
+    products=products.map(({seller_id,...product})=>product);
 
     // Product variants and sales enrichment are independent. Fetch concurrently
     // so a slow reporting query cannot delay the whole product catalogue.

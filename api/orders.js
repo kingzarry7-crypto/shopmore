@@ -7,7 +7,7 @@ async function loadCheckoutProducts(items) {
   const ids = Array.from(new Set(items.map(function (item) { return String(item.id || '').trim(); }).filter(Boolean)));
   if (!ids.length) throw new Error('Invalid cart item');
   const filter = ids.map(function (id) { return '"' + id.replace(/"/g, '') + '"'; }).join(',');
-  const productResponse = await supa('/rest/v1/products?id=in.(' + encodeURIComponent(filter) + ')&active=eq.true&seller_id=is.null&select=id,title,category,price,stock,seller_id', {}, true);
+  const productResponse = await supa('/rest/v1/products?id=in.(' + encodeURIComponent(filter) + ')&active=eq.true&select=id,title,category,price,stock,seller_id', {}, true);
   if (!productResponse.ok) throw new Error('Could not load products');
   const products = await productResponse.json();
   const productMap = new Map(products.map(function (product) { return [String(product.id), product]; }));

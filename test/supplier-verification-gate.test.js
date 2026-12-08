@@ -33,5 +33,5 @@ test('verification audit history is private and does not store raw identity or b
 test('retail checkout excludes supplier-owned listings while seller access requires paid approval', () => {
   const sellerTest = read('test/seller-marketplace.test.js');
   assert.match(sellerTest, /supplier dashboard is exposed while legacy seller routes remain disabled/);
-  assert.match(sellerTest, /public catalog and checkout exclude seller-owned products/);
+  assert.match(sellerTest, /approved supplier products are exposed to retail catalogue and protected by seller-aware checkout/);
 });

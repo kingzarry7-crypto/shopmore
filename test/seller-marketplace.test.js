@@ -19,9 +19,15 @@ test('supplier dashboard is exposed while legacy seller routes remain disabled',
   assert.match(dashboard, /verified&&subActive&&a\.seller_status==='active'/);
 });
 
-test('public catalog and checkout exclude seller-owned products', () => {
-  assert.match(read('api/products.js'), /seller_id=is\.null/);
-  assert.match(read('api/orders.js'), /seller_id=is\.null/);
+test('approved supplier products are exposed to retail catalogue and protected by seller-aware checkout', () => {
+  const products = read('api/products.js');
+  const orders = read('api/orders.js');
+  const migration = read('supabase/migrations/20261208120000_supplier_retail_storefront_publishing.sql');
+  assert.doesNotMatch(products, /seller_id=is\.null/);
+  assert.doesNotMatch(orders, /seller_id=is\.null/);
+  assert.match(migration, /listing.status = 'approved'/);
+  assert.match(migration, /listing.retail_price = public\.products.price/);
+  assert.match(migration, /supplier.current_period_end > now\(\)/);
 });
 
 test('retail Flutterwave verification stays isolated while the webhook routes SMSUB references to supplier billing', () => {

@@ -6,6 +6,7 @@ const path = require('node:path');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
 const migration = read('supabase/migrations/20261206141321_supplier_catalogue_wholesale_pricing.sql');
+const retailMigration = read('supabase/migrations/20261208120000_supplier_retail_storefront_publishing.sql');
 const autoPublishMigration = read('supabase/migrations/20261208000200_supplier_auto_publish_admin_controls.sql');
 const imageMigration = read('supabase/migrations/20261206203858_supplier_product_image_uploads.sql');
 const supplierApi = read('api/supplier/listings.js');
@@ -94,10 +95,16 @@ test('admin workspace includes the supplier product review queue and decision ac
   assert.match(adminPage, /Approve listing/);
 });
 
-test('the existing customer catalogue and checkout still exclude supplier-owned products', () => {
-  assert.match(read('api/products.js'), /seller_id=is\.null/);
-  assert.match(read('api/orders.js'), /seller_id=is\.null/);
-  assert.match(read('test/seller-marketplace.test.js'), /public catalog and checkout exclude seller-owned products/);
+test('approved supplier retail listings sync into the homepage and checkout validates seller ownership', () => {
+  assert.doesNotMatch(read('api/products.js'), /seller_id=is\.null/);
+  assert.doesNotMatch(read('api/orders.js'), /seller_id=is\.null/);
+  assert.match(retailMigration, /sync_supplier_listing_to_storefront/);
+  assert.match(retailMigration, /listing.status='approved'/);
+  assert.match(retailMigration, /listing.retail_price = public\.products.price/);
+  assert.match(retailMigration, /sync_supplier_listing_stock_from_storefront/);
+  assert.match(read('api/products.js'), /supplier_product_listings\?select=id,supplier_id,status,retail_price/);
+  assert.match(read('api/products.js'), /supplier.verification_status==='verified'/);
+  assert.match(read('api/products.js'), /supplier.subscription_status==='active'/);
 });
 
 test('supplier listing page makes no payment calls and its inline JavaScript parses', () => {
@@ -129,10 +136,16 @@ test('supplier product images upload from device with previews and owner-scoped 
   assert.ok(imageMigration.includes('create policy supplier_product_images_delete'));
 });
 
-test('supplier wholesale publication remains separate from retail product checkout', () => {
-  assert.doesNotMatch(migration + autoPublishMigration + supplierApi + adminApi, /insert into public\\.products|update public\\.products/i);
-  assert.match(supplierApi, /public_catalogue_enabled: action === 'submit'/);
-  assert.match(supplierPage, /Published products appear in the ShopMore wholesale marketplace/);
+test('supplier retail price is separate from wholesale tiers and approval syncs a seller-owned retail product', () => {
+  assert.match(supplierPage, /id=\"retail-price\"/);
+  assert.match(supplierApi, /p_retail_price: retailPrice/);
+  assert.match(supplierApi, /save_supplier_product_listing_with_retail_price/);
+  assert.match(retailMigration, /add column if not exists retail_price/);
+  assert.match(retailMigration, /after insert or update of status,retail_price/);
+  assert.match(retailMigration, /v_listing.retail_price/);
+  assert.match(retailMigration, /v_listing.supplier_id/);
+  assert.match(retailMigration, /save_supplier_product_listing_with_retail_price/);
+  assert.match(supplierPage, /Approved supplier products appear in the ShopMore homepage and wholesale marketplace/);
 });
 
 
@@ -146,14 +159,13 @@ test('supplier product form locks the first wholesale tier to MOQ and validates 
 });
 
 
-test('eligible supplier publish immediately makes the listing visible in the wholesale marketplace', () => {
+test('eligible supplier submissions enter admin review before appearing in retail and wholesale catalogues', () => {
   const b2bCatalogue = read('api/b2b/catalogue.js');
   assert.match(autoPublishMigration, /then 'approved' else 'draft'/);
-  assert.match(autoPublishMigration, /Supplier published product to the wholesale marketplace/);
   assert.match(b2bCatalogue, /status=eq\.approved/);
-  assert.match(supplierApi, /public_catalogue_enabled: action === 'submit'/);
+  assert.match(supplierApi, /public_catalogue_enabled: result\.status === 'approved'/);
   assert.match(supplierPage, /Publish product/);
-  assert.match(supplierPage, /Published products appear in the ShopMore wholesale marketplace/);
+  assert.match(supplierPage, /Admin approval publishes it to the homepage/);
 });
 
 test('admin supplier workspace lists every supplier profile and every product with uploader details', () => {
