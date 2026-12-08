@@ -91,9 +91,10 @@ test('footer shows a real lock icon, ShopMore.best security text and Flutterwave
   assert.match(footer, /<svg class="footer-lock-icon"[^>]*viewBox="0 0 24 24"/);
   assert.ok(footer.includes('<circle cx="12" cy="15" r="1.25"/>'));
   assert.match(footer, /Secured by <strong>ShopMore\.best<\/strong>/);
-  assert.match(footer, /src="https:\/\/www\.flutterwave\.com\/brand\/Logo%20pack\/Logo_FullColor\.svg"/);
+  assert.ok(footer.includes('src="/assets/flutterwave-logo.svg?v=20261209-footer-logo"'), 'Footer should contain flutterwave logo with correct cache-bust version');
   assert.match(footer, /Payment secured by <strong>Flutterwave<\/strong>/);
   assert.match(html, /shopmore-footer-security-trust-v1/);
+  assert.ok(fs.existsSync(path.join(root, 'assets', 'flutterwave-logo.svg')), 'footer logo must be served from the local site');
 });
 
 
