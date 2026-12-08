@@ -18,13 +18,13 @@
 <body>
 <header class="top"><div class="wrap top-inner"><div class="brand">Shop<span>More</span> Business</div><nav style="display:flex;gap:14px;flex-wrap:wrap"><a href="/seller-dashboard.html">Dashboard</a><a href="/supplier-orders.html">Orders</a><a href="/supplier-application.html">Supplier account</a></nav></div></header>
 <main class="wrap">
-<section class="hero"><div class="eyebrow">Supplier workspace</div><h1>Product catalogue</h1><p>Create private product drafts, define wholesale quantity breaks in NGN, and submit eligible products for ShopMore's manual review.</p></section>
+<section class="hero"><div class="eyebrow">Supplier workspace</div><h1>Product catalogue</h1><p>Publish eligible wholesale products instantly, define quantity breaks in NGN, and keep your listings up to date when ShopMore admin requests changes.</p></section>
 <section id="auth-panel" class="panel hidden"><h2>Sign in to continue</h2><p class="sub">Use your existing ShopMore account and supplier application.</p><div class="actions"><a class="btn primary" href="/account">Open ShopMore sign in</a><a class="btn secondary" href="/">Back to store</a></div></section>
 <section id="not-supplier" class="panel hidden"><h2>Supplier application required</h2><p class="sub">Submit a ShopMore supplier application before creating product drafts.</p><a class="btn primary" href="/supplier-application.html">Open supplier application</a></section>
 <section id="workspace" class="hidden">
 <div id="account-status" class="notice"></div>
 <form id="listing-form" class="panel">
-<h2 id="form-title">Add a product</h2><p class="sub">Your product remains private until reviewed. An approved supplier listing is not automatically published in the ShopMore customer store.</p>
+<h2 id="form-title">Add a product</h2><p class="sub">Publishing makes your product visible in the ShopMore wholesale marketplace immediately. ShopMore admin can review it at any time and may unpublish it or request changes.</p>
 <div class="grid">
 <div class="field full"><label for="title">Product name *</label><input id="title" maxlength="150" required placeholder="e.g. Wholesale cotton bedsheets"></div>
 <div class="field"><label for="category">Category *</label><select id="category" required><option value="">Select category</option><option>Fashion</option><option>Electronics</option><option>Home & Living</option><option>Beauty & Personal Care</option><option>Food & Grocery</option><option>Phones & Accessories</option><option>Baby & Kids</option><option>Sports & Fitness</option><option>Automotive</option><option>Other</option></select></div>
@@ -38,12 +38,12 @@
 <div class="field full"><label>Wholesale price tiers (NGN per unit) *</label><div id="tiers" class="tiers"></div><div class="actions"><button class="btn secondary" id="add-tier" type="button">+ Add price tier</button></div><span class="hint">First tier starts at the minimum order quantity. Larger quantity breaks must not increase the per-unit price.</span></div>
 </div>
 <div id="image-status" class="image-status" role="status" aria-live="polite"></div><div id="form-error" class="error" role="alert"></div>
-<div class="actions"><button class="btn secondary" type="submit" data-action="save_draft">Save private draft</button><button class="btn primary" id="submit-review" type="submit" data-action="submit">Submit for review</button><button class="btn secondary hidden" id="cancel-edit" type="button">Cancel edit</button></div>
+<div class="actions"><button class="btn secondary" type="submit" data-action="save_draft">Save private draft</button><button class="btn primary" id="submit-review" type="submit" data-action="submit">Publish product</button><button class="btn secondary hidden" id="cancel-edit" type="button">Cancel edit</button></div>
 </form>
 <section class="panel"><div class="item-top"><div><h2>Your supplier products</h2><p class="sub">Drafts, review decisions and wholesale tiers.</p></div><button class="btn secondary" id="refresh" type="button">Refresh</button></div><div id="listing-list" class="list"><p class="muted">Loading your products…</p></div></section>
 </section>
 </main>
-<footer class="wrap foot">ShopMore Business · Wholesale catalogue · Customer-store publishing is not enabled.</footer>
+<footer class="wrap foot">ShopMore Business · Wholesale catalogue · Published products appear in the ShopMore wholesale marketplace.</footer>
 <script>
 (function(){
 'use strict';
@@ -131,10 +131,10 @@ function resetForm(){
 function renderListings(){
  const root=$('listing-list');if(!listings.length){root.innerHTML='<p class="muted">No supplier product drafts yet. Add your first product above.</p>';return}
  root.innerHTML=listings.map(function(row){
-  const editable=['draft','rejected','needs_information'].includes(row.status);
+  const editable=['draft','rejected','needs_information','suspended'].includes(row.status);
   const tiers=(row.price_tiers||[]).map(function(tier){return Number(tier.minimum_quantity).toLocaleString('en-NG')+'+ units: '+money(tier.unit_price)+'/unit'}).join(' · ');
-  const note=row.review_note?'<p><strong>Review note:</strong> '+esc(row.review_note)+'</p>':'';
-  return '<article class="item"><div class="item-top"><div><h3>'+esc(row.title)+'</h3><div class="hint">'+esc(row.category)+' · MOQ '+Number(row.minimum_order_quantity).toLocaleString('en-NG')+' · Available '+Number(row.available_quantity).toLocaleString('en-NG')+'</div></div><span class="pill">'+esc(String(row.status).replace(/_/g,' '))+'</span></div><div class="price-line">'+esc(tiers||'No price tiers')+'</div>'+note+(editable?'<div class="actions"><button class="btn secondary" type="button" data-edit="'+esc(row.id)+'">Edit draft</button></div>':'')+'</article>';
+  const note=row.review_note?'<p><strong>ShopMore admin message:</strong> '+esc(row.review_note)+'</p>':'';
+  return '<article class="item"><div class="item-top"><div><h3>'+esc(row.title)+'</h3><div class="hint">'+esc(row.category)+' · MOQ '+Number(row.minimum_order_quantity).toLocaleString('en-NG')+' · Available '+Number(row.available_quantity).toLocaleString('en-NG')+'</div></div><span class="pill">'+esc(String(row.status).replace(/_/g,' '))+'</span></div><div class="price-line">'+esc(tiers||'No price tiers')+'</div>'+note+(editable?'<div class="actions"><button class="btn secondary" type="button" data-edit="'+esc(row.id)+'">Edit and publish again</button></div>':'')+'</article>';
  }).join('');
  root.querySelectorAll('[data-edit]').forEach(function(button){button.onclick=function(){editListing(button.dataset.edit)}});
 }
@@ -151,7 +151,7 @@ async function loadListings(){
  const data=await api('/api/supplier/listings',undefined,'GET');listings=Array.isArray(data.listings)?data.listings:[];
  canSubmit=data.can_submit===true;
  const s=data.supplier_status||{};
- $('account-status').textContent='Verification: '+String(s.verification_status||'not submitted').replace(/_/g,' ')+' · Subscription: '+String(s.subscription_status||'inactive')+'. '+(canSubmit?'You may submit eligible listings for manual review.':'You may save private drafts. Product review submission unlocks after manual supplier verification and an active subscription.');
+ $('account-status').textContent='Verification: '+String(s.verification_status||'not submitted').replace(/_/g,' ')+' · Subscription: '+String(s.subscription_status||'inactive')+'. '+(canSubmit?'You can publish products directly to the wholesale marketplace. Admin can unpublish or request updates at any time.':'You may save private drafts. Publishing unlocks after supplier verification and an active subscription.');
  $('submit-review').disabled=!canSubmit;
  $('submit-review').title=canSubmit?'Submit a product for manual review':'Manual verification and an active subscription are required';
  renderListings();show('workspace');hide('auth-panel');hide('not-supplier');
@@ -172,7 +172,7 @@ $('listing-form').addEventListener('submit',async function(event){
   const imageValues=await uploadedImageValues(uploadedPaths);
   const body={listingId:editingId||null,title:$('title').value.trim(),category:$('category').value,brand:$('brand').value.trim(),sku:$('sku').value.trim(),imageUrl:imageValues.imageUrl,images:imageValues.images,minimumOrderQuantity:min,availableQuantity:stock,description:$('description').value.trim(),priceTiers:priceTiers,action:action};
   await api('/api/supplier/listings',body,'POST');resetForm();await loadListings();
-  $('account-status').textContent=action==='submit'?'Product submitted for manual review. It is not published to customers.':'Private product draft saved.';
+  $('account-status').textContent=action==='submit'?'Product published to the ShopMore wholesale marketplace.':'Private product draft saved.';
  }catch(error){if(uploadedPaths.length){try{await client.storage.from(IMAGE_BUCKET).remove(uploadedPaths)}catch(_cleanupError){}}showError(error.message||'Could not save the product.')}
  finally{$('image-status').textContent='';if(button)button.disabled=!canSubmit&&button.dataset.action==='submit'}
 });
