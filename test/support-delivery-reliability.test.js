@@ -108,3 +108,13 @@ test('admin can claim an unassigned support conversation without overwriting ano
   assert.match(admin, /id="support-claim"/);
   assert.match(admin, /claim:true/);
 });
+
+
+test('administrator support alerts notify only on new unread-count increases and avoid customer details', () => {
+  assert.match(admin, /let supportUnreadSnapshot=null/);
+  assert.match(admin, /data\.unreadCountsAvailable!==false/);
+  assert.match(admin, /count>\(supportUnreadSnapshot\[conversation\.id\]\|\|0\)/);
+  assert.match(admin, /newUnread>0\)msg\(newUnread\+' new unread customer support message'/);
+  assert.match(admin, /customer names, email addresses, order numbers and message/);
+  assert.match(admin, /supportUnreadSnapshot=nextUnread/);
+});
