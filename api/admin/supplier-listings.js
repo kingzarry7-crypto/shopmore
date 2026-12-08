@@ -37,7 +37,7 @@ module.exports = async function(req, res) {
     try {
       const [accounts,allListings] = await Promise.all([
         fetchAllRows('/rest/v1/seller_accounts?select=user_id,business_name,business_category,business_description,business_address,contact_phone,cac_registration_number,business_registration_type,verification_status,seller_status,subscription_status,current_period_end,selected_plan_id,created_at&order=created_at.desc','supplier business profiles'),
-        fetchAllRows('/rest/v1/supplier_product_listings?select=id,supplier_id,title,description,category,brand,sku,image_url,images,minimum_order_quantity,available_quantity,status,review_note,submitted_at,reviewed_at,created_at,updated_at&order=updated_at.desc','supplier product listings')
+        fetchAllRows('/rest/v1/supplier_product_listings?select=id,supplier_id,title,description,category,brand,sku,image_url,images,retail_price,minimum_order_quantity,available_quantity,status,review_note,submitted_at,reviewed_at,created_at,updated_at&order=updated_at.desc','supplier product listings')
       ]);
       const listings = selected.length ? allListings.filter(row => selected.includes(String(row.status))) : allListings;
       const supplierIds = accounts.map(row => String(row.user_id));
