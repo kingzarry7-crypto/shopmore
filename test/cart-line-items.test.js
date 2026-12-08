@@ -34,6 +34,10 @@ test('cart presents progress and locks checkout using the saved configurable min
   assert.match(storefront, /minimumOrderConfig\(\)/);
   assert.match(storefront, /Add '\+money\(remaining\)\+' more to unlock checkout/);
   assert.match(storefront, /class="cart-progress-fill" style="width:'/);
+  assert.match(storefront, /cart-progress-track\\'\+\\\(unlocked\\\?\\\' is-complete\\\':\\\'\\\'\\\)\+\\\'/);
+  assert.match(storefront, /cart-progress-track\\.is-complete:after/);
+  assert.match(storefront, /@keyframes shopmoreCartSmoke/);
+  assert.match(storefront, /@keyframes shopmoreCartReady/);
   assert.match(storefront, /aria-valuenow=/);
   assert.match(storefront, /class="btn primary cart-checkout is-locked" type="button" disabled/);
   assert.match(storefront, /if\(minimumOrderConfig\(\)\.enabled&&sub\(\)<minimumOrderConfig\(\)\.amount\)return cartPage\(\)/);
