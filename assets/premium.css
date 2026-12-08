@@ -2488,3 +2488,22 @@ html body #app #view .hero-banner .hero-slider .hero-slide .hero-photo:after{
 .checkout-progress-step:nth-child(4) .checkout-progress-icon{background:#FAEEDA;color:#9A6410}
 .checkout-benefit-guarantee .checkout-benefit-icon{background:#E1F5EE;color:#0F6E56}
 .checkout-benefit-returns .checkout-benefit-icon{background:#E8F5EC;color:#16804D}
+
+
+/* Checkout progress controls scroll within the current checkout view. */
+#app .checkout-progress-step{font:inherit;border:0;background:transparent;cursor:pointer;text-align:left}
+#app .checkout-progress-step:focus-visible{outline:3px solid rgba(15,110,86,.25);outline-offset:2px}
+#app .checkout-payment-flutterwave{align-items:flex-start;min-height:104px}
+#app .checkout-payment-flutterwave .flutterwave-brand{width:48px;height:48px;flex-basis:48px;border-radius:12px;background:#fff;border:1px solid #ece8f4}
+#app .checkout-payment-flutterwave .flutterwave-brand svg{width:36px;height:36px;display:block}
+#app .checkout-payment-flutterwave .flutterwave-wordmark{color:#25202d;font-weight:900}
+#app .checkout-card-brands{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:4px 0 2px}
+#app .checkout-card-brands>b{display:inline-flex;align-items:center;justify-content:center;min-width:43px;height:24px;padding:0 6px;border:1px solid #e5e9ef;border-radius:5px;background:#fff;font-size:10px;font-weight:900;letter-spacing:-.25px}
+#app .checkout-card-brands .checkout-brand-visa{color:#1a1f71;font-style:italic;font-size:12px}
+#app .checkout-card-brands .checkout-brand-verve{color:#4b247e;font-style:italic}
+#app .checkout-card-brands .checkout-brand-bank{color:#16804d;font-size:9px;letter-spacing:.5px}
+#app .checkout-card-brands .checkout-brand-mastercard{position:relative;gap:0;min-width:52px;padding:0 4px}
+#app .checkout-brand-mastercard i{display:block;width:13px;height:13px;border-radius:50%;background:#eb001b}
+#app .checkout-brand-mastercard i+i{margin-left:-5px;background:#f79e1b;opacity:.95}
+#app .checkout-brand-mastercard span{margin-left:3px;color:#30343b;font-size:6px;letter-spacing:-.2px}
+@media(max-width:480px){#app .checkout-payment-flutterwave{gap:9px;padding:11px}#app .checkout-payment-flutterwave .flutterwave-brand{width:42px;height:42px;flex-basis:42px}#app .checkout-card-brands{gap:5px}}
