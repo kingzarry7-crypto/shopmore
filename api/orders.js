@@ -2,7 +2,6 @@ const { json, requireUser, supa, adminEmails } = require('./_supabase');
 const { notifyUsers } = require('./_push');
 const { cleanupExpiredOrders } = require('./_cleanup');
 const { loadStoreSettings, isDeliveryAreaSupported } = require('./_store-settings');
-const { calculateDeliveryFees } = require('./_delivery');
 
 async function loadCheckoutProducts(items) {
   const ids = Array.from(new Set(items.map(function (item) { return String(item.id || '').trim(); }).filter(Boolean)));
@@ -124,8 +123,6 @@ module.exports = async function (req, res) {
     }
 
     const paymentExpiresAt = new Date(Date.now() + 20 * 60 * 1000).toISOString();
-    const delivery = calculateDeliveryFees(orderItems, productMap, customer.city, customer.state, storeSettings, verifiedCartSubtotal);
-    const rawDeliveryFee = delivery.rawDeliveryFee;
     const orderPayload = {
       payment_method: 'flutterwave',
       payment_provider: paymentProvider,
@@ -137,12 +134,6 @@ module.exports = async function (req, res) {
       address: String(customer.address).slice(0, 500),
       city: String(customer.city).slice(0, 100),
       state: String(customer.state).slice(0, 100),
-      delivery_fee: rawDeliveryFee,
-      free_shipping_from: Number(storeSettings.free_shipping_from),
-      delivery_method: 'Standard delivery',
-      estimated_delivery: delivery.deliveryEstimate,
-      delivery_location: String(customer.city).trim() + ', ' + String(customer.state).trim(),
-      delivery_breakdown: delivery.deliveryFeeBreakdown,
       currency: 'NGN'
     };
 
