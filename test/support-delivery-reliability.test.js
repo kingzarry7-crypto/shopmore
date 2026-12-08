@@ -137,7 +137,7 @@ test('default support inbox prioritizes unresolved urgent conversations and olde
   assert.match(admin, /const priorityRank=\{urgent:0,high:1,normal:2,low:3\}/);
   assert.match(admin, /return aTime-bTime/);
   assert.match(admin, /Urgent first · oldest waiting/);
-  assert.match(admin, /inbox loads up to 150 at a time/);
+  assert.match(admin, /supportInboxPageSize=100/);
 });
 
 test('admin support API paginates conversations with bounded limit and safe offset', () => {
@@ -156,4 +156,24 @@ test('admin support inbox navigation loads older conversations and preserves unr
   assert.match(admin, /supportInboxPage--;loadSupport\(\)/);
   assert.match(admin, /const nextUnread=\{\.\.\.\(supportUnreadSnapshot\|\|\{\}\)\}/);
   assert.match(admin, /supportInboxHasMore=!!data\.hasMore/);
+});
+
+test('support inbox status, priority, and assignment filters apply before API pagination', () => {
+  assert.match(adminApi, /status==='unresolved'\?'&status=neq\.resolved'/);
+  assert.match(adminApi, /\['open','pending_customer','pending_support','resolved'\]\.includes\(status\)/);
+  assert.match(adminApi, /\['low','normal','high','urgent'\]\.includes\(priority\)/);
+  assert.match(adminApi, /assignment==='unassigned'\?'&assigned_admin_id=is\.null'/);
+  assert.match(adminApi, /assignment==='assigned'\?'&assigned_admin_id=not\.is\.null'/);
+  assert.match(adminApi, /pageOffset\+statusFilter\+priorityFilter\+assignmentFilter/);
+  assert.match(admin, /function supportInboxQuery\(\)/);
+  assert.match(admin, /supportInboxQuery\(\)/);
+  assert.match(admin, /supportInboxPage=0;loadSupport\(\)/);
+});
+
+test('changing support inbox filters restarts at the first page while sorting remains local', () => {
+  assert.match(admin, /matches\('#support-filter-status,#support-filter-priority,#support-filter-assignment'\)\)\{supportInboxPage=0;loadSupport\(\);return\}/);
+  assert.match(admin, /matches\('#support-filter-sort'\)\)renderSupportInbox\(\)/);
+  assert.match(admin, /encodeURIComponent\(status\)/);
+  assert.match(admin, /encodeURIComponent\(priority\)/);
+  assert.match(admin, /encodeURIComponent\(assignment\)/);
 });
