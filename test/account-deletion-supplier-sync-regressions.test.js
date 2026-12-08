@@ -87,15 +87,19 @@ test('account deletion paginates support conversations and batches storage remov
 test('supplier publishing migration stays isolated from the checkout order RPC', () => {
   const supplierSql = read('supabase/migrations/20261208120000_supplier_retail_storefront_publishing.sql');
   const checkoutSql = read('supabase/migrations/20261202210000_atomic_order_creation.sql');
-  assert.doesNotMatch(supplierSql, /create or replace function public\\.create_shopmore_order/i);
-  assert.match(checkoutSql, /create or replace function public\\.create_shopmore_order/i);
-  assert.match(checkoutSql, /revoke all on function public\\.create_shopmore_order\\(uuid, jsonb, jsonb, text\\) from public, anon, authenticated/i);
+  assert.doesNotMatch(supplierSql, /create or replace function public\.create_shopmore_order/i);
+  assert.match(checkoutSql, /create or replace function public\.create_shopmore_order/i);
+  assert.match(checkoutSql, /revoke all on function public\.create_shopmore_order\(uuid, jsonb, jsonb, text\) from public, anon, authenticated/i);
 });
 
 test('supplier storefront upsert refreshes all listing-owned product fields', () => {
   const sql = read('supabase/migrations/20261208120000_supplier_retail_storefront_publishing.sql');
-  const upsert = sql.slice(sql.indexOf('on conflict (id) do update set'), sql.indexOf('else\\n    update public.products set active=false'));
+  const upsertStart = sql.indexOf('on conflict (id) do update set');
+  const upsertEnd = sql.indexOf('\n  else\n    update public.products set active=false', upsertStart);
+  assert.notEqual(upsertStart, -1);
+  assert.notEqual(upsertEnd, -1);
+  const upsert = sql.slice(upsertStart, upsertEnd);
   for (const field of ['title','category','brand','price','description','image_url','images','stock','active','seller_id','updated_at']) {
-    assert.match(upsert, new RegExp('\\\\b' + field + '\\\\s*=', 'i'), field + ' should refresh from the supplier listing');
+    assert.match(upsert, new RegExp('\\b' + field + '\\s*=', 'i'), field + ' should refresh from the supplier listing');
   }
 });
