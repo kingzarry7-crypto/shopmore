@@ -2791,3 +2791,26 @@ html body #app #view .hero-banner .hero-slider .hero-slide .hero-photo:after{
  .saved-product{grid-template-columns:minmax(92px,34%) minmax(0,1fr)!important;gap:9px!important;padding:9px!important}
  .saved-product-actions button{padding:7px 10px!important;font-size:11px!important}
 }
+
+
+/* Homepage hero brightness: lift the heavy photo overlays while retaining
+   enough contrast for white hero copy and CTA text. */
+#app #view .hero-banner .hero-slider .hero-slide .hero-photo:after,
+html body #app #view .hero-banner .hero-slider .hero-slide .hero-photo:after{
+  background:linear-gradient(90deg,rgba(8,22,16,.30) 0%,rgba(8,22,16,.18) 48%,rgba(8,22,16,.025) 100%),linear-gradient(0deg,rgba(8,22,16,.12),transparent 52%)!important;
+}
+#app #view .hero-banner .hero-slider .hero-slide .hero-managed-picture:after{
+  background:linear-gradient(90deg,rgba(8,22,16,.30) 0%,rgba(8,22,16,.18) 48%,rgba(8,22,16,.025) 100%)!important;
+}
+@media(max-width:800px){
+  #app #view .hero-banner .hero-slider .hero-slide .hero-photo:after,
+  html body #app #view .hero-banner .hero-slider .hero-slide .hero-photo:after{
+    background:linear-gradient(180deg,rgba(8,22,16,.015) 12%,rgba(8,22,16,.055) 42%,rgba(8,22,16,.43) 100%)!important;
+  }
+  #app #view .hero-banner .hero-slider .hero-slide .hero-managed-picture:after{
+    background:linear-gradient(180deg,rgba(8,22,16,.015) 12%,rgba(8,22,16,.055) 42%,rgba(8,22,16,.43) 100%)!important;
+  }
+}
+html.shopmore-android #app #view .hero-banner .hero-slider .hero-slide .hero-photo:after{
+  background:linear-gradient(180deg,rgba(8,22,16,.025) 5%,rgba(8,22,16,.07) 38%,rgba(8,22,16,.43) 100%)!important;
+}
