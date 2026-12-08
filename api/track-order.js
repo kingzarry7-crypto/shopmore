@@ -73,6 +73,35 @@ module.exports = async function (req, res) {
     if (!historyResponse.ok || !statusHistoryResponse.ok) throw new Error('Tracking history is temporarily unavailable');
     const history = await historyResponse.json();
     const statusHistory = await statusHistoryResponse.json();
+    // Older orders can have a delivered_at timestamp without a matching
+    // delivery-history row. Preserve the final delivery milestone so the
+    // tracker and inbox timeline do not stop at the previous courier scan.
+    const deliveryHistory = history.map(item => ({
+      from: item.from_status,
+      to: item.to_status,
+      courier: item.courier,
+      courierReference: item.tracking_reference,
+      location: item.delivery_location || null,
+      note: item.delivery_note,
+      at: item.changed_at
+    }));
+    const hasDeliveredEvent = deliveryHistory.some(item => item.to === 'delivered');
+    if (!hasDeliveredEvent && (order.delivered_at || order.delivery_status === 'delivered')) {
+      deliveryHistory.push({
+        from: null,
+        to: 'delivered',
+        courier: order.delivery_courier || null,
+        courierReference: order.delivery_tracking_reference || null,
+        location: order.delivery_location || null,
+        note: null,
+        at: order.delivered_at || order.delivery_updated_at || null
+      });
+    }
+    deliveryHistory.sort((a, b) => {
+      const aTime = Date.parse(a.at || '') || 0;
+      const bTime = Date.parse(b.at || '') || 0;
+      return aTime - bTime;
+    });
     return json(res, 200, {
       tracking: {
         code: order.tracking_code,
@@ -90,15 +119,7 @@ module.exports = async function (req, res) {
         deliveryUpdatedAt: order.delivery_updated_at || null,
         deliveredAt: order.delivered_at || null,
         destination: [order.city, order.state].filter(Boolean).join(', '),
-        history: history.map(item => ({
-          from: item.from_status,
-          to: item.to_status,
-          courier: item.courier,
-          courierReference: item.tracking_reference,
-          location: item.delivery_location || null,
-          note: item.delivery_note,
-          at: item.changed_at
-        }))
+        history: deliveryHistory
       }
     });
   } catch (error) {

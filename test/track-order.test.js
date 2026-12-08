@@ -61,3 +61,26 @@ test('tracking lookup verifies phone and returns only safe delivery fields', asy
   assert.equal(JSON.stringify(result.payload).includes('PRIVATE PAYMENT REF'), false);
   assert.equal(JSON.stringify(result.payload).includes('private@example.com'), false);
 });
+
+
+test('tracking appends a missing delivered milestone after the saved courier stops', async () => {
+  orderRows = [{
+    id: 'delivered-order', tracking_code: 'SM-2026-B1C2D3E4F5',
+    phone: '+2348012345678', created_at: '2026-11-03T10:00:00Z',
+    status: 'completed', delivery_status: 'delivered',
+    delivery_courier: 'Local Courier', delivery_tracking_reference: 'COURIER-99',
+    delivery_location: 'Customer address', delivery_updated_at: '2026-11-03T14:00:00Z',
+    delivered_at: '2026-11-03T14:00:00Z', city: 'Lagos', state: 'Lagos'
+  }];
+  historyRows = [
+    { from_status: 'packed', to_status: 'dispatched', courier: 'Local Courier', tracking_reference: 'COURIER-99', delivery_location: 'Warehouse', changed_at: '2026-11-03T11:00:00Z' },
+    { from_status: 'dispatched', to_status: 'in_transit', courier: 'Local Courier', tracking_reference: 'COURIER-99', delivery_location: 'Lagos hub', changed_at: '2026-11-03T12:00:00Z' }
+  ];
+  statusHistoryRows = [];
+  const result = await call({ trackingCode: 'SM-2026-B1C2D3E4F5', phone: '08012345678' });
+  assert.equal(result.statusCode, 200);
+  const events = result.payload.tracking.history;
+  assert.deepEqual(events.map(event => event.to), ['dispatched', 'in_transit', 'delivered']);
+  assert.equal(events[2].at, '2026-11-03T14:00:00Z');
+  assert.equal(events[2].location, 'Customer address');
+});
