@@ -7,6 +7,7 @@
     ['social_tiktok_url', 'TikTok profile URL', 'url'],
     ['social_instagram_url', 'Instagram profile URL', 'url'],
     ['social_x_url', 'X profile URL', 'url'],
+    ['social_linkedin_url', 'LinkedIn profile URL', 'url'],
     ['popup_image_url', 'Promotion image URLs (one per line)', 'textarea'],
     ['popup_eyebrow', 'Small label above headline', 'text'],
     ['popup_title', 'Popup headline', 'text'],
@@ -39,7 +40,7 @@
       '<div class="field"><label for="store-setting-minimum_order_amount">Minimum checkout amount (NGN)</label><input id="store-setting-minimum_order_amount" name="minimum_order_amount" type="number" min="0" max="100000000" step="1" value="'+esc(current && current.minimum_order_amount != null ? current.minimum_order_amount : 15000)+'"></div>' +
       '<div class="field"><label style="display:flex;align-items:center;gap:10px"><input type="checkbox" name="minimum_order_enabled" id="store-setting-minimum_order_enabled" '+((!current || current.minimum_order_enabled !== false)?'checked':'')+' style="width:18px;height:18px"> Minimum checkout requirement ON</label><small class="muted">ON = enforce the amount above. OFF = allow checkout at any products subtotal.</small></div>' +
       fields.map(([key,label,type]) => '<div class="field '+(['popup_description','popup_image_url','flash_text_lines'].includes(key)?'full':'')+'"><label for="store-setting-'+key+'">'+label+'</label>'+(key==='popup_description'||key==='popup_image_url'||key==='flash_text_lines'?'<textarea id="store-setting-'+key+'" name="'+key+'" rows="'+(key==='popup_image_url'?3:4)+'" maxlength="'+(key==='popup_image_url'?6000:(key==='flash_text_lines'?900:700))+'" placeholder="'+(key==='popup_image_url'?'Paste image URLs, one per line':(key==='flash_text_lines'?'Flash Sale&#10;30% Off&#10;Today Only&#10;Shop Now&#10;shopmore.best':''))+'">'+esc(current ? current[key] : '')+'</textarea>':'<input id="store-setting-'+key+'" name="'+key+'" type="'+type+'" '+(type==='number'?(key==='popup_max_per_day'?'min="1" max="10" step="1"':'min="0" step="1"'):'')+' value="'+esc(current ? (type==='datetime-local'?dateValue(current[key]):current[key]) : '')+'">')+'</div>').join('') +
-      '<div class="field full"><div class="notice"><strong>Social media links</strong><br>Add your TikTok, Instagram and X profile URLs here. Their logos will automatically appear in the ShopMore footer when a link is saved. Leave a field empty to hide that logo.</div></div>' +
+      '<div class="field full"><div class="notice"><strong>Social media links</strong><br>Add your TikTok, Instagram, X and LinkedIn profile URLs here. Their logos will automatically appear in the ShopMore footer when a link is saved. Leave a field empty to hide that logo.</div></div>' +
       '<div class="field full"><label for="popup-image-file">Add promotion images</label><input id="popup-image-file" type="file" accept="image/*" multiple><small class="muted">Select multiple images (up to 8 MB each). They will slide automatically. Or paste image URLs above, one per line.</small><div id="popup-image-preview" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">'+(current && current.popup_image_url?String(current.popup_image_url).split(/\r?\n/).filter(Boolean).map(url=>'<img src="'+esc(url)+'" alt="Promotion preview" style="display:block;max-width:220px;max-height:120px;object-fit:contain;border:0;border-radius:0">').join(''):'')+'</div></div>' + '<div class="field full"><label style="display:flex;align-items:center;gap:10px"><input type="checkbox" name="popup_enabled" id="store-setting-popup_enabled" '+(current && current.popup_enabled?'checked':'')+' style="width:18px;height:18px"> Enable automatic promotional popup</label><p class="muted small">Customers see this image-and-details advertisement after the delay, up to your daily limit on each browser.</p></div>' +
       '<div class="field full"><label style="display:flex;align-items:center;gap:10px"><input type="checkbox" name="flash_text_enabled" id="store-setting-flash_text_enabled" '+(current && current.flash_text_enabled?'checked':'')+' style="width:18px;height:18px"> Enable Flash Sale rotating text</label><p class="muted small">When enabled, these messages rotate inside the orange Flash Sale panel on the homepage. They do not cover the screen, and there is no daily display limit.</p></div>' +
       '<div class="field full"><div class="notice">Use a clear promotional image (recommended 1200 × 800). Add an image URL, write your offer details, and set optional start/end dates. The popup is disabled until you turn it on.</div></div>' +
@@ -122,15 +123,13 @@
       button.textContent = 'Save store settings';
     }
   }
+  window.loadAdminStoreSettings = load;
   document.addEventListener('DOMContentLoaded', addTab);
   document.addEventListener('click', event => {
-    const button = event.target.closest('[data-tab="settings"], [data-open-popup-settings]');
+    const button = event.target.closest('[data-open-popup-settings]');
     if (!button) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    if (button.classList.contains('tab')) {
-      document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab === button));
-    }
     load();
   }, true);
   if (document.readyState !== 'loading') addTab();
