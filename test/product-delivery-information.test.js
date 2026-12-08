@@ -51,7 +51,7 @@ test('free delivery threshold removes the single combined delivery charge', () =
   const result = calculateDeliveryFees([{ product_id: 'local-1', shipping_origin: 'nigeria' }], products, 'Ikeja', 'Lagos', settings, 75000);
   assert.equal(result.deliveryFee, 0);
   assert.equal(result.rawDeliveryFee, 2500);
-  assert.equal(result.deliveryFeeBreakdown[0].fee, 0);
+  assert.equal(result.deliveryFeeBreakdown[0].delivery_fee, 0);
 });
 
 test('legacy products with no configured origin are not falsely classified', () => {
