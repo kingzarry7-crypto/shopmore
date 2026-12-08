@@ -2682,3 +2682,54 @@ html body #app #view .hero-banner .hero-slider .hero-slide .hero-photo:after{
  .guest-trust-strip strong{font-size:10px}
  .guest-trust-strip small{font-size:9px}
 }
+
+
+/* Saved page — close match to the supplied ShopMore wishlist reference. */
+.saved-reference-page{max-width:1180px;padding-top:22px;padding-bottom:110px}
+.saved-reference-heading,.saved-recommend-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px}
+.saved-reference-heading h1{font-size:clamp(22px,3vw,30px);letter-spacing:-.04em;margin:0;color:#111827}
+.saved-reference-heading>span{font-size:13px;color:#7b8490}
+.saved-empty-card{min-height:390px;padding:22px 18px 24px;border:1px solid #eceef1;border-radius:22px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 5px 22px rgba(20,30,40,.035)}
+.saved-empty-art{width:min(270px,68%);height:auto;max-height:175px;margin:0 auto 8px}
+.saved-empty-card h2{margin:4px 0 8px;font-size:clamp(21px,3vw,28px);letter-spacing:-.035em;color:#111827}
+.saved-empty-card p{margin:0;color:#737b86;font-size:15px;line-height:1.55}
+.saved-explore-button{display:inline-flex;align-items:center;justify-content:center;gap:16px;min-width:270px;margin-top:25px;padding:15px 24px;border-radius:999px;background:#d6a321;color:#151515;font-weight:850;font-size:15px}
+.saved-items-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 28px}
+.saved-recommend-heading{margin:28px 0 14px}
+.saved-recommend-heading h2{margin:0;font-size:clamp(20px,3vw,27px);letter-spacing:-.035em;color:#111827}
+.saved-recommend-heading>a{color:#b18b2e;font-weight:750;font-size:14px}
+.saved-recommend-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.saved-recommend-card{position:relative;min-width:0;border:1px solid #eceef1;border-radius:17px;background:#fff;overflow:hidden;box-shadow:0 3px 14px rgba(20,30,40,.035)}
+.saved-recommend-media{position:relative;display:block;aspect-ratio:1/1;background:#f3f3f3;overflow:hidden}
+.saved-recommend-media img{width:100%;height:100%;object-fit:cover;display:block}
+.saved-recommend-discount{position:absolute;left:8px;bottom:8px;padding:4px 7px;border-radius:7px;background:#d92d36;color:#fff;font-size:11px;font-weight:800}
+.saved-recommend-heart{position:absolute;top:9px;right:9px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.96);color:#151515;font-size:23px;line-height:1}
+.saved-recommend-heart.active{color:#d6a321}
+.saved-recommend-info{display:grid;gap:5px;padding:10px 11px 13px}
+.saved-recommend-info>a{font-size:13px;line-height:1.35;color:#20242a}
+.saved-recommend-info strong{font-size:15px;color:#111827}
+.saved-recommend-info del{font-size:12px;color:#8b9097}
+.saved-reminder-panel{display:flex;align-items:center;gap:18px;margin-top:22px;padding:19px 22px;border:1px solid #d7eee1;border-radius:19px;background:#edf8f1;color:#123d28}
+.saved-reminder-icon{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;font-size:34px;color:#146b3b}
+.saved-reminder-panel strong{font-size:17px}
+.saved-reminder-panel p{margin:4px 0 0;color:#65766d;font-size:13px}
+@media(max-width:640px){
+ .saved-reference-page{width:calc(100% - 24px);padding-top:22px;padding-bottom:100px}
+ .saved-reference-heading{margin-bottom:17px}
+ .saved-reference-heading h1{font-size:23px}
+ .saved-empty-card{min-height:360px;padding:18px 12px;border-radius:19px}
+ .saved-empty-art{width:245px;max-width:75%;max-height:160px}
+ .saved-empty-card h2{font-size:22px}
+ .saved-empty-card p{font-size:14px}
+ .saved-explore-button{min-width:0;width:min(275px,88%);margin-top:24px;padding:14px 18px;font-size:14px}
+ .saved-recommend-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .saved-recommend-card{border-radius:14px}
+ .saved-recommend-info{padding:9px}
+ .saved-recommend-info>a{font-size:12px}
+ .saved-recommend-info strong{font-size:14px}
+ .saved-recommend-heart{width:34px;height:34px;font-size:21px}
+ .saved-reminder-panel{gap:12px;padding:15px;border-radius:16px}
+ .saved-reminder-panel strong{font-size:15px}
+ .saved-reminder-panel p{font-size:11px}
+ .saved-desktop-break{display:none}
+}
