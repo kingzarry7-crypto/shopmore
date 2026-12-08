@@ -152,9 +152,9 @@ async function loadListings(){
  const data=await api('/api/supplier/listings',undefined,'GET');listings=Array.isArray(data.listings)?data.listings:[];
  canSubmit=data.can_submit===true;
  const s=data.supplier_status||{};
- $('account-status').textContent='Verification: '+String(s.verification_status||'not submitted').replace(/_/g,' ')+' · Subscription: '+String(s.subscription_status||'inactive')+'. '+(canSubmit?'You can publish products directly to the wholesale marketplace. Admin can unpublish or request updates at any time.':'You may save private drafts. Publishing unlocks after supplier verification and an active subscription.');
+ $('account-status').textContent='Verification: '+String(s.verification_status||'not submitted').replace(/_/g,' ')+' · Subscription: '+String(s.subscription_status||'inactive')+'. '+(canSubmit?'You can submit products for admin review. Approved products appear in the ShopMore homepage and wholesale marketplace.':'You may save private drafts. Publishing unlocks after supplier verification and an active subscription.');
  $('submit-review').disabled=!canSubmit;
- $('submit-review').title=canSubmit?'Publish this product to the wholesale marketplace':'Manual supplier verification and an active subscription are required';
+ $('submit-review').title=canSubmit?'Submit this product for admin review; approved products appear in the ShopMore homepage':'Manual supplier verification and an active subscription are required';
  renderListings();show('workspace');hide('auth-panel');hide('not-supplier');
 }
 $('minimum-quantity').addEventListener('input',syncFirstTier);
