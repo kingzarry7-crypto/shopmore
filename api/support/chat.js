@@ -257,9 +257,17 @@ module.exports=async function(req,res){
    const patch={status:'pending_support',priority:'high',updated_at:new Date().toISOString(),last_message_at:new Date().toISOString()};
    if(body.name)patch.guest_name=String(body.name).slice(0,120);
    if(body.orderNumber)patch.order_number=String(body.orderNumber).slice(0,120);
-   const upd=await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(patch)},true);
-   if(!upd.ok)throw new Error('Could not request human support');
-   return json(res,200,{ok:true,message:'Your request has been sent to the SHOPMORE support team.'});
+   let queueUpdatePending=false;
+   try{
+    const upd=await supa('/rest/v1/support_conversations?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(patch)},true);
+    if(!upd.ok)queueUpdatePending=true;
+   }catch(queueError){
+    queueUpdatePending=true;
+    console.warn('ShopMore saved a human-support request but could not update its queue metadata:',queueError.message);
+   }
+   // The request message is durable; never make the customer resubmit it just
+   // because the separate conversation metadata update failed.
+   return json(res,200,{ok:true,queueUpdatePending,message:'Your request has been sent to the SHOPMORE support team.'});
   }
   const message=String(body.message||'').trim();
   if(!message&&!Array.isArray(body.attachments))return json(res,400,{error:'Enter a message'});
