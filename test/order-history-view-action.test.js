@@ -4,8 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-const ordersStart = source.indexOf('function orders()');
-const detailsStart = source.indexOf('function orderDetails()', ordersStart);
+const ordersStart = source.indexOf('var orderRows=');
+const detailsStart = source.indexOf('var savedProducts=', ordersStart);
 const ordersMarkup = source.slice(ordersStart, detailsStart);
 
 test('main order history provides a View order link for every order card', () => {
