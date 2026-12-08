@@ -111,7 +111,7 @@ function render(){
 }
 async function load(){const data=await api('/api/supplier/orders',undefined,'GET');orders=Array.isArray(data.orders)?data.orders:[];render();$('workspace').classList.remove('hidden');$('auth-panel').classList.add('hidden')}
 $('refresh').addEventListener('click',function(){load().catch(error=>showError(error.message))});
-(async function(){try{await setup();if(!session){$('auth-panel').classList.remove('hidden');return}await load()}catch(error){$('auth-panel').classList.remove('hidden');showError(error.message)}})();
+(async function(){try{await setup();if(!session){$('auth-panel').classList.remove('hidden');return}await load()}catch(error){if(!session){$('auth-panel').classList.remove('hidden');$('workspace').classList.add('hidden')}else{$('workspace').classList.remove('hidden');$('auth-panel').classList.add('hidden')}showError(error.message)}})();
 })();
 </script>
 </body>
