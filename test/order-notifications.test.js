@@ -17,12 +17,13 @@ Module._load = function (request, parent, isMain) {
   if (request === './_supabase' && parent && parent.filename === helperPath) {
     return {
       async supa(path, options) {
+        if (path.startsWith('/rest/v1/order_items?')) { return { ok: true, async json() { return [{ title: 'Sample product', quantity: 1, price: 4150 }]; } }; }
         if (path === '/rest/v1/messages') {
           savedRows = JSON.parse(options.body);
           return { ok: inboxOk, async text() { return 'inbox unavailable'; } };
         }
         if (path.startsWith('/rest/v1/orders?id=eq.')) {
-          return { ok: true, async json() { return [{ email: 'customer@example.com', user_id: '33333333-3333-4333-8333-333333333333', tracking_code: 'SM-2026-ABC1234567' }]; } };
+          return { ok: true, async json() { return [{ id: '22222222-2222-4222-8222-222222222222', email: 'customer@example.com', user_id: '33333333-3333-4333-8333-333333333333', tracking_code: 'SM-2026-ABC1234567', first_name: 'Test', total: 6150, shipping: 2000, address: '12 Market Road', city: 'Ikeja', state: 'Lagos', delivery_method: 'Standard delivery', estimated_delivery: 'Within 72 hours (Nigeria delivery)' }]; } };
         }
         if (path.startsWith('/rest/v1/profiles?id=eq.')) {
           return { ok: true, async json() { return [{ preferences: { orderUpdates: true } }]; } };
@@ -43,7 +44,7 @@ Module._load = function (request, parent, isMain) {
   return originalLoad.call(this, request, parent, isMain);
 };
 
-const { notifyOrderUpdate } = require(helperPath);
+const { notifyOrderUpdate, notifyOrderPayment } = require(helperPath);
 Module._load = originalLoad;
 
 test('order updates are saved to the customer inbox and sent to subscribed devices', async () => {
@@ -81,6 +82,27 @@ test('a failed inbox write does not prevent a push attempt', async () => {
   assert.ok(pushUsers);
   assert.equal(result.inbox, false);
   assert.equal(result.push, 1);
+});
+
+test('paid order confirmation email includes delivery fee, address and estimate', async () => {
+  const originalFetch = global.fetch;
+  const oldKey = process.env.RESEND_API_KEY, oldFrom = process.env.EMAIL_FROM;
+  let emailPayload;
+  process.env.RESEND_API_KEY = 'test-resend-key'; process.env.EMAIL_FROM = 'ShopMore <orders@example.com>';
+  global.fetch = async (url, options) => { emailPayload = JSON.parse(options.body); return { ok: true }; };
+  try {
+    const result = await notifyOrderPayment({ orderId: '22222222-2222-4222-8222-222222222222', event: 'success' });
+    assert.equal(result.sent, true);
+    assert.match(emailPayload.html, /Delivery fee/);
+    assert.match(emailPayload.html, /₦2,000/);
+    assert.match(emailPayload.html, /Within 72 hours/);
+    assert.match(emailPayload.html, /12 Market Road, Ikeja, Lagos/);
+    assert.match(emailPayload.html, /₦6,150/);
+  } finally {
+    global.fetch = originalFetch;
+    if (oldKey === undefined) delete process.env.RESEND_API_KEY; else process.env.RESEND_API_KEY = oldKey;
+    if (oldFrom === undefined) delete process.env.EMAIL_FROM; else process.env.EMAIL_FROM = oldFrom;
+  }
 });
 
 test.after(() => {

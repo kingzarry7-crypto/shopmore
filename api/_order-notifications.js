@@ -45,7 +45,7 @@ async function sendShopMoreEmail({ to, subject, heading, intro, rows = [], actio
 async function notifyOrderPayment({ orderId, event }) {
   try {
     const response = await supa('/rest/v1/orders?id=eq.' + encodeURIComponent(orderId) +
-      '&select=id,user_id,email,first_name,last_name,total,currency,tracking_code,created_at,payment_status,status', {}, true);
+      '&select=id,user_id,email,first_name,last_name,total,shipping,currency,tracking_code,created_at,payment_status,status,address,city,state,delivery_method,estimated_delivery', {}, true);
     if (!response.ok) throw new Error('Could not load order for email');
     const order = (await response.json())[0];
     if (!order || !order.email) return { sent: false, reason: 'order_email_missing' };
@@ -65,6 +65,10 @@ async function notifyOrderPayment({ orderId, event }) {
       label: String(item.title || 'Product') + ' × ' + Number(item.quantity || 1),
       value: money(Number(item.price || 0) * Number(item.quantity || 1))
     }));
+    itemRows.push({ label: 'Delivery fee', value: money(order.shipping) });
+    itemRows.push({ label: 'Delivery method', value: order.delivery_method || 'Standard delivery' });
+    itemRows.push({ label: 'Estimated delivery', value: order.estimated_delivery || 'To be confirmed' });
+    itemRows.push({ label: 'Delivery address', value: [order.address, order.city, order.state].filter(Boolean).join(', ') || 'Not recorded' });
     itemRows.push({ label: 'Order total', value: money(order.total) });
     if (event === 'success') {
       return await sendShopMoreEmail({
