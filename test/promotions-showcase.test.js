@@ -59,7 +59,7 @@ test('homepage mounts the configured campaign cards and Flash Sale panel in norm
   const home = html.slice(homeStart, homeEnd);
   const heroEnd = home.indexOf('</section>');
   const categories = home.indexOf('<section class="lux-categories"');
-  const promoSection = home.indexOf('<section class="shopmore-promo-section" id="shopmore-promotions" hidden');
+  const promoSection = home.indexOf("promotionShowcaseMarkup(products)");
   const flashSale = home.indexOf("flashDealShelfMarkup(products,'home')");
   const trust = home.indexOf('<section class="lux-trust');
   assert.ok(heroEnd >= 0 && categories > heroEnd && promoSection > categories);

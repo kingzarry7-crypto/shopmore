@@ -22,7 +22,7 @@ test('the separate promotion showcase stays between category navigation and Flas
   const homeStart = html.indexOf('function home()');
   const home = html.slice(homeStart, html.indexOf('\nfunction ', homeStart + 10));
   const categoriesAt = home.indexOf('<section class="lux-categories"');
-  const offersAt = home.indexOf('<section class="shopmore-promo-section" id="shopmore-promotions"');
+  const offersAt = home.indexOf("promotionShowcaseMarkup(products)");
   const flashAt = home.indexOf("flashDealShelfMarkup(products,'home')");
   assert.ok(categoriesAt >= 0 && offersAt > categoriesAt && flashAt > offersAt);
 });

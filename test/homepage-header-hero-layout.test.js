@@ -15,13 +15,13 @@ test('homepage shell places the hero after the shared header and keeps campaign 
   const home = storefront.slice(homeStart, homeEnd);
   const heroEnd = home.indexOf('</section>');
   const categoriesAt = home.indexOf('<section class="lux-categories"');
-  const promoAt = home.indexOf('<section class="shopmore-promo-section" id="shopmore-promotions"');
+  const promoAt = home.indexOf("promotionShowcaseMarkup(products)");
   const flashAt = home.indexOf("flashDealShelfMarkup(products,'home')");
   const trustAt = home.indexOf('<section class="lux-trust');
   assert.ok(heroEnd >= 0 && categoriesAt > heroEnd, 'categories follow the homepage hero');
   assert.ok(promoAt > categoriesAt && promoAt < flashAt, 'configured promotions follow categories and precede the Flash Sale panel');
   assert.ok(flashAt > promoAt && flashAt < trustAt, 'Flash Sale remains in normal homepage flow before the trust strip');
-  assert.match(home.slice(promoAt, promoAt + 130), /id="shopmore-promotions" hidden/);
+  assert.match(storefront, /return '<section class="shopmore-promo-section" id="shopmore-promotions"><div class="container">/);
 });
 
 test('final homepage layout rule removes every top offset from the first hero section', () => {
