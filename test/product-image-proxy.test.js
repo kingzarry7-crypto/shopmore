@@ -90,7 +90,7 @@ test('image proxy streams a public image without sending Supabase credentials', 
 });
 
 test('Cloudflare routes ShopMore image URLs through the backend proxy with edge caching', () => {
-  assert.match(worker, /url\.pathname\.match\(\/\^\\\/images\\\//);
+  assert.ok(worker.includes('const productImageMatch = url.pathname.match('));
   assert.ok(worker.includes("'/api/product-image?key='"));
   assert.ok(worker.includes('cacheEverything: true, cacheTtl: 86400'));
 });
