@@ -27,6 +27,8 @@ test('public policy pages contain operational guidance rather than draft placeho
   assert.match(terms, /Flutterwave’s secure hosted payment page/);
   assert.match(shipping, /Delivery charges/);
   assert.match(shipping, /Order tracking/);
+  assert.match(shipping, /id="returns-refunds"/);
+  assert.match(shipping, /Eligible return reasons/);
 });
 
 test('Cloudflare asset build includes the public shipping policy', () => {
