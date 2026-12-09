@@ -52,7 +52,7 @@ module.exports = async function productImage(req, res) {
     }
     if (req.method === 'HEAD') return res.status(200).end();
     const body = Buffer.from(await upstream.arrayBuffer());
-    return res.status(200).send(body);
+    return res.status(200).end(body);
   } catch {
     return res.status(502).end('Image temporarily unavailable');
   }
