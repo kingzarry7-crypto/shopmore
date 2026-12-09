@@ -256,7 +256,7 @@ test('assistant automatically replaces stale conversations and retries the custo
 test('assistant launcher is draggable and stays inside the live device viewport',()=>{
  const widget=fs.readFileSync(path.join(root,'support-chat.js'),'utf8');
  const css=fs.readFileSync(path.join(root,'support-chat.css'),'utf8');
- assert.match(widget,/setPointerCapture/);
+ assert.doesNotMatch(widget,/setPointerCapture/);
  assert.match(widget,/window\.addEventListener\('pointermove'/);
  assert.match(widget,/visualViewport/);
  assert.match(widget,/--sm-vv-width/);
