@@ -305,4 +305,19 @@ test('touch scrolling over the assistant launcher does not move it; touch drag r
  assert.match(css,/#shopmore-support-launch\{[\s\S]*?touch-action:none!important/);
 });
 
-\ntest('assistant displays readable Markdown formatting without raw heading and bold markers',()=>{\n const widget=fs.readFileSync(path.join(root,'support-chat.js'),'utf8');\n assert.match(widget,/function appendAssistantText\\(container,value\\)/);\n assert.match(widget,/^#{1,6}\\\\s\\+/);\n assert.match(widget,/document\\.createElement\\(heading\?'strong'/);\n assert.match(widget,/appendAssistantText\\(el,String\\(text\\|\\|'\\)\\)/);\n});\n\ntest('assistant product recommendations are shown once in product cards, not repeated in message text',()=>{\n const chat=require(path.join(root,'api/support/chat'));\n const cards=[{type:'shopmore_product',product:{title:'Xiaomi Redmi 14C 4GB+64GB'}},{type:'shopmore_product',product:{title:'Refurbished Apple iPhone 12'}}];\n const answer='Here are matching products:\\n1. **Xiaomi Redmi 14C 4GB+64GB**\\n2. **Refurbished Apple iPhone 12**\\n\\nTell me if you need another option.';\n assert.equal(chat.removeProductTitleLines(answer,cards),'Here are matching products:\\n\\nTell me if you need another option.');\n assert.equal(chat.removeProductTitleLines('1. **Xiaomi Redmi 14C 4GB+64GB**',cards),'Here are some matching products:');\n});\n
+
+test('assistant displays readable Markdown formatting without raw heading and bold markers',()=>{
+ const widget=fs.readFileSync(path.join(root,'support-chat.js'),'utf8');
+ assert.ok(widget.includes('function appendAssistantText(container,value)'));
+ assert.ok(widget.includes("replace(/^#{1,6}\\s+/,'' )") || widget.includes("replace(/^#{1,6}\\s+/,'')"));
+ assert.ok(widget.includes("document.createElement(heading?'strong'"));
+ assert.ok(widget.includes('appendAssistantText(el,String(text||\'\'))'));
+});
+
+test('assistant product recommendations are shown once in product cards, not repeated in message text',()=>{
+ const chat=require(path.join(root,'api/support/chat'));
+ const cards=[{type:'shopmore_product',product:{title:'Xiaomi Redmi 14C 4GB+64GB'}},{type:'shopmore_product',product:{title:'Refurbished Apple iPhone 12'}}];
+ const answer='Here are matching products:\n1. **Xiaomi Redmi 14C 4GB+64GB**\n2. **Refurbished Apple iPhone 12**\n\nTell me if you need another option.';
+ assert.equal(chat.removeProductTitleLines(answer,cards),'Here are matching products:\n\nTell me if you need another option.');
+ assert.equal(chat.removeProductTitleLines('1. **Xiaomi Redmi 14C 4GB+64GB**',cards),'Here are some matching products:');
+});
