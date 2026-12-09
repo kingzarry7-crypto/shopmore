@@ -565,3 +565,12 @@
   touch-action:none!important;
   cursor:grabbing;
 }
+
+/* Clean, readable assistant formatting instead of raw Markdown markers. */
+#shopmore-support-panel .sm-chat-msg.bot>p{margin:0 0 7px;line-height:1.5;white-space:pre-wrap}
+#shopmore-support-panel .sm-chat-msg.bot>p:last-of-type{margin-bottom:0}
+#shopmore-support-panel .sm-chat-text-break{display:block;height:5px}
+#shopmore-support-panel .sm-chat-text-list-item{display:flex;gap:7px;align-items:flex-start;margin:3px 0;line-height:1.45}
+#shopmore-support-panel .sm-chat-text-list-marker{flex:0 0 auto;min-width:15px;font-weight:700}
+#shopmore-support-panel .sm-chat-msg.bot>strong{display:block;margin:5px 0 7px;font-weight:750}
+#shopmore-support-panel .sm-chat-msg.bot code{font-family:ui-monospace,monospace;font-size:.94em}
