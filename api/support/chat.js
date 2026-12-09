@@ -115,6 +115,13 @@ function buildProductCards(message, answer, products) {
     };
   }).filter(item => item.product.id && item.product.title);
 }
+function removeProductTitleLines(answer,attachments){
+ const titles=(Array.isArray(attachments)?attachments:[]).filter(item=>item&&item.type==='shopmore_product'&&item.product&&item.product.title).map(item=>String(item.product.title).trim()).filter(Boolean);
+ const lines=String(answer||'').split(/\r?\n/);
+ const cleaned=lines.filter(line=>!titles.some(title=>line.toLowerCase().includes(title.toLowerCase())));
+ const result=cleaned.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+ return result||(titles.length?'Here are some matching products:':String(answer||'').trim());
+}
 function fallback(message, context) {
   const text=String(message||'').toLowerCase(), order=context.verifiedOrder, settings=context.settings||{};
   if(order) return 'I found your order in the verified ShopMore order record. Its recorded status is "'+order.status+'", and its delivery status is "'+(order.delivery_status||'not_started')+'".'+(order.delivery_courier?' Courier: '+order.delivery_courier+'.':'')+(order.delivery_tracking_reference?' Delivery tracking reference: '+order.delivery_tracking_reference+'.':'')+(order.timeline?.length?' Recent status history: '+order.timeline.map(x=>x.to_status+' ('+x.changed_at+')').join('; ')+'.':'')+' I can connect you to our support team if you need more help.';
@@ -316,6 +323,7 @@ module.exports=async function(req,res){
   let answer;
   try{answer=await askAI(message,history,context)}catch(e){answer=fallback(message,context);}
   const productAttachments=buildProductCards(message,answer,context.products);
+  answer=removeProductTitleLines(answer,productAttachments);
   let assistantMessage=null;
   try{assistantMessage=await saveMessage(id,'assistant',null,answer,productAttachments);}
   catch(assistantSaveError){
@@ -330,3 +338,4 @@ module.exports=async function(req,res){
  }catch(e){return json(res,['AI_RATE_LIMIT_UNAVAILABLE','CLIENT_IP_ASSERTION_UNAVAILABLE'].includes(e.code)?503:500,{error:['AI_RATE_LIMIT_UNAVAILABLE','CLIENT_IP_ASSERTION_UNAVAILABLE'].includes(e.code)?'Support chat is temporarily unavailable. Please try again shortly.':e.message||'Support chat is temporarily unavailable'});}
 };
 module.exports.buildProductCards = buildProductCards;
+module.exports.removeProductTitleLines = removeProductTitleLines;
