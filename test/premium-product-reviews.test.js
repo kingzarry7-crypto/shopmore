@@ -7,6 +7,7 @@ const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const api = fs.readFileSync(path.join(root, 'api/reviews.js'), 'utf8');
 const migration = fs.readFileSync(path.join(root, 'supabase/migrations/20261209000100_premium_product_reviews.sql'), 'utf8');
+const accountApi = fs.readFileSync(path.join(root, 'api/account.js'), 'utf8');
 
 test('premium review cards render real customer profile details and initials fallback', () => {
   assert.match(api, /profiles\?id=in\.\(/);
@@ -35,4 +36,9 @@ test('helpful votes are authenticated, unique per customer and counted in the da
   assert.match(api, /action === 'helpful'/);
   assert.match(migration, /unique \(review_id, user_id\)/);
   assert.match(migration, /refresh_product_review_helpful_count/);
+});
+
+test('customer account deletion also removes review photo objects', () => {
+  assert.match(accountApi, /listStorageFiles\('review-photos', userId\)/);
+  assert.match(accountApi, /bucket: 'review-photos'/);
 });
