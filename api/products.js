@@ -149,7 +149,8 @@ module.exports=async function handler(req,res){
       const byProduct=new Map();
       (Array.isArray(variants)?variants:[]).forEach(variant=>{const list=byProduct.get(variant.product_id)||[];list.push(variant);byProduct.set(variant.product_id,list)});
       products.forEach(product=>{
-        product.variants=(byProduct.get(product.id)||[]).map(variant=>({
+        product.variants=byProduct.get(product.id)||[];
+        product.variants=product.variants.map(variant=>({
           ...variant,
           title:rewritePublicSupplierText(variant.title),
           sku:rewritePublicSupplierText(variant.sku),
