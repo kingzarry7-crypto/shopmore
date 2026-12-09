@@ -139,8 +139,8 @@ test('Jumia importer does not publish products and continues to use the canonica
   assert.match(endpoint, /source_original_price: product\.original_price/);
   assert.match(endpoint, /product_import_drafts/);
   assert.match(endpoint, /published: false/);
-  assert.match(imports, /old_price: productOldPrice/);
-  assert.match(imports, /old_price: oldPrice > price \? oldPrice : 0/);
+  assert.match(imports, /const resolvedPrices = resolvePublishPrices\\(/);
+  assert.match(imports, /old_price: resolvedPrices\\.old_price/);
 });
 
 test('supplier option variants normalize into selectable colour and size records with independent prices and stock', () => {
