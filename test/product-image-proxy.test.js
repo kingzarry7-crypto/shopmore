@@ -6,7 +6,10 @@ const assert = require('node:assert/strict');
 process.env.SUPABASE_URL = 'https://shopmore-test.supabase.co';
 const { rewriteProductImageUrl, rewriteProductImages } = require('../api/products');
 const { decodeImageKey } = require('../api/product-image');
-const server = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'server.js'), 'utf8');
+const fs = require('node:fs');
+const path = require('node:path');
+const server = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
+const worker = fs.readFileSync(path.join(__dirname, '..', 'cloudflare', 'worker.mjs'), 'utf8');
 
 test('product catalogue rewrites Supabase public image URLs to ShopMore URLs', () => {
   const original = 'https://shopmore-test.supabase.co/storage/v1/object/public/product-images/phone%20front.webp';
@@ -84,4 +87,10 @@ test('image proxy streams a public image without sending Supabase credentials', 
   } finally {
     global.fetch = originalFetch;
   }
+});
+
+test('Cloudflare routes ShopMore image URLs through the backend proxy with edge caching', () => {
+  assert.match(worker, /url\.pathname\.match\(\/\^\\\/images\\\//);
+  assert.ok(worker.includes("'/api/product-image?key='"));
+  assert.ok(worker.includes('cacheEverything: true, cacheTtl: 86400'));
 });
