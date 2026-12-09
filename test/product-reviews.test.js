@@ -70,7 +70,7 @@ test('admin dashboard exposes a review moderation queue', () => {
   assert.ok(admin.includes('runHistoricalReviewInvitations'));
   const invitationApi = read('api/admin/review-invitations.js');
   assert.ok(invitationApi.includes('requireAdmin'));
-  assert.ok(invitationApi.includes('status=eq.delivered'));
+  assert.ok(invitationApi.includes('status.eq.delivered'));
   const sender = read('api/_review-invitations.js');
   assert.ok(sender.includes("order.delivery_status !== 'delivered'"));
   assert.ok(sender.includes("order.payment_status !== 'paid'"));
