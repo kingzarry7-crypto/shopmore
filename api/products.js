@@ -5,26 +5,40 @@ function rewriteProductImageUrl(value) {
   try {
     const source = new URL(raw);
     const configured = new URL(SUPABASE_URL);
-    if (source.origin !== configured.origin) return raw;
-    if (!/^\/storage\/v1\/(?:object|render\/image)\/public\/product-images\//.test(source.pathname)) return raw;
-    const key = Buffer.from(source.pathname + source.search, 'utf8').toString('base64url');
+    const isShopMoreStorage = source.origin === configured.origin &&
+      /^\\/storage\\/v1\\/(?:object|render\\/image)\\/public\\/product-images\\//.test(source.pathname);
+    const isCjImage = source.protocol === 'https:' && source.hostname === 'cf.cjdropshipping.com' &&
+      !source.username && !source.password && /^\\/[A-Za-z0-9_./%-]+$/.test(source.pathname);
+    if (!isShopMoreStorage && !isCjImage) return raw;
+    const key = Buffer.from(isShopMoreStorage ? source.pathname + source.search : source.toString(), 'utf8').toString('base64url');
     return 'https://shopmore.best/images/' + key;
-  } catch {
-    return raw;
-  }
+  } catch { return raw; }
+}
+
+function rewritePublicSupplierText(value) {
+  return String(value == null ? '' : value)
+    .replace(/\\bCJ\\s*[- ]?dropshipping\\b/gi, 'ShopMore')
+    .replace(/\\bCJ\\b(?=\\s*(?:supplier|warehouse|product))/gi, 'ShopMore')
+    .replace(/\\bdrop\\s*[- ]?shipping\\b/gi, '');
+}
+
+function rewriteSupplierImageReferences(value) {
+  return String(value == null ? '' : value).replace(/https:\\/\\/cf\\.cjdropshipping\\.com\\/[^\\s\\\"'<>()[\\]]+/gi, url => {
+    const clean = url.replace(/[),.;]+$/, '');
+    return rewriteProductImageUrl(clean) + url.slice(clean.length);
+  });
 }
 
 function rewriteProductImages(product) {
-  const images = Array.isArray(product.images)
-    ? product.images.map(rewriteProductImageUrl)
-    : product.images;
+  const images = Array.isArray(product.images) ? product.images.map(rewriteProductImageUrl) : product.images;
   return {
     ...product,
+    brand: rewritePublicSupplierText(product.brand),
+    description: rewritePublicSupplierText(rewriteSupplierImageReferences(product.description)),
     image_url: rewriteProductImageUrl(product.image_url),
     ...(Array.isArray(images) ? { images } : {})
   };
 }
-
 
 const { mapShopMoreCategory } = require('../lib/suppliers/shopmore-categories');
 const { normalizeSupplierProductDescription } = require('../lib/suppliers/product-description');
@@ -122,3 +136,5 @@ module.exports=async function handler(req,res){
 module.exports.aggregateProductSales = aggregateProductSales;
 module.exports.rewriteProductImageUrl = rewriteProductImageUrl;
 module.exports.rewriteProductImages = rewriteProductImages;
+module.exports.rewritePublicSupplierText = rewritePublicSupplierText;
+module.exports.rewriteSupplierImageReferences = rewriteSupplierImageReferences;
