@@ -57,7 +57,7 @@ test('Flutterwave payment card displays brand identity and coloured card-network
   assert.match(view, /class="checkout-payment checkout-payment-flutterwave active"/);
   assert.match(view, /class="checkout-payment-mark flutterwave-brand"/);
   assert.match(view, /flutterwave-wordmark/);
-  assert.match(view, /Icon_FullColor\.svg/);
+  assert.match(view, /\/assets\/flutterwave-icon\.svg\?v=20261209-checkout-icon/);
   assert.match(view, /checkout-brand-visa/);
   assert.match(view, /checkout-brand-mastercard/);
   assert.match(view, /checkout-brand-verve/);
