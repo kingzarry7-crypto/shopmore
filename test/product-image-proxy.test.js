@@ -1,0 +1,46 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+process.env.SUPABASE_URL = 'https://shopmore-test.supabase.co';
+const { rewriteProductImageUrl, rewriteProductImages } = require('../api/products');
+const { decodeImageKey } = require('../api/product-image');
+
+test('product catalogue rewrites Supabase public image URLs to ShopMore URLs', () => {
+  const original = 'https://shopmore-test.supabase.co/storage/v1/object/public/products/phone%20front.webp';
+  const rewritten = rewriteProductImageUrl(original);
+  assert.match(rewritten, /^https:\/\/shopmore\.best\/images\/[A-Za-z0-9_-]+$/);
+  const key = rewritten.split('/').pop();
+  const decoded = decodeImageKey(key);
+  assert.ok(decoded);
+  assert.equal(decoded.origin, 'https://shopmore-test.supabase.co');
+  assert.equal(decoded.pathname, '/storage/v1/object/public/products/phone%20front.webp');
+});
+
+test('all product gallery images and the primary image are rewritten consistently', () => {
+  const product = rewriteProductImages({
+    image_url: 'https://shopmore-test.supabase.co/storage/v1/object/public/products/main.jpg',
+    images: [
+      'https://shopmore-test.supabase.co/storage/v1/object/public/products/one.jpg',
+      'https://images.example.com/external.jpg'
+    ]
+  });
+  assert.match(product.image_url, /^https:\/\/shopmore\.best\/images\//);
+  assert.match(product.images[0], /^https:\/\/shopmore\.best\/images\//);
+  assert.equal(product.images[1], 'https://images.example.com/external.jpg');
+});
+
+test('image proxy rejects arbitrary hosts, private storage paths and malformed tokens', () => {
+  const encode = value => Buffer.from(value).toString('base64url');
+  assert.equal(decodeImageKey(encode('https://attacker.example/storage/v1/object/public/products/a.jpg')), null);
+  assert.equal(decodeImageKey(encode('https://shopmore-test.supabase.co/storage/v1/object/sign/private/a.jpg?token=x')), null);
+  assert.equal(decodeImageKey('not-a-valid-token!'), null);
+});
+
+test('image proxy accepts only public object and public image-render paths', () => {
+  const encode = value => Buffer.from(value).toString('base64url');
+  assert.ok(decodeImageKey(encode('/storage/v1/object/public/products/a.jpg')));
+  assert.ok(decodeImageKey(encode('/storage/v1/render/image/public/products/a.jpg?width=600')));
+  assert.equal(decodeImageKey(encode('/storage/v1/object/public/products/../secrets.txt')), null);
+});
