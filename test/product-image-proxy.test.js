@@ -133,8 +133,8 @@ test('public product objects sanitize CJ references across title, brand, descrip
   });
   assert.doesNotMatch(JSON.stringify(result), /CJdropshipping|cjdropshipping\.com|drop shipping|CJ supplier|CJ warehouse/i);
   assert.match(result.image_url, /^https:\/\/shopmore\.best\/images\/img_/);
-  assert.match(result.images[0], /^https:\/\/shopmore\.best\/images\/cj_/);
-  assert.match(result.variants[0].image_url, /^https:\/\/shopmore\.best\/images\/cj_/);
+  assert.match(result.images[0], /^https:\/\/shopmore\.best\/images\/img_/);
+  assert.match(result.variants[0].image_url, /^https:\/\/shopmore\.best\/images\/img_/);
 });
 
 test('CJ image proxy fetches only the decrypted CDN URL without forwarding credentials', async () => {
