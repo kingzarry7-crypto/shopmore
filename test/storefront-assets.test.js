@@ -100,7 +100,7 @@ test('mobile footer keeps the approved two-column layout with recognizable SVG i
   const footerEnd = html.indexOf('</footer>', footerStart);
   assert.ok(footerStart >= 0 && footerEnd > footerStart, 'storefront footer exists');
   const footer = html.slice(footerStart, footerEnd);
-  for (const icon of ['footer-icon-bag', 'footer-icon-grid', 'footer-icon-hanger', 'footer-icon-laptop', 'footer-icon-home', 'footer-icon-truck', 'footer-icon-package', 'footer-icon-user', 'footer-icon-lock', 'footer-icon-file', 'footer-icon-mail', 'footer-icon-globe', 'footer-icon-headset']) {
+  for (const icon of ['footer-icon-bag', 'footer-icon-grid', 'footer-icon-hanger', 'footer-icon-laptop', 'footer-icon-home', 'footer-icon-truck', 'footer-icon-package', 'footer-icon-user', 'footer-icon-lock', 'footer-icon-file', 'footer-icon-mail', 'footer-icon-globe']) {
     assert.match(footer, new RegExp('class="' + icon + '"'), icon + ' is rendered as a real SVG icon');
   }
   assert.match(html, /shopmore-footer-two-column-v1/);

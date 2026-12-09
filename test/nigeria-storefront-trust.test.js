@@ -22,13 +22,21 @@ test('public product catalogue responses use short shared caching with stale rev
   assert.ok(api.includes('active=eq.true'));
 });
 
-test('footer Help section contains only one Shipping information link', () => {
+test('footer policy links are kept in Company and removed from the Help section', () => {
   const html = read('index.html');
-  const start = html.indexOf('<h4><span class="footer-heading-icon" aria-hidden="true"><svg class="footer-icon-heart"');
-  const end = html.indexOf('</div></div><div class="footer-bottom"', start);
-  assert.ok(start >= 0 && end > start, 'footer Help section should exist');
-  const help = html.slice(start, end);
-  assert.equal((help.match(/Shipping information/g) || []).length, 1);
+  const footerStart = html.indexOf('<footer class="lux-footer">');
+  const footerEnd = html.indexOf('</footer>', footerStart);
+  assert.ok(footerStart >= 0 && footerEnd > footerStart, 'footer should exist');
+  const footer = html.slice(footerStart, footerEnd);
+  const helpStart = footer.indexOf('<h4><span class="footer-heading-icon" aria-hidden="true"><svg class="footer-icon-heart"');
+  const help = footer.slice(helpStart);
+  assert.ok(helpStart >= 0, 'footer Help section should exist');
+  for (const label of ['Shipping information', 'Returns &amp; refunds', 'Privacy policy', 'Terms of service', 'Contact us']) {
+    assert.equal((help.match(new RegExp(label, 'g')) || []).length, 0, label + ' should not be duplicated in Help');
+  }
+  for (const href of ['/shipping', '#/returns', '/privacy', '/terms', '#/contact']) {
+    assert.equal(footer.split('href="' + href + '"').length - 1, 1, href + ' should appear exactly once');
+  }
 });
 
 test('navigation loader keeps its visual shell hidden without leaking placeholder copy into the DOM', () => {
