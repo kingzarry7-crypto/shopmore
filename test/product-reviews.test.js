@@ -9,7 +9,7 @@ test('reviews API only publishes approved reviews and allows any signed-in custo
   const api = read('api/reviews.js');
   assert.ok(api.includes('status=eq.approved'));
   assert.ok(api.includes('requireUser(req, res)'));
-  assert.ok(api.includes('orders.delivery_status=eq.delivered'));
+  assert.ok(api.includes('&orders.or=(delivery_status.eq.delivered,status.eq.delivered)'));
   assert.ok(api.includes('verified_purchase: review.verified_purchase === true ? true : false'));
   assert.ok(api.includes("status: 'pending'"));
   assert.ok(api.includes('rating'));
