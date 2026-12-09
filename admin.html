@@ -2137,7 +2137,7 @@ function suggestedImportOldPrice(item){
  const raw=item.raw_data&&typeof item.raw_data==='object'?item.raw_data:{};
  const original=Number(raw.source_original_price||0),sale=Number(item.source_cost||0),rate=Number(item.exchange_rate||0),shipping=Number(item.shipping_cost||0);
  if(!(original>sale&&rate>0))return 0;
- const value=Math.ceil((original+shipping)*rate*1.5);
+ const value=Math.ceil(original*rate*1.5);
  return Number.isFinite(value)&&value>Number(item.suggested_price||0)?value:0;
 }
 function importPriceFields(item){
