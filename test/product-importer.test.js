@@ -396,8 +396,8 @@ test('supplier review cards expose editable new and old prices before manual pub
   const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
   assert.match(html, /data-import-sale-price/);
   assert.match(html, /data-import-old-price/);
-  assert.match(html, /New selling price \\(NGN\\)/);
-  assert.match(html, /Old price before discount \\(NGN\\)/);
-  assert.match(html, /pricePayload\\.sale_price=saleField\\.value/);
-  assert.match(html, /payload\\.sale_price=saleField\\.value/);
+  assert.ok(html.includes('New selling price (NGN)'));
+  assert.ok(html.includes('Old price before discount (NGN)'));
+  assert.ok(html.includes('pricePayload.sale_price=saleField.value'));
+  assert.ok(html.includes('payload.sale_price=saleField.value'));
 });
