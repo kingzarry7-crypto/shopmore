@@ -3,7 +3,7 @@ create table if not exists public.product_review_requests (
   order_id uuid not null references public.orders(id) on delete cascade,
   product_id text not null references public.products(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
-  status text not null default 'pending' check (status in ('pending','sent','failed')),
+  status text not null default 'pending' check (status in ('pending','sent','failed','skipped')),
   sent_at timestamptz,
   last_error text,
   created_at timestamptz not null default now(),
