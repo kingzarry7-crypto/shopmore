@@ -1,0 +1,19 @@
+/* Native-feeling mobile form controls across customer, sign-in, seller and admin screens.
+   16px prevents iOS Safari's automatic focus zoom while remaining readable on Android. */
+@media (max-width: 767px) {
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="hidden"]),
+  textarea,
+  select,
+  [contenteditable="true"],
+  [role="textbox"] {
+    box-sizing: border-box;
+    font-size: 16px !important;
+    line-height: 1.35;
+    touch-action: manipulation;
+    scroll-margin-block: 96px;
+  }
+  input[type="checkbox"], input[type="radio"], input[type="range"] {
+    touch-action: manipulation;
+  }
+}
