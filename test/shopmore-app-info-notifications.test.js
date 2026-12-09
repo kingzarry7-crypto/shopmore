@@ -102,7 +102,8 @@ test('product page presents compact shipping information and branded payment met
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const css = fs.readFileSync(path.join(root, 'assets', 'product-detail.css'), 'utf8');
   assert.match(html, /class="shopmore-product-payment-methods"/);
-  assert.match(html, /Logo_FullColor\.svg/);
+  assert.ok(html.includes('src="/assets/flutterwave-icon.svg?v=20261209-footer-icon"'), 'product payment panel must use the locally hosted Flutterwave brand icon');
+  assert.ok(fs.existsSync(path.join(root, 'assets', 'flutterwave-icon.svg')), 'product payment icon asset must exist locally');
   assert.match(html, /shopmore-pay-visa/);
   assert.match(html, /shopmore-pay-mastercard/);
   assert.match(html, /shopmore-pay-verve/);
