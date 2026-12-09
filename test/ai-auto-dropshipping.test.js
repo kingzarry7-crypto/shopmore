@@ -22,6 +22,8 @@ test('AI Auto Dropshipping endpoint is registered and admin protected', () => {
   assert.match(server, /'\/api\/admin\/auto-dropshipping': '\.\/api\/admin\/auto-dropshipping\.js'/);
   assert.match(endpoint, /requireAdmin\(req, res\)/);
   assert.match(endpoint, /OPENAI_API_KEY/);
+  assert.match(endpoint, /verifiedWarehouse=1/);
+  assert.match(endpoint, /verified_channel_id: 'cj_verified_warehouse'/);
   assert.match(endpoint, /slice\(0, 3\)/);
 });
 
@@ -29,8 +31,11 @@ test('AI supplier research does not publish products or place supplier orders', 
   const endpoint = read('api/admin/auto-dropshipping.js');
   assert.match(endpoint, /published: false/);
   assert.match(endpoint, /supplier_orders_placed: false/);
-  assert.match(endpoint, /stock_verified: false/);
-  assert.match(endpoint, /shipping_verified: false/);
+  assert.match(endpoint, /channel_verified: true/);
+  assert.match(endpoint, /eligible_for_private_review_after_live_checks: true/);
+  assert.match(endpoint, /verified_channel_policy: \{ allowlist: \['cj_verified_warehouse'\], default: 'deny', unverified_channels_returned: false \}/);
+  assert.match(endpoint, /AliExpress affiliate catalogue results are blocked/);
+  assert.doesNotMatch(endpoint, /searchAli\(/);
   assert.doesNotMatch(endpoint, /product_import_drafts/);
   assert.doesNotMatch(endpoint, /orders\?/);
 });
@@ -38,6 +43,8 @@ test('AI supplier research does not publish products or place supplier orders', 
 test('assistant UI explains that supplier stock and freight require live verification', () => {
   const html = read('admin.html');
   assert.match(html, /live variant, stock and shipping checks/i);
+  assert.match(html, /only CJ verified-warehouse catalogue results are eligible/i);
+  assert.match(html, /AliExpress affiliate listings.*blocked/i);
   assert.match(html, /does not place supplier orders/i);
   assert.match(html, /private review queue/i);
 });
