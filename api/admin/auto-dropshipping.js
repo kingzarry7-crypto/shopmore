@@ -6,14 +6,14 @@ const { getCjClient } = require('./cjdropshipping/_client');
 
 function bodyOf(req) { return typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {}); }
 function cleanText(value, limit = 180) {
-  return String(value == null ? '' : value).replace(/[\\u0000-\\u001f\\u007f]/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, limit);
+  return String(value == null ? '' : value).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, limit);
 }
 function numericPrice(value) {
   const n = Number(String(value == null ? '' : value).replace(/[^0-9.]/g, ''));
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 async function makeSearchPlan(prompt, apiKey) {
-  const baseUrl = String(process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\\/$/, '');
+  const baseUrl = String(process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, '');
   const model = String(process.env.OPENAI_MODEL || 'gpt-4o-mini').trim();
   let response;
   try {
@@ -55,13 +55,13 @@ async function makeSearchPlan(prompt, apiKey) {
 }
 
 async function searchCj(keyword) {
-  const result = await getCjClient().searchProducts({ keyword, page: 1, size: 12, countryCode: 'NG' });
+  const result = await getCjClient().searchProducts({ keyword, page: 1, size: 12 });
   return (result.products || []).map(item => ({
     supplier: 'CJdropshipping',
     supplier_product_id: cleanText(item.pid || item.productId || item.id, 100),
     title: cleanText(item.productNameEn || item.nameEn || item.productName || item.name, 150),
     category: cleanText(item.categoryName || item.threeCategoryName, 70),
-    image_url: /^https:\\/\\//i.test(String(item.bigImage || item.productImage || '')) ? String(item.bigImage || item.productImage) : '',
+    image_url: /^https:\/\//i.test(String(item.bigImage || item.productImage || '')) ? String(item.bigImage || item.productImage) : '',
     source_price_usd: numericPrice(item.nowPrice || item.discountPrice || item.sellPrice),
     currency: 'USD',
     verified_warehouse_search: true,
