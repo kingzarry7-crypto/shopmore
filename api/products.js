@@ -9,7 +9,7 @@ function rewriteProductImageUrl(value) {
     const isShopMoreStorage = source.origin === configured.origin &&
       /^\/storage\/v1\/(?:object|render\/image)\/public\/product-images\//.test(source.pathname);
     const isCjImage = source.protocol === 'https:' && source.hostname === 'cf.cjdropshipping.com' &&
-      !source.username && !source.password && /^\/[A-Za-z0-9_./%-]+$/.test(source.pathname);
+      !source.username && !source.password && !source.port && /^\/[A-Za-z0-9_./%-]+$/.test(source.pathname);
     if (!isShopMoreStorage && !isCjImage) return raw;
     const key = isShopMoreStorage
       ? Buffer.from(source.pathname + source.search, 'utf8').toString('base64url')
