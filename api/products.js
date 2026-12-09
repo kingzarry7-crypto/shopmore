@@ -33,9 +33,9 @@ function encryptCjImageUrl(value) {
 function rewritePublicSupplierText(value) {
   return String(value == null ? '' : value)
     .replace(/\bCJ\s*[- ]?dropshipping\b/gi, 'ShopMore')
-    .replace(/\b(?:[a-z0-9-]+\.)*cjdropshipping\.com\b/gi, '');
     .replace(/\bCJ\b(?=\s*(?:supplier|warehouse|product))/gi, 'ShopMore')
-    .replace(/\bdrop\s*[- ]?shipping\b/gi, '');
+    .replace(/\bdrop\s*[- ]?shipping\b/gi, '')
+    .replace(/\b(?:[a-z0-9-]+\.)*cjdropshipping\.com\b/gi, '');
 }
 
 function rewritePublicTextTree(value) {
