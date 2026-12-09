@@ -50,3 +50,38 @@ test('image proxy accepts only public object and public image-render paths', () 
 test('Node backend registers the same-origin product image proxy endpoint', () => {
   assert.ok(server.includes("'/api/product-image': './api/product-image.js'"));
 });
+
+test('image proxy streams a public image without sending Supabase credentials', async () => {
+  const handler = require('../api/product-image');
+  const originalFetch = global.fetch;
+  let requestedUrl = '';
+  let requestedHeaders = {};
+  global.fetch = async (url, options) => {
+    requestedUrl = String(url);
+    requestedHeaders = options.headers || {};
+    return new Response(Buffer.from('image-bytes'), {
+      status: 200,
+      headers: { 'Content-Type': 'image/jpeg', ETag: '"image-v1"' }
+    });
+  };
+  const response = {
+    statusCode: 200,
+    headers: {},
+    body: null,
+    status(code) { this.statusCode = code; return this; },
+    setHeader(name, value) { this.headers[name.toLowerCase()] = value; },
+    end(body) { this.body = body; return this; }
+  };
+  try {
+    const key = Buffer.from('/storage/v1/object/public/product-images/test.jpg').toString('base64url');
+    await handler({ method: 'GET', query: { key }, headers: {} }, response);
+    assert.equal(response.statusCode, 200);
+    assert.equal(response.headers['content-type'], 'image/jpeg');
+    assert.match(response.headers['cache-control'], /s-maxage=86400/);
+    assert.equal(response.body.toString(), 'image-bytes');
+    assert.equal(requestedUrl, 'https://shopmore-test.supabase.co/storage/v1/object/public/product-images/test.jpg');
+    assert.equal(Object.keys(requestedHeaders).some(name => /authorization|apikey/i.test(name)), false);
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
