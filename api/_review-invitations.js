@@ -5,10 +5,10 @@ const { sendShopMoreEmail } = require('./_order-notifications');
 
 async function requestProductReviewsForOrder(orderId) {
   const orderResponse = await supa('/rest/v1/orders?id=eq.' + encodeURIComponent(orderId) +
-    '&select=id,user_id,email,first_name,status,payment_status', {}, true);
+    '&select=id,user_id,email,first_name,status,delivery_status,payment_status', {}, true);
   if (!orderResponse.ok) throw new Error('Could not load delivered order for review invitations');
   const order = (await orderResponse.json())[0];
-  if (!order || order.status !== 'delivered' || order.payment_status !== 'paid' || !order.user_id || !order.email) {
+  if (!order || order.delivery_status !== 'delivered' || order.payment_status !== 'paid' || !order.user_id || !order.email) {
     return { sent: false, reason: 'order_not_eligible' };
   }
 
