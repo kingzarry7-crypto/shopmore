@@ -60,7 +60,7 @@ async function searchCj(keyword) {
     verified_channel_id: 'cj_verified_warehouse',
     channel_verified: true,
     eligible_for_private_review_after_live_checks: true,
-    supplier_product_id: cleanText(item.pid || item.productId || item.id, 100),
+    supplier_product_id: cleanText(item.id || item.pid || item.productId, 100),
     title: cleanText(item.productNameEn || item.nameEn || item.productName || item.name, 150),
     category: cleanText(item.categoryName || item.threeCategoryName, 70),
     image_url: /^https:\/\//i.test(String(item.bigImage || item.productImage || '')) ? String(item.bigImage || item.productImage) : '',
@@ -115,7 +115,7 @@ module.exports = async function(req, res) {
       published: false,
       supplier_orders_placed: false,
       verified_channel_policy: { allowlist: ['cj_verified_warehouse'], default: 'deny', unverified_channels_returned: false },
-      next_step: 'Only CJ verified-warehouse channel candidates are shown. Recheck the exact variant stock and Nigeria shipping before any product can enter the private Under Review queue; no product is imported or published by this assistant.'
+      next_step: 'Choose a result to load live variants and verified warehouse stock. Select a variant and add it to the private product review queue, then review and publish it yourself.'
     });
   } catch (error) {
     return json(res, error.status || 502, { error: error.message || 'AI Auto Dropshipping could not complete the research task.' });
