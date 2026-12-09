@@ -455,6 +455,27 @@ export default {
     const isTrustPage = url.pathname === '/privacy' || url.pathname === '/terms' || url.pathname === '/shipping';
     const isNoindexTrustPage = isTrustPage || url.pathname === '/returns' || url.pathname === '/contact';
     const adminPath = String(env.ADMIN_PATH || '');
+    const productImageMatch = url.pathname.match(/^\/images\/([A-Za-z0-9_-]{1,4096})$/);
+    if (productImageMatch) {
+      if (request.method !== 'GET' && request.method !== 'HEAD') {
+        return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD', 'Cache-Control': 'no-store' } });
+      }
+      let origin;
+      try { origin = getBackendOrigin(env.API_ORIGIN); }
+      catch { return new Response('Image service unavailable', { status: 503, headers: { 'Cache-Control': 'no-store' } }); }
+      const target = new URL('/api/product-image?key=' + encodeURIComponent(productImageMatch[1]), origin);
+      try {
+        const upstream = await fetch(new Request(target, request), { cf: { cacheEverything: true, cacheTtl: 86400 } });
+        const headers = new Headers(upstream.headers);
+        headers.set('X-Content-Type-Options', 'nosniff');
+        headers.set('Cross-Origin-Resource-Policy', 'same-site');
+        if (upstream.ok) headers.set('Cache-Control', 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800');
+        return new Response(upstream.body, { status: upstream.status, statusText: upstream.statusText, headers });
+      } catch {
+        return new Response('Image temporarily unavailable', { status: 502, headers: { 'Cache-Control': 'no-store' } });
+      }
+    }
+
     const isApi = url.pathname === '/api' || url.pathname.startsWith('/api/');
     const isPrivateAdmin = isValidAdminPath(adminPath) && url.pathname === adminPath;
 

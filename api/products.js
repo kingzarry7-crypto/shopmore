@@ -1,4 +1,84 @@
-const {json,supa}=require('./_supabase');
+const {json,supa,SUPABASE_URL,SERVICE_KEY}=require('./_supabase');
+const crypto = require('node:crypto');
+function rewriteProductImageUrl(value) {
+  const raw = String(value == null ? '' : value).trim();
+  if (!raw) return raw;
+  try {
+    const source = new URL(raw);
+    const configured = new URL(SUPABASE_URL);
+    const isShopMoreStorage = source.origin === configured.origin &&
+      /^\/storage\/v1\/(?:object|render\/image)\/public\/product-images\//.test(source.pathname);
+    const isCjDomain = source.hostname === 'cjdropshipping.com' || source.hostname.endsWith('.cjdropshipping.com');
+    const isCjImage = source.protocol === 'https:' && source.hostname === 'cf.cjdropshipping.com' &&
+      !source.username && !source.password && !source.port && /^\/[A-Za-z0-9_./%-]+$/.test(source.pathname);
+    if (isCjDomain && !isCjImage) return '';
+    if (!isShopMoreStorage && !isCjImage) return raw;
+    const key = isShopMoreStorage
+      ? Buffer.from(source.pathname + source.search, 'utf8').toString('base64url')
+      : 'img_' + encryptCjImageUrl(source.toString());
+    return 'https://shopmore.best/images/' + key;
+  } catch { return raw; }
+}
+
+
+function encryptCjImageUrl(value) {
+  if (!SERVICE_KEY) return '';
+  const key = crypto.createHash('sha256').update(SERVICE_KEY).update('|shopmore-cj-image-proxy-v1').digest();
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const encrypted = Buffer.concat([cipher.update(String(value), 'utf8'), cipher.final()]);
+  return Buffer.concat([iv, cipher.getAuthTag(), encrypted]).toString('base64url');
+}
+
+function rewritePublicSupplierText(value) {
+  return String(value == null ? '' : value)
+    .replace(/\bCJ\s*[- ]?dropshipping\b/gi, 'ShopMore')
+    .replace(/\bCJ\b(?=\s*(?:supplier|warehouse|product))/gi, 'ShopMore')
+    .replace(/\bdrop\s*[- ]?shipping\b/gi, '')
+    .replace(/\b(?:[a-z0-9-]+\.)*cjdropshipping\.com\b/gi, '');
+}
+
+function rewritePublicTextTree(value) {
+  if (typeof value === 'string') return rewritePublicSupplierText(value);
+  if (Array.isArray(value)) return value.map(rewritePublicTextTree);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, rewritePublicTextTree(item)]));
+  }
+  return value;
+}
+
+function rewriteSupplierImageReferences(value) {
+  return String(value == null ? '' : value).replace(/https:\/\/cf\.cjdropshipping\.com\/[^\s"'<>()[\]]+/gi, url => {
+    const clean = url.replace(/[),.;]+$/, '');
+    return rewriteProductImageUrl(clean) + url.slice(clean.length);
+  }).replace(/https?:\/\/(?:[a-z0-9-]+\.)*cjdropshipping\.com[^\s"'<>]*/gi, '');
+}
+
+function rewriteProductImages(product) {
+  const images = Array.isArray(product.images) ? product.images.map(rewriteProductImageUrl) : product.images;
+  const variants = Array.isArray(product.variants) ? product.variants.map(variant => ({
+    ...variant,
+    title: rewritePublicSupplierText(variant.title),
+    sku: rewritePublicSupplierText(variant.sku),
+    attributes: rewritePublicTextTree(variant.attributes),
+    image_url: rewriteProductImageUrl(variant.image_url)
+  })) : product.variants;
+  return {
+    ...product,
+    title: rewritePublicSupplierText(product.title),
+    brand: rewritePublicSupplierText(product.brand),
+    category: rewritePublicSupplierText(product.category),
+    badge: rewritePublicSupplierText(product.badge),
+    shipping_origin: rewritePublicSupplierText(product.shipping_origin),
+    options: rewritePublicTextTree(product.options),
+    colors: rewritePublicTextTree(product.colors),
+    description: rewritePublicSupplierText(rewriteSupplierImageReferences(product.description)),
+    image_url: rewriteProductImageUrl(product.image_url),
+    ...(Array.isArray(images) ? { images } : {}),
+    ...(Array.isArray(variants) ? { variants } : {})
+  };
+}
+
 const { mapShopMoreCategory } = require('../lib/suppliers/shopmore-categories');
 const { normalizeSupplierProductDescription } = require('../lib/suppliers/product-description');
 function aggregateProductSales(products, orders) {
@@ -26,7 +106,7 @@ module.exports=async function handler(req,res){
   try{
     const r=await supa('/rest/v1/products?select=id,slug,title,category,brand,price,old_price,rating,reviews,badge,description,options,colors,image_url,images,stock,manual_sales_count,seller_id,shipping_origin,estimated_delivery_days,product_delivery_fee&active=eq.true&order=created_at.desc',{},true);
     if(!r.ok)throw new Error('Product database unavailable');
-    let products=(await r.json()).map(product=>{const description=normalizeSupplierProductDescription(product.description);return {...product,description,category:mapShopMoreCategory(product.category,product.title,description)};});
+    let products=(await r.json()).map(product=>{const description=normalizeSupplierProductDescription(product.description);return rewriteProductImages({...product,description,category:mapShopMoreCategory(product.category,product.title,description)});});
     const supplierProducts=products.filter(product=>product.seller_id);
     if(supplierProducts.length){
       const listingIds=supplierProducts.map(product=>String(product.id)).filter(id=>/^[0-9a-f-]{36}$/i.test(id));
@@ -59,7 +139,7 @@ module.exports=async function handler(req,res){
     if(products.length){
       const ids=products.map(product=>String(product.id)).map(id=>'"'+id.replace(/"/g,'')+'"').join(',');
       const [variantsResult,salesResult]=await Promise.allSettled([
-        supa('/rest/v1/product_variants?select=id,product_id,sku,attributes,price,stock,old_price,low_stock_threshold,active,sort_order&product_id=in.('+encodeURIComponent(ids)+')&order=sort_order.asc',{},true),
+        supa('/rest/v1/product_variants?select=id,product_id,sku,attributes,price,stock,old_price,low_stock_threshold,active,sort_order,image_url&product_id=in.('+encodeURIComponent(ids)+')&order=sort_order.asc',{},true),
         supa('/rest/v1/orders?select=payment_status,status,order_items(product_id,quantity)&payment_status=eq.paid&status=not.in.(cancelled,failed,refunded)&limit=10000',{},true)
       ]);
       if(variantsResult.status==='fulfilled'&&variantsResult.value.ok)variants=await variantsResult.value.json();
@@ -68,7 +148,16 @@ module.exports=async function handler(req,res){
       else console.warn('ShopMore product sales ranking unavailable:',salesResult.status==='fulfilled'?salesResult.value.status:salesResult.reason);
       const byProduct=new Map();
       (Array.isArray(variants)?variants:[]).forEach(variant=>{const list=byProduct.get(variant.product_id)||[];list.push(variant);byProduct.set(variant.product_id,list)});
-      products.forEach(product=>{product.variants=byProduct.get(product.id)||[]});
+      products.forEach(product=>{
+        product.variants=byProduct.get(product.id)||[];
+        product.variants=product.variants.map(variant=>({
+          ...variant,
+          title:rewritePublicSupplierText(variant.title),
+          sku:rewritePublicSupplierText(variant.sku),
+          attributes:rewritePublicTextTree(variant.attributes),
+          image_url:rewriteProductImageUrl(variant.image_url)
+        }));
+      });
     }
     let promotions=[];
     try{
@@ -93,3 +182,8 @@ module.exports=async function handler(req,res){
 };
 
 module.exports.aggregateProductSales = aggregateProductSales;
+module.exports.rewriteProductImageUrl = rewriteProductImageUrl;
+module.exports.rewriteProductImages = rewriteProductImages;
+module.exports.rewritePublicSupplierText = rewritePublicSupplierText;
+module.exports.rewriteSupplierImageReferences = rewriteSupplierImageReferences;
+module.exports.rewritePublicTextTree = rewritePublicTextTree;
