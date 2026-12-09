@@ -6,7 +6,7 @@ function rewriteProductImageUrl(value) {
     const source = new URL(raw);
     const configured = new URL(SUPABASE_URL);
     if (source.origin !== configured.origin) return raw;
-    if (!/^\/storage\/v1\/(?:object|render\/image)\/public\//.test(source.pathname)) return raw;
+    if (!/^\/storage\/v1\/(?:object|render\/image)\/public\/product-images\//.test(source.pathname)) return raw;
     const key = Buffer.from(source.pathname + source.search, 'utf8').toString('base64url');
     return 'https://shopmore.best/images/' + key;
   } catch {
