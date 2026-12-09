@@ -8,7 +8,7 @@ function decodeImageKey(value) {
   let decoded;
   try { decoded = Buffer.from(token, 'base64url').toString('utf8'); }
   catch { return null; }
-  if (!decoded || decoded.length > 8192 || Buffer.from(decoded, 'utf8').toString('base64url') !== token || decoded.includes('\\') || decoded.includes('\\0')) return null;
+  if (!decoded || decoded.length > 8192 || Buffer.from(decoded, 'utf8').toString('base64url') !== token || decoded.includes('\\') || decoded.includes(String.fromCharCode(0))) return null;
   let target;
   try { target = new URL(decoded, SUPABASE_URL); }
   catch { return null; }
