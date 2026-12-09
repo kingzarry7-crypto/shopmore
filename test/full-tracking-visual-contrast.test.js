@@ -28,3 +28,12 @@ test('tracking lookup still verifies code and checkout phone through the existin
   assert.match(html, /\/api\/track-order/);
   assert.match(html, /function shopMoreOrderTrackingPanel\(t,o\)/);
 });
+
+test('tracking timeline event cards stay full-width and readable in tracker and inbox layouts', () => {
+  assert.match(css, /\.sm-order-event-card\{[^}]*grid-column:2!important/);
+  assert.match(css, /\.sm-order-event-cargo\{position:absolute!important/);
+  assert.match(css, /\.sm-order-event-head\{display:flex!important/);
+  assert.match(css, /\.sm-order-event-state\{display:inline-flex!important/);
+  assert.match(html, /var panel=shopMoreOrderTrackingPanel\(t,order\)/);
+  assert.match(html, /shopMoreOrderTrackingPanel\(t,order\)/);
+});
