@@ -12,6 +12,9 @@ test('footer has the simplified Company and order-tracking layout', () => {
   for (const [href, label] of [['/shipping', 'Shipping information'], ['/privacy', 'Privacy policy'], ['/terms', 'Terms of service'], ['#/contact', 'Contact us']]) {
     assert.equal(footer.split('href="' + href + '"').length - 1, 1, label + ' should appear exactly once in the footer');
   }
+  assert.equal((footer.match(/Track your order/g) || []).length, 1, 'order tracking should appear once in Company');
+  assert.ok(!footer.includes('Returns &amp; refunds'), 'returns policy should not be a separate footer destination');
+  assert.ok(!footer.includes('My account') && !footer.includes('>Help</h4>'), 'Help and My Account should be removed from the footer');
   assert.ok(footer.includes('Online store serving customers across Nigeria.'));
   assert.ok(footer.includes('Shop 20, Egbu/Naze Road'));
   assert.ok(footer.includes('Track your order'));
