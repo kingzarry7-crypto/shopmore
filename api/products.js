@@ -33,6 +33,7 @@ function encryptCjImageUrl(value) {
 function rewritePublicSupplierText(value) {
   return String(value == null ? '' : value)
     .replace(/\bCJ\s*[- ]?dropshipping\b/gi, 'ShopMore')
+    .replace(/\b(?:[a-z0-9-]+\.)*cjdropshipping\.com\b/gi, '');
     .replace(/\bCJ\b(?=\s*(?:supplier|warehouse|product))/gi, 'ShopMore')
     .replace(/\bdrop\s*[- ]?shipping\b/gi, '');
 }
@@ -50,7 +51,7 @@ function rewriteSupplierImageReferences(value) {
   return String(value == null ? '' : value).replace(/https:\/\/cf\.cjdropshipping\.com\/[^\s"'<>()[\]]+/gi, url => {
     const clean = url.replace(/[),.;]+$/, '');
     return rewriteProductImageUrl(clean) + url.slice(clean.length);
-  }).replace(/https?:\\/\\/(?:[a-z0-9-]+\\.)*cjdropshipping\\.com[^\\s"'<>]*/gi, '');
+  }).replace(/https?:\/\/(?:[a-z0-9-]+\.)*cjdropshipping\.com[^\s"'<>]*/gi, '');
 }
 
 function rewriteProductImages(product) {
