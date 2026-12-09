@@ -125,7 +125,9 @@ test('CJ image proxy rejects other supplier hosts and non-image domains', () => 
 test('public product objects sanitize CJ references across title, brand, description and variants', () => {
   const result = rewriteProductImages({
     title: 'CJdropshipping summer bag',
-    brand: 'CJ supplier',\n    category: 'CJ dropshipping accessories',\n    badge: 'CJ warehouse special',\n    shipping_origin: 'CJdropshipping warehouse',
+    brand: 'CJ supplier',
+    category: 'CJ dropshipping accessories',
+    badge: 'CJ warehouse special',\n    shipping_origin: 'CJdropshipping warehouse',
     description: '<p>Ships by drop shipping</p><img src="https://cf.cjdropshipping.com/a/bag.jpg">',
     image_url: 'https://cf.cjdropshipping.com/a/main.jpg',
     options: ['CJ dropshipping option'],
