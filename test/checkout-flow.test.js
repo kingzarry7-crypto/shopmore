@@ -364,7 +364,7 @@ test('product links navigate in-app only for safe same-origin product clicks', (
   assert.match(handler, /productUrl\.origin===location\.origin/);
   assert.match(handler, /pathname\.match/);
   assert.match(handler, /decodeURIComponent\(productMatch\[1\]\)/);
-  assert.match(handler, /e\.preventDefault\(\);navigateHash\("#\/product\/"\+encodeURIComponent\(productSlug\)\)/);
+  assert.match(handler, /e\.preventDefault\(\);navigateProductPath\(productSlug\);return/);
   assert.match(source, /var routeLink=e\.target\.closest\('a\[href\^="#"\]'\)/);
 });
 
