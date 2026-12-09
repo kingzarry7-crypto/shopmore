@@ -57,6 +57,7 @@ const API_ROUTES = {
   '/api/admin/b2b-incidents': './api/admin/b2b-incidents.js',
   '/api/admin/supplier-listings': './api/admin/supplier-listings.js',
   '/api/products': './api/products.js',
+  '/api/product-image': './api/product-image.js',
   '/api/reviews': './api/reviews.js',
   '/api/admin/reviews': './api/admin/reviews.js',
   '/api/flutterwave/create': './api/flutterwave/create.js',
