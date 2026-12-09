@@ -22,7 +22,8 @@ test('AI Auto Dropshipping endpoint is registered and admin protected', () => {
   assert.match(server, /'\/api\/admin\/auto-dropshipping': '\.\/api\/admin\/auto-dropshipping\.js'/);
   assert.match(endpoint, /requireAdmin\(req, res\)/);
   assert.match(endpoint, /OPENAI_API_KEY/);
-  assert.match(endpoint, /verifiedWarehouse=1/);
+  const cjClient = read('lib/suppliers/cjdropshipping-client.js');
+  assert.match(cjClient, /verifiedWarehouse:\s*1/);
   assert.match(endpoint, /verified_channel_id: 'cj_verified_warehouse'/);
   assert.match(endpoint, /slice\(0, 3\)/);
 });
