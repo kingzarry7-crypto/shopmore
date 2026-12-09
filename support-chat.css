@@ -283,7 +283,9 @@
   position:relative!important;z-index:1!important;
   -webkit-appearance:none;appearance:none;touch-action:manipulation;
   -webkit-tap-highlight-color:transparent;
+  cursor:grab;
 }
+#shopmore-support-launch:active{cursor:grabbing}
 #shopmore-support-launch[hidden]{display:none!important}
 #shopmore-support-panel{min-height:0}
 @media(max-width:767px){

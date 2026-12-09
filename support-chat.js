@@ -39,7 +39,7 @@ if(showGreeting){
  greeting.remove();
 }
 const panel=root.querySelector('#shopmore-support-panel'),launch=root.querySelector('#shopmore-support-launch'),feed=root.querySelector('#sm-chat-messages'),input=root.querySelector('#sm-chat-input'),sendButton=root.querySelector('#sm-chat-send'),form=root.querySelector('#sm-chat-form'),fileInput=root.querySelector('#sm-chat-file');
-let dragState=null,dragMoved=false,suppressLaunchClick=false;
+let dragState=null,dragMoved=false,suppressLaunchClick=false,dragHoldTimer=null;
 const viewport=()=>{const vv=window.visualViewport;return{left:vv?vv.offsetLeft:0,top:vv?vv.offsetTop:0,width:vv?vv.width:window.innerWidth,height:vv?vv.height:window.innerHeight}};
 function syncAssistantViewport(){
  const v=viewport();
@@ -60,18 +60,33 @@ launch.addEventListener('pointerdown',function(e){
  if(e.isPrimary===false)return;
  const rect=root.getBoundingClientRect();
  dragMoved=false;
- dragState={id:e.pointerId,startX:e.clientX,startY:e.clientY,left:rect.left,top:rect.top};
+ dragState={id:e.pointerId,startX:e.clientX,startY:e.clientY,left:rect.left,top:rect.top,canDrag:e.pointerType!=='touch'};
+ if(e.pointerType==='touch'){
+  // A normal finger swipe that starts over the assistant must scroll the page,
+  // not pull the floating assistant along with it. Hold briefly to arm dragging.
+  dragHoldTimer=window.setTimeout(function(){
+   if(dragState&&dragState.id===e.pointerId)dragState.canDrag=true;
+  },260);
+ }
 });
 window.addEventListener('pointermove',function(e){
  if(!dragState||dragState.id!==e.pointerId)return;
  const dx=e.clientX-dragState.startX,dy=e.clientY-dragState.startY;
+ if(!dragState.canDrag){
+  // If the finger moves before the hold threshold, treat it as page scrolling.
+  if(Math.abs(dx)+Math.abs(dy)>8){
+   if(dragHoldTimer)window.clearTimeout(dragHoldTimer);
+   dragHoldTimer=null;dragState=null;
+  }
+  return;
+ }
  if(Math.abs(dx)+Math.abs(dy)>6)dragMoved=true;
  if(!dragMoved)return;
  if(e.cancelable)e.preventDefault();
  const v=viewport(),maxLeft=v.left+Math.max(0,v.width-launch.offsetWidth),maxTop=v.top+Math.max(0,v.height-launch.offsetHeight);
  const left=Math.min(maxLeft,Math.max(v.left,dragState.left+dx));
  const top=Math.min(maxTop,Math.max(v.top,dragState.top+dy));
- // Override the phone layout's fixed-corner coordinates while dragging.
+ // Override the phone layout's fixed-corner coordinates only after an intentional drag.
  root.classList.add('is-dragged');
  root.style.setProperty('--sm-drag-left',left+'px');
  root.style.setProperty('--sm-drag-top',top+'px');
@@ -79,6 +94,8 @@ window.addEventListener('pointermove',function(e){
 },{passive:false});
 function finishDrag(e){
  if(!dragState||dragState.id!==e.pointerId)return;
+ if(dragHoldTimer)window.clearTimeout(dragHoldTimer);
+ dragHoldTimer=null;
  if(dragMoved){suppressLaunchClick=true;window.setTimeout(()=>{suppressLaunchClick=false},250)}
  dragState=null;
 }
