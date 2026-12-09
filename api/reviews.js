@@ -39,9 +39,9 @@ module.exports = async function handler(req, res) {
     // order containing this exact product. Fail closed if verification lookup fails.
     const purchaseCheck = await supa(
       '/rest/v1/order_items?product_id=eq.' + encodeURIComponent(productId) +
-      '&select=order_id,orders!inner(id,user_id,payment_status,status)' +
+      '&select=order_id,orders!inner(id,user_id,payment_status,delivery_status)' +
       '&orders.user_id=eq.' + encodeURIComponent(session.user.id) +
-      '&orders.payment_status=eq.paid&orders.status=eq.delivered&limit=1',
+      '&orders.payment_status=eq.paid&orders.delivery_status=eq.delivered&limit=1',
       {},
       true
     );
