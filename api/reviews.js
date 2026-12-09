@@ -41,7 +41,7 @@ module.exports = async function handler(req, res) {
       '/rest/v1/order_items?product_id=eq.' + encodeURIComponent(productId) +
       '&select=order_id,orders!inner(id,user_id,payment_status,status)' +
       '&orders.user_id=eq.' + encodeURIComponent(session.user.id) +
-      '&orders.payment_status=eq.paid&orders.status=not.in.(cancelled,refunded)&limit=1',
+      '&orders.payment_status=eq.paid&orders.status=eq.delivered&limit=1',
       {},
       true
     );
