@@ -27,7 +27,8 @@ test('checkout offers Flutterwave only and does not render manual OPay or PalmPa
   assert.doesNotMatch(source, /opay_account_name|opay_account_number|palmpay_account_name|palmpay_account_number|value:'opay'|value:'palmpay'/);
   assert.doesNotMatch(source, /cash on delivery|pay when your order is delivered/i);
   assert.match(source, /value="flutterwave" checked/);
-  assert.match(source, /Secure payment with Flutterwave/);
+  assert.match(source, /ShopMore Secure Checkout/);
+  assert.match(source, /Your payments are securely processed by Flutterwave/);
   assert.match(source, /Your payment is processed on Flutterwave’s secure hosted page/);
 });
 
