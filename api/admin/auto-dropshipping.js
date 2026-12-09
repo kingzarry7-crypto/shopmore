@@ -1,7 +1,6 @@
 'use strict';
 
 const { json, requireAdmin } = require('../_supabase');
-const { createAliExpressClient } = require('../../lib/suppliers/aliexpress-client');
 const { getCjClient } = require('./cjdropshipping/_client');
 
 function bodyOf(req) { return typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {}); }
@@ -58,6 +57,9 @@ async function searchCj(keyword) {
   const result = await getCjClient().searchProducts({ keyword, page: 1, size: 12 });
   return (result.products || []).map(item => ({
     supplier: 'CJdropshipping',
+    verified_channel_id: 'cj_verified_warehouse',
+    channel_verified: true,
+    eligible_for_private_review_after_live_checks: true,
     supplier_product_id: cleanText(item.pid || item.productId || item.id, 100),
     title: cleanText(item.productNameEn || item.nameEn || item.productName || item.name, 150),
     category: cleanText(item.categoryName || item.threeCategoryName, 70),
@@ -66,28 +68,6 @@ async function searchCj(keyword) {
     currency: 'USD',
     verified_warehouse_search: true,
     note: 'Catalogue search uses CJ verified-warehouse filter. Variant stock and shipping still require a live product check.'
-  })).filter(item => item.title && item.supplier_product_id);
-}
-
-async function searchAli(keyword) {
-  const client = createAliExpressClient({
-    appKey: process.env.ALIEXPRESS_APP_KEY,
-    appSecret: process.env.ALIEXPRESS_APP_SECRET,
-    trackingId: process.env.ALIEXPRESS_TRACKING_ID
-  });
-  const result = await client.searchProducts({ keyword, page: 1, pageSize: 12, shipToCountry: 'NG', sort: 'LAST_VOLUME_DESC' });
-  return (result.products || []).map(item => ({
-    supplier: 'AliExpress',
-    supplier_product_id: cleanText(item.id, 100),
-    title: cleanText(item.title, 150),
-    category: cleanText(item.category, 70),
-    image_url: item.image_url || '',
-    source_price: item.price,
-    currency: item.currency,
-    popularity: item.popularity,
-    stock_verified: false,
-    shipping_verified: false,
-    note: 'Affiliate catalogue result only. Live dropshipper stock and Nigeria shipping must be verified before importing.'
   })).filter(item => item.title && item.supplier_product_id);
 }
 
@@ -107,15 +87,14 @@ module.exports = async function(req, res) {
       message: 'I could not identify a product-search task. Try asking me to find a product category or specific item.'
     });
 
-    const providers = [];
-    if (process.env.CJ_API_KEY) providers.push('CJdropshipping');
-    if (process.env.ALIEXPRESS_APP_KEY && process.env.ALIEXPRESS_APP_SECRET) providers.push('AliExpress');
+    // Fail closed: this assistant currently trusts only CJ's source-side verifiedWarehouse=1 catalogue filter.
+    // Other providers remain blocked until ShopMore completes and records a separate channel verification.
+    const providers = process.env.CJ_API_KEY ? ['CJdropshipping (verified warehouse only)'] : [];
     const results = [];
     const errors = [];
     for (const query of plan.queries) {
       const tasks = [];
-      if (providers.includes('CJdropshipping')) tasks.push(searchCj(query.keyword).then(rows => results.push(...rows.map(row => ({ ...row, query: query.keyword, category_hint: query.category })))).catch(error => errors.push('CJdropshipping: ' + cleanText(error.message, 180))));
-      if (providers.includes('AliExpress')) tasks.push(searchAli(query.keyword).then(rows => results.push(...rows.map(row => ({ ...row, query: query.keyword, category_hint: query.category })))).catch(error => errors.push('AliExpress: ' + cleanText(error.message, 180))));
+      if (providers.length) tasks.push(searchCj(query.keyword).then(rows => results.push(...rows.filter(row => row.verified_channel_id === 'cj_verified_warehouse' && row.channel_verified === true).map(row => ({ ...row, query: query.keyword, category_hint: query.category })))).catch(error => errors.push('CJdropshipping: ' + cleanText(error.message, 180))));
       await Promise.all(tasks);
     }
     const unique = [...new Map(results.map(item => [item.supplier + ':' + item.supplier_product_id, item])).values()].slice(0, 36);
@@ -126,7 +105,8 @@ module.exports = async function(req, res) {
       providers,
       unavailable: [
         ...(!process.env.CJ_API_KEY ? ['CJdropshipping is not connected.'] : []),
-        ...(!(process.env.ALIEXPRESS_APP_KEY && process.env.ALIEXPRESS_APP_SECRET) ? ['AliExpress catalogue search is not connected.'] : []),
+        'AliExpress affiliate catalogue results are blocked: supplier/channel verification and live stock/freight approval are not established by an affiliate listing.',
+        'Alibaba and Jumia are blocked in this assistant until ShopMore records an explicit verified dropshipping-channel approval.',
         'Alibaba currently exposes previous-order supplier history, not a public product catalogue search.',
         'Jumia requires product links; it does not expose a general catalogue search in this integration.'
       ],
@@ -134,7 +114,8 @@ module.exports = async function(req, res) {
       imported: 0,
       published: false,
       supplier_orders_placed: false,
-      next_step: 'Review the results. Use the existing supplier product detail and import workflow to verify live variant stock and shipping before adding products to the private review queue.'
+      verified_channel_policy: { allowlist: ['cj_verified_warehouse'], default: 'deny', unverified_channels_returned: false },
+      next_step: 'Only CJ verified-warehouse channel candidates are shown. Recheck the exact variant stock and Nigeria shipping before any product can enter the private Under Review queue; no product is imported or published by this assistant.'
     });
   } catch (error) {
     return json(res, error.status || 502, { error: error.message || 'AI Auto Dropshipping could not complete the research task.' });
