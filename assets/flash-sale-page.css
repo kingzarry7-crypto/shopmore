@@ -79,3 +79,24 @@
 /* Animate the actual measured stock bar without replacing its data width. */
 .sm-fsale-progress i{transform:scaleX(0);transform-origin:left center;animation:sm-fsale-progress-reveal .9s cubic-bezier(.2,.8,.2,1) .2s forwards}
 @keyframes sm-fsale-progress-reveal{to{transform:scaleX(1)}}
+
+
+/* ShopMore hot-product badge: a rising pop, short shake, then settle. Only HOT/fire labels receive this motion. */
+.sm-fsale-photo>b.sm-fsale-hot-badge{
+  transform-origin:50% 100%;
+  animation:sm-fsale-hot-launch 2.35s cubic-bezier(.2,.8,.25,1) infinite;
+  will-change:transform,filter;
+  box-shadow:0 3px 9px #0003,0 0 0 1px #fff3;
+}
+@keyframes sm-fsale-hot-launch{
+  0%,12%,100%{transform:translate3d(0,0,0) scale(1) rotate(0);filter:brightness(1)}
+  18%{transform:translate3d(0,-7px,0) scale(1.09) rotate(-2deg);filter:brightness(1.18)}
+  23%{transform:translate3d(0,-11px,0) scale(1.12) rotate(2deg);filter:brightness(1.24)}
+  28%{transform:translate3d(0,-8px,0) scale(1.08) rotate(-2.5deg)}
+  33%{transform:translate3d(0,-9px,0) scale(1.09) rotate(2.5deg)}
+  38%{transform:translate3d(0,-5px,0) scale(1.05) rotate(-1.5deg)}
+  44%{transform:translate3d(0,1px,0) scale(.99) rotate(0)}
+  50%{transform:translate3d(0,-2px,0) scale(1.02) rotate(0)}
+  56%,100%{transform:translate3d(0,0,0) scale(1) rotate(0)}
+}
+@media(prefers-reduced-motion:reduce){.sm-fsale-photo>b.sm-fsale-hot-badge{animation:none!important;will-change:auto}}
