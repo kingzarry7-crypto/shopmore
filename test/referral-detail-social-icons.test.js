@@ -42,6 +42,6 @@ test('recent referral detail retries against the referrer-scoped list when detai
 });
 
 test('different referral IDs receive distinct navigation render keys and a loading state',()=>{
-  assert.match(html,/route\.route==="referral-detail"\?":\+route\.referralId/);
+  assert.ok(html.includes('route.route==="referral-detail"?":"+route.referralId'));
   assert.match(html,/"referral-detail":"Loading referral details…"/);
 });
