@@ -1,4 +1,31 @@
-const {json,supa}=require('./_supabase');
+const {json,supa,SUPABASE_URL}=require('./_supabase');
+function rewriteProductImageUrl(value) {
+  const raw = String(value == null ? '' : value).trim();
+  if (!raw) return raw;
+  try {
+    const source = new URL(raw);
+    const configured = new URL(SUPABASE_URL);
+    if (source.origin !== configured.origin) return raw;
+    if (!/^\/storage\/v1\/(?:object|render\/image)\/public\//.test(source.pathname)) return raw;
+    const key = Buffer.from(source.pathname + source.search, 'utf8').toString('base64url');
+    return 'https://shopmore.best/images/' + key;
+  } catch {
+    return raw;
+  }
+}
+
+function rewriteProductImages(product) {
+  const images = Array.isArray(product.images)
+    ? product.images.map(rewriteProductImageUrl)
+    : product.images;
+  return {
+    ...product,
+    image_url: rewriteProductImageUrl(product.image_url),
+    ...(Array.isArray(images) ? { images } : {})
+  };
+}
+
+
 const { mapShopMoreCategory } = require('../lib/suppliers/shopmore-categories');
 const { normalizeSupplierProductDescription } = require('../lib/suppliers/product-description');
 function aggregateProductSales(products, orders) {
@@ -26,7 +53,7 @@ module.exports=async function handler(req,res){
   try{
     const r=await supa('/rest/v1/products?select=id,slug,title,category,brand,price,old_price,rating,reviews,badge,description,options,colors,image_url,images,stock,manual_sales_count,seller_id,shipping_origin,estimated_delivery_days,product_delivery_fee&active=eq.true&order=created_at.desc',{},true);
     if(!r.ok)throw new Error('Product database unavailable');
-    let products=(await r.json()).map(product=>{const description=normalizeSupplierProductDescription(product.description);return {...product,description,category:mapShopMoreCategory(product.category,product.title,description)};});
+    let products=(await r.json()).map(product=>{const description=normalizeSupplierProductDescription(product.description);return rewriteProductImages({...product,description,category:mapShopMoreCategory(product.category,product.title,description)});});
     const supplierProducts=products.filter(product=>product.seller_id);
     if(supplierProducts.length){
       const listingIds=supplierProducts.map(product=>String(product.id)).filter(id=>/^[0-9a-f-]{36}$/i.test(id));
@@ -93,3 +120,5 @@ module.exports=async function handler(req,res){
 };
 
 module.exports.aggregateProductSales = aggregateProductSales;
+module.exports.rewriteProductImageUrl = rewriteProductImageUrl;
+module.exports.rewriteProductImages = rewriteProductImages;
