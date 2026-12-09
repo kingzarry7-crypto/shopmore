@@ -59,3 +59,12 @@ test('search results use the same fuzzy title, brand, category and description m
 test('search suggestions refresh after the catalogue finishes loading while the search field is focused', () => {
   assert.match(html, /productLoadPromise=request\(0\)\.finally\(function\(\)\{productLoadPromise=null;var searchBox=document\.getElementById\("search-box"\);if\(searchBox&&document\.activeElement===searchBox\)renderShopSearchSuggestions\(searchBox\.value\)\}\)/);
 });
+
+test('search suggestions use a white ShopMore panel with readable dark text', () => {
+  assert.match(html, /<style id="shopmore-product-search-autocomplete-v3">/);
+  assert.match(html, /#app \.shopmore-search-suggestions\{[^}]*background:#fff!important;color:#17231d!important/);
+  assert.match(html, /#app \.shopmore-search-suggestion\{[^}]*background:#fff!important;color:#17231d!important/);
+  assert.match(html, /#app \.shopmore-search-suggestion-copy strong\{[^}]*color:#17231d!important/);
+  assert.match(html, /#app \.shopmore-search-suggestion-meta\{[^}]*color:#667085!important/);
+  assert.match(html, /#app \.shopmore-search-suggestion-price\{[^}]*color:#168052!important/);
+});
