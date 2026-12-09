@@ -67,6 +67,7 @@ const API_ROUTES = {
   '/api/admin/visitor-analytics': './api/admin/visitor-analytics.js',
   '/api/admin/products': './api/admin/products.js',
   '/api/admin/product-imports': './api/admin/product-imports.js',
+  '/api/admin/auto-dropshipping': './api/admin/auto-dropshipping.js',
   '/api/admin/product-imports/enrich': './api/admin/product-imports/enrich.js',
   '/api/admin/jumia/import': './api/admin/jumia/import.js',
   '/api/admin/supplier-connections': './api/admin/supplier-connections.js',
