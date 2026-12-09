@@ -49,6 +49,16 @@ function normalizeDraft(raw) {
     raw_data: raw.raw_data && typeof raw.raw_data === 'object' ? raw.raw_data : {}
   };
 }
+function resolvePublishPrices(draft, body, hasVariants, calculatedOldPrice) {
+  const hasOverride = Object.prototype.hasOwnProperty.call(body, 'sale_price') || Object.prototype.hasOwnProperty.call(body, 'old_price');
+  if (hasOverride && hasVariants) throw new Error('Set selectable option prices in the product editor after publishing; product-level price overrides do not apply to variants.');
+  const price = hasOverride ? Number(body.sale_price) : Number(draft.suggested_price);
+  const oldPrice = hasOverride ? Number(body.old_price || 0) : Number(calculatedOldPrice || 0);
+  if (!Number.isFinite(price) || price <= 0 || price > MAX_DB_AMOUNT || !Number.isFinite(oldPrice) || oldPrice < 0 || oldPrice > MAX_DB_AMOUNT || (oldPrice > 0 && oldPrice <= price)) {
+    throw new Error('Enter a valid sale price and an original price that is higher than the sale price, or leave the original price blank.');
+  }
+  return { price: Math.round(price * 100) / 100, old_price: oldPrice > price ? Math.round(oldPrice * 100) / 100 : 0 };
+}
 async function readDraft(id) {
   const response = await supa('/rest/v1/product_import_drafts?id=eq.' + encodeURIComponent(id) + '&select=*', {}, true);
   if (!response.ok) throw new Error('Could not load the import draft.');
@@ -145,11 +155,11 @@ module.exports = async function(req, res) {
         const productPrices = originalSourcePrice > Number(draft.source_cost || 0)
           ? calculateImportedSellingPrices(draft.source_cost, originalSourcePrice, draft.shipping_cost, draft.exchange_rate)
           : { old_price: 0 };
-        const productOldPrice = productPrices.old_price;
+        const resolvedPrices = resolvePublishPrices(draft, body, variantRows.length > 0, productPrices.old_price);
         const product = {
           id: productId, slug: slugify(draft.title) + '-' + productId.slice(-6).toLowerCase(),
           title: draft.title, category: draft.category, brand: draft.brand || '', description: draft.description,
-          price: Number(draft.suggested_price), old_price: productOldPrice, manual_sales_count: 0,
+          price: resolvedPrices.price, old_price: resolvedPrices.old_price, manual_sales_count: 0,
           rating: 0, reviews: 0, badge: 'New', options: [], colors: [],
           image_url: images[0] || draft.image_url || '', images: images.length ? images : (draft.image_url ? [draft.image_url] : []),
           stock: variantRows.length ? variantRows.reduce((sum, item) => sum + item.stock, 0) : Number(draft.source_stock || 0), active: true
@@ -286,3 +296,4 @@ function normalizeImportedVariants(draft, productId) {
 module.exports.normalizeDraft = normalizeDraft;
 module.exports.normalizeImportedVariants = normalizeImportedVariants;
 module.exports.calculateImportedSellingPrices = calculateImportedSellingPrices;
+module.exports.resolvePublishPrices = resolvePublishPrices;

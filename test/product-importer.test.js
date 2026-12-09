@@ -380,3 +380,24 @@ test('supplier publish reconciles existing options by unique attributes and dedu
   assert.match(endpoint, /normalizedVariantRows/);
   assert.match(endpoint, /matchedExisting/);
 });
+
+test('import publishing accepts an administrator-edited sale and original price and validates discount ordering', () => {
+  const { resolvePublishPrices } = require('../api/admin/product-imports');
+  const draft = { suggested_price: 15000 };
+  assert.deepEqual(resolvePublishPrices(draft, { sale_price: '12000', old_price: '20000' }, false, 0), { price: 12000, old_price: 20000 });
+  assert.deepEqual(resolvePublishPrices(draft, { sale_price: '15000', old_price: '' }, false, 0), { price: 15000, old_price: 0 });
+  assert.throws(() => resolvePublishPrices(draft, { sale_price: '20000', old_price: '15000' }, false, 0), /original price that is higher/);
+  assert.throws(() => resolvePublishPrices(draft, { sale_price: '0', old_price: '' }, false, 0), /valid sale price/);
+  assert.throws(() => resolvePublishPrices(draft, { sale_price: '12000', old_price: '20000' }, true, 0), /selectable option prices/);
+  assert.deepEqual(resolvePublishPrices(draft, {}, false, 22000), { price: 15000, old_price: 22000 });
+});
+
+test('supplier review cards expose editable new and old prices before manual publish', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  assert.match(html, /data-import-sale-price/);
+  assert.match(html, /data-import-old-price/);
+  assert.ok(html.includes('New selling price (NGN)'));
+  assert.ok(html.includes('Old price before discount (NGN)'));
+  assert.ok(html.includes('pricePayload.sale_price=saleField.value'));
+  assert.ok(html.includes('payload.sale_price=saleField.value'));
+});
