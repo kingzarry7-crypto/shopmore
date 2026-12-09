@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 process.env.SUPABASE_URL = 'https://shopmore-test.supabase.co';
-const { rewriteProductImageUrl, rewriteProductImages } = require('../api/products');
+const { rewriteProductImageUrl, rewriteProductImages, rewritePublicSupplierText, rewriteSupplierImageReferences } = require('../api/products');
 const { decodeImageKey } = require('../api/product-image');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -93,4 +93,27 @@ test('Cloudflare routes ShopMore image URLs through the backend proxy with edge 
   assert.ok(worker.includes('const productImageMatch = url.pathname.match('));
   assert.ok(worker.includes("'/api/product-image?key='"));
   assert.ok(worker.includes('cacheEverything: true, cacheTtl: 86400'));
+});
+
+test('CJ product image CDN URLs are rewritten and proxied without exposing the source host', () => {
+  const source = 'https://cf.cjdropshipping.com/17182368/2406130734050321600.jpg';
+  const rewritten = rewriteProductImageUrl(source);
+  assert.match(rewritten, /^https:\/\/shopmore\.best\/images\//);
+  const decoded = decodeImageKey(rewritten.split('/').pop());
+  assert.ok(decoded);
+  assert.equal(decoded.hostname, 'cf.cjdropshipping.com');
+  assert.equal(decoded.pathname, '/17182368/2406130734050321600.jpg');
+});
+
+test('public product descriptions hide CJ and dropshipping references and rewrite embedded CJ image URLs', () => {
+  const source = '<p>CJdropshipping dropshipping product</p><img src="https://cf.cjdropshipping.com/abc/item.jpg">';
+  const result = rewritePublicSupplierText(rewriteSupplierImageReferences(source));
+  assert.doesNotMatch(result, /CJdropshipping|dropshipping|cf\.cjdropshipping\.com/i);
+  assert.match(result, /src="https:\/\/shopmore\.best\/images\//);
+});
+
+test('CJ image proxy rejects other supplier hosts and non-image domains', () => {
+  const encode = value => Buffer.from(value).toString('base64url');
+  assert.equal(decodeImageKey(encode('https://www.cjdropshipping.com/account')), null);
+  assert.equal(decodeImageKey(encode('https://cf.aliexpress.com/item.jpg')), null);
 });
