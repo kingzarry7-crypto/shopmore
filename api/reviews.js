@@ -27,7 +27,7 @@ module.exports = async function handler(req, res) {
             rating: review.rating,
             title: review.title,
             body: review.body,
-            verified_purchase: review.verified_purchase === true,
+            verified_purchase: review.verified_purchase === true ? true : false,
             photos: Array.isArray(review.photos) ? review.photos.slice(0, 3) : [],
             helpful_count: Math.max(0, Number(review.helpful_count) || 0),
             created_at: review.created_at,
