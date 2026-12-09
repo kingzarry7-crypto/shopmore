@@ -292,3 +292,15 @@ test('assistant drag position overrides fixed-corner phone CSS and remains clamp
  assert.match(widget,/root\.classList\.contains\('is-dragged'\)/);
  assert.match(css,/#shopmore-support-root\.is-dragged\{[\s\S]*?left:var\(--sm-drag-left\)!important;[\s\S]*?right:auto!important;[\s\S]*?bottom:auto!important/);
 });
+
+
+test('touch scrolling over the assistant launcher does not move it; touch drag requires an intentional hold',()=>{
+ const widget=fs.readFileSync(path.join(root,'support-chat.js'),'utf8');
+ const css=fs.readFileSync(path.join(root,'support-chat.css'),'utf8');
+ assert.match(widget,/canDrag:e\.pointerType!=='touch'/);
+ assert.match(widget,/window\.setTimeout\(function\(\)[\s\S]*?dragState\.canDrag=true;[\s\S]*?\},260\)/);
+ assert.match(widget,/If the finger moves before the hold threshold, treat it as page scrolling/);
+ assert.match(widget,/Math\.abs\(dx\)\+Math\.abs\(dy\)>8/);
+ assert.match(widget,/window\.clearTimeout\(dragHoldTimer\)/);
+ assert.match(css,/#shopmore-support-launch\{[\s\S]*?touch-action:none!important/);
+});
