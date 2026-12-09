@@ -204,7 +204,8 @@ test('runtime reconciles Home, Categories, Saved and Account in a stable four-co
 
 test('ATM and bank-transfer choices are presented by Flutterwave hosted checkout when available', () => {
   assert.match(html, /value="flutterwave" checked/);
-  assert.match(html, /Secure payment with Flutterwave/);
+  assert.match(html, /ShopMore Secure Checkout/);
+  assert.match(html, /Your payments are securely processed by Flutterwave/);
   assert.match(html, /ATM\/debit card or bank transfer/);
   assert.match(html, /Flutterwave’s secure hosted page/);
   assert.doesNotMatch(html, /cardNetworks:\['VISA'|paymentProvider:provider/);
