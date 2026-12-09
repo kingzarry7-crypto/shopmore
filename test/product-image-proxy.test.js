@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 process.env.SUPABASE_URL = 'https://shopmore-test.supabase.co';
 const { rewriteProductImageUrl, rewriteProductImages } = require('../api/products');
 const { decodeImageKey } = require('../api/product-image');
+const server = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'server.js'), 'utf8');
 
 test('product catalogue rewrites Supabase public image URLs to ShopMore URLs', () => {
   const original = 'https://shopmore-test.supabase.co/storage/v1/object/public/product-images/phone%20front.webp';
@@ -44,4 +45,8 @@ test('image proxy accepts only public object and public image-render paths', () 
   assert.ok(decodeImageKey(encode('/storage/v1/render/image/public/product-images/a.jpg?width=600')));
   assert.equal(decodeImageKey(encode('/storage/v1/object/public/product-images/../profile-avatars/private.jpg')), null);
   assert.equal(decodeImageKey(encode('/storage/v1/object/public/hero-banners/banner.jpg')), null);
+});
+
+test('Node backend registers the same-origin product image proxy endpoint', () => {
+  assert.ok(server.includes("'/api/product-image': './api/product-image.js'"));
 });
