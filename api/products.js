@@ -116,7 +116,13 @@ module.exports=async function handler(req,res){
       else console.warn('ShopMore product sales ranking unavailable:',salesResult.status==='fulfilled'?salesResult.value.status:salesResult.reason);
       const byProduct=new Map();
       (Array.isArray(variants)?variants:[]).forEach(variant=>{const list=byProduct.get(variant.product_id)||[];list.push(variant);byProduct.set(variant.product_id,list)});
-      products.forEach(product=>{product.variants=byProduct.get(product.id)||[]});
+      products.forEach(product=>{
+        product.variants=(byProduct.get(product.id)||[]).map(variant=>({
+          ...variant,
+          title:rewritePublicSupplierText(variant.title),
+          image_url:rewriteProductImageUrl(variant.image_url)
+        }));
+      });
     }
     let promotions=[];
     try{
