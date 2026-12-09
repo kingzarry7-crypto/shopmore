@@ -1,9 +1,32 @@
 'use strict';
 
-const { SUPABASE_URL } = require('./_supabase');
+const { SUPABASE_URL, SERVICE_KEY } = require('./_supabase');
+const crypto = require('node:crypto');
+
+function decryptCjImageUrl(token) {
+  if (!SERVICE_KEY || !/^[A-Za-z0-9_-]{40,4096}$/.test(token)) return null;
+  try {
+    const packed = Buffer.from(token, 'base64url');
+    if (packed.toString('base64url') !== token || packed.length < 29) return null;
+    const key = crypto.createHash('sha256').update(SERVICE_KEY).update('|shopmore-cj-image-proxy-v1').digest();
+    const iv = packed.subarray(0, 12);
+    const tag = packed.subarray(12, 28);
+    const encrypted = packed.subarray(28);
+    const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
+    decipher.setAuthTag(tag);
+    const value = Buffer.concat([decipher.update(encrypted), decipher.final()]).toString('utf8');
+    const target = new URL(value);
+    if (target.protocol !== 'https:' || target.hostname !== 'cf.cjdropshipping.com' ||
+        target.username || target.password || target.hash || target.port) return null;
+    if (!/^\/[A-Za-z0-9_./%-]+$/.test(target.pathname) ||
+        target.pathname.split('/').some(part => part === '.' || part === '..')) return null;
+    return target;
+  } catch { return null; }
+}
 
 function decodeImageKey(value) {
   const token = String(value || '');
+  if (token.startsWith('cj_')) return decryptCjImageUrl(token.slice(3));
   if (!/^[A-Za-z0-9_-]{1,4096}$/.test(token)) return null;
   let decoded;
   try { decoded = Buffer.from(token, 'base64url').toString('utf8'); }
@@ -18,9 +41,7 @@ function decodeImageKey(value) {
   if (target.username || target.password || target.hash) return null;
   const isShopMoreStorage = target.origin === configured.origin &&
     /^\/storage\/v1\/(?:object|render\/image)\/public\/product-images\/.+/.test(target.pathname);
-  const isCjImage = target.protocol === 'https:' && target.hostname === 'cf.cjdropshipping.com' &&
-    /^\/[A-Za-z0-9_./%-]+$/.test(target.pathname);
-  if (!isShopMoreStorage && !isCjImage) return null;
+  if (!isShopMoreStorage) return null;
   if (target.pathname.split('/').some(part => part === '.' || part === '..')) return null;
   return target;
 }
@@ -35,8 +56,8 @@ module.exports = async function productImage(req, res) {
   if (!target) return res.status(404).end('Image not found');
 
   try {
-    // Product assets are public-bucket objects. Do not send the service-role key
-    // or any database credentials to Storage for a public image download.
+    // Only the server decrypts the opaque CJ token. The service-role key is never
+    // sent upstream; both source buckets/CDNs are fetched without credentials.
     const upstream = await fetch(target.toString(), {
       method: req.method,
       headers: { Accept: String(req.headers.accept || 'image/avif,image/webp,image/*,*/*;q=0.8') }
@@ -63,3 +84,4 @@ module.exports = async function productImage(req, res) {
 };
 
 module.exports.decodeImageKey = decodeImageKey;
+module.exports.decryptCjImageUrl = decryptCjImageUrl;
