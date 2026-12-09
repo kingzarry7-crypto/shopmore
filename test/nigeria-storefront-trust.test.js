@@ -31,20 +31,11 @@ test('footer policy links are kept in Company and removed from the Help section'
   const helpStart = footer.indexOf('<h4><span class="footer-heading-icon" aria-hidden="true"><svg class="footer-icon-heart"');
   const help = footer.slice(helpStart);
   assert.ok(helpStart >= 0, 'footer Help section should exist');
-  assert.equal((help.match(/Shipping information/g) || []).length, 0);
-  assert.equal((help.match(/Returns &amp; refunds/g) || []).length, 0);
-  assert.equal((help.match(/Privacy policy/g) || []).length, 0);
-  assert.equal((help.match(/Terms of service/g) || []).length, 0);
-  assert.equal((help.match(/Contact us/g) || []).length, 0);
+  for (const label of ['Shipping information', 'Returns &amp; refunds', 'Privacy policy', 'Terms of service', 'Contact us']) {
+    assert.equal((help.match(new RegExp(label, 'g')) || []).length, 0, label + ' should not be duplicated in Help');
+  }
   for (const href of ['/shipping', '#/returns', '/privacy', '/terms', '#/contact']) {
-    assert.equal((footer.match(new RegExp('href="' + href.replace(/[.*+?^\$\{\}()|[\\]\\\\]/g, '\\\\test('footer Help section contains only one Shipping information link', () => {
-  const html = read('index.html');
-  const start = html.indexOf('<h4><span class="footer-heading-icon" aria-hidden="true"><svg class="footer-icon-heart"');
-  const end = html.indexOf('</div></div><div class="footer-bottom"', start);
-  assert.ok(start >= 0 && end > start, 'footer Help section should exist');
-  const help = html.slice(start, end);
-  assert.equal((help.match(/Shipping information/g) || []).length, 1);
-});') + '"', 'g')) || []).length, 1, href + ' should appear once');
+    assert.equal(footer.split('href="' + href + '"').length - 1, 1, href + ' should appear exactly once');
   }
 });
 
