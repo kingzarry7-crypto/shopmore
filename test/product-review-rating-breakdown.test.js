@@ -29,3 +29,12 @@ test('zero-review rating overview is centered, larger and aligned on desktop and
   assert.match(html, /font-size:48px!important/);
   assert.match(html, /\.product-review-breakdown-track\{height:12px!important\}/);
 });
+
+test('product detail does not duplicate rating stars or a review count outside Customer reviews', () => {
+  assert.doesNotMatch(html, /class="product-rating-summary"/);
+  assert.doesNotMatch(html, /aria-label="Product rating"/);
+  assert.doesNotMatch(html, /var ratingStars=/);
+  assert.match(html, /<h2>Customer reviews<\/h2>/);
+  assert.match(html, /class="product-reviews-score"/);
+  assert.match(html, /class="product-rating-stars" aria-label="0 out of 5 stars"/);
+});
