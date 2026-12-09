@@ -115,7 +115,26 @@ let state={id:'',guestToken:'',busy:false,settings:{},faqs:[],pendingOrder:false
 let pollTimer=null;
 const seenMessageIds=new Set();
 function esc(v){return String(v??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
-function time(v){return new Date(v||Date.now()).toLocaleTimeString('en-NG',{hour:'2-digit',minute:'2-digit'})}
+function appendAssistantText(container,value){
+ const lines=String(value||'').replace(/\r/g,'').split('\n');
+ lines.forEach(function(raw){
+  const line=raw.trim();
+  if(!line){const spacer=document.createElement('span');spacer.className='sm-chat-text-break';spacer.setAttribute('aria-hidden','true');container.appendChild(spacer);return}
+  const heading=/^#{1,6}\s+/.test(line),item=/^(?:[-*+]\s+|\d+[.)]\s+)/.test(line);
+  const content=line.replace(/^#{1,6}\s+/,'').replace(/^(?:[-*+]\s+|\d+[.)]\s+)/,'');
+  const block=document.createElement(heading?'strong':item?'div':'p');
+  if(item){block.className='sm-chat-text-list-item';const marker=document.createElement('span');marker.className='sm-chat-text-list-marker';marker.textContent=/^\d/.test(line)?line.match(/^\d+/)[0]+'.':'•';block.appendChild(marker)}
+  content.split(/(\*\*[^*]+\*\*|__[^_]+__|\*[^*]+\*|_[^_]+_|\x60[^\x60]+\x60)/g).forEach(function(part){
+   if(!part)return;let node;
+   if((part.startsWith('**')&&part.endsWith('**'))||(part.startsWith('__')&&part.endsWith('__'))){node=document.createElement('strong');node.textContent=part.slice(2,-2)}
+   else if((part.startsWith('*')&&part.endsWith('*'))||(part.startsWith('_')&&part.endsWith('_'))){node=document.createElement('em');node.textContent=part.slice(1,-1)}
+   else if(part.startsWith('\x60')&&part.endsWith('\x60')){node=document.createElement('code');node.textContent=part.slice(1,-1)}
+   else node=document.createTextNode(part.replace(/\\([\\*_#])/g,'$1'));
+   block.appendChild(node);
+  });
+  container.appendChild(block);
+ });
+}function time(v){return new Date(v||Date.now()).toLocaleTimeString('en-NG',{hour:'2-digit',minute:'2-digit'})}
 function appendProductCard(messageEl,attachment){
  const p=attachment&&attachment.product;if(!p||!p.id||!p.title)return;
  const card=document.createElement('article');card.className='sm-chat-product-card';
@@ -149,7 +168,7 @@ function addMessage(text,who,at,attachments,id){
  if(id&&seenMessageIds.has(id))return null;
  const el=document.createElement('div');el.className='sm-chat-msg '+(who==='user'?'user':who==='admin'?'bot admin':'bot');
  if(id){el.dataset.messageId=id;seenMessageIds.add(id)}
- el.appendChild(document.createTextNode(String(text||'')));
+ appendAssistantText(el,String(text||''));
  (attachments||[]).forEach(a=>{
   if(a&&a.type==='shopmore_product'&&a.product){el.classList.add('has-product-cards');appendProductCard(el,a)}
   else if(a&&/^https:\/\//i.test(String(a.url||''))){const img=document.createElement('img');img.src=a.url;img.alt=String(a.name||'Customer attachment');img.loading='lazy';img.style='display:block;max-width:190px;max-height:150px;object-fit:contain;border-radius:9px;margin-top:7px';el.appendChild(img)}
