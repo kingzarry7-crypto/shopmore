@@ -6,7 +6,7 @@ const path = require('node:path');
 test('product links navigate to clean /product/:slug URLs instead of hash routes', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.match(source, /function navigateProductPath\(slug\)/);
-  assert.match(source, /var nextPath="\/product\/"+encodeURIComponent\(cleanSlug\)\+location\.search/);
+  assert.match(source, /var nextPath="\/product\/"\+encodeURIComponent\(cleanSlug\)\+location\.search/);
   assert.match(source, /history\.pushState\(\{shopMoreRoute:true,productSlug:cleanSlug\},"",nextPath\)/);
   assert.match(source, /if\(productSlug\.trim\(\)\)\{e\.preventDefault\(\);navigateProductPath\(productSlug\);return\}/);
   assert.doesNotMatch(source, /if\(productSlug\.trim\(\)\)\{e\.preventDefault\(\);navigateHash\("#\/product\//);
