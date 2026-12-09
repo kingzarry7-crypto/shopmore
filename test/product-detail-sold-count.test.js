@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { aggregateProductSales } = require('../api/products');
+const { aggregateProductSales, deduplicateProductsByTitle } = require('../api/products');
 
 test('public product sales count uses paid quantities and excludes cancelled, failed and refunded orders', () => {
   const products = [{ id: 'p1', title: 'Bag' }, { id: 'p2', title: 'Shoes' }];
@@ -35,10 +35,28 @@ test('invalid quantities and unmatched product ids are ignored', () => {
   assert.equal(result[0].sales_count, 1);
 });
 
-test('product detail displays the sales count next to the product rating', () => {
+test('manual admin-entered sales totals never appear in public verified counts', () => {
+  const result = aggregateProductSales([{ id: 'p1', manual_sales_count: 79000 }], []);
+  assert.equal(result[0].sales_count, 0);
+  assert.equal(Object.hasOwn(result[0], 'manual_sales_count'), false);
+});
+
+test('duplicate active listings with the same normalized title collapse to the newest listing', () => {
+  const products = [
+    { id: 'new', title: 'Redmi 14C', price: 198786 },
+    { id: 'old', title: ' REDMI-14C ', price: 200000 },
+    { id: 'flip', title: '2G Mini Flip Phone', price: 36785 },
+    { id: 'watch', title: "Women's Wristwatch", price: 8565 }
+  ];
+  assert.deepEqual(deduplicateProductsByTitle(products).map(product => product.id), ['new', 'flip', 'watch']);
+});
+
+test('public product detail no longer displays sales counts or unavailable-sales claims', () => {
   const fs = require('node:fs');
   const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
-  assert.match(html, /class="product-sold-count"/);
-  assert.match(html, /p\.sales_count/);
-  assert.match(html, /Sales data unavailable/);
+  assert.doesNotMatch(html, /class="product-sold-count"/);
+  assert.doesNotMatch(html, /shopmore-card-sold-count/);
+  assert.doesNotMatch(html, /Sales data unavailable/);
+  assert.match(html, /shopmore-catalog-trust-cleanup/);
+  assert.match(html, /-webkit-line-clamp:unset!important/);
 });
