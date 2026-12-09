@@ -16,3 +16,15 @@ test('customer About and payment information pages identify secure Flutterwave p
   assert.ok(payment.includes('Flutterwave independently confirms'));
   assert.doesNotMatch(payment, /OPay|PalmPay|manual transfer|VISA|Mastercard|Verve/i);
 });
+
+test('About page Flutterwave logo uses the verified local brand asset', () => {
+  const html = read('index.html');
+  const asset = read('assets/flutterwave-icon.svg');
+  const aboutStart = html.indexOf('<div class="sm-about-payment">');
+  const aboutEnd = html.indexOf('</div>', aboutStart);
+  const about = html.slice(aboutStart, aboutEnd);
+  assert.ok(aboutStart >= 0, 'About page payment partner block should exist');
+  assert.match(about, /<img[^>]+src="\/assets\/flutterwave-icon\.svg\?v=20261209-about-local"/);
+  assert.match(asset, /<title id="title">Flutterwave<\/title>/);
+  assert.doesNotMatch(about, /www\.flutterwave\.com\/brand/);
+});
