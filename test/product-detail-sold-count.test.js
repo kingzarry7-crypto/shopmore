@@ -38,6 +38,7 @@ test('invalid quantities and unmatched product ids are ignored', () => {
 test('manual admin-entered sales totals never appear in public verified counts', () => {
   const result = aggregateProductSales([{ id: 'p1', manual_sales_count: 79000 }], []);
   assert.equal(result[0].sales_count, 0);
+  assert.equal(Object.hasOwn(result[0], 'manual_sales_count'), false);
 });
 
 test('duplicate active listings with the same normalized title collapse to the newest listing', () => {
