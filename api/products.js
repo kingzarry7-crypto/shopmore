@@ -67,6 +67,9 @@ function rewriteProductImages(product) {
     ...product,
     title: rewritePublicSupplierText(product.title),
     brand: rewritePublicSupplierText(product.brand),
+    category: rewritePublicSupplierText(product.category),
+    badge: rewritePublicSupplierText(product.badge),
+    shipping_origin: rewritePublicSupplierText(product.shipping_origin),
     options: rewritePublicTextTree(product.options),
     colors: rewritePublicTextTree(product.colors),
     description: rewritePublicSupplierText(rewriteSupplierImageReferences(product.description)),
@@ -136,7 +139,7 @@ module.exports=async function handler(req,res){
     if(products.length){
       const ids=products.map(product=>String(product.id)).map(id=>'"'+id.replace(/"/g,'')+'"').join(',');
       const [variantsResult,salesResult]=await Promise.allSettled([
-        supa('/rest/v1/product_variants?select=id,product_id,sku,attributes,price,stock,old_price,low_stock_threshold,active,sort_order&product_id=in.('+encodeURIComponent(ids)+')&order=sort_order.asc',{},true),
+        supa('/rest/v1/product_variants?select=id,product_id,sku,attributes,image_url,price,stock,old_price,low_stock_threshold,active,sort_order&product_id=in.('+encodeURIComponent(ids)+')&order=sort_order.asc',{},true),
         supa('/rest/v1/orders?select=payment_status,status,order_items(product_id,quantity)&payment_status=eq.paid&status=not.in.(cancelled,failed,refunded)&limit=10000',{},true)
       ]);
       if(variantsResult.status==='fulfilled'&&variantsResult.value.ok)variants=await variantsResult.value.json();
