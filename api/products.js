@@ -97,10 +97,10 @@ function aggregateProductSales(products, orders) {
       counts.set(id, (counts.get(id) || 0) + quantity);
     });
   });
-  return (Array.isArray(products) ? products : []).map(product => ({
-    ...product,
-    sales_count: counts.get(String(product.id)) || 0
-  }));
+  return (Array.isArray(products) ? products : []).map(product => {
+    const { manual_sales_count, ...publicProduct } = product || {};
+    return { ...publicProduct, sales_count: counts.get(String(product.id)) || 0 };
+  });
 }
 
 function deduplicateProductsByTitle(products) {
@@ -124,7 +124,7 @@ module.exports=async function handler(req,res){
   // Short shared caching reduces repeated catalogue reads and tolerates brief database interruptions.
   if(typeof res.setHeader==='function')res.setHeader('Cache-Control', 'public, max-age=15, s-maxage=30, stale-while-revalidate=120');
   try{
-    const r=await supa('/rest/v1/products?select=id,slug,title,category,brand,price,old_price,rating,reviews,badge,description,options,colors,image_url,images,stock,created_at,manual_sales_count,seller_id,shipping_origin,estimated_delivery_days,product_delivery_fee&active=eq.true&order=created_at.desc',{},true);
+    const r=await supa('/rest/v1/products?select=id,slug,title,category,brand,price,old_price,rating,reviews,badge,description,options,colors,image_url,images,stock,created_at,seller_id,shipping_origin,estimated_delivery_days,product_delivery_fee&active=eq.true&order=created_at.desc',{},true);
     if(!r.ok)throw new Error('Product database unavailable');
     let products=(await r.json()).map(product=>{const description=normalizeSupplierProductDescription(product.description);return rewriteProductImages({...product,description,category:mapShopMoreCategory(product.category,product.title,description)});});
     const supplierProducts=products.filter(product=>product.seller_id);
