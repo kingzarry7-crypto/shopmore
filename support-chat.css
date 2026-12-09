@@ -549,3 +549,17 @@
     max-height:calc(var(--sm-vv-height,100dvh) - 16px)!important;
   }
 }
+
+
+/* Dragged launcher coordinates override the fixed-corner phone layout. */
+#shopmore-support-root.is-dragged{
+  position:fixed!important;
+  left:var(--sm-drag-left)!important;
+  top:var(--sm-drag-top)!important;
+  right:auto!important;
+  bottom:auto!important;
+}
+#shopmore-support-root.is-dragged #shopmore-support-launch{
+  touch-action:none!important;
+  cursor:grabbing;
+}
