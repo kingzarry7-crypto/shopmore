@@ -61,10 +61,35 @@ module.exports=async function(req,res){
    for(const variant of variants){if(variant.active!==false){const key=String(variant.product_id);if(!byProduct.has(key))byProduct.set(key,[]);byProduct.get(key).push(variant)}}
    const notSoldOut=products.filter(product=>{const active=byProduct.get(String(product.id))||[];return active.length?active.some(v=>Number(v.stock)>0):Number(product.stock)>0});
    if(notSoldOut.length)throw new Error('Deletion stopped: selected product stock has changed. Refresh and try again.');
-   const deleteProducts=await supa('/rest/v1/products?id='+idFilter,{method:'DELETE',headers:{Prefer:'return=representation'}},true);
-   if(!deleteProducts.ok)throw new Error('Product deletion was blocked by related records: '+(await deleteProducts.text()).slice(0,220));
-   const deleted=await deleteProducts.json().catch(()=>[]);
-   return json(res,200,{deleted:Array.isArray(deleted)?deleted.length:ids.length});
+   // Keep order history intact: products referenced by order_items are archived, not deleted.
+   const orderItems=await supa('/rest/v1/order_items?select=product_id&product_id='+idFilter+'&limit=10000',{},true);
+   if(!orderItems.ok)throw new Error('Could not check whether selected products appear in customer orders');
+   const referencedIds=new Set((await orderItems.json()).map(item=>String(item.product_id)));
+   const archivedIds=ids.filter(id=>referencedIds.has(id));
+   const deletableIds=ids.filter(id=>!referencedIds.has(id));
+   if(archivedIds.length){
+    const archiveFilter='in.('+archivedIds.map(id=>encodeURIComponent(id)).join(',')+')';
+    const archive=await supa('/rest/v1/products?id='+archiveFilter,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({active:false})},true);
+    if(!archive.ok)throw new Error('Could not safely archive products that are part of customer orders: '+(await archive.text()).slice(0,220));
+   }
+   let deletedCount=0;
+   if(deletableIds.length){
+    const deletableFilter='in.('+deletableIds.map(id=>encodeURIComponent(id)).join(',')+')';
+    const deleteProducts=await supa('/rest/v1/products?id='+deletableFilter,{method:'DELETE',headers:{Prefer:'return=representation'}},true);
+    if(!deleteProducts.ok){
+     const detail=await deleteProducts.text();
+     // A concurrent order may have been created after the reference check. Preserve history by archiving rather than failing.
+     if(/23503|foreign key constraint/i.test(detail)){
+      const fallback=await supa('/rest/v1/products?id='+deletableFilter,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({active:false})},true);
+      if(!fallback.ok)throw new Error('Could not delete or safely archive products linked to customer orders: '+(await fallback.text()).slice(0,220));
+      return json(res,200,{deleted:0,archived:archivedIds.length+deletableIds.length});
+     }
+     throw new Error('Product deletion failed: '+detail.slice(0,220));
+    }
+    const deleted=await deleteProducts.json().catch(()=>[]);
+    deletedCount=Array.isArray(deleted)?deleted.length:deletableIds.length;
+   }
+   return json(res,200,{deleted:deletedCount,archived:archivedIds.length});
   }
   if(req.method==='PATCH'){
    const b=typeof req.body==='string'?JSON.parse(req.body):(req.body||{}),id=String(b.id||'');if(!id)throw new Error('Product id required');
