@@ -34,8 +34,12 @@ function rewritePublicSupplierText(value) {
   return String(value == null ? '' : value)
     .replace(/\bCJ\s*[- ]?dropshipping\b/gi, 'ShopMore')
     .replace(/\bCJ\b(?=\s*(?:supplier|warehouse|product))/gi, 'ShopMore')
+    // Remove standalone supplier branding too, including variant choices.
+    .replace(/\bCJ\b/gi, '')
     .replace(/\bdrop\s*[- ]?shipping\b/gi, '')
-    .replace(/\b(?:[a-z0-9-]+\.)*cjdropshipping\.com\b/gi, '');
+    .replace(/\b(?:[a-z0-9-]+\.)*cjdropshipping\.com\b/gi, '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim();
 }
 
 function rewritePublicTextTree(value) {
