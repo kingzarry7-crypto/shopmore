@@ -99,8 +99,24 @@ function aggregateProductSales(products, orders) {
   });
   return (Array.isArray(products) ? products : []).map(product => ({
     ...product,
-    sales_count: Math.min(1000000, Math.max(0, Number(product.manual_sales_count) || 0) + (counts.get(String(product.id)) || 0))
+    sales_count: counts.get(String(product.id)) || 0
   }));
+}
+
+function deduplicateProductsByTitle(products) {
+  const seen = new Set();
+  return (Array.isArray(products) ? products : []).filter(product => {
+    const title = String(product && product.title || '')
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+    if (!title) return true;
+    if (seen.has(title)) return false;
+    seen.add(title);
+    return true;
+  });
 }
 
 module.exports=async function handler(req,res){
@@ -135,6 +151,8 @@ module.exports=async function handler(req,res){
       });
     }
 
+    // Products are newest-first: retain the newest active listing for each normalized title.
+    products=deduplicateProductsByTitle(products);
     products=products.map(({seller_id,...product})=>product);
 
     // Product variants and sales enrichment are independent. Fetch concurrently
@@ -186,6 +204,7 @@ module.exports=async function handler(req,res){
 };
 
 module.exports.aggregateProductSales = aggregateProductSales;
+module.exports.deduplicateProductsByTitle = deduplicateProductsByTitle;
 module.exports.rewriteProductImageUrl = rewriteProductImageUrl;
 module.exports.rewriteProductImages = rewriteProductImages;
 module.exports.rewritePublicSupplierText = rewritePublicSupplierText;
