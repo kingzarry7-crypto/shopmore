@@ -43,7 +43,7 @@ test('AI supplier research does not publish products or place supplier orders', 
 
 test('assistant UI explains that supplier stock and freight require live verification', () => {
   const html = read('admin.html');
-  assert.match(html, /exact-variant stock and Nigeria shipping checks/i);
+  assert.match(html, //exact variant stock and shipping are checked/i/i);
   assert.match(html, /only CJ verified-warehouse catalogue results are eligible/i);
   assert.match(html, /AliExpress affiliate listings.*blocked/i);
   assert.match(html, /no supplier order is placed/i);\n  assert.match(html, /private product review queue/i);
