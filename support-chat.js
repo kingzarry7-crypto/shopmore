@@ -40,11 +40,28 @@ if(showGreeting){
 }
 const panel=root.querySelector('#shopmore-support-panel'),launch=root.querySelector('#shopmore-support-launch'),feed=root.querySelector('#sm-chat-messages'),input=root.querySelector('#sm-chat-input'),sendButton=root.querySelector('#sm-chat-send'),form=root.querySelector('#sm-chat-form'),fileInput=root.querySelector('#sm-chat-file');
 let dragState=null,dragMoved=false,suppressLaunchClick=false;
+const viewport=()=>{const vv=window.visualViewport;return{left:vv?vv.offsetLeft:0,top:vv?vv.offsetTop:0,width:vv?vv.width:window.innerWidth,height:vv?vv.height:window.innerHeight}};
+function syncAssistantViewport(){
+ const v=viewport();
+ root.style.setProperty('--sm-vv-width',Math.max(1,v.width)+'px');
+ root.style.setProperty('--sm-vv-height',Math.max(1,v.height)+'px');
+ root.style.setProperty('--sm-vv-top',v.top+'px');
+ root.style.setProperty('--sm-vv-left',v.left+'px');
+ if(root.style.left&&root.style.top){
+  const maxLeft=v.left+Math.max(0,v.width-launch.offsetWidth);
+  const maxTop=v.top+Math.max(0,v.height-launch.offsetHeight);
+  const rect=root.getBoundingClientRect();
+  root.style.left=Math.min(maxLeft,Math.max(v.left,rect.left))+'px';
+  root.style.top=Math.min(maxTop,Math.max(v.top,rect.top))+'px';
+ }
+}
 launch.addEventListener('pointerdown',function(e){
  if(e.button!==undefined&&e.button!==0)return;
- dragMoved=false;
+ if(e.isPrimary===false)return;
  const rect=root.getBoundingClientRect();
+ dragMoved=false;
  dragState={id:e.pointerId,startX:e.clientX,startY:e.clientY,left:rect.left,top:rect.top};
+ try{launch.setPointerCapture(e.pointerId)}catch(_){}
 });
 window.addEventListener('pointermove',function(e){
  if(!dragState||dragState.id!==e.pointerId)return;
@@ -52,10 +69,9 @@ window.addEventListener('pointermove',function(e){
  if(Math.abs(dx)+Math.abs(dy)>6)dragMoved=true;
  if(!dragMoved)return;
  if(e.cancelable)e.preventDefault();
- const maxLeft=Math.max(0,window.innerWidth-root.offsetWidth);
- const maxTop=Math.max(0,window.innerHeight-launch.offsetHeight);
- const left=Math.min(maxLeft,Math.max(0,dragState.left+dx));
- const top=Math.min(maxTop,Math.max(0,dragState.top+dy));
+ const v=viewport(),maxLeft=v.left+Math.max(0,v.width-root.offsetWidth),maxTop=v.top+Math.max(0,v.height-launch.offsetHeight);
+ const left=Math.min(maxLeft,Math.max(v.left,dragState.left+dx));
+ const top=Math.min(maxTop,Math.max(v.top,dragState.top+dy));
  root.style.left=left+'px';root.style.top=top+'px';root.style.right='auto';root.style.bottom='auto';
  panel.style.right='auto';panel.style.left='0';
 },{passive:false});
@@ -66,6 +82,13 @@ function finishDrag(e){
 }
 window.addEventListener('pointerup',finishDrag);
 window.addEventListener('pointercancel',finishDrag);
+window.addEventListener('resize',syncAssistantViewport,{passive:true});
+window.addEventListener('orientationchange',syncAssistantViewport,{passive:true});
+if(window.visualViewport){
+ window.visualViewport.addEventListener('resize',syncAssistantViewport,{passive:true});
+ window.visualViewport.addEventListener('scroll',syncAssistantViewport,{passive:true});
+}
+syncAssistantViewport();
 launch.addEventListener('click',function(e){if(suppressLaunchClick){e.preventDefault();e.stopImmediatePropagation()}},true);
 root.querySelectorAll('.sm-chat-avatar img,#shopmore-support-launch img').forEach(function(img){var holder=img.parentElement;function loaded(){if(holder){holder.classList.add('sm-chat-avatar-loaded');holder.classList.remove('sm-chat-avatar-missing')}}function missing(){if(holder){holder.classList.remove('sm-chat-avatar-loaded');holder.classList.add('sm-chat-avatar-missing')}}img.addEventListener('load',loaded);img.addEventListener('error',missing);if(img.complete){if(img.naturalWidth>0)loaded();else missing()}});
 const KEY='shopmore_support_v1';
