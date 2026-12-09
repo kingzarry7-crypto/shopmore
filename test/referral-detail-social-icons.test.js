@@ -30,3 +30,18 @@ test('referral social icons have a compact responsive five-column layout', () =>
   assert.ok(css.includes('sm-referral-social-grid{grid-template-columns:repeat(5,minmax(0,1fr))'));
   assert.match(css, /@media\s*\(max-width:480px\)[\s\S]*sm-referral-social-grid/);
 });
+
+
+test('recent referral detail retries against the referrer-scoped list when detail lookup fails',()=>{
+  const detailStart=html.indexOf('async function referralDetailsPage(referralId)');
+  const detailEnd=html.indexOf('function accountSectionPage(',detailStart);
+  const detail=html.slice(detailStart,detailEnd);
+  assert.match(detail,/api\("\/api\/referrals\?referralId="/);
+  assert.match(detail,/if\(!item\)[\s\S]*?api\("\/api\/referrals"/);
+  assert.match(detail,/entry\.id\)===String\(referralId\)/);
+});
+
+test('different referral IDs receive distinct navigation render keys and a loading state',()=>{
+  assert.match(html,/route\.route==="referral-detail"\?":\+route\.referralId/);
+  assert.match(html,/"referral-detail":"Loading referral details…"/);
+});
