@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 process.env.SUPABASE_URL = 'https://shopmore-test.supabase.co';
+process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-only-shopmore-service-key-for-image-proxy';
 const { rewriteProductImageUrl, rewriteProductImages, rewritePublicSupplierText, rewriteSupplierImageReferences } = require('../api/products');
 const { decodeImageKey } = require('../api/product-image');
 const fs = require('node:fs');
@@ -99,7 +100,10 @@ test('CJ product image CDN URLs are rewritten and proxied without exposing the s
   const source = 'https://cf.cjdropshipping.com/17182368/2406130734050321600.jpg';
   const rewritten = rewriteProductImageUrl(source);
   assert.match(rewritten, /^https:\/\/shopmore\.best\/images\//);
-  const decoded = decodeImageKey(rewritten.split('/').pop());
+  const token = rewritten.split('/').pop();
+  assert.ok(token.startsWith('cj_'));
+  assert.ok(!Buffer.from(token.slice(3), 'base64url').toString('utf8').includes('cjdropshipping'));
+  const decoded = decodeImageKey(token);
   assert.ok(decoded);
   assert.equal(decoded.hostname, 'cf.cjdropshipping.com');
   assert.equal(decoded.pathname, '/17182368/2406130734050321600.jpg');
@@ -116,4 +120,19 @@ test('CJ image proxy rejects other supplier hosts and non-image domains', () => 
   const encode = value => Buffer.from(value).toString('base64url');
   assert.equal(decodeImageKey(encode('https://www.cjdropshipping.com/account')), null);
   assert.equal(decodeImageKey(encode('https://cf.aliexpress.com/item.jpg')), null);
+});
+
+test('public product objects sanitize CJ references across title, brand, description and variants', () => {
+  const result = rewriteProductImages({
+    title: 'CJdropshipping summer bag',
+    brand: 'CJ supplier',
+    description: '<p>Ships by drop shipping</p><img src="https://cf.cjdropshipping.com/a/bag.jpg">',
+    image_url: 'https://cf.cjdropshipping.com/a/main.jpg',
+    images: ['https://cf.cjdropshipping.com/a/gallery.jpg'],
+    variants: [{ title: 'CJ warehouse option', image_url: 'https://cf.cjdropshipping.com/a/variant.jpg' }]
+  });
+  assert.doesNotMatch(JSON.stringify(result), /CJdropshipping|cjdropshipping\.com|drop shipping|CJ supplier|CJ warehouse/i);
+  assert.match(result.image_url, /^https:\/\/shopmore\.best\/images\/cj_/);
+  assert.match(result.images[0], /^https:\/\/shopmore\.best\/images\/cj_/);
+  assert.match(result.variants[0].image_url, /^https:\/\/shopmore\.best\/images\/cj_/);
 });
