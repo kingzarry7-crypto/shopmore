@@ -127,7 +127,7 @@ test('public product objects sanitize CJ references across title, brand, descrip
     title: 'CJdropshipping summer bag',
     brand: 'CJ supplier',
     description: '<p>Ships by drop shipping</p><img src="https://cf.cjdropshipping.com/a/bag.jpg">',
-    image_url: 'https://cf.cjdropshipping.com/a/main.jpg',
+    image_url: 'https://cf.cjdropshipping.com/a/main.jpg',\n    options: ['CJ dropshipping option'],
     images: ['https://cf.cjdropshipping.com/a/gallery.jpg'],
     variants: [{ title: 'CJ warehouse option', sku: 'CJ supplier code', attributes: { option: 'Drop shipping choice' }, image_url: 'https://cf.cjdropshipping.com/a/variant.jpg' }]
   });
@@ -170,4 +170,10 @@ test('CJ image proxy fetches only the decrypted CDN URL without forwarding crede
   } finally {
     global.fetch = originalFetch;
   }
+});
+
+test('unrecognized CJ domains are removed rather than exposed as public image links', () => {
+  assert.equal(rewriteProductImageUrl('https://img.cjdropshipping.com/item.jpg'), '');
+  const result = rewriteSupplierImageReferences('<a href="https://www.cjdropshipping.com/product/123">Supplier page</a>');
+  assert.doesNotMatch(result, /cjdropshipping\.com/i);
 });
