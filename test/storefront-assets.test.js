@@ -93,3 +93,17 @@ test('account profile keeps the Edit profile action compact and the brand slogan
   assert.match(styles, /@media\s*\(max-width:767px\)[\s\S]*?\.sm-account-edit\{[^}]*font-size:10px/);
   assert.match(styles, /@media\s*\(max-width:767px\)[\s\S]*?\.sm-account-profile:after\{[^}]*bottom:/);
 });
+
+
+test('mobile footer keeps the approved two-column layout with recognizable SVG icons and straight address alignment', () => {
+  const footerStart = html.indexOf('<footer class="lux-footer">');
+  const footerEnd = html.indexOf('</footer>', footerStart);
+  assert.ok(footerStart >= 0 && footerEnd > footerStart, 'storefront footer exists');
+  const footer = html.slice(footerStart, footerEnd);
+  for (const icon of ['footer-icon-bag', 'footer-icon-grid', 'footer-icon-hanger', 'footer-icon-laptop', 'footer-icon-home', 'footer-icon-truck', 'footer-icon-package', 'footer-icon-user', 'footer-icon-lock', 'footer-icon-file', 'footer-icon-mail', 'footer-icon-globe', 'footer-icon-headset']) {
+    assert.match(footer, new RegExp('class="' + icon + '"'), icon + ' is rendered as a real SVG icon');
+  }
+  assert.match(html, /shopmore-footer-two-column-v1/);
+  assert.match(html, /grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(html, /footer-location-copy/);
+});

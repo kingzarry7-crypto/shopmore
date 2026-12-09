@@ -24,7 +24,7 @@ test('public product catalogue responses use short shared caching with stale rev
 
 test('footer Help section contains only one Shipping information link', () => {
   const html = read('index.html');
-  const start = html.indexOf('<h4><span class="footer-heading-icon" aria-hidden="true">♡</span>Help</h4>');
+  const start = html.indexOf('<h4><span class="footer-heading-icon" aria-hidden="true"><svg class="footer-icon-heart"');
   const end = html.indexOf('</div></div><div class="footer-bottom"', start);
   assert.ok(start >= 0 && end > start, 'footer Help section should exist');
   const help = html.slice(start, end);
