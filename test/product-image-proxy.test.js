@@ -136,3 +136,37 @@ test('public product objects sanitize CJ references across title, brand, descrip
   assert.match(result.images[0], /^https:\/\/shopmore\.best\/images\/cj_/);
   assert.match(result.variants[0].image_url, /^https:\/\/shopmore\.best\/images\/cj_/);
 });
+
+test('CJ image proxy fetches only the decrypted CDN URL without forwarding credentials', async () => {
+  const handler = require('../api/product-image');
+  const originalFetch = global.fetch;
+  let requestedUrl = '';
+  let requestedHeaders = {};
+  global.fetch = async (url, options) => {
+    requestedUrl = String(url);
+    requestedHeaders = options.headers || {};
+    return new Response(Buffer.from('cj-image'), { status: 200, headers: { 'Content-Type': 'image/jpeg' } });
+  };
+  const response = {
+    statusCode: 200, headers: {}, body: null,
+    status(code) { this.statusCode = code; return this; },
+    setHeader(name, value) { this.headers[name.toLowerCase()] = value; },
+    end(body) { this.body = body; return this; }
+  };
+  try {
+    const source = 'https://cf.cjdropshipping.com/abc/item.jpg';
+    const crypto = require('node:crypto');
+    const derived = crypto.createHash('sha256').update(process.env.SUPABASE_SERVICE_ROLE_KEY).update('|shopmore-cj-image-proxy-v1').digest();
+    const iv = crypto.randomBytes(12);
+    const cipher = crypto.createCipheriv('aes-256-gcm', derived, iv);
+    const encrypted = Buffer.concat([cipher.update(source, 'utf8'), cipher.final()]);
+    const key = 'cj_' + Buffer.concat([iv, cipher.getAuthTag(), encrypted]).toString('base64url');
+    await handler({ method: 'GET', query: { key }, headers: {} }, response);
+    assert.equal(response.statusCode, 200);
+    assert.equal(requestedUrl, source);
+    assert.equal(response.body.toString(), 'cj-image');
+    assert.equal(Object.keys(requestedHeaders).some(name => /authorization|apikey/i.test(name)), false);
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
