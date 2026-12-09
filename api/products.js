@@ -1,4 +1,5 @@
-const {json,supa,SUPABASE_URL}=require('./_supabase');
+const {json,supa,SUPABASE_URL,SERVICE_KEY}=require('./_supabase');
+const crypto = require('node:crypto');
 function rewriteProductImageUrl(value) {
   const raw = String(value == null ? '' : value).trim();
   if (!raw) return raw;
@@ -10,9 +11,21 @@ function rewriteProductImageUrl(value) {
     const isCjImage = source.protocol === 'https:' && source.hostname === 'cf.cjdropshipping.com' &&
       !source.username && !source.password && /^\/[A-Za-z0-9_./%-]+$/.test(source.pathname);
     if (!isShopMoreStorage && !isCjImage) return raw;
-    const key = Buffer.from(isShopMoreStorage ? source.pathname + source.search : source.toString(), 'utf8').toString('base64url');
+    const key = isShopMoreStorage
+      ? Buffer.from(source.pathname + source.search, 'utf8').toString('base64url')
+      : 'cj_' + encryptCjImageUrl(source.toString());
     return 'https://shopmore.best/images/' + key;
   } catch { return raw; }
+}
+
+
+function encryptCjImageUrl(value) {
+  if (!SERVICE_KEY) return '';
+  const key = crypto.createHash('sha256').update(SERVICE_KEY).update('|shopmore-cj-image-proxy-v1').digest();
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const encrypted = Buffer.concat([cipher.update(String(value), 'utf8'), cipher.final()]);
+  return Buffer.concat([iv, cipher.getAuthTag(), encrypted]).toString('base64url');
 }
 
 function rewritePublicSupplierText(value) {
