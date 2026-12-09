@@ -37,3 +37,13 @@ test('variant product stock remains edited per option and keeps the audit reason
  assert.match(admin,/Update each option stock below; changes require a reason/);
  assert.match(admin,/variant_stock_reason/);
 });
+
+test('bulk removal archives order-linked products and deletes only unreferenced products',()=>{
+ assert.match(api,/order_items\?select=product_id&product_id=/);
+ assert.match(api,/const archivedIds=ids\.filter\(id=>referencedIds\.has\(id\)\)/);
+ assert.match(api,/body:JSON\.stringify\(\{active:false\}\)/);
+ assert.match(api,/archived:archivedIds\.length/);
+ assert.match(api,/foreign key constraint/i);
+ assert.match(admin,/Products already included in customer orders will be archived/);
+ assert.match(admin,/result\.archived/);
+});
