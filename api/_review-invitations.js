@@ -20,6 +20,14 @@ async function requestProductReviewsForOrder(orderId) {
     .map(item => [String(item.product_id), item])).values());
   if (!uniqueItems.length) return { sent: false, reason: 'no_products' };
 
+  const failedRetry = await supa('/rest/v1/product_review_requests?order_id=eq.' +
+    encodeURIComponent(order.id) + '&user_id=eq.' + encodeURIComponent(order.user_id) +
+    '&status=eq.failed', {
+      method: 'PATCH',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({ status: 'pending', last_error: null })
+    }, true);
+  if (!failedRetry.ok) throw new Error('Could not retry failed review invitations');
   const pendingResponse = await supa('/rest/v1/product_review_requests?order_id=eq.' +
     encodeURIComponent(order.id) + '&user_id=eq.' + encodeURIComponent(order.user_id) +
     '&status=eq.pending&select=id,product_id', {}, true);
@@ -49,6 +57,18 @@ async function requestProductReviewsForOrder(orderId) {
   }
   if (!pending.length) return { sent: false, reason: 'already_invited' };
 
+  const profileResponse = await supa('/rest/v1/profiles?id=eq.' + encodeURIComponent(order.user_id) + '&select=preferences', {}, true);
+  if (profileResponse.ok) {
+    const profile = (await profileResponse.json())[0];
+    if (profile && profile.preferences && profile.preferences.orderUpdates === false) {
+      const pendingIds = pending.map(row => '"' + String(row.id).replace(/"/g, '') + '"').join(',');
+      if (pendingIds) await supa('/rest/v1/product_review_requests?id=in.(' + encodeURIComponent(pendingIds) + ')', {
+        method: 'PATCH', headers: { Prefer: 'return=minimal' },
+        body: JSON.stringify({ status: 'skipped', last_error: 'Customer opted out of order updates' })
+      }, true);
+      return { sent: false, reason: 'customer_opted_out' };
+    }
+  }
   const itemById = new Map(uniqueItems.map(item => [String(item.product_id), item]));
   const pendingItems = pending.map(row => itemById.get(String(row.product_id))).filter(Boolean);
   const result = await sendShopMoreEmail({
