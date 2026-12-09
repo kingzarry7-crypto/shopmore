@@ -6,9 +6,9 @@ function rewriteProductImageUrl(value) {
     const source = new URL(raw);
     const configured = new URL(SUPABASE_URL);
     const isShopMoreStorage = source.origin === configured.origin &&
-      /^\\/storage\\/v1\\/(?:object|render\\/image)\\/public\\/product-images\\//.test(source.pathname);
+      /^\/storage\/v1\/(?:object|render\/image)\/public\/product-images\//.test(source.pathname);
     const isCjImage = source.protocol === 'https:' && source.hostname === 'cf.cjdropshipping.com' &&
-      !source.username && !source.password && /^\\/[A-Za-z0-9_./%-]+$/.test(source.pathname);
+      !source.username && !source.password && /^\/[A-Za-z0-9_./%-]+$/.test(source.pathname);
     if (!isShopMoreStorage && !isCjImage) return raw;
     const key = Buffer.from(isShopMoreStorage ? source.pathname + source.search : source.toString(), 'utf8').toString('base64url');
     return 'https://shopmore.best/images/' + key;
@@ -17,13 +17,13 @@ function rewriteProductImageUrl(value) {
 
 function rewritePublicSupplierText(value) {
   return String(value == null ? '' : value)
-    .replace(/\\bCJ\\s*[- ]?dropshipping\\b/gi, 'ShopMore')
-    .replace(/\\bCJ\\b(?=\\s*(?:supplier|warehouse|product))/gi, 'ShopMore')
-    .replace(/\\bdrop\\s*[- ]?shipping\\b/gi, '');
+    .replace(/\bCJ\s*[- ]?dropshipping\b/gi, 'ShopMore')
+    .replace(/\bCJ\b(?=\s*(?:supplier|warehouse|product))/gi, 'ShopMore')
+    .replace(/\bdrop\s*[- ]?shipping\b/gi, '');
 }
 
 function rewriteSupplierImageReferences(value) {
-  return String(value == null ? '' : value).replace(/https:\\/\\/cf\\.cjdropshipping\\.com\\/[^\\s\\\"'<>()[\\]]+/gi, url => {
+  return String(value == null ? '' : value).replace(/https:\/\/cf\.cjdropshipping\.com\/[^\s"'<>()[\]]+/gi, url => {
     const clean = url.replace(/[),.;]+$/, '');
     return rewriteProductImageUrl(clean) + url.slice(clean.length);
   });
@@ -31,12 +31,19 @@ function rewriteSupplierImageReferences(value) {
 
 function rewriteProductImages(product) {
   const images = Array.isArray(product.images) ? product.images.map(rewriteProductImageUrl) : product.images;
+  const variants = Array.isArray(product.variants) ? product.variants.map(variant => ({
+    ...variant,
+    title: rewritePublicSupplierText(variant.title),
+    image_url: rewriteProductImageUrl(variant.image_url)
+  })) : product.variants;
   return {
     ...product,
+    title: rewritePublicSupplierText(product.title),
     brand: rewritePublicSupplierText(product.brand),
     description: rewritePublicSupplierText(rewriteSupplierImageReferences(product.description)),
     image_url: rewriteProductImageUrl(product.image_url),
-    ...(Array.isArray(images) ? { images } : {})
+    ...(Array.isArray(images) ? { images } : {}),
+    ...(Array.isArray(variants) ? { variants } : {})
   };
 }
 
