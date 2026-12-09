@@ -125,7 +125,7 @@ test('CJ image proxy rejects other supplier hosts and non-image domains', () => 
 test('public product objects sanitize CJ references across title, brand, description and variants', () => {
   const result = rewriteProductImages({
     title: 'CJdropshipping summer bag',
-    brand: 'CJ supplier',
+    brand: 'CJ supplier',\n    category: 'CJ dropshipping accessories',\n    badge: 'CJ warehouse special',\n    shipping_origin: 'CJdropshipping warehouse',
     description: '<p>Ships by drop shipping</p><img src="https://cf.cjdropshipping.com/a/bag.jpg">',
     image_url: 'https://cf.cjdropshipping.com/a/main.jpg',
     options: ['CJ dropshipping option'],
@@ -177,4 +177,10 @@ test('unrecognized CJ domains are removed rather than exposed as public image li
   assert.equal(rewriteProductImageUrl('https://img.cjdropshipping.com/item.jpg'), '');
   const result = rewriteSupplierImageReferences('<a href="https://www.cjdropshipping.com/product/123">Supplier page</a>');
   assert.doesNotMatch(result, /cjdropshipping\.com/i);
+});
+
+test('public product API selects variant image URLs so they can be rewritten before response', () => {
+  const api = fs.readFileSync(path.join(__dirname, '..', 'api', 'products.js'), 'utf8');
+  assert.match(api, /product_variants\?select=[^']*image_url/);
+  assert.ok(api.includes('shipping_origin: rewritePublicSupplierText(product.shipping_origin)'));
 });
