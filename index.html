@@ -1421,6 +1421,69 @@ html[data-shopmore-theme="dark"] #app .checkout-support{color:var(--sm-muted)!im
 #app .hero-copy,#app .hero-copy h1,.hero-copy,.hero-copy h1{max-width:100%!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;overflow-wrap:anywhere!important;word-break:normal!important}
 #app .detail-buybox h1,.shopmore-product-buybox h1{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;overflow-wrap:anywhere!important;word-break:normal!important}
 </style>
+
+<style id="shopmore-product-detail-clean-layout">
+/* Product detail: remove stacked boxes and let the product breathe. */
+#app .shopmore-product-page{padding-top:18px!important}
+#app .shopmore-product-layout{gap:clamp(22px,4vw,42px)!important}
+#app .shopmore-product-buybox{
+  padding:4px 0!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+#app .shopmore-product-buybox .price-row{
+  padding:8px 0 12px!important;
+  margin:0 0 10px!important;
+  border-bottom:1px solid #ededed!important;
+}
+#app .shopmore-product-buybox .product-rating-summary{margin:7px 0 12px!important}
+#app .shopmore-product-buybox .product-description-wrap{margin:0 0 14px!important}
+#app .shopmore-product-buybox .choices{border-top:0!important;padding-top:4px!important;margin-top:8px!important}
+#app .shopmore-product-buybox .field{margin-bottom:10px!important}
+#app .shopmore-product-buybox .shopmore-product-benefits{display:block!important;margin:10px 0 14px!important}
+#app .shopmore-product-buybox .shopmore-delivery-information{
+  display:flex!important;align-items:flex-start!important;gap:9px!important;
+  padding:10px 0!important;margin:0!important;background:transparent!important;
+  border:0!important;border-top:1px solid #ededed!important;border-bottom:1px solid #ededed!important;
+  border-radius:0!important;box-shadow:none!important;color:#333!important;
+}
+#app .shopmore-product-buybox .shopmore-delivery-information-icon{flex:0 0 22px!important;margin-top:1px!important}
+#app .shopmore-product-buybox .shopmore-delivery-information-copy{display:grid!important;gap:3px!important;font-size:11px!important;line-height:1.45!important}
+#app .shopmore-product-buybox .shopmore-delivery-information-copy strong{font-size:12px!important}
+#app .shopmore-product-buybox .shopmore-delivery-information-copy small{font-size:10px!important}
+#app .shopmore-product-buybox .shopmore-pickup-available,
+#app .shopmore-product-buybox .shopmore-offer-line,
+#app .shopmore-product-buybox .shopmore-delivery-payment-card{display:none!important}
+#app .shopmore-product-buybox .shopmore-product-actions{
+  margin:15px 0 8px!important;padding:0!important;background:transparent!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+#app .shopmore-product-buybox .shopmore-product-actions .btn{border-radius:9px!important}
+#app .shopmore-product-buybox .product-share-detail{border:0!important;background:transparent!important}
+#app .shopmore-product-page .product-reviews-section{
+  margin-top:30px!important;padding-top:18px!important;border-top:1px solid #ededed!important;
+}
+#app .shopmore-product-page .product-review-list,
+#app .shopmore-product-page .product-review-form-wrap,
+#app .shopmore-product-page .product-review,
+#app .shopmore-product-page .product-review-form-wrap form{
+  background:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;padding-left:0!important;padding-right:0!important;
+}
+#app .shopmore-product-page .product-review{border-bottom:1px solid #eee!important;padding:12px 0!important}
+#app .shopmore-product-page .product-reviews-summary{margin:8px 0 12px!important}
+#app .shopmore-product-page .lux-recommendations{margin-top:28px!important;padding-top:18px!important}
+@media(max-width:768px){
+  #app .shopmore-product-page{padding-top:12px!important}
+  #app .shopmore-product-buybox{padding:0!important}
+  #app .shopmore-product-media{border:0!important;box-shadow:none!important}
+  #app .shopmore-product-actions{position:sticky!important;bottom:8px!important;padding:8px!important;background:rgba(255,255,255,.97)!important;border:1px solid #e8e8e8!important;border-radius:12px!important;box-shadow:0 5px 18px rgba(0,0,0,.09)!important}
+  #app .shopmore-product-page .product-reviews-section{margin-top:24px!important;padding-top:14px!important}
+}
+</style>
+
 </head>
 <body>
 
