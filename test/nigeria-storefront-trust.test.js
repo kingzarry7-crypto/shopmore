@@ -32,8 +32,8 @@ test('footer places order tracking in Company and removes Help and My Account li
   const visitStart = footer.indexOf('>Visit Shop More</h4>', companyStart);
   assert.ok(companyStart >= 0 && visitStart > companyStart, 'Company section should exist');
   const company = footer.slice(companyStart, visitStart);
-  assert.ok(company.includes('Track an order'), 'Track an order should be in Company');
-  assert.ok(company.includes('href="#/account/orders"'), 'Track an order should open customer orders');
+  assert.ok(company.includes('Track your order'), 'Track your order should be in Company');
+  assert.ok(company.includes('href="#/account/orders"'), 'Track your order should open customer orders');
   assert.ok(company.includes('Shipping information'), 'Shipping information should remain in Company');
   assert.ok(!footer.includes('>Help</h4>'), 'footer Help section should be removed');
   assert.ok(!footer.includes('My account'), 'My account footer link should be removed');
