@@ -1394,6 +1394,26 @@ html[data-shopmore-theme="dark"] #app .checkout-support{color:var(--sm-muted)!im
 #app .shopmore-new-arrivals-page .page-head{margin-bottom:20px}
 @media(max-width:680px){#app .shopmore-new-arrivals-section{padding-top:18px}#app .shopmore-new-arrivals-heading{margin-bottom:16px}#app .shopmore-new-arrivals-heading h2{font-size:24px}#app .shopmore-new-arrivals-more{margin-top:16px}}
 </style>
+<style id="shopmore-mobile-form-no-auto-zoom-v1">
+/* Keep newsletter and contact form controls at the iOS Safari 16px zoom threshold.
+   The controls retain their existing layout and styling; focusing or submitting
+   these forms must not enlarge the page or shift the user away from the section. */
+@media (max-width: 800px) {
+  html, body { -webkit-text-size-adjust: 100%; }
+  #app .newsletter-form input,
+  #app .contact-form input,
+  #app .contact-form textarea,
+  #app .contact-form select {
+    font-size: 16px !important;
+    line-height: 1.4 !important;
+  }
+  #app .newsletter-form button,
+  #app .contact-form button {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+</style>
 </head>
 <body>
 
