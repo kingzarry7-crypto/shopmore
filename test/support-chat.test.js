@@ -79,8 +79,8 @@ test('support assistant launcher restores the human avatar, opens on tap, and sh
  assert.match(css,/#shopmore-support-launch \.sm-chat-launch-avatar\{display:block!important/);
  assert.match(css,/sm-chat-launch-fallback\{display:none!important/);
  assert.match(css,/sm-chat-greeting/);
- assert.match(html,/support-chat\.js\?v=20261208-stale-conversation-recovery1/);
- assert.match(html,/support-chat\.css\?v=20261208-stale-conversation-recovery1/);
+ assert.match(html,/support-chat\.js\?v=20261209-viewport-fit-drag1/);
+ assert.match(html,/support-chat\.css\?v=20261209-viewport-fit-drag1/);
 });
 
 test('assistant profile avatar toggles the dashboard closed and supports Escape',()=>{
@@ -250,4 +250,21 @@ test('assistant automatically replaces stale conversations and retries the custo
  assert.match(widget,/await request\('history',\{\}\)/);
  assert.match(html,/support-chat\.js\?v=\d+-[\w-]+/);
  assert.match(html,/support-chat\.css\?v=\d+-[\w-]+/);
+});
+
+
+test('assistant launcher is draggable and stays inside the live device viewport',()=>{
+ const widget=fs.readFileSync(path.join(root,'support-chat.js'),'utf8');
+ const css=fs.readFileSync(path.join(root,'support-chat.css'),'utf8');
+ assert.doesNotMatch(widget,/setPointerCapture/);
+ assert.match(widget,/window\.addEventListener\('pointermove'/);
+ assert.match(widget,/visualViewport/);
+ assert.match(widget,/--sm-vv-width/);
+ assert.match(widget,/--sm-vv-height/);
+ assert.match(widget,/Math\.min\(maxLeft,Math\.max\(v\.left/);
+ assert.match(widget,/Math\.min\(maxTop,Math\.max\(v\.top/);
+ assert.match(widget,/orientationchange/);
+ assert.match(css,/width:var\(--sm-vv-width,100vw\)!important/);
+ assert.match(css,/height:var\(--sm-vv-height,100dvh\)!important/);
+ assert.match(css,/@media\(min-width:768px\) and \(max-width:1100px\)/);
 });

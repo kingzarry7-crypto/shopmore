@@ -488,3 +488,64 @@
  .sm-chat-product-image{width:100%;height:165px}
  .sm-chat-product-add{padding:8px 10px;font-size:11px}
 }
+
+
+/* Device-aware assistant sizing and viewport-safe drag bounds. */
+#shopmore-support-root{
+  box-sizing:border-box;
+  max-width:calc(var(--sm-vv-width,100vw) - 16px)!important;
+  touch-action:pan-y;
+}
+#shopmore-support-launch{
+  touch-action:none!important;
+  -webkit-user-select:none!important;
+  user-select:none!important;
+  -webkit-tap-highlight-color:transparent;
+}
+#shopmore-support-panel{
+  box-sizing:border-box;
+  width:min(420px,calc(var(--sm-vv-width,100vw) - 32px))!important;
+  height:min(680px,calc(var(--sm-vv-height,100dvh) - 32px))!important;
+  min-height:0!important;
+  max-width:calc(var(--sm-vv-width,100vw) - 16px)!important;
+  max-height:calc(var(--sm-vv-height,100dvh) - 16px)!important;
+  overflow:hidden;
+}
+#shopmore-support-panel *{box-sizing:border-box;min-width:0;max-width:100%}
+@media(max-width:767px){
+  #shopmore-support-root{
+    max-width:100vw!important;
+    z-index:2147483000!important;
+  }
+  #shopmore-support-panel,
+  #shopmore-support-panel.is-open{
+    position:fixed!important;
+    left:var(--sm-vv-left,0px)!important;
+    top:var(--sm-vv-top,0px)!important;
+    right:auto!important;
+    bottom:auto!important;
+    width:var(--sm-vv-width,100vw)!important;
+    height:var(--sm-vv-height,100dvh)!important;
+    min-width:0!important;
+    min-height:0!important;
+    max-width:var(--sm-vv-width,100vw)!important;
+    max-height:var(--sm-vv-height,100dvh)!important;
+    border-radius:0!important;
+    border:0!important;
+    margin:0!important;
+  }
+  .sm-chat-head{padding-top:calc(10px + env(safe-area-inset-top,0px))!important}
+  .sm-chat-composer{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}
+}
+@media(min-width:768px) and (max-width:1100px){
+  #shopmore-support-panel{
+    width:min(440px,calc(var(--sm-vv-width,100vw) - 40px))!important;
+    height:min(720px,calc(var(--sm-vv-height,100dvh) - 40px))!important;
+  }
+}
+@media(max-height:560px){
+  #shopmore-support-panel{
+    height:calc(var(--sm-vv-height,100dvh) - 16px)!important;
+    max-height:calc(var(--sm-vv-height,100dvh) - 16px)!important;
+  }
+}
