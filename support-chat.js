@@ -47,12 +47,12 @@ function syncAssistantViewport(){
  root.style.setProperty('--sm-vv-height',Math.max(1,v.height)+'px');
  root.style.setProperty('--sm-vv-top',v.top+'px');
  root.style.setProperty('--sm-vv-left',v.left+'px');
- if(root.style.left&&root.style.top){
+ if(root.classList.contains('is-dragged')){
   const maxLeft=v.left+Math.max(0,v.width-launch.offsetWidth);
   const maxTop=v.top+Math.max(0,v.height-launch.offsetHeight);
   const rect=root.getBoundingClientRect();
-  root.style.left=Math.min(maxLeft,Math.max(v.left,rect.left))+'px';
-  root.style.top=Math.min(maxTop,Math.max(v.top,rect.top))+'px';
+  root.style.setProperty('--sm-drag-left',Math.min(maxLeft,Math.max(v.left,rect.left))+'px');
+  root.style.setProperty('--sm-drag-top',Math.min(maxTop,Math.max(v.top,rect.top))+'px');
  }
 }
 launch.addEventListener('pointerdown',function(e){
@@ -68,10 +68,13 @@ window.addEventListener('pointermove',function(e){
  if(Math.abs(dx)+Math.abs(dy)>6)dragMoved=true;
  if(!dragMoved)return;
  if(e.cancelable)e.preventDefault();
- const v=viewport(),maxLeft=v.left+Math.max(0,v.width-root.offsetWidth),maxTop=v.top+Math.max(0,v.height-launch.offsetHeight);
+ const v=viewport(),maxLeft=v.left+Math.max(0,v.width-launch.offsetWidth),maxTop=v.top+Math.max(0,v.height-launch.offsetHeight);
  const left=Math.min(maxLeft,Math.max(v.left,dragState.left+dx));
  const top=Math.min(maxTop,Math.max(v.top,dragState.top+dy));
- root.style.left=left+'px';root.style.top=top+'px';root.style.right='auto';root.style.bottom='auto';
+ // Override the phone layout's fixed-corner coordinates while dragging.
+ root.classList.add('is-dragged');
+ root.style.setProperty('--sm-drag-left',left+'px');
+ root.style.setProperty('--sm-drag-top',top+'px');
  panel.style.right='auto';panel.style.left='0';
 },{passive:false});
 function finishDrag(e){
