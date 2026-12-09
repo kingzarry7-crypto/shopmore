@@ -18,7 +18,8 @@ test('route, review and payment loading states reuse the zigzag component', () =
   assert.match(html, /shopmoreZigzagLoaderMarkup\(messages\[routeName\]/);
   assert.match(html, /shopmoreZigzagLoaderMarkup\("Loading reviews, please wait\."/);
   assert.match(html, /checkout:"Loading checkout items and delivery fees…"/);
-  assert.match(html, /Secure payment with Flutterwave/);
+  assert.match(html, /ShopMore Secure Checkout/);
+  assert.match(html, /Your payments are securely processed by Flutterwave/);
 });
 test('zigzag loader has no panel/background and respects reduced motion', () => {
   assert.match(css, /\.shopmore-zigzag-loader[\s\S]*?background:transparent!important/);
