@@ -13,7 +13,7 @@ function rewriteProductImageUrl(value) {
     if (!isShopMoreStorage && !isCjImage) return raw;
     const key = isShopMoreStorage
       ? Buffer.from(source.pathname + source.search, 'utf8').toString('base64url')
-      : 'cj_' + encryptCjImageUrl(source.toString());
+      : 'img_' + encryptCjImageUrl(source.toString());
     return 'https://shopmore.best/images/' + key;
   } catch { return raw; }
 }
