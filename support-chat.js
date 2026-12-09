@@ -61,7 +61,6 @@ launch.addEventListener('pointerdown',function(e){
  const rect=root.getBoundingClientRect();
  dragMoved=false;
  dragState={id:e.pointerId,startX:e.clientX,startY:e.clientY,left:rect.left,top:rect.top};
- try{launch.setPointerCapture(e.pointerId)}catch(_){}
 });
 window.addEventListener('pointermove',function(e){
  if(!dragState||dragState.id!==e.pointerId)return;
