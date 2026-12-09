@@ -12,7 +12,7 @@ test('AI Auto Dropshipping is a separate admin workspace from the supplier impor
   assert.match(html, /autoDropshippingView\(\)/);
   assert.match(html, /bindAutoDropshippingAssistant\(\)/);
   assert.match(html, /id="auto-dropshipping-prompt"/);
-  assert.match(html, /\/api\/admin\/auto-dropshipping/);
+  assert.match(html, /\/api\/admin\/auto-dropshipping/);\n  assert.match(html, /data-cj-load-product=/);\n  assert.match(html, /Choose variant &amp; add to review/);\n  assert.match(html, /Publish All/);
   assert.match(html, /data-tab="imports">AI Product Importer/);
 });
 
@@ -37,7 +37,7 @@ test('AI supplier research does not publish products or place supplier orders', 
   assert.match(endpoint, /verified_channel_policy: \{ allowlist: \['cj_verified_warehouse'\], default: 'deny', unverified_channels_returned: false \}/);
   assert.match(endpoint, /AliExpress affiliate catalogue results are blocked/);
   assert.doesNotMatch(endpoint, /searchAli\(/);
-  assert.doesNotMatch(endpoint, /product_import_drafts/);
+  assert.doesNotMatch(endpoint, /product_import_drafts/);\n  assert.match(endpoint, /supplier_product_id: cleanText\(item.id \|\| item.pid/);
   assert.doesNotMatch(endpoint, /orders\?/);
 });
 
@@ -46,6 +46,6 @@ test('assistant UI explains that supplier stock and freight require live verific
   assert.match(html, /exact-variant stock and Nigeria shipping checks/i);
   assert.match(html, /only CJ verified-warehouse catalogue results are eligible/i);
   assert.match(html, /AliExpress affiliate listings.*blocked/i);
-  assert.match(html, /does not place supplier orders/i);
+  assert.match(html, /no supplier order is placed/i);\n  assert.match(html, /private product review queue/i);
   assert.match(html, /private review queue/i);
 });
