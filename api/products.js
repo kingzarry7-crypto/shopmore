@@ -8,8 +8,10 @@ function rewriteProductImageUrl(value) {
     const configured = new URL(SUPABASE_URL);
     const isShopMoreStorage = source.origin === configured.origin &&
       /^\/storage\/v1\/(?:object|render\/image)\/public\/product-images\//.test(source.pathname);
+    const isCjDomain = source.hostname === 'cjdropshipping.com' || source.hostname.endsWith('.cjdropshipping.com');
     const isCjImage = source.protocol === 'https:' && source.hostname === 'cf.cjdropshipping.com' &&
       !source.username && !source.password && !source.port && /^\/[A-Za-z0-9_./%-]+$/.test(source.pathname);
+    if (isCjDomain && !isCjImage) return '';
     if (!isShopMoreStorage && !isCjImage) return raw;
     const key = isShopMoreStorage
       ? Buffer.from(source.pathname + source.search, 'utf8').toString('base64url')
@@ -48,7 +50,7 @@ function rewriteSupplierImageReferences(value) {
   return String(value == null ? '' : value).replace(/https:\/\/cf\.cjdropshipping\.com\/[^\s"'<>()[\]]+/gi, url => {
     const clean = url.replace(/[),.;]+$/, '');
     return rewriteProductImageUrl(clean) + url.slice(clean.length);
-  });
+  }).replace(/https?:\\/\\/(?:[a-z0-9-]+\\.)*cjdropshipping\\.com[^\\s"'<>]*/gi, '');
 }
 
 function rewriteProductImages(product) {
