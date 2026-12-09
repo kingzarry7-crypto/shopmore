@@ -101,8 +101,8 @@ test('CJ product image CDN URLs are rewritten and proxied without exposing the s
   const rewritten = rewriteProductImageUrl(source);
   assert.match(rewritten, /^https:\/\/shopmore\.best\/images\//);
   const token = rewritten.split('/').pop();
-  assert.ok(token.startsWith('cj_'));
-  assert.ok(!Buffer.from(token.slice(3), 'base64url').toString('utf8').includes('cjdropshipping'));
+  assert.ok(token.startsWith('img_'));
+  assert.ok(!Buffer.from(token.slice(4), 'base64url').toString('utf8').includes('cjdropshipping'));
   const decoded = decodeImageKey(token);
   assert.ok(decoded);
   assert.equal(decoded.hostname, 'cf.cjdropshipping.com');
@@ -132,7 +132,7 @@ test('public product objects sanitize CJ references across title, brand, descrip
     variants: [{ title: 'CJ warehouse option', image_url: 'https://cf.cjdropshipping.com/a/variant.jpg' }]
   });
   assert.doesNotMatch(JSON.stringify(result), /CJdropshipping|cjdropshipping\.com|drop shipping|CJ supplier|CJ warehouse/i);
-  assert.match(result.image_url, /^https:\/\/shopmore\.best\/images\/cj_/);
+  assert.match(result.image_url, /^https:\/\/shopmore\.best\/images\/img_/);
   assert.match(result.images[0], /^https:\/\/shopmore\.best\/images\/cj_/);
   assert.match(result.variants[0].image_url, /^https:\/\/shopmore\.best\/images\/cj_/);
 });
@@ -160,7 +160,7 @@ test('CJ image proxy fetches only the decrypted CDN URL without forwarding crede
     const iv = crypto.randomBytes(12);
     const cipher = crypto.createCipheriv('aes-256-gcm', derived, iv);
     const encrypted = Buffer.concat([cipher.update(source, 'utf8'), cipher.final()]);
-    const key = 'cj_' + Buffer.concat([iv, cipher.getAuthTag(), encrypted]).toString('base64url');
+    const key = 'img_' + Buffer.concat([iv, cipher.getAuthTag(), encrypted]).toString('base64url');
     await handler({ method: 'GET', query: { key }, headers: {} }, response);
     assert.equal(response.statusCode, 200);
     assert.equal(requestedUrl, source);
