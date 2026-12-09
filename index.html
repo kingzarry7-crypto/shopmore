@@ -2801,8 +2801,8 @@ if(upload.error)throw upload.error;
 var photoUrl=sb.storage.from("review-photos").getPublicUrl(path).data.publicUrl;uploaded.push(photoUrl);
 }
 var photoSave=await fetch("/api/reviews",{method:"PATCH",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({action:"photos",reviewId:payload.review.id,photos:uploaded})});
-var photoPayload=await photoSave.json().catch(function(){return{}});
-if(!photoSave.ok)throw new Error(photoPayload.error||"Your review was submitted, but the photos could not be attached");
+var photoResultData=await photoSave.json().catch(function(){return{}});
+if(!photoSave.ok)throw new Error(photoResultData.error||"Your review was submitted, but the photos could not be attached");
 }
 form.reset();toast(files.length?"Review and photos submitted for approval":"Review submitted for approval");
 }catch(error){toast(error.message||"Review could not be submitted","error")}finally{button.disabled=false;button.textContent="Submit review"}
