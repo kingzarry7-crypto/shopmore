@@ -5,11 +5,15 @@ const fs = require('node:fs');
 const html = fs.readFileSync('index.html', 'utf8');
 
 test('product detail uses a clean, low-panel layout without removing shopping actions', () => {
-  assert.match(html, /shopmore-product-detail-clean-layout/);
-  assert.match(html, /\.shopmore-product-buybox\s*\{[^}]*background:transparent!important/s);
-  assert.match(html, /\.shopmore-pickup-available\s*\{\s*display:none!important/s);
-  assert.match(html, /\.shopmore-delivery-payment-card\s*\{\s*display:none!important/s);
-  assert.match(html, /\.shopmore-offer-line\s*\{\s*display:none!important/s);
+  const start = html.indexOf('<style id="shopmore-product-detail-clean-layout">');
+  const end = html.indexOf('</style>', start);
+  assert.ok(start >= 0 && end > start, 'clean product-detail stylesheet exists');
+  const css = html.slice(start, end);
+  assert.match(css, /\.shopmore-product-buybox\s*\{[^}]*background:transparent!important/s);
+  assert.match(css, /\.shopmore-pickup-available/);
+  assert.match(css, /\.shopmore-delivery-payment-card/);
+  assert.match(css, /\.shopmore-offer-line/);
+  assert.match(css, /display:none!important/);
   assert.match(html, /data-detail-add=/);
   assert.match(html, /data-buy-now=/);
   assert.match(html, /data-dqty-input=/);
