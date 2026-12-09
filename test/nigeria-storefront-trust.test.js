@@ -22,13 +22,30 @@ test('public product catalogue responses use short shared caching with stale rev
   assert.ok(api.includes('active=eq.true'));
 });
 
-test('footer Help section contains only one Shipping information link', () => {
+test('footer policy links are kept in Company and removed from the Help section', () => {
+  const html = read('index.html');
+  const footerStart = html.indexOf('<footer class="lux-footer">');
+  const footerEnd = html.indexOf('</footer>', footerStart);
+  assert.ok(footerStart >= 0 && footerEnd > footerStart, 'footer should exist');
+  const footer = html.slice(footerStart, footerEnd);
+  const helpStart = footer.indexOf('<h4><span class="footer-heading-icon" aria-hidden="true"><svg class="footer-icon-heart"');
+  const help = footer.slice(helpStart);
+  assert.ok(helpStart >= 0, 'footer Help section should exist');
+  assert.equal((help.match(/Shipping information/g) || []).length, 0);
+  assert.equal((help.match(/Returns &amp; refunds/g) || []).length, 0);
+  assert.equal((help.match(/Privacy policy/g) || []).length, 0);
+  assert.equal((help.match(/Terms of service/g) || []).length, 0);
+  assert.equal((help.match(/Contact us/g) || []).length, 0);
+  for (const href of ['/shipping', '#/returns', '/privacy', '/terms', '#/contact']) {
+    assert.equal((footer.match(new RegExp('href="' + href.replace(/[.*+?^\$\{\}()|[\\]\\\\]/g, '\\\\test('footer Help section contains only one Shipping information link', () => {
   const html = read('index.html');
   const start = html.indexOf('<h4><span class="footer-heading-icon" aria-hidden="true"><svg class="footer-icon-heart"');
   const end = html.indexOf('</div></div><div class="footer-bottom"', start);
   assert.ok(start >= 0 && end > start, 'footer Help section should exist');
   const help = html.slice(start, end);
   assert.equal((help.match(/Shipping information/g) || []).length, 1);
+});') + '"', 'g')) || []).length, 1, href + ' should appear once');
+  }
 });
 
 test('navigation loader keeps its visual shell hidden without leaking placeholder copy into the DOM', () => {
