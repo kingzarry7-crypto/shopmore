@@ -35,6 +35,15 @@ function rewritePublicSupplierText(value) {
     .replace(/\bdrop\s*[- ]?shipping\b/gi, '');
 }
 
+function rewritePublicTextTree(value) {
+  if (typeof value === 'string') return rewritePublicSupplierText(value);
+  if (Array.isArray(value)) return value.map(rewritePublicTextTree);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, rewritePublicTextTree(item)]));
+  }
+  return value;
+}
+
 function rewriteSupplierImageReferences(value) {
   return String(value == null ? '' : value).replace(/https:\/\/cf\.cjdropshipping\.com\/[^\s"'<>()[\]]+/gi, url => {
     const clean = url.replace(/[),.;]+$/, '');
@@ -47,12 +56,16 @@ function rewriteProductImages(product) {
   const variants = Array.isArray(product.variants) ? product.variants.map(variant => ({
     ...variant,
     title: rewritePublicSupplierText(variant.title),
+    sku: rewritePublicSupplierText(variant.sku),
+    attributes: rewritePublicTextTree(variant.attributes),
     image_url: rewriteProductImageUrl(variant.image_url)
   })) : product.variants;
   return {
     ...product,
     title: rewritePublicSupplierText(product.title),
     brand: rewritePublicSupplierText(product.brand),
+    options: rewritePublicTextTree(product.options),
+    colors: rewritePublicTextTree(product.colors),
     description: rewritePublicSupplierText(rewriteSupplierImageReferences(product.description)),
     image_url: rewriteProductImageUrl(product.image_url),
     ...(Array.isArray(images) ? { images } : {}),
@@ -133,6 +146,8 @@ module.exports=async function handler(req,res){
         product.variants=(byProduct.get(product.id)||[]).map(variant=>({
           ...variant,
           title:rewritePublicSupplierText(variant.title),
+          sku:rewritePublicSupplierText(variant.sku),
+          attributes:rewritePublicTextTree(variant.attributes),
           image_url:rewriteProductImageUrl(variant.image_url)
         }));
       });
@@ -164,3 +179,4 @@ module.exports.rewriteProductImageUrl = rewriteProductImageUrl;
 module.exports.rewriteProductImages = rewriteProductImages;
 module.exports.rewritePublicSupplierText = rewritePublicSupplierText;
 module.exports.rewriteSupplierImageReferences = rewriteSupplierImageReferences;
+module.exports.rewritePublicTextTree = rewritePublicTextTree;
