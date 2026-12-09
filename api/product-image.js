@@ -26,7 +26,7 @@ function decryptCjImageUrl(token) {
 
 function decodeImageKey(value) {
   const token = String(value || '');
-  if (token.startsWith('cj_')) return decryptCjImageUrl(token.slice(3));
+  if (token.startsWith('img_')) return decryptCjImageUrl(token.slice(4));
   if (!/^[A-Za-z0-9_-]{1,4096}$/.test(token)) return null;
   let decoded;
   try { decoded = Buffer.from(token, 'base64url').toString('utf8'); }
