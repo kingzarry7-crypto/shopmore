@@ -40,6 +40,11 @@ test('footer places order tracking in Company and removes Help and My Account li
   assert.ok(!footer.includes('href="#/account"'), 'account shortcut should be removed');
   assert.ok(!footer.includes('Returns &amp; refunds'), 'separate returns footer link should be removed');
   assert.ok(!footer.includes('href="#/returns"'), 'separate returns route should not be linked in footer');
+  const drawer = html.slice(html.indexOf('<nav class="lux-menu-links">'), html.indexOf('</nav>', html.indexOf('<nav class="lux-menu-links">')));
+  assert.ok(drawer.includes('href="/shipping"'), 'main menu should point to Shipping Information');
+  assert.ok(!drawer.includes('Returns &amp; refunds'), 'main menu should not show a separate returns destination');
+  const guestInfo = html.slice(html.indexOf('<section class="guest-info-accordions">'), html.indexOf('</section>', html.indexOf('<section class="guest-info-accordions">')));
+  assert.ok(!guestInfo.includes('Returns &amp; refunds'), 'guest information should not show a separate returns destination');
 });
 
 test('returns and refunds policy is included in Shipping Information', () => {
