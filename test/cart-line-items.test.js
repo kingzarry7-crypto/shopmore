@@ -34,6 +34,11 @@ test('cart presents progress and locks checkout using the saved configurable min
   assert.match(storefront, /minimumOrderConfig\(\)/);
   assert.match(storefront, /Add '\+money\(remaining\)\+' more to unlock checkout/);
   assert.match(storefront, /class="cart-progress-fill" style="width:'/);
+  assert.match(storefront, /class="cart-progress-truck" style="left:'/);
+  assert.match(storefront, /shopmoreCartTruckRide/);
+  assert.match(storefront, /shopmoreCartTruckArrive/);
+  assert.match(storefront, /🔓 Go to checkout/);
+  assert.match(storefront, /🔒 Add '\+money\(remaining\)\+' to unlock checkout/);
   assert.ok(storefront.includes("cart-progress-track'+(unlocked?' is-complete':'')+'"));
   assert.ok(storefront.includes("#app .cart-progress-track.is-complete:after"));
   assert.match(storefront, /@keyframes shopmoreCartSmoke/);
