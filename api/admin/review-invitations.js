@@ -11,7 +11,7 @@ module.exports = async function (req, res) {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
     const offset = Math.max(0, Math.min(100000, Number.parseInt(body.offset, 10) || 0));
     const limit = 50;
-    const response = await supa('/rest/v1/orders?delivery_status=eq.delivered&payment_status=eq.paid&user_id=not.is.null' +
+    const response = await supa('/rest/v1/orders?payment_status=eq.paid&user_id=not.is.null&or=(delivery_status.eq.delivered,status.eq.delivered)' +
       '&select=id&order=created_at.asc,id.asc&limit=' + limit + '&offset=' + offset, {}, true);
     if (!response.ok) throw new Error('Could not load historical delivered orders');
     const orders = await response.json();
