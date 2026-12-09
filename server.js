@@ -60,6 +60,7 @@ const API_ROUTES = {
   '/api/product-image': './api/product-image.js',
   '/api/reviews': './api/reviews.js',
   '/api/admin/reviews': './api/admin/reviews.js',
+  '/api/admin/review-invitations': './api/admin/review-invitations.js',
   '/api/flutterwave/create': './api/flutterwave/create.js',
   '/api/flutterwave/verify': './api/flutterwave/verify.js',
   '/api/flutterwave/webhook': './api/flutterwave/webhook.js',

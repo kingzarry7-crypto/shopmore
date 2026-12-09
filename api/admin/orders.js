@@ -1,5 +1,6 @@
 const {json,requireAdmin,supa}=require('../_supabase');
 const {notifyOrderUpdate}=require('../_order-notifications');
+const {requestProductReviewsForOrder}=require('../_review-invitations');
 module.exports=async function(req,res){
  const admin=await requireAdmin(req,res);if(!admin)return;
  if(req.method!=='PATCH')return json(res,405,{error:'Method not allowed'});
@@ -32,6 +33,9 @@ module.exports=async function(req,res){
     body:'Your ShopMore order '+reference+' is now '+(labels[status]||status)+'. You can view your order details in your account.',
     eventKey:status+'-'+(result.changed_at||Date.now())
    });
+   if(status==='delivered'&&before.status!=='delivered'){
+    await requestProductReviewsForOrder(id).catch(error=>console.warn('ShopMore review invitation could not be sent:',error.message));
+   }
   }
   return json(res,200,{result});
  }catch(e){return json(res,400,{error:e.message||'Order update failed'});}

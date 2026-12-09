@@ -1,5 +1,6 @@
 const { json, requireAdmin, supa } = require('../_supabase');
 const { notifyOrderUpdate } = require('../_order-notifications');
+const { requestProductReviewsForOrder } = require('../_review-invitations');
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const DELIVERY_STATES = [
@@ -123,6 +124,9 @@ module.exports = async function (req, res) {
         body: details,
         eventKey: deliveryStatus + '-' + (result.changed_at || Date.now())
       });
+      if (deliveryStatus === 'delivered' && order.delivery_status !== 'delivered') {
+        await requestProductReviewsForOrder(orderId).catch(error => console.warn('ShopMore review invitation could not be sent:', error.message));
+      }
     }
     return json(res, 200, { result });
   } catch (error) {

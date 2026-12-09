@@ -1564,9 +1564,28 @@ function renderB2bDisputes(){
   };
 }
 
-function reviewsView(){return '<div class="panel"><h2>Product reviews</h2><p class="muted small">Signed-in customers can review any product. Approve pending reviews here before they appear on the storefront.</p><div id="review-queue">Loading product reviews…</div></div>'}
+function reviewsView(){return '<div class="panel"><h2>Product reviews</h2><p class="muted small">Customers submit honest reviews after delivery. Approve pending reviews here before they appear on the storefront.</p><div class="row" style="align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0"><button class="btn primary" id="send-historical-review-invitations" type="button">Invite past delivered customers</button><span class="muted small" id="review-invitation-progress">Automatically invites customers with paid, delivered orders. No reviews or ratings are generated for them.</span></div><div id="review-queue">Loading product reviews…</div></div>'}
+async function runHistoricalReviewInvitations(button){
+  if(!button||button.disabled)return;
+  button.disabled=true;button.textContent='Preparing invitations…';
+  const progress=$('#review-invitation-progress');let offset=0,totalSent=0,totalFailed=0,totalProcessed=0;
+  try{
+   while(true){
+    const batch=await api('/api/admin/review-invitations',{offset},'POST');
+    totalSent+=Number(batch.sent||0);totalFailed+=Number(batch.failed||0);totalProcessed+=Number(batch.processed||0);
+    offset=Number(batch.nextOffset||offset);
+    if(progress)progress.textContent='Checked '+totalProcessed+' delivered orders · '+totalSent+' invitation emails sent · '+totalFailed+' errors…';
+    if(batch.done||!batch.processed)break;
+   }
+   if(progress)progress.textContent='Finished: '+totalProcessed+' delivered orders checked, '+totalSent+' invitation emails sent, '+totalFailed+' errors. Customers write and submit their own reviews.';
+   msg('Historical review invitations processed');
+  }catch(error){if(progress)progress.textContent=error.message||'Could not finish historical invitations. You can retry safely.';msg(error.message||'Review invitations failed');}
+  finally{button.disabled=false;button.textContent='Invite past delivered customers';}
+}
 async function loadReviews(){
   const root=$("#review-queue");
+  const inviteButton=$("#send-historical-review-invitations");
+  if(inviteButton)inviteButton.onclick=()=>runHistoricalReviewInvitations(inviteButton);
   if(root)root.textContent="Loading product reviews…";
   try{
     const data=await api("/api/admin/reviews",undefined,"GET");
