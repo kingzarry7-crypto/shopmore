@@ -65,6 +65,8 @@ module.exports = async function handler(req, res) {
     const storageCleanup = [];
     const avatarPaths = await listStorageFiles('profile-avatars', userId);
     if (avatarPaths.length) storageCleanup.push({ bucket: 'profile-avatars', prefixes: avatarPaths });
+    const reviewPhotoPaths = await listStorageFiles('review-photos', userId);
+    if (reviewPhotoPaths.length) storageCleanup.push({ bucket: 'review-photos', prefixes: reviewPhotoPaths });
 
     const conversationIds = [];
     for (let offset = 0; ; offset += 1000) {
