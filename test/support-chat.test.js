@@ -268,3 +268,27 @@ test('assistant launcher is draggable and stays inside the live device viewport'
  assert.match(css,/height:var\(--sm-vv-height,100dvh\)!important/);
  assert.match(css,/@media\(min-width:768px\) and \(max-width:1100px\)/);
 });
+
+
+test('mobile form controls stay at a readable 16px across customer, login, admin and seller pages',()=>{
+ const css=fs.readFileSync(path.join(root,'assets/mobile-native-inputs.css'),'utf8');
+ assert.match(css,/@media \(max-width: 767px\)/);
+ assert.match(css,/font-size: 16px !important/);
+ assert.match(css,/textarea/);
+ assert.match(css,/select/);
+ assert.match(css,/contenteditable/);
+ for(const file of ['index.html','admin.html','seller-dashboard.html','seller-messages.html','seller-settings.html','supplier-application.html','supplier-listings.html','supplier-orders.html','wholesale.html']){
+  const html=fs.readFileSync(path.join(root,file),'utf8');
+  assert.match(html,/mobile-native-inputs\.css/,file+' must load shared mobile input sizing');
+ }
+});
+
+test('assistant drag position overrides fixed-corner phone CSS and remains clamped to viewport',()=>{
+ const widget=fs.readFileSync(path.join(root,'support-chat.js'),'utf8');
+ const css=fs.readFileSync(path.join(root,'support-chat.css'),'utf8');
+ assert.match(widget,/root\.classList\.add\('is-dragged'\)/);
+ assert.match(widget,/--sm-drag-left/);
+ assert.match(widget,/--sm-drag-top/);
+ assert.match(widget,/root\.classList\.contains\('is-dragged'\)/);
+ assert.match(css,/#shopmore-support-root\.is-dragged\{[\s\S]*?left:var\(--sm-drag-left\)!important;[\s\S]*?right:auto!important;[\s\S]*?bottom:auto!important/);
+});
