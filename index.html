@@ -1232,45 +1232,24 @@ html[data-shopmore-theme="dark"] #app .checkout-support{color:var(--sm-muted)!im
 #app .shopmore-search-related-heading p{margin:0;color:var(--muted,#777);font-size:12px;line-height:1.45}
 </style>
 <link rel="stylesheet" href="/assets/flash-sale-page.css?v=20261207-complete2">
-<style id="shopmore-product-search-autocomplete-v2">
+<style id="shopmore-product-search-autocomplete-v3">
+/* Keep live search suggestions bright, clean and consistent with ShopMore's storefront. */
 #app .lux-search{position:relative;z-index:130}
-#app .shopmore-search-suggestions{position:absolute!important;z-index:999!important;top:calc(100% + 8px)!important;left:0!important;right:0!important;width:auto!important;max-height:min(42vh,330px)!important;overflow:auto!important;display:flex!important;flex-direction:column!important;gap:5px!important;padding:10px!important;border:1px solid #39393d!important;border-radius:16px!important;background:#171719!important;color:#f5f2eb!important;box-shadow:0 14px 34px rgba(0,0,0,.36)!important}
+#app .shopmore-search-suggestions{position:absolute!important;z-index:999!important;top:calc(100% + 8px)!important;left:0!important;right:0!important;width:auto!important;max-height:min(42vh,330px)!important;overflow:auto!important;display:flex!important;flex-direction:column!important;gap:5px!important;padding:10px!important;border:1px solid #e5e7eb!important;border-radius:16px!important;background:#fff!important;color:#17231d!important;box-shadow:0 14px 34px rgba(15,23,42,.14)!important}
 #app .shopmore-search-suggestions[hidden]{display:none!important}
-#app .shopmore-search-suggestion-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;min-height:26px!important;padding:2px 4px 6px!important;color:#d4af6a!important;font-size:10px!important;font-weight:850!important;letter-spacing:.08em!important;text-transform:uppercase!important}
-#app .shopmore-search-suggestions-close{display:grid!important;place-items:center!important;width:27px!important;height:27px!important;min-height:27px!important;padding:0!important;border:1px solid #48484d!important;border-radius:50%!important;background:#29292d!important;color:#fff!important;font-size:20px!important;line-height:1!important}
-#app .shopmore-search-suggestion{display:grid!important;grid-template-columns:62px minmax(0,1fr)!important;align-items:center!important;gap:11px!important;width:100%!important;min-height:76px!important;padding:7px!important;border:1px solid #343439!important;border-radius:11px!important;background:#222226!important;color:#f5f2eb!important;text-align:left!important;box-shadow:none!important}
-#app .shopmore-search-suggestion+.shopmore-search-suggestion{border-top:1px solid #343439!important}
-#app .shopmore-search-suggestion:hover,#app .shopmore-search-suggestion:focus-visible{background:#2c2c31!important;outline:2px solid rgba(212,175,106,.55)!important;outline-offset:1px!important}
-#app .shopmore-search-suggestion-image{display:grid!important;place-items:center!important;width:62px!important;height:62px!important;overflow:hidden!important;border-radius:8px!important;background:#fff!important;color:#9b8b6c!important;font-size:25px!important}
+#app .shopmore-search-suggestion-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;min-height:26px!important;padding:2px 4px 6px!important;color:#168052!important;font-size:10px!important;font-weight:850!important;letter-spacing:.08em!important;text-transform:uppercase!important}
+#app .shopmore-search-suggestions-close{display:grid!important;place-items:center!important;width:27px!important;height:27px!important;min-height:27px!important;padding:0!important;border:1px solid #e5e7eb!important;border-radius:50%!important;background:#fff!important;color:#17231d!important;font-size:20px!important;line-height:1!important}
+#app .shopmore-search-suggestion{display:grid!important;grid-template-columns:62px minmax(0,1fr)!important;align-items:center!important;gap:11px!important;width:100%!important;min-height:76px!important;padding:7px!important;border:1px solid #edf0ed!important;border-radius:11px!important;background:#fff!important;color:#17231d!important;text-align:left!important;box-shadow:none!important}
+#app .shopmore-search-suggestion+.shopmore-search-suggestion{border-top:1px solid #edf0ed!important}
+#app .shopmore-search-suggestion:hover,#app .shopmore-search-suggestion:focus-visible{background:#f4faf6!important;outline:2px solid rgba(22,128,82,.28)!important;outline-offset:1px!important}
+#app .shopmore-search-suggestion-image{display:grid!important;place-items:center!important;width:62px!important;height:62px!important;overflow:hidden!important;border-radius:8px!important;background:#f7f9f7!important;color:#168052!important;font-size:25px!important}
 #app .shopmore-search-suggestion-image img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important}
-#app .shopmore-search-suggestion-image.is-empty{background:linear-gradient(135deg,#f7f4ed,#e8e1d3)!important}
+#app .shopmore-search-suggestion-image.is-empty{background:linear-gradient(135deg,#f7faf8,#e8f2ec)!important}
 #app .shopmore-search-suggestion-copy{display:flex!important;min-width:0!important;flex-direction:column!important;align-items:flex-start!important;gap:3px!important}
-#app .shopmore-search-suggestion-copy strong{display:-webkit-box!important;overflow:hidden!important;max-width:100%!important;color:#fff!important;font-size:12px!important;font-weight:800!important;line-height:1.3!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important}
-#app .shopmore-search-suggestion-meta{overflow:hidden!important;max-width:100%!important;color:#aaa6a0!important;font-size:10px!important;white-space:nowrap!important;text-overflow:ellipsis!important}
-#app .shopmore-search-suggestion-price{color:#e7c47f!important;font-size:11px!important;font-weight:850!important}
+#app .shopmore-search-suggestion-copy strong{display:-webkit-box!important;overflow:hidden!important;max-width:100%!important;color:#17231d!important;font-size:12px!important;font-weight:800!important;line-height:1.3!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important}
+#app .shopmore-search-suggestion-meta{overflow:hidden!important;max-width:100%!important;color:#667085!important;font-size:10px!important;white-space:nowrap!important;text-overflow:ellipsis!important}
+#app .shopmore-search-suggestion-price{color:#168052!important;font-size:11px!important;font-weight:850!important}
 @media(max-width:767px){#app .shopmore-search-suggestions{max-height:40vh!important;padding:8px!important;border-radius:14px!important}#app .shopmore-search-suggestion{grid-template-columns:54px minmax(0,1fr)!important;min-height:66px!important;gap:9px!important;padding:6px!important}#app .shopmore-search-suggestion-image{width:54px!important;height:54px!important}}
-
-/* Keep ShopMore's mobile layout at its intended scale when the Android keyboard opens.
-   16px controls prevent focus-triggered viewport zoom; do not lock user pinch-zoom. */
-@media (max-width: 768px), (pointer: coarse) {
-  html {
-    -webkit-text-size-adjust: 100%;
-    text-size-adjust: 100%;
-  }
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-  select,
-  textarea,
-  [contenteditable="true"],
-  [role="textbox"] {
-    font-size: 16px !important;
-    line-height: 1.35;
-    max-width: 100%;
-  }
-  input[type="search"] {
-    font-size: 16px !important;
-  }
-}
-
 </style>
 <style id="shopmore-customer-features-promo">
 .sm-home-features{padding:54px 0 58px;background:#f7faf8;border-top:1px solid #e8eee9}
