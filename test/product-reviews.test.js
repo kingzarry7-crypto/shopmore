@@ -35,6 +35,10 @@ test('review database migration enforces one review per buyer and product and ma
   assert.ok(sql.includes('avg(rating)'));
   assert.ok(sql.includes('count(*)'));
   assert.ok(sql.includes('enable row level security'));
+  const invitations = read('supabase/migrations/20261209110000_product_review_invitations.sql');
+  assert.ok(invitations.includes('product_review_requests'));
+  assert.ok(invitations.includes('unique (order_id, product_id, user_id)'));
+  assert.ok(invitations.includes('grant all on public.product_review_requests to service_role'));
 });
 
 test('storefront shows star summaries and a verified-purchase review form on product pages', () => {
@@ -52,6 +56,7 @@ test('server and Cloudflare route product review endpoints', () => {
   const worker = read('cloudflare/worker.mjs');
   assert.ok(server.includes("'/api/reviews': './api/reviews.js'"));
   assert.ok(server.includes("'/api/admin/reviews': './api/admin/reviews.js'"));
+  assert.ok(server.includes("'/api/admin/review-invitations': './api/admin/review-invitations.js'"));
   assert.ok(worker.includes("url.pathname.startsWith('/api/')"));
 });
 
@@ -61,4 +66,13 @@ test('admin dashboard exposes a review moderation queue', () => {
   assert.ok(admin.includes('loadReviews'));
   assert.ok(admin.includes('data-review-approve'));
   assert.ok(admin.includes('data-review-reject'));
+  assert.ok(admin.includes('send-historical-review-invitations'));
+  assert.ok(admin.includes('runHistoricalReviewInvitations'));
+  const invitationApi = read('api/admin/review-invitations.js');
+  assert.ok(invitationApi.includes('requireAdmin'));
+  assert.ok(invitationApi.includes('status=eq.delivered'));
+  const sender = read('api/_review-invitations.js');
+  assert.ok(sender.includes("order.status !== 'delivered'"));
+  assert.ok(sender.includes("order.payment_status !== 'paid'"));
+  assert.ok(sender.includes('sendShopMoreEmail'));
 });
