@@ -9,7 +9,7 @@ test('reviews API only publishes approved reviews and allows any signed-in custo
   const api = read('api/reviews.js');
   assert.ok(api.includes('status=eq.approved'));
   assert.ok(api.includes('requireUser(req, res)'));
-  assert.ok(!api.includes('delivery_status=eq.delivered'));
+  assert.ok(api.includes('orders.delivery_status=eq.delivered'));
   assert.ok(api.includes('verified_purchase: review.verified_purchase === true ? true : false'));
   assert.ok(api.includes("status: 'pending'"));
   assert.ok(api.includes('rating'));
@@ -72,7 +72,9 @@ test('admin dashboard exposes a review moderation queue', () => {
   assert.ok(invitationApi.includes('requireAdmin'));
   assert.ok(invitationApi.includes('status=eq.delivered'));
   const sender = read('api/_review-invitations.js');
-  assert.ok(sender.includes("order.status !== 'delivered'"));
+  assert.ok(sender.includes("order.delivery_status !== 'delivered'"));
   assert.ok(sender.includes("order.payment_status !== 'paid'"));
   assert.ok(sender.includes('sendShopMoreEmail'));
+  assert.ok(sender.includes('customer_opted_out'));
+  assert.ok(sender.includes('status=eq.failed'));
 });
