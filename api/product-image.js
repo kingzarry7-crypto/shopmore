@@ -15,8 +15,12 @@ function decodeImageKey(value) {
   let configured;
   try { configured = new URL(SUPABASE_URL); }
   catch { return null; }
-  if (target.origin !== configured.origin || target.username || target.password || target.hash) return null;
-  if (!/^\/storage\/v1\/(?:object|render\/image)\/public\/product-images\/.+/.test(target.pathname)) return null;
+  if (target.username || target.password || target.hash) return null;
+  const isShopMoreStorage = target.origin === configured.origin &&
+    /^\/storage\/v1\/(?:object|render\/image)\/public\/product-images\/.+/.test(target.pathname);
+  const isCjImage = target.protocol === 'https:' && target.hostname === 'cf.cjdropshipping.com' &&
+    /^\/[A-Za-z0-9_./%-]+$/.test(target.pathname);
+  if (!isShopMoreStorage && !isCjImage) return null;
   if (target.pathname.split('/').some(part => part === '.' || part === '..')) return null;
   return target;
 }
