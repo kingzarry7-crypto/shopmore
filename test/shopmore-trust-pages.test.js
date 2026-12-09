@@ -9,7 +9,8 @@ test('ShopMore exposes shipping, privacy, terms, returns and contact information
   assert.match(html, /href="\/shipping"/);
   assert.match(html, /href="\/privacy"/);
   assert.match(html, /href="\/terms"/);
-  assert.match(html, /href="#\/returns"/);
+  assert.ok(html.includes('href="/shipping#returns-refunds"'));
+  assert.ok(!html.includes('href="#/returns"'));
   assert.match(html, /href="#\/contact"/);
   assert.match(html, /https:\/\/wa\.me\/2349121392118/);
   assert.doesNotMatch(html, /href="tel:\+2349121392118"/);
@@ -27,6 +28,10 @@ test('public policy pages contain operational guidance rather than draft placeho
   assert.match(terms, /Flutterwave’s secure hosted payment page/);
   assert.match(shipping, /Delivery charges/);
   assert.match(shipping, /Order tracking/);
+  assert.ok(shipping.includes('id="returns-refunds"'));
+  assert.match(shipping, /Eligible return reasons/);
+  assert.match(shipping, /id="returns-refunds"/);
+  assert.match(shipping, /Eligible return reasons/);
 });
 
 test('Cloudflare asset build includes the public shipping policy', () => {

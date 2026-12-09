@@ -22,21 +22,40 @@ test('public product catalogue responses use short shared caching with stale rev
   assert.ok(api.includes('active=eq.true'));
 });
 
-test('footer policy links are kept in Company and removed from the Help section', () => {
+test('footer places order tracking in Company and removes Help and My Account links', () => {
   const html = read('index.html');
   const footerStart = html.indexOf('<footer class="lux-footer">');
   const footerEnd = html.indexOf('</footer>', footerStart);
   assert.ok(footerStart >= 0 && footerEnd > footerStart, 'footer should exist');
   const footer = html.slice(footerStart, footerEnd);
-  const helpStart = footer.indexOf('<h4><span class="footer-heading-icon" aria-hidden="true"><svg class="footer-icon-heart"');
-  const help = footer.slice(helpStart);
-  assert.ok(helpStart >= 0, 'footer Help section should exist');
-  for (const label of ['Shipping information', 'Returns &amp; refunds', 'Privacy policy', 'Terms of service', 'Contact us']) {
-    assert.equal((help.match(new RegExp(label, 'g')) || []).length, 0, label + ' should not be duplicated in Help');
+  const companyStart = footer.indexOf('>Company</h4>');
+  const visitStart = footer.indexOf('>Visit Shop More</h4>', companyStart);
+  assert.ok(companyStart >= 0 && visitStart > companyStart, 'Company section should exist');
+  const company = footer.slice(companyStart, visitStart);
+  assert.ok(company.includes('Track your order'), 'Track your order should be in Company');
+  assert.ok(company.includes('href="#/account/orders"'), 'Track your order should open customer orders');
+  assert.ok(company.includes('Shipping information'), 'Shipping information should remain in Company');
+  assert.ok(!footer.includes('>Help</h4>'), 'footer Help section should be removed');
+  assert.ok(!footer.includes('My account'), 'My account footer link should be removed');
+  assert.ok(!footer.includes('href="#/account"'), 'account shortcut should be removed');
+  assert.ok(!footer.includes('Returns &amp; refunds'), 'separate returns footer link should be removed');
+  assert.ok(!footer.includes('href="#/returns"'), 'separate returns route should not be linked in footer');
+  const drawer = html.slice(html.indexOf('<nav class="lux-menu-links">'), html.indexOf('</nav>', html.indexOf('<nav class="lux-menu-links">')));
+  assert.ok(drawer.includes('href="/shipping"'), 'main menu should point to Shipping Information');
+  assert.ok(!drawer.includes('Returns &amp; refunds'), 'main menu should not show a separate returns destination');
+  const guestInfo = html.slice(html.indexOf('<section class="guest-info-accordions">'), html.indexOf('</section>', html.indexOf('<section class="guest-info-accordions">')));
+  assert.ok(!guestInfo.includes('Returns &amp; refunds'), 'guest information should not show a separate returns destination');
+});
+
+test('returns and refunds policy is included in Shipping Information', () => {
+  const shipping = read('shipping.html');
+  assert.ok(shipping.includes('id="returns-refunds"'));
+  for (const phrase of ['7-day issue reporting window', 'Eligible return reasons', 'Change-of-mind returns', 'Review, refunds and resolution']) {
+    assert.ok(shipping.includes(phrase), 'shipping page should include ' + phrase);
   }
-  for (const href of ['/shipping', '#/returns', '/privacy', '/terms', '#/contact']) {
-    assert.equal(footer.split('href="' + href + '"').length - 1, 1, href + ' should appear exactly once');
-  }
+  assert.ok(!shipping.includes('href="/returns"'), 'shipping page should not link to a separate returns page');
+  assert.ok(read('privacy.html').includes('href="/shipping#returns-refunds"'));
+  assert.ok(read('terms.html').includes('href="/shipping#returns-refunds"'));
 });
 
 test('navigation loader keeps its visual shell hidden without leaking placeholder copy into the DOM', () => {
