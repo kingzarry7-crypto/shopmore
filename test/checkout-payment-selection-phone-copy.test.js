@@ -11,7 +11,8 @@ test('checkout presents only the Flutterwave payment choice', () => {
   assert.ok(start >= 0 && end > start, 'checkout renderer should exist');
   const checkout = html.slice(start, end);
   assert.match(checkout, /value="flutterwave" checked/);
-  assert.match(checkout, /Secure payment with Flutterwave/);
+  assert.match(checkout, /ShopMore Secure Checkout/);
+  assert.match(checkout, /Your payments are securely processed by Flutterwave/);
   assert.doesNotMatch(checkout, /value="opay"|value="palmpay"|OPay|PalmPay|manual transfer/i);
 });
 
