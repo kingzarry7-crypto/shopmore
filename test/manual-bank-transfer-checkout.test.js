@@ -7,7 +7,8 @@ const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 test('customer checkout and order history expose only Flutterwave hosted payment', () => {
   const html = read('index.html');
   assert.doesNotMatch(html, /showManualTransfer|startOpay|showOpay|data-manual-transfer|paymentReference|transfer-reference-form|OPay|PalmPay|sm-transfer-list|sm-wallet-mark/i);
-  assert.ok(html.includes('Secure payment with Flutterwave'));
+  assert.ok(html.includes('ShopMore Secure Checkout'));
+  assert.ok(html.includes('Your payments are securely processed by Flutterwave'));
   assert.ok(html.includes('Flutterwave’s secure hosted page'));
 });
 
