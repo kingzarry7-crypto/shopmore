@@ -8,7 +8,7 @@ async function requestProductReviewsForOrder(orderId) {
     '&select=id,user_id,email,first_name,status,delivery_status,payment_status', {}, true);
   if (!orderResponse.ok) throw new Error('Could not load delivered order for review invitations');
   const order = (await orderResponse.json())[0];
-  if (!order || order.delivery_status !== 'delivered' || order.payment_status !== 'paid' || !order.user_id || !order.email) {
+  if (!order || order.delivery_status !== 'delivered' && order.status !== 'delivered' || order.payment_status !== 'paid' || !order.user_id || !order.email) {
     return { sent: false, reason: 'order_not_eligible' };
   }
 
@@ -74,15 +74,15 @@ async function requestProductReviewsForOrder(orderId) {
   const result = await sendShopMoreEmail({
     to: order.email,
     subject: 'How was your ShopMore order?',
-    idempotencyKey: 'shopmore-review-request-' + order.id + '-' + pending.map(row => row.product_id).sort().join('-'),
+    idempotencyKey: ('shopmore-review-request-' + order.id + '-' + pending.length + '-' + pending.map(row => row.product_id).sort().join('')).slice(0, 240),
     heading: 'Thank you for shopping with ShopMore!',
     intro: 'Hello ' + (order.first_name || 'there') + ', we hope your delivered order arrived safely. When you have a moment, please visit the product pages below and share an honest rating and review. Your feedback helps other shoppers make informed decisions.',
     rows: pendingItems.map(item => ({
       label: String(item.title || 'ShopMore product').slice(0, 100),
       value: 'Quantity: ' + Number(item.quantity || 1)
     })),
-    actionUrl: 'https://shopmore.best/#/account',
-    actionLabel: 'Open my ShopMore account'
+    actionUrl: 'https://shopmore.best/#/order/' + encodeURIComponent(order.id),
+    actionLabel: 'View my delivered order'
   });
   const ids = pending.map(row => row.id);
   const idFilter = ids.map(id => '"' + String(id).replace(/"/g, '') + '"').join(',');
