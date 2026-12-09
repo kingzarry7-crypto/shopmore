@@ -18,3 +18,12 @@ test('settings Share ShopMore opens the same Share and Earn referral section', (
   assert.match(html, /data-account-share-referral/);
   assert.match(html, /function shareShopMoreReferral\(\)/);
 });
+
+test('customer Invite friends links always use the referral route, never the product-check route', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(html.includes('href="#/account/referrals"'));
+  assert.ok(html.includes('querySelectorAll(\'a[href^="#/account/referrals"]\')'));
+  assert.ok(html.includes('if(location.hash===target)render(true);else navigateHash(target)'));
+  assert.match(html, /clean\[0\]==="account"[\s\S]*?route:"account-section",section:clean\[1\]/);
+  assert.ok(!html.includes('href="#/account/referrals" data-route="#/product-check"'));
+});
