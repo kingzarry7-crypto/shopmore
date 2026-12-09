@@ -8,7 +8,7 @@ function decodeImageKey(value) {
   let decoded;
   try { decoded = Buffer.from(token, 'base64url').toString('utf8'); }
   catch { return null; }
-  if (!decoded || decoded.length > 8192 || decoded.includes('\\') || decoded.includes('\\0')) return null;
+  if (!decoded || decoded.length > 8192 || Buffer.from(decoded, 'utf8').toString('base64url') !== token || decoded.includes('\\') || decoded.includes('\\0')) return null;
   let target;
   try { target = new URL(decoded, SUPABASE_URL); }
   catch { return null; }
@@ -16,7 +16,7 @@ function decodeImageKey(value) {
   try { configured = new URL(SUPABASE_URL); }
   catch { return null; }
   if (target.origin !== configured.origin || target.username || target.password || target.hash) return null;
-  if (!/^\/storage\/v1\/(?:object|render\/image)\/public\/[A-Za-z0-9_-]+\/.+/.test(target.pathname)) return null;
+  if (!/^\/storage\/v1\/(?:object|render\/image)\/public\/product-images\/.+/.test(target.pathname)) return null;
   if (target.pathname.split('/').some(part => part === '.' || part === '..')) return null;
   return target;
 }
