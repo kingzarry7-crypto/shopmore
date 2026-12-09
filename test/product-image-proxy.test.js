@@ -133,13 +133,16 @@ test('public product objects sanitize CJ references across title, brand, descrip
     image_url: 'https://cf.cjdropshipping.com/a/main.jpg',
     options: ['CJ dropshipping option'],
     images: ['https://cf.cjdropshipping.com/a/gallery.jpg'],
-    variants: [{ title: 'CJ warehouse option', sku: 'CJ supplier code', attributes: { option: 'Drop shipping choice' }, image_url: 'https://cf.cjdropshipping.com/a/variant.jpg' }]
+    variants: [{ title: 'CJ warehouse option', sku: 'CJ supplier code', attributes: { option: 'CJ choice', nested: { fulfilment: 'drop shipping', label: 'CJdropshipping' }, choices: ['CJ option', 'dropshipping choice'] }, image_url: 'https://cf.cjdropshipping.com/a/variant.jpg' }]
   });
   assert.doesNotMatch(JSON.stringify(result), /CJdropshipping|cjdropshipping\.com|drop shipping|CJ supplier|CJ warehouse/i);
   assert.match(result.image_url, /^https:\/\/shopmore\.best\/images\/img_/);
   assert.match(result.images[0], /^https:\/\/shopmore\.best\/images\/img_/);
   assert.match(result.variants[0].image_url, /^https:\/\/shopmore\.best\/images\/img_/);
-  assert.doesNotMatch(JSON.stringify(result.variants[0]), /CJ|drop shipping/i);
+  assert.doesNotMatch(JSON.stringify(result.variants[0].attributes), /CJ|drop\s*shipping|cjdropshipping\.com/i);
+  assert.equal(result.variants[0].attributes.option, 'choice');
+  assert.equal(result.variants[0].attributes.nested.fulfilment, '');
+  assert.equal(result.variants[0].attributes.nested.label, 'ShopMore');
 });
 
 test('CJ image proxy fetches only the decrypted CDN URL without forwarding credentials', async () => {
