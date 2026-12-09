@@ -227,3 +227,11 @@ test('homepage head does not render a literal escaped newline marker above the p
  assert.equal(html.includes(escapedNewline),false);
  assert.ok(html.includes(realNewline));
 });
+
+
+test('product search row fills the available width through the camera control', () => {
+  const css = fs.readFileSync(path.resolve(__dirname, '..', 'assets', 'visual-product-scan.css'), 'utf8');
+  assert.match(css, /#app \.lux-topbar>\.lux-search\{[\s\S]*?width:100%!important;[\s\S]*?min-width:0!important/);
+  assert.match(css, /#app \.lux-topbar>\.lux-search input\{[\s\S]*?flex:1 1 0%!important;[\s\S]*?width:0!important/);
+  assert.match(css, /#app \.lux-topbar>\.lux-search #search-button,[\s\S]*?#shopmore-visual-scan\{[\s\S]*?flex:0 0 34px!important/);
+});

@@ -105,3 +105,27 @@
   outline:2px solid #111!important;
   outline-offset:2px!important;
 }
+
+
+/* Let the product search row use its full available width; keep both icon buttons fixed at the end. */
+#app .lux-topbar>.lux-search{
+  display:flex!important;
+  align-items:center!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+#app .lux-topbar>.lux-search input{
+  flex:1 1 0%!important;
+  width:0!important;
+  min-width:0!important;
+  max-width:none!important;
+  box-sizing:border-box!important;
+}
+#app .lux-topbar>.lux-search #search-button,
+#app .lux-topbar>.lux-search #shopmore-visual-scan{
+  flex:0 0 34px!important;
+  width:34px!important;
+  min-width:34px!important;
+}
