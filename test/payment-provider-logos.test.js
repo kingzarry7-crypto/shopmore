@@ -28,3 +28,14 @@ test('About page Flutterwave logo uses the verified local brand asset', () => {
   assert.match(asset, /<title id="title">Flutterwave<\/title>/);
   assert.doesNotMatch(about, /www\.flutterwave\.com\/brand/);
 });
+
+test('Why ShopMore card displays the Flutterwave brand icon instead of a placeholder block', () => {
+  const html = read('index.html');
+  const start = html.indexOf('function why()');
+  const end = html.indexOf('function contact()', start);
+  const why = html.slice(start, end);
+  assert.ok(start >= 0 && end > start, 'Why ShopMore renderer should exist');
+  assert.match(why, /<div class="why-icon why-flutterwave-icon"><img src="\/assets\/flutterwave-icon\.svg\?v=20261209-why-logo" alt="Flutterwave"/);
+  assert.doesNotMatch(why, /<div class="why-icon">▣<\/div>/);
+  assert.match(html, /why-icon\.why-flutterwave-icon img\{display:block;width:34px;height:34px;object-fit:contain\}/);
+});
