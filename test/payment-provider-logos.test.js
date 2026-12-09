@@ -39,3 +39,10 @@ test('Why ShopMore card displays the Flutterwave brand icon instead of a placeho
   assert.doesNotMatch(why, /<div class="why-icon">▣<\/div>/);
   assert.match(html, /why-icon\.why-flutterwave-icon img\{display:block;width:34px;height:34px;object-fit:contain\}/);
 });
+
+test('Returns & Refunds opening panel uses the readable ShopMore light panel in dark mode', () => {
+  const html = read('index.html');
+  assert.match(html, /#app \.returns-page \.info-hero\{[\s\S]*?background:#fff!important;[\s\S]*?color:#17231d!important/);
+  assert.match(html, /#app \.returns-page \.info-hero h1\{color:#17231d!important\}/);
+  assert.match(html, /#app \.returns-page \.info-hero p\{color:#58665e!important\}/);
+});
