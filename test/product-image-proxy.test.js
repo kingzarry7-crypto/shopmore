@@ -129,12 +129,12 @@ test('public product objects sanitize CJ references across title, brand, descrip
     description: '<p>Ships by drop shipping</p><img src="https://cf.cjdropshipping.com/a/bag.jpg">',
     image_url: 'https://cf.cjdropshipping.com/a/main.jpg',
     images: ['https://cf.cjdropshipping.com/a/gallery.jpg'],
-    variants: [{ title: 'CJ warehouse option', image_url: 'https://cf.cjdropshipping.com/a/variant.jpg' }]
+    variants: [{ title: 'CJ warehouse option', sku: 'CJ supplier code', attributes: { option: 'Drop shipping choice' }, image_url: 'https://cf.cjdropshipping.com/a/variant.jpg' }]
   });
   assert.doesNotMatch(JSON.stringify(result), /CJdropshipping|cjdropshipping\.com|drop shipping|CJ supplier|CJ warehouse/i);
   assert.match(result.image_url, /^https:\/\/shopmore\.best\/images\/img_/);
   assert.match(result.images[0], /^https:\/\/shopmore\.best\/images\/img_/);
-  assert.match(result.variants[0].image_url, /^https:\/\/shopmore\.best\/images\/img_/);
+  assert.match(result.variants[0].image_url, /^https:\/\/shopmore\.best\/images\/img_/);\n  assert.doesNotMatch(JSON.stringify(result.variants[0]), /CJ|drop shipping/i);
 });
 
 test('CJ image proxy fetches only the decrypted CDN URL without forwarding credentials', async () => {
