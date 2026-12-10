@@ -119,6 +119,9 @@ test('Android homepage assistant launcher and greeting fit narrow phone widths w
  assert.match(css, /@media \(max-width: 430px\)\{[\s\S]*?#shopmore-support-root\{[\s\S]*?display:block!important/);
  assert.match(css, /#shopmore-support-launch\{[\s\S]*?width:42px!important/);
  assert.ok(css.includes('max-width:min(154px,calc(100vw - 66px))!important'));
+ assert.match(css, /#shopmore-support-root \\.sm-chat-greeting\\s*\\{[\\s\\S]*?position:fixed!important/);
+ assert.match(css, /writing-mode:horizontal-tb!important/);
+ assert.match(css, /min-width:min\\(148px,calc\\(100vw - 82px\\)\\)!important/);
  assert.ok(css.includes('@media (max-width: 350px)'));
  assert.match(html,/support-chat\.css\?v=\d+-[\w-]+/);
 });
