@@ -4,9 +4,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const popup = fs.readFileSync(path.resolve(__dirname, '..', 'assets', 'promotion-popup.js'), 'utf8');
 const html = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
-test('ShopMore popup is plain, has no dimmed backdrop or decorative gift treatment', () => {
+test('ShopMore popup has no backdrop, panel, or decorative gift treatment', () => {
   assert.match(popup, /background:transparent!important;backdrop-filter:none!important/);
-  assert.match(popup, /background:#fff!important;color:#171717!important/);
+  assert.match(popup, /padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#171717!important;text-align:left!important;box-shadow:none!important/);
   assert.match(popup, /sm-promo-title/);
   assert.match(popup, /sm-promo-deal-image/);
   assert.match(popup, /sm-promo-cta/);
