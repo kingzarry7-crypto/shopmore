@@ -24,7 +24,8 @@ test('popup counts displays per local calendar day and enforces the configured c
   assert.ok(popup.includes('popup_max_per_day'));
   assert.ok(popup.includes('shopmore-promo-popup-daily-'));
   assert.ok(popup.includes('function canShow(limit)'));
-  assert.ok(popup.includes('canShow(limit))createPopup'));
+  assert.ok(popup.includes('canShow(limit)'));
+  assert.ok(popup.includes('setTimeout(()=>{if(document.visibilityState===\'visible\'&&canShow(limit))createPopup(s)'));
 });
 
 test('in-panel flash text remains available on every visit and is not suppressed by a daily cap', () => {
