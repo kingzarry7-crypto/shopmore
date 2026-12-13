@@ -78,16 +78,35 @@
 
     document.querySelector('#reload-store-settings').addEventListener('click', load);
   }
+  let loadRequestId = 0;
   async function load() {
     const view = document.querySelector('#admin-view');
+    if (!view) return;
+    const requestId = ++loadRequestId;
     view.innerHTML = '<section class="panel"><p>Loading store settings…</p></section>';
+    let timeoutId;
     try {
-      const result = await api('/api/admin/store-settings', undefined, 'GET');
+      if (typeof api !== 'function') throw new Error('Admin API is not ready. Refresh the admin page and try again.');
+      const request = api('/api/admin/store-settings', undefined, 'GET');
+      const result = await Promise.race([
+        request,
+        new Promise((_, reject) => {
+          timeoutId = setTimeout(() => reject(new Error('Store settings took too long to load. Check your connection and tap Retry.')), 15000);
+        })
+      ]);
+      if (requestId !== loadRequestId) return;
+      if (!result || !result.settings || typeof result.settings !== 'object') {
+        throw new Error('The server returned an incomplete store settings response. Tap Retry.');
+      }
       current = result.settings;
       render();
     } catch (error) {
-      view.innerHTML = '<section class="panel"><h2>Store settings</h2><div class="notice" role="alert">'+esc(error.message || 'Could not load store settings')+'</div><button class="btn light" id="reload-store-settings">Retry</button></section>';
-      document.querySelector('#reload-store-settings').addEventListener('click', load);
+      if (requestId !== loadRequestId) return;
+      view.innerHTML = '<section class="panel"><h2>Store settings</h2><div class="notice" role="alert">'+esc(error.message || 'Could not load store settings')+'</div><button class="btn light" id="reload-store-settings" type="button">Retry</button></section>';
+      const retry = document.querySelector('#reload-store-settings');
+      if (retry) retry.addEventListener('click', load);
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
     }
   }
   async function save(event) {
