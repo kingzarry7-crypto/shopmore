@@ -3,6 +3,7 @@ const KEY='shopmore-promo-popup-daily-';let countdownId=0,slideId=0;
 function safeUrl(v){const s=String(v||'').trim();if(s.startsWith('/')&&!s.startsWith('//'))return s;try{const u=new URL(s,location.origin);return u.protocol==='https:'?u.href:''}catch(_){return ''}}
 function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function count(){try{return Number(localStorage.getItem(KEY+today()))||0}catch(_){return 0}}
+function canShow(limit){return count()<limit}
 function el(t,c,v){const n=document.createElement(t);if(c)n.className=c;if(v!==undefined)n.textContent=v;return n}
 function money(v){return Number(v).toLocaleString('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:2})}
 function styles(){if(document.getElementById('sm-promo-popup-styles'))return;const st=document.createElement('style');st.id='sm-promo-popup-styles';st.textContent=`
