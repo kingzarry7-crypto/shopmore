@@ -1973,7 +1973,7 @@ init();
 
 </script>
 
-<script src="/assets/admin-store-settings.js?v=20261207-minimum-checkout-control1"></script>
+<script src="/assets/admin-store-settings.js?v=20261213-settings-timeout1"></script>
 <script>
 document.addEventListener('click',async function(e){
  const claim=e.target.closest('#support-claim');if(claim&&supportState.current){claim.disabled=true;try{await api('/api/admin/support',{conversationId:supportState.current,claim:true},'PATCH');msg('Conversation assigned to you');await openSupport(supportState.current)}catch(x){msg(x.message);claim.disabled=false}return}
