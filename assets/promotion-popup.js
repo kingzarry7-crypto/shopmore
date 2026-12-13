@@ -5,7 +5,7 @@ function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+
 function count(){try{return Number(localStorage.getItem(KEY+today()))||0}catch(_){return 0}}
 function el(t,c,v){const n=document.createElement(t);if(c)n.className=c;if(v!==undefined)n.textContent=v;return n}
 function money(v){return Number(v).toLocaleString('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:2})}
-function styles(){if(document.getElementById('sm-promo-popup-styles'))return;const st=document.createElement('style');st.id='sm-promo-popup-styles';st.textContent=\`
+function styles(){if(document.getElementById('sm-promo-popup-styles'))return;const st=document.createElement('style');st.id='sm-promo-popup-styles';st.textContent=`
 .sm-promo-overlay{position:fixed!important;inset:0!important;z-index:2147483647!important;display:flex!important;align-items:center!important;justify-content:center!important;width:100vw!important;height:100dvh!important;padding:16px 10px 60px!important;box-sizing:border-box!important;overflow:hidden!important;background:rgba(0,0,0,.78)!important;opacity:0;transition:opacity .35s ease}
 .sm-promo-overlay.is-open{opacity:1}
 .sm-promo-dialog{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;width:min(420px,100%)!important;max-height:calc(100dvh - 82px)!important;margin:auto!important;padding:0 0 6px!important;overflow:visible!important;border:0!important;border-radius:0!important;background:transparent!important;color:#fff!important;text-align:center!important;box-shadow:none!important;transform:translateY(30px) scale(.96);opacity:0;transition:transform .65s cubic-bezier(.16,1,.3,1),opacity .35s ease}
@@ -41,7 +41,7 @@ function styles(){if(document.getElementById('sm-promo-popup-styles'))return;con
 @keyframes smPromoHeadline{from{opacity:0;transform:translateY(-30px)}to{opacity:1;transform:translateY(0)}}@keyframes smPromoBurst{0%,100%{transform:scale(.85) rotate(0);opacity:.75}50%{transform:scale(1.12) rotate(22deg);opacity:1}}@keyframes smPromoSpark{from{opacity:.4;transform:scale(.7)}to{opacity:1;transform:scale(1.2)}}@keyframes smPromoGiftBounce{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}
 @media(max-height:700px){.sm-promo-dialog{scale:.88}.sm-promo-deals{height:clamp(215px,38vh,285px)}.sm-promo-deal-image{height:clamp(115px,21vh,165px)!important}.sm-promo-gift{height:clamp(85px,14vh,115px)}.sm-promo-cta{min-height:48px!important}}
 @media(prefers-reduced-motion:reduce){.sm-promo-overlay,.sm-promo-dialog,.sm-promo-deal,.sm-promo-gift,.sm-promo-cta,.sm-promo-burst,.sm-promo-spark,.sm-promo-gift-emoji{transition:none!important;animation:none!important}}
-\`;document.head.appendChild(st)}
+`;document.head.appendChild(st)}
 function createPopup(s){
 try{localStorage.setItem(KEY+today(),String(count()+1))}catch(_){}
 styles();const overlay=el('div','sm-promo-overlay');
