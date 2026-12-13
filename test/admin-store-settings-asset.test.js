@@ -15,7 +15,7 @@ test('private admin page loads store settings script from the published assets d
   assert.match(script, /15000/,'Settings loading must time out instead of leaving an endless spinner');
   assert.match(script, /Store settings took too long to load/,'A timed-out settings request must show a useful retry message');
   assert.match(script, /loadRequestId/,'A slower previous request must not overwrite a newer settings load');
-  assert.match(admin, /admin-store-settings\\.js\\?v=20261213-settings-timeout1/,'The updated settings loader must bypass the old browser cache');
+  assert.ok(admin.includes('admin-store-settings.js?v=20261213-settings-timeout1'),'The updated settings loader must bypass the old browser cache');
   assert.match(script, /data-tab = 'settings'/);
   assert.match(script, /api\('\/api\/admin\/store-settings'/);
   for (const field of ['shipping_fee','free_shipping_from','delivery_areas','popup_image_url','flash_text_lines','social_linkedin_url']) assert.ok(script.includes(field), 'Store settings must retain '+field);
