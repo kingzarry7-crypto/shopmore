@@ -51,8 +51,8 @@ test('customer themes open on their own page instead of being listed inside gene
   for (const theme of ['signature','ocean','midnight','rose','forest','lavender','sunset','minimal','amoled','coffee','arctic','burgundy']) assert.ok(html.includes('data-theme-choice="'+theme+'"'));
   assert.match(html,/saveShopMoreTheme/);
   assert.ok(html.includes('data-theme-reset'));
-  assert.match(html,/function resetShopMoreTheme\\(\\)/);
-  assert.match(html,/preferences:\\{theme:'signature'\\}/);
+  assert.match(html,/function resetShopMoreTheme\(\)/);
+  assert.match(html,/preferences:\{theme:'signature'\}/);
   const api=fs.readFileSync(path.join(root,'api','preferences.js'),'utf8');
   assert.match(api,/Choose a supported ShopMore theme/);
 });
