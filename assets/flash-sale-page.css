@@ -128,3 +128,14 @@
 }
 @media(max-width:380px){.sm-fsale-hero-premium{min-height:275px;padding-left:12px;padding-right:12px}.sm-fsale-hero-footer{margin-left:-12px;margin-right:-12px;padding-left:9px;padding-right:9px}.sm-fsale-hero-live{max-width:112px}}
 @media(prefers-reduced-motion:reduce){.sm-fsale-hero-slide,.sm-fsale-hero-slide img,.sm-fsale-hero-arrow{animation:none!important;transition:none!important}}
+
+/* Slightly compact the premium Flash Sale hero so it does not dominate the first screen. */
+.sm-fsale-hero-premium{min-height:290px;padding-top:22px}
+.sm-fsale-hero-premium .sm-fsale-hero-art{min-height:205px}
+.sm-fsale-hero-footer{padding-top:10px;padding-bottom:10px}
+@media(max-width:760px){
+ .sm-fsale-hero-premium{min-height:260px;padding-top:14px}
+ .sm-fsale-hero-premium .sm-fsale-hero-art{min-height:165px}
+ .sm-fsale-hero-premium .sm-fsale-hero-copy{padding-bottom:8px}
+}
+@media(max-width:380px){.sm-fsale-hero-premium{min-height:245px}}
