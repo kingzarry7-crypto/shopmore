@@ -7,11 +7,13 @@ const DEFAULT_PREFERENCES = Object.freeze({
   avatarSharing: false,
   country: 'NG',
   language: 'en',
-  currency: 'NGN'
+  currency: 'NGN',
+  theme: 'signature'
 });
 
 function normalizedPreferences(source) {
   const preferences = { ...DEFAULT_PREFERENCES, ...(source && typeof source === 'object' ? source : {}) };
+  if (!['signature','ocean','midnight','rose','forest','lavender','sunset','minimal','amoled','coffee','arctic','burgundy'].includes(preferences.theme)) preferences.theme = DEFAULT_PREFERENCES.theme;
   for (const key of ['orderUpdates', 'chatMessages', 'activitySharing', 'avatarSharing']) {
     if (typeof preferences[key] !== 'boolean') preferences[key] = DEFAULT_PREFERENCES[key];
   }
@@ -42,16 +44,18 @@ module.exports = async function handler(req, res) {
         return json(res, 400, { error: 'Preferences must be an object' });
       }
       const supplied = body.preferences;
-      if (Object.keys(supplied).some(key => !['orderUpdates', 'chatMessages', 'activitySharing', 'avatarSharing'].includes(key))) {
+      if (Object.keys(supplied).some(key => !['orderUpdates', 'chatMessages', 'activitySharing', 'avatarSharing', 'theme'].includes(key))) {
         return json(res, 400, { error: 'One or more preferences cannot be changed' });
       }
       const preferenceKeys = ['orderUpdates', 'chatMessages', 'activitySharing', 'avatarSharing'];
+      if (supplied.theme !== undefined && !['signature','ocean','midnight','rose','forest','lavender','sunset','minimal','amoled','coffee','arctic','burgundy'].includes(supplied.theme)) return json(res, 400, { error: 'Choose a supported ShopMore theme' });
       for (const key of preferenceKeys) {
         if (supplied[key] !== undefined && typeof supplied[key] !== 'boolean') {
           return json(res, 400, { error: key + ' must be true or false' });
         }
       }
       const changed = preferenceKeys.filter(key => supplied[key] !== undefined);
+      if (supplied.theme !== undefined) changed.push('theme');
       if (changed.length) {
         updates.preferences = normalizedPreferences(session.profile?.preferences);
         for (const key of changed) updates.preferences[key] = supplied[key];
