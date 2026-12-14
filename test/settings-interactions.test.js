@@ -53,15 +53,3 @@ test('customer themes open on their own page instead of being listed inside gene
   const api=fs.readFileSync(path.join(root,'api','preferences.js'),'utf8');
   assert.match(api,/Choose a supported ShopMore theme/);
 });
-  assert.match(html, /href="#\\/settings\\/themes"/);
-  assert.match(html, /function themesPage\\(\\)/);
-  assert.match(html, /route\\.route==="themes"\\?themesPage\\(\\)/);
-  const settingsStart = html.indexOf('function settingsPage()');
-  const settingsEnd = html.indexOf('function ', settingsStart + 20);
-  const settings = html.slice(settingsStart, settingsEnd);
-  assert.doesNotMatch(settings, /data-theme-choice=/);
-  for (const theme of ['signature','ocean','midnight','rose','forest','lavender','sunset','minimal','amoled','coffee','arctic','burgundy']) assert.match(html, new RegExp('data-theme-choice="'+theme+'"'));
-  assert.match(html,/saveShopMoreTheme/);
-  const api=fs.readFileSync(path.join(root,'api','preferences.js'),'utf8');
-  assert.match(api,/Choose a supported ShopMore theme/);
-});
