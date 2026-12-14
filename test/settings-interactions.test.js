@@ -40,4 +40,16 @@ test('the App permissions panel explains that browser permission alone does not 
   assert.match(html, /SMS and customer email alerts are not connected yet/i);
 });
 
-test('customer appearance settings offer twelve named themes and account persistence', () => { for (const theme of ['signature','ocean','midnight','rose','forest','lavender','sunset','minimal','amoled','coffee','arctic','burgundy']) assert.match(html, new RegExp('data-theme-choice="'+theme+'"')); assert.match(html,/saveShopMoreTheme/); const api=fs.readFileSync(path.join(root,'api','preferences.js'),'utf8'); assert.match(api,/Choose a supported ShopMore theme/); });
+test('customer themes open on their own page instead of being listed inside general settings', () => {
+  assert.match(html, /href="#\\/settings\\/themes"/);
+  assert.match(html, /function themesPage\\(\\)/);
+  assert.match(html, /route\\.route==="themes"\\?themesPage\\(\\)/);
+  const settingsStart = html.indexOf('function settingsPage()');
+  const settingsEnd = html.indexOf('function ', settingsStart + 20);
+  const settings = html.slice(settingsStart, settingsEnd);
+  assert.doesNotMatch(settings, /data-theme-choice=/);
+  for (const theme of ['signature','ocean','midnight','rose','forest','lavender','sunset','minimal','amoled','coffee','arctic','burgundy']) assert.match(html, new RegExp('data-theme-choice="'+theme+'"'));
+  assert.match(html,/saveShopMoreTheme/);
+  const api=fs.readFileSync(path.join(root,'api','preferences.js'),'utf8');
+  assert.match(api,/Choose a supported ShopMore theme/);
+});
