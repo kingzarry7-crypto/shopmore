@@ -32,4 +32,4 @@ test('popup keeps schedule, daily frequency, close controls and optional countdo
   for (const token of ['popup_enabled','popup_starts_at','popup_ends_at','popup_max_per_day','popup_delay_seconds','Escape','countdownId','clearInterval(countdownId)']) assert.ok(popup.includes(token), 'missing '+token);
 });
 
-test('homepage loads the new sliding popup asset version', () => { assert.match(html, /promotion-popup\.js\?v=20261214-aliexpress-slide-popup1/); });
+test('homepage loads the new sliding popup asset version', () => { assert.match(html, /promotion-popup\.js\?v=20261214-popup-render-fix2/); });
