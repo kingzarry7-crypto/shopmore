@@ -19,6 +19,13 @@ test('ShopMore popup follows the festive full-screen sliding reference design', 
   assert.match(popup, /prefers-reduced-motion:reduce/);
 });
 
+test('promotion carousel clips off-screen slides and keeps the dialog centered within mobile width', () => {
+  assert.ok(popup.includes('width:min(420px,calc(100vw - 32px))!important'));
+  assert.ok(popup.includes('box-sizing:border-box!important'));
+  assert.ok(popup.includes('.sm-promo-deals{position:relative!important;display:block!important;box-sizing:border-box!important;width:min(310px,82vw)!important;max-width:100%!important;height:clamp(260px,42vh,370px)!important;margin:0 auto!important;overflow:hidden!important;'));
+  assert.ok(popup.includes('max-width:100%!important;display:flex!important'));
+});
+
 test('featured popup deals use real ShopMore products, live prices and discount badges', () => {
   assert.match(popup, /fetch\('\/api\/products'/);
   assert.match(popup, /off\(b\)-off\(a\)/);
@@ -32,4 +39,4 @@ test('popup keeps schedule, daily frequency, close controls and optional countdo
   for (const token of ['popup_enabled','popup_starts_at','popup_ends_at','popup_max_per_day','popup_delay_seconds','Escape','countdownId','clearInterval(countdownId)']) assert.ok(popup.includes(token), 'missing '+token);
 });
 
-test('homepage loads the new sliding popup asset version', () => { assert.match(html, /promotion-popup\.js\?v=20261214-popup-render-fix2/); });
+test('homepage loads the new sliding popup asset version', () => { assert.match(html, /promotion-popup\.js\?v=20261214-popup-center-fix1/); });
