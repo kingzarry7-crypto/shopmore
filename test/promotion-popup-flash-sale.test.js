@@ -19,6 +19,13 @@ test('ShopMore popup follows the festive full-screen sliding reference design', 
   assert.match(popup, /prefers-reduced-motion:reduce/);
 });
 
+test('promotion carousel clips off-screen slides and keeps the dialog centered within mobile width', () => {
+  assert.match(popup, /width:min\\(420px,calc\\(100vw - 32px\\)\\)!important/);
+  assert.match(popup, /box-sizing:border-box!important/);
+  assert.match(popup, /\\.sm-promo-deals\\{[^}]*overflow:hidden!important/);
+  assert.match(popup, /\\.sm-promo-deal\\{[^}]*max-width:100%!important/);
+});
+
 test('featured popup deals use real ShopMore products, live prices and discount badges', () => {
   assert.match(popup, /fetch\('\/api\/products'/);
   assert.match(popup, /off\(b\)-off\(a\)/);
