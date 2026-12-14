@@ -140,3 +140,23 @@
  .sm-fsale-hero-premium .sm-fsale-hero-copy{padding-bottom:8px}
 }
 @media(max-width:380px){.sm-fsale-hero-premium{min-height:245px}}
+
+/* Final mobile-first sizing pass: preserve the current artwork but reduce the hero's screen share. */
+.sm-fsale-hero-premium{height:260px;min-height:260px;grid-template-rows:minmax(0,1fr) auto;padding-top:16px}
+.sm-fsale-hero-premium .sm-fsale-hero-art{height:178px;min-height:0}
+.sm-fsale-hero-premium .sm-fsale-hero-copy h1{font-size:clamp(34px,5vw,54px)}
+.sm-fsale-hero-premium .sm-fsale-hero-copy>p{margin:6px 0 9px;font-size:12px}
+.sm-fsale-hero-premium .sm-fsale-cta{padding:9px 16px;font-size:12px}
+.sm-fsale-hero-premium .sm-fsale-hero-footer{padding-top:8px;padding-bottom:8px}
+@media(max-width:760px){
+ .sm-fsale-hero-premium{height:220px;min-height:220px;padding:10px 12px 0}
+ .sm-fsale-hero-premium .sm-fsale-hero-art{height:128px;min-height:0}
+ .sm-fsale-hero-premium .sm-fsale-hero-copy{padding-bottom:4px}
+ .sm-fsale-hero-premium .sm-fsale-hero-copy h1{font-size:clamp(25px,6.2vw,34px);margin:5px 0;line-height:1}
+ .sm-fsale-hero-premium .sm-fsale-hero-copy small{padding:4px 7px;font-size:7px}
+ .sm-fsale-hero-premium .sm-fsale-hero-copy>p{font-size:9px;margin:4px 0 6px}
+ .sm-fsale-hero-premium .sm-fsale-cta{padding:7px 11px;font-size:10px}
+ .sm-fsale-hero-premium .sm-fsale-hero-footer{padding:7px 10px;gap:6px}
+ .sm-fsale-hero-premium .sm-fsale-hero-countdown .sm-fsale-clock{padding:5px 6px;font-size:12px}
+}
+@media(max-width:380px){.sm-fsale-hero-premium{height:210px;min-height:210px}}
