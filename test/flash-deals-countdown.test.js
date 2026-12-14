@@ -79,7 +79,7 @@ test('Flash Sale countdown uses the earliest selected campaign end time', () => 
 
 test('Flash Sale module loads before storefront routing can render the route', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-  const flashScript = html.indexOf('/assets/flash-sale-page.js?v=20261208-load-order1');
+  const flashScript = html.indexOf('/assets/flash-sale-page.js?v=20261214-image-fallback1');
   const appScript = html.lastIndexOf('<script', html.indexOf('function render(scroll)'));
   assert.ok(flashScript >= 0 && appScript > flashScript);
   assert.equal(html.includes('flash-sale-page.js?v=20261207-complete2" defer'), false);
