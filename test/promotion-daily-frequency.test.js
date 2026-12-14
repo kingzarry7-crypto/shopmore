@@ -22,9 +22,11 @@ test('admin configures popup frequency while Flash Sale text has no daily displa
 test('popup counts displays per local calendar day and enforces the configured cap', () => {
   const popup = read('assets/promotion-popup.js');
   assert.ok(popup.includes('popup_max_per_day'));
-  assert.ok(popup.includes('shopmore-promo-popup-daily-'));
+  assert.ok(popup.includes('shopmore-promo-popup-daily-v2-'));
   assert.ok(popup.includes('function canShow(limit)'));
   assert.ok(popup.includes('canShow(limit)'));
+  assert.ok(popup.indexOf('document.body.append(overlay)') < popup.indexOf('localStorage.setItem(KEY+today()'));
+  assert.ok(popup.includes('shopmore-promo-popup-daily-v2-'));
   assert.ok(popup.includes('setTimeout(()=>{if(document.visibilityState===\'visible\'&&canShow(limit))createPopup(s)'));
 });
 
