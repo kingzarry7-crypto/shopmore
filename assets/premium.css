@@ -2841,3 +2841,36 @@ html.shopmore-android #app #view .hero-banner .hero-slider .hero-slide .hero-pho
 #app .sm-order-event-head>div>strong{display:block!important;white-space:normal!important;overflow-wrap:anywhere!important}
 #app .sm-order-event-state{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 1 auto!important;width:max-content!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important}
 #app .sm-order-event-date{display:block!important;width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important}
+
+
+/* Keep the mobile Edit profile action compact and clear of the cover artwork. */
+@media(max-width:767px){
+  #app .sm-account-profile{position:relative!important;isolation:isolate!important}
+  #app .sm-account-edit{
+    position:absolute!important;
+    top:10px!important;
+    right:10px!important;
+    left:auto!important;
+    bottom:auto!important;
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    width:auto!important;
+    min-width:0!important;
+    max-width:calc(100% - 20px)!important;
+    height:36px!important;
+    min-height:36px!important;
+    max-height:36px!important;
+    padding:0 10px!important;
+    margin:0!important;
+    box-sizing:border-box!important;
+    border-radius:999px!important;
+    font-size:11px!important;
+    line-height:1!important;
+    white-space:nowrap!important;
+    transform:none!important;
+    z-index:5!important;
+  }
+  #app .sm-account-profile-copy{position:relative!important;z-index:2!important}
+  #app .sm-account-profile:after{pointer-events:none!important;z-index:0!important}
+}
