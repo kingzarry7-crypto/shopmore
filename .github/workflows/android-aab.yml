@@ -1,0 +1,60 @@
+name: ShopMore Android App Bundle
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - prepare/shopmore-fdroid-gpl3
+    paths:
+      - "capacitor.config.json"
+      - "package.json"
+      - "scripts/build-cloudflare.js"
+      - "assets/**"
+      - ".github/workflows/android-aab.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Android preparation branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install project dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build ShopMore web assets
+        run: npm run build:cloudflare
+
+      - name: Generate and sync Capacitor Android project
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Build unsigned release App Bundle
+        working-directory: android
+        run: ./gradlew --no-daemon bundleRelease
+
+      - name: Upload unsigned App Bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: shopmore-unsigned-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 14
