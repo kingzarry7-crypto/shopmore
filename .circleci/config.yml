@@ -47,6 +47,7 @@ jobs:
             node --check assets/promotion-popup.js
             node --check admin-store-settings.js
             node --check support-chat.js
+            node --check scripts/configure-android-release-signing.js
       - run:
           name: Run all automated tests
           command: npm test
@@ -63,8 +64,6 @@ jobs:
       - run:
           name: Install Android SDK platform and build tools
           command: |
-            # Accept licenses without treating yes(1)'s expected SIGPIPE as
-            # an SDK installation failure.
             set +o pipefail
             yes | sdkmanager --licenses >/dev/null
             set -o pipefail
@@ -75,9 +74,6 @@ jobs:
               exit 1
             fi
 
-            # A truncated SDK archive can leave a broken package in the
-            # SDK cache. Check space before downloading and retry from a
-            # clean package/cache directory when sdkmanager fails.
             df -h "$SDK_ROOT"
             available_kb="$(df -Pk "$SDK_ROOT" | awk 'NR==2 {print $4}')"
             if [ -z "$available_kb" ] || [ "$available_kb" -lt 2097152 ]; then
@@ -111,6 +107,14 @@ jobs:
           name: Generate ShopMore Android project
           command: npm run android:prepare
       - run:
+          name: Configure secure Android release signing
+          command: |
+            set -euo pipefail
+            : "${ANDROID_KEYSTORE_BASE64:?Missing CircleCI environment variable ANDROID_KEYSTORE_BASE64}"
+            umask 077
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/shopmore-upload-key.jks
+            node scripts/configure-android-release-signing.js
+      - run:
           name: Build ShopMore debug APK
           command: |
             cd android
@@ -118,6 +122,19 @@ jobs:
       - store_artifacts:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           destination: shopmore-android-debug.apk
+      - run:
+          name: Build signed Google Play release Android App Bundle
+          command: |
+            set -euo pipefail
+            cd android
+            trap 'rm -f app/shopmore-upload-key.jks' EXIT
+            ./gradlew --no-daemon bundleRelease
+            test -s app/build/outputs/bundle/release/app-release.aab
+            jarsigner -verify -verbose app/build/outputs/bundle/release/app-release.aab >/dev/null
+            echo "Verified: Google Play AAB is signed."
+      - store_artifacts:
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          destination: shopmore-google-play-release-signed.aab
 
   deploy-production:
     docker:
