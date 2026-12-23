@@ -13,7 +13,7 @@ steps:
       - "test -x \"${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager\""
       - "yes | \"${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager\" --licenses || true"
       - "\"${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager\" \"platform-tools\" \"platforms;android-36\" \"build-tools;36.0.0\""
-      - "npm ci"
+      - "npm install --no-audit --no-fund"
       - "npm run android:prepare"
       - "./android/gradlew --project-dir android --no-daemon bundleRelease"
       - "test -s android/app/build/outputs/bundle/release/app-release.aab"
