@@ -15,7 +15,7 @@ steps:
       - "\"${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager\" \"platform-tools\" \"platforms;android-36\" \"build-tools;36.0.0\""
       - "npm ci"
       - "npm run android:prepare"
-      - "cd android && ./gradlew --no-daemon bundleRelease"
+      - "./android/gradlew --project-dir android --no-daemon bundleRelease"
       - "test -s android/app/build/outputs/bundle/release/app-release.aab"
       - "unzip -t android/app/build/outputs/bundle/release/app-release.aab"
       - "unzip -l android/app/build/outputs/bundle/release/app-release.aab | grep -E 'base/manifest/AndroidManifest.xml|BundleConfig.pb'"
