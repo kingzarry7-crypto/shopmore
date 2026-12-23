@@ -9,17 +9,20 @@ steps:
       - ANDROID_KEYSTORE_PASSWORD
       - ANDROID_KEY_ALIAS
       - ANDROID_KEY_PASSWORD
-    commands:
-      - "set -euo pipefail"
-      - "node --version"
-      - "npm --version"
-      - "java -version"
-      - "test -n \"${ANDROID_HOME:-}\""
-      - "test -x \"${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager\""
-      - "yes | \"${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager\" --licenses || true"
-      - "\"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager\" \"platform-tools\" \"platforms;android-36\" \"build-tools;36.0.0\""
-      - "npm install --no-audit --no-fund"
-      - "npm run android:prepare"
-      - "bash scripts/build-android-release-aab.sh"
-      - "buildkite-agent artifact upload android/app/build/outputs/bundle/release/app-release.aab"
+    command: |
+      set -euo pipefail
+      node --version
+      npm --version
+      java -version
+      test -n "$$ANDROID_HOME"
+      SDKMANAGER="$$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+      test -x "$$SDKMANAGER"
+      set +o pipefail
+      yes | "$$SDKMANAGER" --licenses >/dev/null
+      set -o pipefail
+      "$$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+      npm install --no-audit --no-fund
+      npm run android:prepare
+      bash scripts/build-android-release-aab.sh
+      buildkite-agent artifact upload android/app/build/outputs/bundle/release/app-release.aab
     artifact_paths: "android/app/build/outputs/bundle/release/app-release.aab"
