@@ -101,8 +101,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          trap 'rm -f android/app/shopmore-upload-key.jks' EXIT
           cd android
+          trap 'rm -f app/shopmore-upload-key.jks' EXIT
           ./gradlew --no-daemon bundleRelease
           BUNDLE="app/build/outputs/bundle/release/app-release.aab"
           test -s "$BUNDLE"
