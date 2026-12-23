@@ -1,9 +1,14 @@
 steps:
-  - label: ":android: Build ShopMore release AAB"
+  - label: ":android: Build and verify signed ShopMore release AAB"
     key: "build-aab"
     agents:
       queue: "linux"
-    timeout_in_minutes: 45
+    timeout_in_minutes: 60
+    secrets:
+      - ANDROID_KEYSTORE_BASE64
+      - ANDROID_KEYSTORE_PASSWORD
+      - ANDROID_KEY_ALIAS
+      - ANDROID_KEY_PASSWORD
     commands:
       - "set -euo pipefail"
       - "node --version"
@@ -12,12 +17,9 @@ steps:
       - "test -n \"${ANDROID_HOME:-}\""
       - "test -x \"${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager\""
       - "yes | \"${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager\" --licenses || true"
-      - "\"${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager\" \"platform-tools\" \"platforms;android-36\" \"build-tools;36.0.0\""
+      - "\"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager\" \"platform-tools\" \"platforms;android-36\" \"build-tools;36.0.0\""
       - "npm install --no-audit --no-fund"
       - "npm run android:prepare"
-      - "./android/gradlew --project-dir android --no-daemon bundleRelease"
-      - "test -s android/app/build/outputs/bundle/release/app-release.aab"
-      - "unzip -t android/app/build/outputs/bundle/release/app-release.aab"
-      - "unzip -l android/app/build/outputs/bundle/release/app-release.aab | grep -E 'base/manifest/AndroidManifest.xml|BundleConfig.pb'"
+      - "bash scripts/build-android-release-aab.sh"
       - "buildkite-agent artifact upload android/app/build/outputs/bundle/release/app-release.aab"
     artifact_paths: "android/app/build/outputs/bundle/release/app-release.aab"
