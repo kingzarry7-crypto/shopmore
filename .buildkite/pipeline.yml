@@ -1,0 +1,23 @@
+steps:
+  - label: ":android: Build ShopMore release AAB"
+    key: "build-aab"
+    agents:
+      queue: "linux"
+    timeout_in_minutes: 45
+    commands:
+      - "set -euo pipefail"
+      - "node --version"
+      - "npm --version"
+      - "java -version"
+      - "test -n \"${ANDROID_HOME:-}\""
+      - "test -x \"${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager\""
+      - "yes | \"${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager\" --licenses || true"
+      - "\"${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager\" \"platform-tools\" \"platforms;android-36\" \"build-tools;36.0.0\""
+      - "npm ci"
+      - "npm run android:prepare"
+      - "cd android && ./gradlew --no-daemon bundleRelease"
+      - "test -s android/app/build/outputs/bundle/release/app-release.aab"
+      - "unzip -t android/app/build/outputs/bundle/release/app-release.aab"
+      - "unzip -l android/app/build/outputs/bundle/release/app-release.aab | grep -E 'base/manifest/AndroidManifest.xml|BundleConfig.pb'"
+      - "buildkite-agent artifact upload android/app/build/outputs/bundle/release/app-release.aab"
+    artifact_paths: "android/app/build/outputs/bundle/release/app-release.aab"
