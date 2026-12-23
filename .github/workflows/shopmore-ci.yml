@@ -81,38 +81,9 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Generate ShopMore Android project
         run: npm run android:prepare
-      - name: Configure upload-key signing when Buildkite secrets are available
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ]; then
-            : "${ANDROID_KEYSTORE_PASSWORD:?Missing Buildkite secret ANDROID_KEYSTORE_PASSWORD}"
-            : "${ANDROID_KEY_ALIAS:?Missing Buildkite secret ANDROID_KEY_ALIAS}"
-            : "${ANDROID_KEY_PASSWORD:?Missing Buildkite secret ANDROID_KEY_PASSWORD}"
-            umask 077
-            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/shopmore-upload-key.jks
-            test -s android/app/shopmore-upload-key.jks
-            node scripts/configure-android-release-signing.js
-          else
-            echo "No upload keystore secret is configured. Building an unsigned AAB for build verification only."
-          fi
       - name: Build and verify Android App Bundle
         shell: bash
-        run: |
-          set -euo pipefail
-          cd android
-          trap 'rm -f app/shopmore-upload-key.jks' EXIT
-          ./gradlew --no-daemon bundleRelease
-          BUNDLE="app/build/outputs/bundle/release/app-release.aab"
-          test -s "$BUNDLE"
-          unzip -t "$BUNDLE"
-          unzip -l "$BUNDLE" | grep -E 'base/manifest/AndroidManifest.xml|BundleConfig.pb'
-          if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ]; then
-            jarsigner -verify -verbose "$BUNDLE" >/dev/null
-            echo "Verified: Google Play AAB is signed with the configured upload key."
-          else
-            echo "Verified: AAB archive is structurally valid, but it is unsigned and cannot yet be uploaded to Google Play."
-          fi
+        run: bash scripts/build-android-release-aab.sh
       - name: Upload AAB to Buildkite artifacts
         if: success()
         shell: bash
