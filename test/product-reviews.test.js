@@ -35,7 +35,7 @@ test('review database migration enforces one review per buyer and product and ma
   assert.ok(sql.includes('avg(rating)'));
   assert.ok(sql.includes('count(*)'));
   assert.ok(sql.includes('enable row level security'));
-  const invitations = read('supabase/migrations/20261209110000_product_review_invitations.sql');
+  const invitations = read('supabase/migrations/20261224223134_product_review_invitations.sql');
   assert.ok(invitations.includes('product_review_requests'));
   assert.ok(invitations.includes('unique (order_id, product_id, user_id)'));
   assert.ok(invitations.includes('grant all on public.product_review_requests to service_role'));
