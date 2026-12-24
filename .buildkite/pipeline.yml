@@ -25,4 +25,3 @@ steps:
       npm run android:prepare
       bash scripts/build-android-release-aab.sh
       buildkite-agent artifact upload android/app/build/outputs/bundle/release/app-release.aab
-    artifact_paths: "android/app/build/outputs/bundle/release/app-release.aab"
