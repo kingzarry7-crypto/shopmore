@@ -21,8 +21,8 @@ test("product detail uses the premium responsive layout", () => {
 });
 
 test("product detail keeps core shopping actions and review section", () => {
-  assert.ok(html.includes('data-detail-add='));
-  assert.ok(html.includes('data-buy-now='));
+  assert.ok(html.includes("data-detail-add="));
+  assert.ok(html.includes("data-buy-now="));
   assert.ok(html.includes('id="product-reviews"'));
   assert.ok(html.includes('class="lux-recommendations"'));
 });
