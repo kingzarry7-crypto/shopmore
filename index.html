@@ -437,16 +437,16 @@ html[data-shopmore-theme="dark"] #app .checkout-support{color:var(--sm-muted)!im
 @keyframes shopmoreLaunchDraw{to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){#shopmore-launch-screen{transition:none}.shopmore-launch-zigzag path{animation:none;stroke-dashoffset:0}}
 @media(prefers-color-scheme:dark){html[data-shopmore-theme="dark"] #shopmore-launch-screen{background:#101a18;color:#f4eee3}html[data-shopmore-theme="dark"] .shopmore-launch-title{color:#f5e6c8}html[data-shopmore-theme="dark"] .shopmore-launch-subtitle{color:#b9c8c0}}
-#navigation-loading{position:fixed;inset:0;z-index:9998;display:grid;place-items:center;padding:24px;background:#fff!important;color:#142b25!important;opacity:1;visibility:visible;transition:opacity .22s ease,visibility .22s ease;pointer-events:none}
+#navigation-loading{position:fixed;inset:0;z-index:9998;display:grid;place-items:center;overflow:hidden;padding:0;background:rgba(250,249,245,.9)!important;color:#142b25!important;opacity:1;visibility:visible;transition:opacity .2s ease,visibility .2s ease;pointer-events:none;isolation:isolate}
 #navigation-loading[hidden]{display:none!important}
-#navigation-loading .shopmore-navigation-loading-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;width:min(100%,360px);padding:0;margin:0;border:0;border-radius:0;background:transparent!important;box-shadow:none!important;text-align:center;color:#142b25!important}
-#navigation-loading .shopmore-navigation-emblem{display:block;width:clamp(112px,29vw,154px);height:auto;object-fit:contain}
-#navigation-loading .shopmore-navigation-title{font-family:Georgia,"Times New Roman",serif;font-size:clamp(25px,6vw,32px);font-weight:600;letter-spacing:-.035em;color:#143c35}
-#navigation-loading .shopmore-navigation-subtitle{margin-top:-9px;color:#66756e;font-size:13px;letter-spacing:.08em}
-#navigation-loading .shopmore-navigation-spinner{width:76px;height:48px;display:block;overflow:visible;background:transparent}
-#navigation-loading .shopmore-navigation-spinner path{fill:none;stroke:url(#shopmore-zigzag-gradient);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:shopmoreLaunchDraw 1.15s ease-in-out infinite alternate;filter:none}
-@media(prefers-reduced-motion:reduce){#navigation-loading{transition:none}#navigation-loading .shopmore-navigation-spinner path{animation:none;stroke-dashoffset:0}}
-@media(prefers-color-scheme:dark){html[data-shopmore-theme="dark"] #navigation-loading{background:#101a18!important;color:#f4eee3!important}html[data-shopmore-theme="dark"] #navigation-loading .shopmore-navigation-title{color:#f5e6c8}html[data-shopmore-theme="dark"] #navigation-loading .shopmore-navigation-subtitle{color:#b9c8c0}}
+#navigation-loading:before{content:"";position:absolute;inset:-35% -60%;z-index:-1;background:linear-gradient(108deg,transparent 35%,rgba(212,175,106,.06) 42%,rgba(212,175,106,.28) 49%,rgba(255,255,255,.72) 52%,rgba(21,128,61,.18) 56%,rgba(21,128,61,.04) 62%,transparent 69%);transform:translateX(-58%) skewX(-12deg);animation:shopmoreSpotlightSweep 1.55s cubic-bezier(.45,0,.25,1) infinite}
+#navigation-loading:after{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse at 50% 50%,rgba(255,255,255,.98) 0%,rgba(250,249,245,.94) 42%,rgba(246,244,237,.86) 100%)}
+#navigation-loading .shopmore-navigation-loading-card{display:block;width:min(82vw,420px);height:min(82vw,420px);max-height:70vh;padding:0;margin:0;border:0;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.98) 0%,rgba(255,255,255,.78) 35%,rgba(212,175,106,.13) 57%,rgba(21,128,61,.04) 68%,transparent 72%)!important;box-shadow:none!important;position:relative;animation:shopmoreSpotlightPulse 1.55s ease-in-out infinite}
+#navigation-loading .shopmore-navigation-emblem,#navigation-loading .shopmore-navigation-title,#navigation-loading .shopmore-navigation-subtitle,#navigation-loading .shopmore-navigation-spinner{display:none!important}
+@keyframes shopmoreSpotlightSweep{0%{transform:translateX(-58%) skewX(-12deg);opacity:.5}50%{opacity:1}100%{transform:translateX(58%) skewX(-12deg);opacity:.5}}
+@keyframes shopmoreSpotlightPulse{0%,100%{transform:scale(.92);filter:brightness(.98)}50%{transform:scale(1.04);filter:brightness(1.04)}}
+@media(prefers-reduced-motion:reduce){#navigation-loading{transition:none}#navigation-loading:before,#navigation-loading .shopmore-navigation-loading-card{animation:none}}
+@media(prefers-color-scheme:dark){html[data-shopmore-theme="dark"] #navigation-loading{background:rgba(16,26,24,.9)!important;color:#f4eee3!important}html[data-shopmore-theme="dark"] #navigation-loading:after{background:radial-gradient(ellipse at 50% 50%,rgba(30,48,41,.98) 0%,rgba(16,26,24,.94) 70%,rgba(10,18,16,.9) 100%)}}
 </style>
 
 <style id="shopmore-bottom-nav-zero-side-gutters-v1">
