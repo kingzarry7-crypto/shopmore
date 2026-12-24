@@ -1614,7 +1614,7 @@ html[data-shopmore-palette="midnight"] #app,html[data-shopmore-palette="amoled"]
 
 
 <div id="shopmore-launch-screen" class="shopmore-initial-skeleton" role="status" aria-live="polite" aria-label="Loading ShopMore storefront"><div class="shopmore-initial-skeleton-card"><span class="shopmore-navigation-skeleton-image"></span><span class="shopmore-navigation-skeleton-line wide"></span><span class="shopmore-navigation-skeleton-line"></span><span class="shopmore-navigation-skeleton-price"></span></div></div>
-<div id="app"></div><div id="navigation-loading" class="shopmore-navigation-loading" role="status" aria-live="polite" aria-label="Loading ShopMore page" aria-hidden="true" hidden><div class="shopmore-navigation-loading-card"><span class="shopmore-navigation-skeleton-image"></span><span class="shopmore-navigation-skeleton-line wide"></span><span class="shopmore-navigation-skeleton-line"></span><span class="shopmore-navigation-skeleton-price"></span></div></div><div id="modal-root" class="modal-root" hidden></div><div id="toast-root"></div>
+<div id="app"></div><div id="modal-root" class="modal-root" hidden></div><div id="toast-root"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/flash-sale-page.js?v=20261214-image-fallback1"></script>
 <script>
@@ -2769,10 +2769,6 @@ window.addEventListener("pageshow",ensureBottomNavViewportHost);
 function bindFooterNavVisibility(){
   ensureBottomNavViewportHost();
 }
-function setNavigationLoading(isLoading){
-  var loader=document.getElementById("navigation-loading");
-  if(loader){loader.hidden=!isLoading;loader.setAttribute("aria-hidden",isLoading?"false":"true");loader.classList.toggle("is-active",!!isLoading);}
-}
 function routeLoadingView(routeName){
   var messages={product:"Opening product…",shop:"Loading all products…",categories:"Loading categories…","new-arrivals":"Loading new arrivals…",account:"Loading your account…","account-section":"Loading account section…","referral-detail":"Loading referral details…",orders:"Loading your orders…",track:"Loading tracking details…",checkout:"Loading checkout…"};
   return '<section class="shopmore-route-loading shopmore-skeleton-route" role="status" aria-live="polite" aria-label="'+esc(messages[routeName]||"Loading ShopMore…")+'">'+shopmoreSkeletonLoaderMarkup(messages[routeName])+'</section>';
@@ -2802,19 +2798,17 @@ function render(scroll){
   var promise;
   try{promise=isAsyncRoute?(route.route==="product"?(productDataReady?Promise.resolve(detail()):new Promise(function(resolve){requestAnimationFrame(function(){resolve(detail())})})):route.route==="flash-sale"?(productsLoaded?Promise.resolve().then(function(){return window.shopMoreDedicatedFlashSale()}):loadProducts().then(function(){return window.shopMoreDedicatedFlashSale()})).catch(function(error){return shopMoreFlashSaleErrorView(error)}):route.route==="shop"?(productDataReady?Promise.resolve(shop()):loadProducts().then(shop)):route.route==="categories"?(productDataReady?Promise.resolve(categoriesPage()):loadProducts().then(categoriesPage)):route.route==="new-arrivals"?(newArrivalsDataReady?Promise.resolve(newArrivalsPage()):loadProducts().then(newArrivalsPage)):route.route==="order-detail"?orderDetails():route.route==="account"?account():route.route==="account-section"?renderAccountSectionPage(route.section):route.route==="referral-detail"?referralDetailsPage(route.referralId):route.route==="checkout"?checkout():track()):Promise.resolve(route.route==="home"?home():route.route==="flash-sale"?(productsLoaded?shopMoreDedicatedFlashSale():"<section class=\"container shopmore-route-loading\">Loading Flash Sale…</section>"):route.route==="categories"?categoriesPage():route.route==="brand"?brand():route.route==="cart"?cartPage():route.route==="checkout"?checkout():route.route==="about"?about():route.route==="app-info"?appInfoPage():route.route==="payment-info"?paymentInfoPage():route.route==="notifications"?notificationsPage():route.route==="returns"?returns():route.route==="contact"?contact():route.route==="why"?why():route.route==="settings"?settingsPage():route.route==="themes"?themesPage():route.route==="success"?success():notFound());}
   catch(error){console.error("Shop More route rendering failed:",error);promise=Promise.resolve('<div class="container empty"><h2>This page could not be loaded</h2><p>Please try again or return home.</p><button class="btn primary" onclick="render(true)">Retry</button> <a class="btn light" href="#/">Return home</a></div>');}
-  setNavigationLoading(routeChanged||(isAsyncRoute&&!productDataReady));if(route.route==="new-arrivals"&&newArrivalsDataReady&&!routeChanged)setNavigationLoading(false);
   Promise.resolve(promise).then(function(view){
     if(navigationRenderId!==renderId)return;
     appRoot=document.getElementById("app");currentView=appRoot&&appRoot.querySelector("#view");var keepServerProductFallback=route.route==="product"&&!!(currentView&&currentView.querySelector("[data-shopmore-seo-fallback]"))&&(!productsLoaded||!products.some(function(item){return item.slug===route.slug}));
     if(currentView){if(!keepServerProductFallback)currentView.innerHTML=view;}else if(appRoot)appRoot.innerHTML=shell(view);var promotionSection=currentView&&currentView.querySelector("#shopmore-promotions");if(promotionSection&&promotionSection.querySelector(".shopmore-promo-card"))promotionSection.hidden=false;
     runShopMoreEnhancement("footer links",loadFooterSocialLinks);runShopMoreEnhancement("store announcement",loadStoreAnnouncement);runShopMoreEnhancement("header",updateHeader);runShopMoreEnhancement("event binding",bind);runShopMoreEnhancement("hero slider",initHeroSlider);runShopMoreEnhancement("promotion countdowns",updateShopMoreFlashCountdowns);if(route.route==="flash-sale")runShopMoreEnhancement("Flash Sale controls",function(){shopMoreFlashSaleBind();shopMoreFlashSaleTick()});runShopMoreEnhancement("SEO metadata",syncShopMoreSEO);
     if(route.route==="product")runShopMoreEnhancement("product reviews",loadProductReviews);if(route.route==="checkout")runShopMoreEnhancement("abandoned cart sync",syncAbandonedCart);
-    setNavigationLoading(false);
     if(!window.__shopmoreInitialRenderComplete){window.__shopmoreInitialRenderComplete=true;var launchScreen=document.getElementById("shopmore-launch-screen");if(launchScreen)launchScreen.hidden=true;}
     if(scroll&&!routeChanged)restoreShopMoreViewport(previousY);
 
   }).catch(function(error){
-    if(navigationRenderId!==renderId)return;setNavigationLoading(false);if(!window.__shopmoreInitialRenderComplete){window.__shopmoreInitialRenderComplete=true;var launchScreen=document.getElementById("shopmore-launch-screen");if(launchScreen){launchScreen.classList.add("is-leaving");window.setTimeout(function(){launchScreen.hidden=true;},240);}}console.error("Shop More route rendering failed:",error);
+    if(navigationRenderId!==renderId)return;if(!window.__shopmoreInitialRenderComplete){window.__shopmoreInitialRenderComplete=true;var launchScreen=document.getElementById("shopmore-launch-screen");if(launchScreen){launchScreen.classList.add("is-leaving");window.setTimeout(function(){launchScreen.hidden=true;},240);}}console.error("Shop More route rendering failed:",error);
     var errorView=route.route==="flash-sale"?shopMoreFlashSaleErrorView(error):'<div class="container empty"><h2>This page could not be loaded</h2><p>Please try again or return home.</p><button class="btn primary" onclick="render(true)">Retry</button> <a class="btn light" href="#/">Return home</a></div>';
     appRoot=document.getElementById("app");currentView=appRoot&&appRoot.querySelector("#view");
     if(currentView)currentView.innerHTML=errorView;else if(appRoot)appRoot.innerHTML=shell(errorView);
