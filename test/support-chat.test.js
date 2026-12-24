@@ -332,6 +332,6 @@ test('Android assistant greeting keeps a readable horizontal bubble beside the l
  assert.match(fix,/max-width:calc\(100vw - 100px\)!important/);
  assert.match(fix,/writing-mode:horizontal-tb!important/);
  assert.match(fix,/white-space:normal!important/);
- assert.doesNotMatch(fix,/width:max-content/);
+ assert.match(fix,/width:210px!important/);
  assert.match(html,/support-chat\.css\?v=20261224-android-greeting-width1/);
 });
