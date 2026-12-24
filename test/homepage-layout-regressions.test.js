@@ -248,7 +248,7 @@ test('bottom navigation has a route-aware frosted-glass active state', () => {
   assert.match(repair, /setAttribute\("aria-current","page"\)/);
   const glass = styleBody('shopmore-glass-bottom-navigation-v2');
   assert.ok(glass, 'frosted-glass navigation styles should exist');
-  assert.match(glass, /backdrop-filter:saturate\\(155%\\) blur\\(18px\\)/);
+  assert.match(glass, /backdrop-filter:saturate\(155%\) blur\(18px\)/);
   assert.match(glass, /\.shopmore-nav-active/);
   assert.match(glass, /prefers-reduced-motion:reduce/);
 });
