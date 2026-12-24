@@ -5,23 +5,23 @@ const path = require('node:path');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 
-test('storefront has an accessible, initially hidden Shop More navigation loader', () => {
-  assert.match(html, /class=["'][^"']*shopmore-navigation-loading[^"']*["']/);
-  assert.match(html, /role=["']status["']/);
-  assert.match(html, /aria-live=["']polite["']/);
-  assert.match(html, /prefers-reduced-motion/);
+test('storefront route loading uses the shared accessible skeleton shimmer', () => {
+  assert.match(html, /function routeLoadingView\(routeName\)/);
+  assert.match(html, /class="shopmore-route-loading shopmore-skeleton-route"/);
+  assert.match(html, /shopmoreSkeletonLoaderMarkup\(messages\[routeName\]\)/);
+  assert.doesNotMatch(html, /id="navigation-loading"|function setNavigationLoading|shopmore-navigation-loading/);
 });
 
 test('async route renders are guarded against stale completions', () => {
-  assert.match(html, /function setNavigationLoading\(/);
-  assert.match(html, /navigationRenderId/);
-  assert.match(html, /navigationRenderId\s*!==\s*renderId/);
-  assert.match(html, /setNavigationLoading\(false\)/);
+  assert.match(html, /var navigationRenderId=0/);
+  assert.match(html, /var renderId=\+\+navigationRenderId/);
+  assert.match(html, /navigationRenderId!==renderId/);
 });
 
-test('navigation loader is connected to route rendering, not global click interception', () => {
+test('navigation loading is connected to route rendering without a global click overlay', () => {
   assert.match(html, /function render\(scroll\)/);
-    assert.match(html, /setNavigationLoading\(routeChanged\|\|\(isAsyncRoute&&!productDataReady\)\)/);
+  assert.match(html, /if\(isAsyncRoute&&!productDataReady/);
+  assert.match(html, /routeLoadingView\(route\.route\)/);
   assert.doesNotMatch(html, /document\.addEventListener\(["']click["'][^;]*shopmore-navigation-loading/);
 });
 

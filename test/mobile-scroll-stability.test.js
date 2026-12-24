@@ -74,13 +74,12 @@ test('mobile vertical scrolling cannot expose oversized horizontal side gutters'
 });
 
 
-test('discovery navigation hides the previous page behind a visible loading state until the category view is ready', () => {
-  assert.ok(storefront.includes('id="navigation-loading"'));
+test('discovery navigation uses the shared skeleton shimmer without a legacy overlay', () => {
   assert.ok(storefront.includes('categories:"Loading categories…"'));
-  assert.ok(storefront.includes('function setNavigationLoading(isLoading)'));
+  assert.ok(storefront.includes('shopmore-route-loading shopmore-skeleton-route'));
   assert.ok(storefront.includes('shopmore-skeleton-loading'));
-  assert.ok(premium.includes('.shopmore-navigation-loading{position:fixed!important'));
-  assert.ok(premium.includes('.shopmore-navigation-loading-card{display:flex!important'));
-  assert.ok(!storefront.includes('shopmore-navigation-label'));
+  assert.ok(!storefront.includes('id="navigation-loading"'));
+  assert.ok(!storefront.includes('function setNavigationLoading(isLoading)'));
+  assert.ok(!premium.includes('.shopmore-navigation-loading{'));
   assert.ok(storefront.includes('route.route==="categories"?(productDataReady?Promise.resolve(categoriesPage()):loadProducts().then(categoriesPage))'));
 });

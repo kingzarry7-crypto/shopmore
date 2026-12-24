@@ -367,8 +367,6 @@ header{background:rgba(18,18,21,.97)!important;border-color:#34343a!important}
 .detail-media,.media,.thumb,.checkout-item-media{background:#25252b!important}
 .modal-root{background:rgba(0,0,0,.72)!important}
 .modal.auth-modal{background:#171719!important}
-.shopmore-navigation-loading{background:rgba(0,0,0,.48)!important}
-.shopmore-navigation-loading-card{background:#1b1b20!important;color:#f3f1eb!important;border-color:#3a3a42!important}
 footer{background:#0b0b0e!important}
 
 
@@ -442,7 +440,6 @@ footer{background:#0b0b0e!important}
   }
   .toast,.toast-message,[role="status"].toast{animation:shopmoreToastIn .35s var(--motion-pop) both}
   .modal{animation:shopmoreModalIn .28s var(--motion-ease) both}
-  .shopmore-navigation-loading-card{animation:shopmoreLoaderPulse 1.4s ease-in-out infinite}
 }
 @keyframes shopmoreHeroDrift{
   from{transform:scale(1.055) translate3d(0,0,0)}
@@ -497,7 +494,6 @@ footer{background:#0b0b0e!important}
 }
 @media(prefers-reduced-motion:reduce){
   .hero-slide.active .hero-photo,.hero-slide.active .hero-copy > *, .hero-badge,
-  .hero-real-cta,.modal,.toast,.shopmore-navigation-loading-card,
   .lux-section .section-head,.lux-section .products,.lux-trust,.category-grid,.trust,.products .card{
     animation:none!important;transition:none!important;scroll-behavior:auto!important
   }
@@ -646,7 +642,6 @@ html.shopmore-checkout-route,body.shopmore-checkout-route{overflow-anchor:none!i
 
 
 /* Mobile performance: keep scrolling and first paint light on phones. */
-.shopmore-navigation-loading-card{animation:none!important}
 @media(max-width:767px){
   .hero-slide.active .hero-photo,
   .hero-slide.active .hero-copy>*,
@@ -656,7 +651,6 @@ html.shopmore-checkout-route,body.shopmore-checkout-route{overflow-anchor:none!i
   .category-grid,
   .trust,
   .lux-recommendations,
-  .shopmore-navigation-loading-card{
     animation:none!important;
   }
   .card .media img{transition:none!important}
@@ -2874,23 +2868,13 @@ html.shopmore-android #app #view .hero-banner .hero-slider .hero-slide .hero-pho
 #app .shopmore-skeleton-loading{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%;max-width:680px;margin:0 auto;padding:12px 0}
 #app .shopmore-skeleton-card{display:flex;min-width:0;flex-direction:column;gap:10px;padding:0;background:transparent}
 #app .shopmore-skeleton-card.secondary{opacity:.72}
-#app .shopmore-skeleton-block,.shopmore-navigation-skeleton-image,.shopmore-navigation-skeleton-line,.shopmore-navigation-skeleton-price{position:relative;display:block;overflow:hidden;background:#e8eee9;border-radius:9px}
-#app .shopmore-skeleton-block:after,.shopmore-navigation-skeleton-image:after,.shopmore-navigation-skeleton-line:after,.shopmore-navigation-skeleton-price:after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.78),transparent);animation:shopmoreSkeletonShimmer 1.25s ease-in-out infinite}
 #app .shopmore-skeleton-image{width:100%;aspect-ratio:1/1.05;border-radius:13px}
 #app .shopmore-skeleton-line{height:10px;width:72%}
 #app .shopmore-skeleton-line.wide{width:94%}
 #app .shopmore-skeleton-price{height:15px;width:48%;margin-top:2px}
 #app .shopmore-skeleton-route{display:block;width:100%;max-width:760px;margin:0 auto;padding:16px}
 #app .shopmore-product-loading{min-height:42vh;display:flex;align-items:flex-start;justify-content:center;padding-top:26px}
-.shopmore-navigation-loading{position:fixed!important;inset:0!important;z-index:120!important;display:grid!important;place-items:center!important;padding:18px!important;background:rgba(248,250,248,.72)!important;backdrop-filter:blur(3px);pointer-events:none}
-.shopmore-navigation-loading[hidden]{display:none!important}
-.shopmore-navigation-loading-card{display:flex!important;flex-direction:column!important;gap:11px!important;width:min(190px,48vw)!important;padding:12px!important;background:rgba(255,255,255,.92)!important;border:1px solid rgba(21,128,61,.08)!important;border-radius:16px!important;box-shadow:0 12px 34px rgba(20,55,35,.08)!important}
-.shopmore-navigation-skeleton-image{width:100%;aspect-ratio:1/1;border-radius:12px}
-.shopmore-navigation-skeleton-line{height:9px;width:72%}
-.shopmore-navigation-skeleton-line.wide{width:94%}
-.shopmore-navigation-skeleton-price{height:13px;width:48%}
 @media(max-width:767px){#app .shopmore-skeleton-loading{gap:10px}#app .shopmore-product-loading{min-height:34vh}}
-@media(prefers-reduced-motion:reduce){#app .shopmore-skeleton-block:after,.shopmore-navigation-skeleton-image:after,.shopmore-navigation-skeleton-line:after,.shopmore-navigation-skeleton-price:after{animation:none;transform:none;opacity:.35}}
 
 /* Initial storefront load also uses the shared skeleton shimmer. */
 #shopmore-launch-screen.shopmore-initial-skeleton{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:rgba(248,250,248,.96)}

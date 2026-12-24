@@ -21,7 +21,7 @@ test("category route supports selected departments and renders the new hub", () 
   assert.match(html, /parts\[0\]==="categories"\)return\{route:"categories",category:q\.get\("category"\)\|\|"For you"\}/);
   assert.match(html, /route\.route==="categories"\?categoriesPage\(\)/);
   assert.match(html, /route\.route==="categories"\|\|/);
-  assert.match(html, /var productDataReady=\(route\.route==="product"\|\|route\.route==="categories"\)&&productsLoaded/);
+  assert.match(html, /var productDataReady=\(route\.route==="product"\|\|route\.route==="shop"\|\|route\.route==="categories"\)&&productsLoaded/);
   assert.match(html, /route\.route==="categories"\?\(productDataReady\?Promise\.resolve\(categoriesPage\(\)\):loadProducts\(\)\.then\(categoriesPage\)\)/);
   assert.match(html, /categories:"Loading categories…"/);
   assert.match(html, /function categoriesPage\(\)/);
