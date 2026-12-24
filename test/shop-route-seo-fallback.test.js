@@ -17,7 +17,8 @@ test('Cloudflare renders a crawler-visible product listing for the /shop route',
 test('shop hydration preserves the server listing until the catalogue is loaded', () => {
   assert.match(storefront, /serverShopFallback=route\.route==="shop"/);
   assert.match(storefront, /if\(serverShopFallback&&!currentView\)/);
-  assert.match(storefront, /var showShopSkeleton=route\.route==="shop"&&\(!productDataReady\|\|routeChanged\)/);\n  assert.match(storefront, /route\.route==="shop"\?\(productDataReady\?new Promise\(function\(resolve\)\{setTimeout\(function\(\)\{resolve\(shop\(\)\)\},320\)\}\):loadProducts\(\)\.then\(function\(\)\{return new Promise\(function\(resolve\)\{setTimeout\(function\(\)\{resolve\(shop\(\)\)\},320\)\}\)\}\)\)/);
+  assert.match(storefront, /var showShopSkeleton=route\.route==="shop"&&\(!productDataReady\|\|routeChanged\)/);
+  assert.match(storefront, /route\.route==="shop"\?\(productDataReady\?new Promise\(function\(resolve\)\{setTimeout\(function\(\)\{resolve\(shop\(\)\)\},320\)\}\):loadProducts\(\)\.then\(function\(\)\{return new Promise\(function\(resolve\)\{setTimeout\(function\(\)\{resolve\(shop\(\)\)\},320\)\}\)\}\)\)/);
 });
 
 test('homepage returns real product names, NGN prices and crawlable product links before hydration', () => {
