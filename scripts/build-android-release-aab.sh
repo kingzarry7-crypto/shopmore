@@ -15,9 +15,10 @@ umask 077
 cleanup() { rm -f "$KEYSTORE"; }
 trap cleanup EXIT
 
-# Buildkite must sign the release. Plain GitHub Actions CI may build an unsigned
-# verification bundle when no signing secrets are configured there.
-if [[ -n "${BUILDKITE:-}" || -n "${ANDROID_KEYSTORE_BASE64:-}" ]]; then
+# Android release workflows must never publish an unsigned bundle.
+# Buildkite can retrieve missing values from its secret store; GitHub Actions
+# must receive all four values from the configured environment secrets.
+if [[ -n "${BUILDKITE:-}" || "${GITHUB_ACTIONS:-}" == "true" || -n "${ANDROID_KEYSTORE_BASE64:-}" ]]; then
   for key in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
     load_secret "$key"
     if [[ -z "${!key:-}" ]]; then
