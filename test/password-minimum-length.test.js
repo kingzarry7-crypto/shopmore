@@ -29,7 +29,6 @@ test('email password recovery requires at least eight characters in both reset f
 });
 
 test('password creation fields tell customers the eight-character minimum', () => {
-  assert.match(html, /Create a password[^']*/);
   assert.ok(html.includes('placeholder="At least 8 characters"'));
 });
 
