@@ -298,6 +298,6 @@ test('gadget spotlight uses the product-card panel surface and the duplicate low
  const homeEnd=html.indexOf('function productSortPrice',homeStart);
  assert.ok(homeStart>=0&&homeEnd>homeStart,'homepage renderer should exist');
  const home=html.slice(homeStart,homeEnd);
- assert.match(home,/gadgetAdvertisingHeroMarkup\\(products\\)/);
- assert.doesNotMatch(home,/legacyHeroMarkup\\(\\)/,'remove the separate duplicate promotional panel after the homepage product sections');
+ assert.ok(home.includes('gadgetAdvertisingHeroMarkup(products)'),'homepage should render the gadget spotlight');
+ assert.ok(!home.includes('legacyHeroMarkup()'),'remove the separate duplicate promotional panel after the homepage product sections');
 });
