@@ -215,6 +215,11 @@ async function handleApi(req, res, pathname, parsedUrl) {
 }
 
 async function handle(req, res) {
+  // Prevent application code or middleware from disclosing the runtime/server identity.
+  const blockedDisclosureHeaders = new Set(['server', 'x-powered-by', 'x-aspnet-version', 'x-aspnetmvc-version']);
+  for (const name of blockedDisclosureHeaders) res.removeHeader(name);
+  const originalSetHeader = res.setHeader.bind(res);
+  res.setHeader = (name, value) => blockedDisclosureHeaders.has(String(name).toLowerCase()) ? res : originalSetHeader(name, value);
   const host = String(req.headers.host || '');
   const parsed = new URL(req.url || '/', 'http://' + (host || 'localhost'));
   const pathname = safePath(parsed.pathname);
