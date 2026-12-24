@@ -35,3 +35,15 @@ test('New Arrivals heading is centered with breathing room', () => {
   assert.match(styles, /shopmore-new-arrivals-heading\{[^}]*text-align:center/);
   assert.match(styles, /shopmore-new-arrivals-heading\{[^}]*margin:0 auto 22px/);
 });
+
+
+test('homepage uses shimmer product-card skeletons instead of a loading message while products are pending', () => {
+  const home = html.slice(html.indexOf('function home(){'), html.indexOf('function productSortPrice'));
+  assert.match(home, /shopmore-home-skeleton-grid/);
+  assert.match(home, /shopmore-product-skeleton/);
+  assert.match(home, /!productsLoaded&&!productsLoadError\?skeleton:unavailable/);
+  assert.doesNotMatch(home, /Products are loading/);
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'assets', 'premium.css'), 'utf8');
+  assert.match(styles, /@keyframes shopmoreSkeletonShimmer/);
+  assert.match(styles, /prefers-reduced-motion:reduce[^}]*shopmore-product-skeleton/);
+});

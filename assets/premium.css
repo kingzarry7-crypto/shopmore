@@ -2874,3 +2874,16 @@ html.shopmore-android #app #view .hero-banner .hero-slider .hero-slide .hero-pho
   #app .sm-account-profile-copy{position:relative!important;z-index:2!important}
   #app .sm-account-profile:after{pointer-events:none!important;z-index:0!important}
 }
+
+/* Homepage product skeletons: shimmer in the same grid while the catalogue loads. */
+#app .shopmore-home-skeleton-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:100%}
+#app .shopmore-product-skeleton{display:flex;min-width:0;flex-direction:column;gap:10px;padding:0;background:transparent}
+#app .shopmore-product-skeleton span{display:block;position:relative;overflow:hidden;background:#e9eee9;border-radius:8px}
+#app .shopmore-skeleton-image{width:100%;aspect-ratio:1/1.08;border-radius:12px!important}
+#app .shopmore-skeleton-line{height:10px;width:72%}
+#app .shopmore-skeleton-line.wide{width:94%}
+#app .shopmore-skeleton-price{height:14px;width:46%;margin-top:2px}
+#app .shopmore-product-skeleton span:after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.72),transparent);animation:shopmoreSkeletonShimmer 1.25s ease-in-out infinite}
+@keyframes shopmoreSkeletonShimmer{100%{transform:translateX(100%)}}
+@media(max-width:767px){#app .shopmore-home-skeleton-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media(prefers-reduced-motion:reduce){#app .shopmore-product-skeleton span:after{animation:none;transform:none;opacity:.35}}
