@@ -149,18 +149,19 @@ Post-apply verification confirmed:
 - `order_items_seller_self_read` remains, preserving seller access to their own order items.
 - Public catalogue policy and admin product write policies remain.
 - The advisor's RLS initialization-plan warnings dropped from 11 to 0.
+- The duplicate `messages_unread_idx` was removed by production migration `20261224223354_remove_duplicate_messages_unread_index`; verification confirmed `messages_user_unread_created_idx` remains.
 - Multiple permissive policy warnings dropped from 5 to 3. Remaining warnings are for homepage hero banners, order items, and seller accounts; those policies have different purposes and were not merged blindly.
 
 ## Remaining security/performance work
 
 - Anonymous-access warnings still cover 19 resources. These relate to policies on tables where anonymous Supabase Auth users receive the `authenticated` role as well as explicitly public policies. The reviewed predicates are mostly user-scoped or admin-scoped; do not disable anonymous sign-in or remove public storefront reads without confirming intended auth behavior and testing.
 - Leaked-password protection remains disabled. It is an Auth configuration change, not a SQL migration; it has not been changed.
-- One duplicate index warning remains on `public.messages`. Inspect index definitions and usage before dropping either index.
+- The duplicate index warning on `public.messages` was resolved after comparing definitions: `messages_unread_idx` and `messages_user_unread_created_idx` were identical partial indexes on `(user_id, created_at DESC) WHERE read_at IS NULL`. Both showed zero scans at inspection. The older `messages_unread_idx` was dropped; the identically defined `messages_user_unread_created_idx` remains.
 - Three multiple-permissive-policy warnings remain: homepage hero banners, order items, and seller accounts. They are retained until role/access equivalence is proven with tests.
 
 ## Explicit non-actions
 
 - No historical production migrations were replayed or renamed in the database.
 - No production data, orders, payments, supplier records, or customer records were changed.
-- No grants, indexes, or password-security settings were changed. RLS policies were changed only by the explicitly listed performance migration.
+- No grants or password-security settings were changed. One identical duplicate index was removed by the explicitly listed migration. RLS policies were changed only by the explicitly listed performance migration.
 - The only production schema addition in this pass was the isolated, verified `product_review_requests` table and its status index.
