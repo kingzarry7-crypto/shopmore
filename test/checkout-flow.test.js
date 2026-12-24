@@ -384,7 +384,7 @@ test('loaded product details render immediately without showing the navigation s
 
   assert.match(renderer, /var productDataReady=\(route\.route==="product"\|\|route\.route==="shop"\|\|route\.route==="categories"\)&&productsLoaded/);
   assert.match(renderer, /route\.route==="product"\?\(productDataReady\?Promise\.resolve\(detail\(\)\):new Promise/);
-  assert.match(renderer, /if\(isAsyncRoute&&!productDataReady&&!preserveServerProductFallback/);
+  assert.match(renderer, /if\(isAsyncRoute&&\(!productDataReady\|\|showShopSkeleton\)&&!preserveServerProductFallback&&\(route\.route!=="product"\|\|routeChanged\|\|!currentView\|\|!currentView\.querySelector\("\[data-variant-picker\]"\)\)\)/);
   assert.match(renderer, /navigationRenderId!==renderId/);
 });
 
