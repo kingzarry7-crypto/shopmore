@@ -336,7 +336,7 @@ test("order creation uses the shared skeleton loader and starts Flutterwave chec
   const start = source.indexOf('async function placeOrder(form)');
   const end = source.indexOf('\ndocument.addEventListener("click",function(e){', start);
   const handler = source.slice(start, end);
-  assert.match(handler, /submitButton.innerHTML=shopmoreSkeletonLoaderMarkup\("Creating secure order…"/);
+  assert.match(handler, /btn.innerHTML=shopmoreSkeletonLoaderMarkup\("Creating secure order…"/);
   assert.match(handler, /api\("\/api\/flutterwave\/create"/);
   assert.doesNotMatch(handler, /Submitting payment reference|Loading secure payment instructions|paymentReference|transfer reference/i);
 });
