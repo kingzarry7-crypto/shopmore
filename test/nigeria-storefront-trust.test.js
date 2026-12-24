@@ -58,12 +58,13 @@ test('returns and refunds policy is included in Shipping Information', () => {
   assert.ok(read('terms.html').includes('href="/shipping#returns-refunds"'));
 });
 
-test('navigation loader keeps its visual shell hidden without leaking placeholder copy into the DOM', () => {
+test('legacy navigation overlay is removed and the initial shell uses the shared skeleton shimmer', () => {
   const html = read('index.html');
-  assert.ok(html.includes('id="navigation-loading"'));
-  assert.ok(html.includes('aria-hidden="true" hidden'));
-  assert.ok(html.includes('shopmore-navigation-skeleton-image'));
-  assert.ok(!html.includes('shopmore-navigation-label'));
+  assert.ok(!html.includes('id="navigation-loading"'));
+  assert.ok(!html.includes('shopmore-navigation-skeleton-image'));
+  assert.ok(!html.includes('shopmore-navigation-loading'));
+  assert.ok(html.includes('class="shopmore-initial-skeleton"'));
+  assert.ok(html.includes('class="shopmore-skeleton-loading"'));
   assert.ok(html.includes('<div id="modal-root" class="modal-root" hidden></div>'));
 });
 
