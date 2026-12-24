@@ -5,12 +5,12 @@
 ## Current snapshot
 
 - Supabase project: `shopmore` (`rsywqilmggkbnjektivp`), region `eu-west-1`, PostgreSQL 17.
-- Production migration ledger entries after the review-invitations fix: **95**.
-- Repository migration SQL files on the cleanup branch: **89**.
-- Exact filename matches between production and repository: **7**.
-- Additional one-to-one matches by migration-name suffix: **77 total** (the 7 exact matches are included).
+- Production migration ledger entries after the current fixes: **98**.
+- Repository migration SQL files on the cleanup branch: **92**.
+- Exact filename matches between production and repository: **6**.
+- One-to-one matches by migration-name suffix: **80 total** (the 6 exact matches are included).
 - Production ledger entries with no one-to-one local suffix match: **18**.
-- Local migration files with no one-to-one production suffix match: **12**.
+- Local migration files with no one-to-one production suffix match: **11**.
 - Local duplicate timestamp-prefix groups: **4**.
 
 A suffix match is a useful lead, not proof that SQL contents are identical. The original applied SQL or a trusted deployment artifact must still be compared before changing historical filenames or migration tracking.
@@ -113,6 +113,22 @@ The latest warning-level advisor snapshot returned:
 - Five multiple-permissive-policy warnings.
 
 All 63 public tables in the earlier inventory had RLS enabled. This does not prove each policy or column grant is correct.
+
+
+## Current anonymous sign-in configuration decision
+
+The application repository has no `signInAnonymously` call, and a read-only count of `auth.users` found 0 anonymous users and 12 permanent users. The current ShopMore sign-in flow therefore does not appear to rely on anonymous Auth accounts.
+
+The remaining 19 advisor findings are the Supabase lint rule for **anonymous sign-ins enabled**, repeated against resources whose `authenticated` policies could also apply to anonymous Auth users. They do not mean that 19 tables have unrestricted public SELECT access.
+
+Recommended setting change (not performed through the available database connector):
+- Open the Supabase Dashboard for project `rsywqilmggkbnjektivp`.
+- Go to **Authentication → Sign In / Providers**: https://supabase.com/dashboard/project/rsywqilmggkbnjektivp/auth/providers
+- Turn **Allow anonymous sign-ins** off if guest accounts are not a planned ShopMore feature.
+
+Do not delete or alter the existing `anon` role policies. They provide intentional public storefront, product, seller and homepage reads and are separate from anonymous Auth accounts.
+
+Leaked-password protection is also an Auth configuration control, not a SQL migration. It remains disabled pending dashboard configuration and verification of password-signup/login behavior.
 
 ## Safe next steps
 
