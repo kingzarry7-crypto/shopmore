@@ -31,3 +31,11 @@ test('navigation and initial startup loaders render shared skeleton blocks only'
   assert.doesNotMatch(html, /id="navigation-loading"|shopmore-navigation-skeleton|setNavigationLoading/);
   assert.doesNotMatch(css, /shopmore-navigation-loading-card/);
 });
+
+test('product image placeholders use shimmer only and never the ShopMore logo loader', () => {
+  assert.match(html, /shopmore-product-image-skeleton-loading/);
+  assert.match(html, /shopmoreProductImageShimmer/);
+  assert.doesNotMatch(html, /background-image:url\(['"]\/assets\/shopmore-owner-logo\.png/);
+  assert.doesNotMatch(html, /content:"ShopMore"/);
+  assert.match(html, /premium\.css\?v=20261224-skeleton-shimmer-v2/);
+});
