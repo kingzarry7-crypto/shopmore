@@ -2735,12 +2735,14 @@ function ensureBottomNavViewportHost(){
   });
   /* Keep the glass highlight synchronized with the current client-side route. */
   var activeHash=(location.hash||"#/").split("?")[0];
+  var savedRoute=activeHash.indexOf("#/account/saved-items")===0;
   [home,category,flash,saved,account].forEach(function(item){
     var href=item.getAttribute("href")||"";
     var active=href==="#/"?activeHash==="#/":
       href==="#/categories"?activeHash.indexOf("#/categories")===0:
       href==="#/flash-sale"?activeHash==="#/flash-sale":
-      href==="#/account"?activeHash.indexOf("#/account")===0:false;
+      item===saved?savedRoute:
+      href==="#/account"?activeHash.indexOf("#/account")===0&&!savedRoute:false;
     item.classList.toggle("shopmore-nav-active",active);
     if(active)item.setAttribute("aria-current","page");
     else item.removeAttribute("aria-current");
