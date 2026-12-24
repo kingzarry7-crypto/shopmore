@@ -82,7 +82,6 @@ header{background:rgba(18,18,21,.97)!important;border-color:#34343a!important}
 .modal.auth-modal{background:#171719!important}
 .shopmore-navigation-loading{background:transparent!important}
 .shopmore-navigation-loading-card{background:transparent!important;box-shadow:none!important;border:0!important}
-.shopmore-navigation-label{display:none!important}
 footer{background:#0b0b0e!important}
 
 
@@ -2177,7 +2176,6 @@ function recentlyViewedProducts(currentId) {
   }).filter(Boolean).slice(0, 6);
 }
 function recentlyViewedMarkup(currentId){var list=recentlyViewedProducts(currentId);if(!list.length)return "";return '<section class="shopmore-recently-viewed"><div class="shopmore-recent-heading"><h2>Recently viewed</h2><span>Products you looked at</span></div><div class="shopmore-recent-track">'+list.map(function(item){var image=item.image_url||(Array.isArray(item.images)&&item.images[0])||item.image||"";return '<a class="shopmore-recent-item" href="/product/'+encodeURIComponent(item.slug||"")+'">'+(image?'<img src="'+esc(image)+'" alt="'+esc(item.title)+'" loading="lazy">':'<span class="shopmore-recent-placeholder">🛍</span>')+'<span class="shopmore-recent-info"><strong>'+esc(item.title)+'</strong><b>'+money(item.price)+'</b></span></a>'}).join("")+'</div></section>'}
-var =0;
 function shopmoreSkeletonLoaderMarkup(message){
   return '<div class="shopmore-skeleton-loading" role="status" aria-live="polite" aria-label="'+esc(message||"Loading ShopMore…")+'"><span class="shopmore-skeleton-card"><i class="shopmore-skeleton-block shopmore-skeleton-image"></i><i class="shopmore-skeleton-block shopmore-skeleton-line wide"></i><i class="shopmore-skeleton-block shopmore-skeleton-line"></i><i class="shopmore-skeleton-block shopmore-skeleton-price"></i></span><span class="shopmore-skeleton-card secondary"><i class="shopmore-skeleton-block shopmore-skeleton-image"></i><i class="shopmore-skeleton-block shopmore-skeleton-line wide"></i><i class="shopmore-skeleton-block shopmore-skeleton-line"></i><i class="shopmore-skeleton-block shopmore-skeleton-price"></i></span></div>';
 }
