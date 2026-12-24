@@ -1,28 +1,21 @@
 # ShopMore production migration reconciliation
 
-**Status:** Investigation only. No production schema, migration ledger, data, grants, or policies were changed.
+**Status:** Ongoing. Production migration `product_review_invitations` was safely applied and verified on 2026-12-24. Historical migration reconciliation remains incomplete. No other production schema or data changes were made.
 
-## Snapshot
+## Current snapshot
 
-- Supabase project: `shopmore` (`rsywqilmggkbnjektivp`)
-- Production migration ledger entries observed: 94
-- Repository migration SQL files observed on main: 89
-- Local duplicate migration-version prefixes: 4
-- Production ledger entries without a unique local filename match: 13
-- Local files without exactly one production-ledger match by filename: 7
+- Supabase project: `shopmore` (`rsywqilmggkbnjektivp`), region `eu-west-1`, PostgreSQL 17.
+- Production migration ledger entries after the review-invitations fix: **95**.
+- Repository migration SQL files on the cleanup branch: **89**.
+- Exact filename matches between production and repository: **7**.
+- Additional one-to-one matches by migration-name suffix: **77 total** (the 7 exact matches are included).
+- Production ledger entries with no one-to-one local suffix match: **18**.
+- Local migration files with no one-to-one production suffix match: **12**.
+- Local duplicate timestamp-prefix groups: **4**.
 
-The repository filenames and production migration ledger are not currently a safe, one-to-one migration history. Do not run `supabase db push`, replay migrations, rename historical files, or apply a migration based only on the local filenames until this reconciliation is completed.
+A suffix match is a useful lead, not proof that SQL contents are identical. The original applied SQL or a trusted deployment artifact must still be compared before changing historical filenames or migration tracking.
 
-## Duplicate local version prefixes
-
-- `202611030001`: `202611030001_customer_addresses.sql`, `202611030001_product_image_gallery.sql`
-- `20261103170000`: `20261103170000_harden_admin_policy_helper.sql`, `20261103170000_shopmore_customer_preferences.sql`, `20261103170000_shopmore_saved_items.sql`
-- `20261203130000`: `20261203130000_fix_homepage_hero_admin_helper.sql`, `20261203130000_restore_legacy_homepage_heroes.sql`
-- `20261205120000`: `20261205120000_flash_text_overlay_settings.sql`, `20261205120000_linkedin_social_profile_setting.sql`
-
-Supabase migration filenames require unique version identifiers. These collisions must be resolved against the actual production ledger, not by inventing replacement timestamps.
-
-## Production ledger entries without a unique local filename match
+## Production migration entries without a local one-to-one suffix match
 
 - `20261004000549` — `shop_more_initial_schema`
 - `20261004073533` — `harden_shopmore_function_execute`
@@ -31,50 +24,109 @@ Supabase migration filenames require unique version identifiers. These collision
 - `20261004102022` — `fix_public_store_form_access`
 - `20261102204421` — `shopmore_private_owner_admin_allowlist`
 - `20261102235439` — `grant_anon_execute_is_admin_policy_helper`
+- `20261103121454` — `shopmore_store_settings`
 - `20261103221329` — `product_star_reviews`
+- `20261105020920` — `shopmore_seller_marketplace_flutterwave`
+- `20261106222450` — `add_store_promotion_popup_settings`
 - `20261114083608` — `human_ai_created_private_mvp_schema`
+- `20261202121621` — `add_product_brands`
+- `20261202132228` — `add_delivery_locations_and_city_rates`
 - `20261202192717` — `move_admin_helper_to_private_schema`
 - `20261208101719` — `restore_supplier_listing_retail_price_column`
 - `20261208102256` — `restore_supplier_listing_retail_price_rpc`
 - `20261208113405` — `product_delivery_information`
 
-These entries need to be matched to the original SQL source or reconstructed from an authoritative deployment artifact and compared against the live schema. Do not synthesize replacement SQL from the migration name.
+These are not automatically missing schema changes. Several corresponding tables or columns exist in production under later or differently named migrations. Their original SQL still needs to be recovered from authoritative history.
 
-## Local migration files without exactly one production-ledger match
+## Local migration files without a one-to-one production suffix match
 
-- `20261103130000_discount_codes_and_redemptions.sql` — no matching production migration name
-- `202612010002_customer_preference_defaults.sql` — no matching production migration name
-- `202612040001_product_variant_old_price.sql` — no matching production migration name
-- `20261204100000_product_variant_old_price.sql` — no matching production migration name
-- `20261207120000_customer_profile_cover_photos.sql` — no matching production migration name
-- `20261208000200_supplier_auto_publish_admin_controls.sql` — no matching production migration name
-- `20261209110000_product_review_invitations.sql` — no matching production migration name
+- `20261103130000_discount_codes_and_redemptions.sql`
+- `20261103150000_store_settings.sql`
+- `20261103230000_product_reviews.sql`
+- `20261105014500_seller_marketplace_flutterwave.sql`
+- `20261106190000_promotion_popup_settings.sql`
+- `202612010002_customer_preference_defaults.sql`
+- `202612020001_product_brands.sql`
+- `20261202133000_delivery_locations_and_city_rates.sql`
+- `202612040001_product_variant_old_price.sql`
+- `20261204100000_product_variant_old_price.sql`
+- `20261207120000_customer_profile_cover_photos.sql`
+- `20261208000200_supplier_auto_publish_admin_controls.sql`
 
-## Safe reconciliation sequence
+These files require schema-effect comparison. A live table or column existing does not establish which SQL file created it.
 
-1. Export the production migration ledger and the complete SQL source for every applied migration from the authoritative source-control or deployment history.
-2. Match each production version to its exact SQL file using content and schema effects, not timestamps alone.
-3. Identify local-only migrations and determine whether they are unapplied, superseded, or represented by a differently named production migration.
-4. Reconcile the repository filenames so each applied migration has exactly one canonical local file with the production version.
-5. Restore missing historical migration SQL from trusted history; never fabricate it.
-6. Validate the reconciled migration directory against a disposable database before any production push. Creating a Supabase development branch can incur hourly charges, so obtain cost approval first.
-7. Only after the migration ledger and schema agree, add new migrations and schedule any production application separately.
+## Duplicate local timestamp prefixes
 
-## Current live database findings
+- `202611030001`: `customer_addresses`, `product_image_gallery`
+- `20261103170000`: `harden_admin_policy_helper`, `shopmore_customer_preferences`, `shopmore_saved_items`
+- `20261203130000`: `fix_homepage_hero_admin_helper`, `restore_legacy_homepage_heroes`
+- `20261205120000`: `flash_text_overlay_settings`, `linkedin_social_profile_setting`
 
-The live Supabase advisor returned these warning groups at the time of this audit:
+Supabase migration versions must be unique. These collisions should be corrected only after mapping each file to its actual production migration version and confirming the SQL source. Do not invent replacement timestamps or replay old files.
 
-- Anonymous-access policy warnings across 19 resources. These require policy-by-policy access review; the warning alone does not prove exposure.
+## Production fix completed: product review invitations
+
+The API `api/_review-invitations.js` reads and writes `public.product_review_requests`, but the table did not exist in production during the audit. The related feature test and local migration were present, so this was a real production schema gap.
+
+Applied migration:
+- Production version: `20261224223134`
+- Name: `product_review_invitations`
+- Repository source on this branch: `supabase/migrations/20261224223134_product_review_invitations.sql`
+
+Read-only verification after applying:
+- Table exists.
+- RLS is enabled.
+- `anon` and `authenticated` have no SELECT privilege.
+- `service_role` has SELECT and INSERT.
+- Status index exists.
+- Migration ledger contains version `20261224223134`.
+
+The corresponding test now references the canonical migration filename. No customer records were modified.
+
+## Product variant old-price migration discrepancy
+
+Production has `public.product_variants.old_price` and a check constraint named `product_variants_old_price_nonnegative`. The repository has two local migrations for this field:
+- `202612040001_product_variant_old_price.sql`
+- `20261204100000_product_variant_old_price.sql`
+
+The second file contains a malformed dollar-quoted block terminator (`$;` instead of `$$;`) in the inspected content. The first file adds a different, stricter check constraint. Production currently has only the nonnegative constraint observed in the schema query. Do not replay either file until the original production DDL is recovered and the intended constraint is confirmed. These two files also need consolidation so a local reset does not run duplicate, conflicting changes.
+
+## Other live schema checks
+
+The live database contained these objects/columns when checked:
+- `discount_codes`, `discount_redemptions`, `store_settings`, `product_reviews`
+- `seller_accounts`, `seller_subscription_invoices`, `seller_subscription_payments`, `seller_commissions`
+- `orders.coupon_code`, `orders.discount_amount`, `orders.delivery_location`
+- `profiles.preferences`, `profiles.cover_url`, `products.brand`
+- `store_settings.popup_*` columns and supplier wholesale catalogue tables
+- `apply_discount_code`, `refresh_product_review_rating`, `save_supplier_product_listing`, `update_order_delivery_with_location_and_history`
+
+The review-invitation table was the notable missing table found in the inspected set and is now created. These checks are schema existence checks, not complete functional acceptance tests.
+
+## Current Supabase advisor findings
+
+The latest warning-level advisor snapshot returned:
+- Anonymous-access policy warnings across 19 resources. These must be reviewed against intended public access; a warning alone does not prove data exposure.
 - Leaked-password protection disabled.
 - 11 RLS initialization-plan performance warnings.
 - One duplicate index warning on `public.messages`.
 - Five multiple-permissive-policy warnings.
 
-All 63 public tables returned by the table inventory had RLS enabled. This does not by itself prove that each policy or column grant is correct.
+All 63 public tables in the earlier inventory had RLS enabled. This does not prove each policy or column grant is correct.
+
+## Safe next steps
+
+1. Recover the exact original SQL for the 18 production-only migration records from Git history, deployment logs, or another authoritative source.
+2. Compare the 77 suffix matches against original SQL, then map each to its production version. Rename files only after content equivalence is established.
+3. Investigate the 12 local-only migrations; determine whether each is obsolete, superseded, or truly unapplied.
+4. Resolve the two product-variant old-price files using the production constraint definition and the source history.
+5. Consolidate duplicate version prefixes and verify that all migration versions are unique and ordered.
+6. Run the complete migration set against a disposable database before considering any further production push. A Supabase development branch can incur hourly charges; obtain approval for any paid branch.
+7. Review each anonymous-access policy and multiple-permissive policy with table-specific customer, supplier, and admin access tests before altering them.
 
 ## Explicit non-actions
 
-- No migrations were applied.
-- No production SQL, RLS policies, grants, or indexes were changed.
-- No customer, order, payment, or supplier records were modified.
-- No paid Supabase branch or project was created.
+- No historical production migrations were replayed or renamed in the database.
+- No production data, orders, payments, supplier records, or customer records were changed.
+- No RLS policy, grant, index, or password-security setting was changed.
+- The only production schema addition in this pass was the isolated, verified `product_review_requests` table and its status index.
