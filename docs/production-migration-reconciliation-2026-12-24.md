@@ -179,7 +179,7 @@ Read-only verification confirmed the expected policies and predicates are presen
 ## Remaining security/performance work
 
 - Leaked-password protection remains the only warning in the latest warning-level advisor report. The project organization is on the Free plan; Supabase restricts this feature to Pro and above, so it is not actionable without a paid upgrade. No upgrade or Auth setting change was made.
-- A read-only review of the current main branch index.html found client-side email signup and password-reset flows still accept six-character passwords. The free-plan mitigation is to raise the minimum to eight characters for new passwords (signup and password reset) while preserving existing-account login compatibility. This is a code follow-up, not yet implemented or tested.
+- The ShopMore cleanup branch now requires at least eight characters for email signups and both password-reset flows. Existing email/password login is not blocked by the new minimum, preserving access for customers with older passwords. New-password placeholders and error messages now state the eight-character minimum. A focused regression test covers signup, both reset paths, existing login, and unchanged six-digit phone OTP. CI verification is running; the test-first red state was not captured because the initial test-only CI run was cancelled when the implementation commit advanced the branch.
 - The latest advisor report shows zero RLS initialization-plan warnings, zero duplicate-index warnings, and zero multiple-permissive-policy warnings.
 - The earlier duplicate-index cleanup retained `messages_user_unread_created_idx` after confirming it was identical to the removed `messages_unread_idx`.
 
