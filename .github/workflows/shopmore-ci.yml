@@ -39,7 +39,6 @@ jobs:
 
   android-release:
     name: Build and verify ShopMore Google Play AAB
-    environment: Preview
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 60
