@@ -7099,7 +7099,7 @@ body.lux-menu-open{overflow:hidden!important}
 (function(){
  'use strict';
  var cutoff=new Date(2026,11,31,0,0,0,0);
- var selector='img[src*="/profile-avatars/"],img[class*="avatar"],#header-profile-placeholder,#account-avatar-placeholder,.product-review-avatar-fallback';
+ var selector='img[src*="/profile-avatars/"],img[class*="avatar"],#header-profile-image,#header-profile-placeholder,#account-avatar-placeholder,.product-review-avatar-fallback';
  function active(){return new Date()<cutoff}
  function decorate(root){
   if(!active())return;
