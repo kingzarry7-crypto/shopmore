@@ -19,7 +19,7 @@ if (source.includes('ShopMore Android hardware back navigation')) {
   console.log('ShopMore Android back navigation is already installed.');
   process.exit(0);
 }
-if (!/extends\\s+BridgeActivity/.test(source)) throw new Error('MainActivity does not extend Capacitor BridgeActivity; refusing to patch an unknown activity.');
+if (!/extends\s+BridgeActivity/.test(source)) throw new Error('MainActivity does not extend Capacitor BridgeActivity; refusing to patch an unknown activity.');
 const method = `
     // ShopMore Android hardware back navigation
     @Override
@@ -38,6 +38,6 @@ const method = `
         );
     }
 `;
-source = source.replace(/\\n?\\}\\s*$/, '\\n' + method + '}\\n');
+source = source.replace(/\n?\}\s*$/, '\n' + method + '}\n');
 fs.writeFileSync(file, source);
 console.log('Installed ShopMore Android hardware back navigation in ' + path.relative(root, file));
