@@ -295,7 +295,7 @@ test('gadget spotlight uses the product-card panel surface and the duplicate low
  assert.match(panel,/border:1px solid #e5e7eb!important/);
  assert.match(panel,/border-radius:18px!important/);
  const homeStart=html.indexOf('function home()');
- const homeEnd=html.indexOf('\\nfunction productSortPrice',homeStart);
+ const homeEnd=html.indexOf('function productSortPrice',homeStart);
  assert.ok(homeStart>=0&&homeEnd>homeStart,'homepage renderer should exist');
  const home=html.slice(homeStart,homeEnd);
  assert.match(home,/gadgetAdvertisingHeroMarkup\\(products\\)/);
