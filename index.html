@@ -1648,6 +1648,15 @@ html[data-shopmore-palette="midnight"] #app,html[data-shopmore-palette="amoled"]
 #app .detail-media.is-error .detail-main-image{display:none!important}
 @media(prefers-reduced-motion:reduce){#app .card .media img,#app .detail-media .detail-main-image{transition:none}}
 </style>
+<style id="shopmore-spotlight-route-loader-v2">
+/* Reuse the ShopMore spotlight sweep inside async page placeholders as well as route transitions. */
+#app .shopmore-spotlight-inline{position:relative!important;isolation:isolate!important;display:grid!important;place-items:center!important;min-height:clamp(180px,34vh,340px)!important;overflow:hidden!important;background:radial-gradient(ellipse at center,rgba(255,255,255,.96),rgba(250,249,245,.82) 58%,transparent 78%)!important;border:0!important}
+#app .shopmore-spotlight-inline:before{content:""!important;position:absolute!important;inset:-45% -70%!important;z-index:0!important;background:linear-gradient(108deg,transparent 30%,rgba(212,175,106,.08) 40%,rgba(212,175,106,.42) 47%,rgba(255,255,255,.96) 50%,rgba(21,128,61,.32) 54%,rgba(21,128,61,.06) 63%,transparent 70%)!important;transform:translateX(-58%) skewX(-12deg);animation:shopmoreSpotlightSweep 1.55s cubic-bezier(.45,0,.25,1) infinite!important;pointer-events:none!important}
+#app .shopmore-spotlight-inline:after{content:""!important;position:absolute!important;width:min(46vw,220px)!important;aspect-ratio:1!important;border-radius:50%!important;background:radial-gradient(circle,rgba(255,255,255,.98) 0%,rgba(255,255,255,.78) 36%,rgba(212,175,106,.22) 58%,rgba(21,128,61,.08) 70%,transparent 73%)!important;animation:shopmoreSpotlightPulse 1.55s ease-in-out infinite!important;pointer-events:none!important}
+#app .shopmore-spotlight-inline .shopmore-spotlight-orbit{position:absolute!important;width:min(42vw,190px)!important;aspect-ratio:1!important;border:1px solid rgba(212,175,106,.18)!important;border-radius:50%!important;box-shadow:0 0 36px rgba(212,175,106,.12),inset 0 0 30px rgba(21,128,61,.05)!important;animation:shopmoreSpotlightPulse 1.55s ease-in-out infinite!important}
+@media(prefers-reduced-motion:reduce){#app .shopmore-spotlight-inline:before,#app .shopmore-spotlight-inline:after,#app .shopmore-spotlight-inline .shopmore-spotlight-orbit{animation:none!important}}
+@media(prefers-color-scheme:dark){html[data-shopmore-theme="dark"] #app .shopmore-spotlight-inline{background:radial-gradient(ellipse at center,rgba(30,48,41,.72),rgba(16,26,24,.42) 58%,transparent 78%)!important}}
+</style>
 </head>
 <body>
 
@@ -2822,8 +2831,8 @@ function setNavigationLoading(isLoading){
   if(loader){loader.hidden=!isLoading;loader.setAttribute("aria-hidden",isLoading?"false":"true");loader.classList.toggle("is-active",!!isLoading);}
 }
 function routeLoadingView(routeName){
-  var messages={product:"Loading product details…",categories:"Loading categories and products…","new-arrivals":"Loading new arrivals…",account:"Loading your account…","account-section":"Loading account section…","referral-detail":"Loading referral details…",orders:"Loading your orders…",track:"Loading tracking details…",checkout:"Loading checkout items and delivery fees…"};
-  return '<section class="container shopmore-route-loading">'+shopmoreZigzagLoaderMarkup(messages[routeName]||"Loading page, please wait.")+(routeName==="categories"||routeName==="new-arrivals"?'<span class="shopmore-route-loading-label">Loading your discoveries…</span>':'')+'</section>';
+  var messages={product:"Opening product…",categories:"Loading categories…","new-arrivals":"Loading new arrivals…",account:"Loading your account…","account-section":"Loading account section…","referral-detail":"Loading referral details…",orders:"Loading your orders…",track:"Loading tracking details…",checkout:"Loading checkout…"};
+  return '<section class="shopmore-route-loading shopmore-spotlight-inline" role="status" aria-live="polite" aria-label="'+esc(messages[routeName]||"Loading ShopMore…")+'"><span class="shopmore-spotlight-orbit" aria-hidden="true"></span><span class="shopmore-spotlight-beam" aria-hidden="true"></span></section>';
 }
 function runShopMoreEnhancement(name,callback){try{callback()}catch(error){console.error("ShopMore "+name+" enhancement failed:",error)}}
 function shopMoreFlashSaleErrorView(error){console.error("ShopMore Flash Sale renderer failed:",error);return '<main class="sm-fsale-page"><section class="sm-fsale-empty"><div class="sm-fsale-empty-icon">⚡</div><h1>Flash Sale</h1><p>We could not load the latest deals just now. Please try again.</p><button type="button" class="sm-fsale-cta" onclick="render(true)">Try again</button></section></main>'}
