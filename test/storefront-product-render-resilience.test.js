@@ -70,3 +70,11 @@ test('unknown product routes show a product-specific message and a browse-produc
   assert.ok(html.includes('href="/shop">Browse products'));
   assert.ok(html.includes('Page not found'));
 });
+
+
+test('mobile product catalogue requests allow slower connections while server enrichment runs concurrently', () => {
+  assert.match(html, /setTimeout\(function\(\)\{controller\.abort\(\)\},20000\)/);
+  const api = fs.readFileSync(path.join(__dirname, '..', 'api', 'products.js'), 'utf8');
+  assert.match(api, /const \[variantsResult,salesResult,promotionsResult\]=await Promise\.allSettled\(/);
+  assert.match(api, /promotionsResult\.status==='fulfilled'&&promotionsResult\.value\.ok/);
+});

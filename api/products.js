@@ -157,17 +157,22 @@ module.exports=async function handler(req,res){
 
     // Product variants and sales enrichment are independent. Fetch concurrently
     // so a slow reporting query cannot delay the whole product catalogue.
-    let variants=[],orders=null;
+    let variants=[],orders=null,promotions=[];
     if(products.length){
       const ids=products.map(product=>String(product.id)).map(id=>'"'+id.replace(/"/g,'')+'"').join(',');
-      const [variantsResult,salesResult]=await Promise.allSettled([
+      // Run optional enrichment queries together so promotions do not add a
+      // second network round-trip after variants and sales have completed.
+      const [variantsResult,salesResult,promotionsResult]=await Promise.allSettled([
         supa('/rest/v1/product_variants?select=id,product_id,sku,attributes,price,stock,old_price,low_stock_threshold,active,sort_order,image_url&product_id=in.('+encodeURIComponent(ids)+')&order=sort_order.asc',{},true),
-        supa('/rest/v1/orders?select=payment_status,status,order_items(product_id,quantity)&payment_status=eq.paid&status=not.in.(cancelled,failed,refunded)&limit=10000',{},true)
+        supa('/rest/v1/orders?select=payment_status,status,order_items(product_id,quantity)&payment_status=eq.paid&status=not.in.(cancelled,failed,refunded)&limit=10000',{},true),
+        supa('/rest/v1/promotions?select=id,name,description,discount_type,discount_value,scope,categories,product_ids,minimum_subtotal,maximum_discount,priority,starts_at,ends_at,active&active=eq.true&order=priority.desc,created_at.asc&limit=100',{},true)
       ]);
       if(variantsResult.status==='fulfilled'&&variantsResult.value.ok)variants=await variantsResult.value.json();
       else console.error('ShopMore product variants unavailable:',variantsResult.status==='fulfilled'?variantsResult.value.status:variantsResult.reason);
       if(salesResult.status==='fulfilled'&&salesResult.value.ok)orders=await salesResult.value.json();
       else console.warn('ShopMore product sales ranking unavailable:',salesResult.status==='fulfilled'?salesResult.value.status:salesResult.reason);
+      if(promotionsResult.status==='fulfilled'&&promotionsResult.value.ok)promotions=await promotionsResult.value.json();
+      else console.warn('ShopMore active promotions unavailable:',promotionsResult.status==='fulfilled'?promotionsResult.value.status:promotionsResult.reason);
       const byProduct=new Map();
       (Array.isArray(variants)?variants:[]).forEach(variant=>{const list=byProduct.get(variant.product_id)||[];list.push(variant);byProduct.set(variant.product_id,list)});
       products.forEach(product=>{
@@ -181,11 +186,6 @@ module.exports=async function handler(req,res){
         }));
       });
     }
-    let promotions=[];
-    try{
-      const promotionResponse=await supa('/rest/v1/promotions?select=id,name,description,discount_type,discount_value,scope,categories,product_ids,minimum_subtotal,maximum_discount,priority,starts_at,ends_at,active&active=eq.true&order=priority.desc,created_at.asc&limit=100',{},true);
-      if(promotionResponse.ok)promotions=await promotionResponse.json();
-    }catch(promotionError){console.warn('ShopMore active promotions unavailable:',promotionError.message);}
     const now=Date.now();
     const activePromotions=(Array.isArray(promotions)?promotions:[]).filter(p=>p&&p.active===true&&(!p.starts_at||Date.parse(p.starts_at)<=now)&&(!p.ends_at||Date.parse(p.ends_at)>now));
     const withPromotions=products.map(product=>{
