@@ -34,7 +34,7 @@ test('every storefront route transition uses the ShopMore spotlight loader', () 
   assert.match(html, /#navigation-loading:after[\s\\S]*?radial-gradient/);
   assert.match(html, /#navigation-loading \.shopmore-navigation-loading-card[\s\\S]*?shopmoreSpotlightPulse/);
   assert.match(html, /#navigation-loading \.shopmore-navigation-emblem[\s\\S]*?display:none!important/);
-  assert.match(html, /setNavigationLoading\\(routeChanged\\|\\|/);
-  assert.match(html, /loader\\.classList\\.toggle\\("is-active",!!isLoading\\)/);
+  assert.match(html, /setNavigationLoading\(routeChanged\|\|/);
+  assert.match(html, /loader\.classList\.toggle\("is-active",!!isLoading\)/);
   assert.match(html, /@media\\(prefers-reduced-motion:reduce\\)[\s\\S]*?#navigation-loading:before/);
 });
