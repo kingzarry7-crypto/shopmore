@@ -316,10 +316,10 @@ test('checkout explains ShopMore delivery guarantee and the ₦2,100 coupon poli
   assert.doesNotMatch(source, /automatic cash payment|automatic wallet credit/i);
 });
 
-test("checkout amounts use high-contrast text and checkout route shows the zigzag loader while data loads", () => {
+test("checkout amounts use high-contrast text and checkout route shows the skeleton shimmer while data loads", () => {
   const source = html();
   const css = styles();
-  assert.match(source, /checkout:"Loading checkout items and delivery fees…"/);
+  assert.match(source, /checkout:"Loading checkout…"/);
   assert.match(source, /route.route==="checkout"\?checkout\(\):track\(\)/);
   assert.match(css, /body\.shopmore-checkout-route #app \.checkout-grand-total strong\{color:#0f6e56!important;font-size:22px!important/);
   assert.match(css, /body\.shopmore-checkout-route #app \.checkout-item-price[^}]*color:#172b25!important/);
@@ -331,12 +331,12 @@ test("checkout reports saved-address fetch failures instead of silently hiding t
   assert.match(source, /Saved addresses could not be loaded\. You can still enter a new delivery address/);
 });
 
-test("order creation uses the shared zigzag loader and starts Flutterwave checkout", () => {
+test("order creation uses the shared skeleton loader and starts Flutterwave checkout", () => {
   const source = html();
   const start = source.indexOf('async function placeOrder(form)');
   const end = source.indexOf('\ndocument.addEventListener("click",function(e){', start);
   const handler = source.slice(start, end);
-  assert.match(handler, /btn\.innerHTML=shopmoreZigzagLoaderMarkup\("Creating secure order…"/);
+  assert.match(handler, /btn\.innerHTML=shopmoreSkeletonLoaderMarkup\("Creating secure order…"/);
   assert.match(handler, /api\("\/api\/flutterwave\/create"/);
   assert.doesNotMatch(handler, /Submitting payment reference|Loading secure payment instructions|paymentReference|transfer reference/i);
 });
@@ -375,7 +375,7 @@ test('malformed and empty product slugs are not converted into invalid hash rout
   assert.match(handler, /if\(productSlug\.trim\(\)\)/);
 });
 
-test('loaded product details render immediately without showing the zigzag navigation overlay', () => {
+test('loaded product details render immediately without showing the navigation skeleton overlay', () => {
   const source = html();
   const start = source.indexOf('function render(scroll){');
   const end = source.indexOf('\nvar abandonedCartSyncKey=', start);
@@ -384,11 +384,11 @@ test('loaded product details render immediately without showing the zigzag navig
 
   assert.match(renderer, /var productDataReady=\(route\.route==="product"\|\|route\.route==="categories"\)&&productsLoaded/);
   assert.match(renderer, /route\.route==="product"\?\(productDataReady\?Promise\.resolve\(detail\(\)\):new Promise/);
-  assert.match(renderer, /setNavigationLoading\(isAsyncRoute&&!productDataReady\)/);
+  assert.match(renderer, /setNavigationLoading\\(routeChanged\\|\\|\\(isAsyncRoute&&!productDataReady\\)\\)/);
   assert.match(renderer, /navigationRenderId!==renderId/);
 });
 
-test('product routes keep the zigzag while products are pending and retain retry recovery on failure', () => {
+test('product routes keep the skeleton while products are pending and retain retry recovery on failure', () => {
   const source = html();
   const start = source.indexOf('function render(scroll){');
   const end = source.indexOf('\nvar abandonedCartSyncKey=', start);
@@ -400,7 +400,7 @@ test('product routes keep the zigzag while products are pending and retain retry
 
   assert.match(renderer, /routeLoadingView\(route\.route\)/);
   assert.match(renderer, /productDataReady\?Promise\.resolve\(detail\(\)\):new Promise/);
-  assert.match(source, /product:"Loading product details…"/);
+  assert.match(source, /product:"Opening product…"/);
   assert.match(detailView, /shopmore-product-loading/);
   assert.match(detailView, /productsLoadError/);
   assert.match(detailView, /data-retry-products/);
