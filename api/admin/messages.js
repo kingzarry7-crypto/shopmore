@@ -54,7 +54,21 @@ module.exports = async function (req, res) {
     } catch (pushError) {
       console.warn('Inbox message was saved but push delivery failed:', pushError.message);
     }
-    return json(res, 200, { sent: rows.length, notifications: push.sent || 0, pushConfigured: push.configured, category });
+    let storefrontUpdated = false;
+    if (category === 'announcement' && target === 'all') {
+      try {
+        const storefront = await supa('/rest/v1/store_settings?id=eq.1', {
+          method: 'PATCH',
+          headers: { Prefer: 'return=minimal' },
+          body: JSON.stringify({ announcement: (title + ' · ' + body).slice(0, 240), updated_by: admin.user.id, updated_at: new Date().toISOString() })
+        }, true);
+        storefrontUpdated = storefront.ok;
+        if (!storefront.ok) console.warn('Customer inbox announcement sent, but storefront banner update failed:', await storefront.text());
+      } catch (storefrontError) {
+        console.warn('Customer inbox announcement sent, but storefront banner update failed:', storefrontError.message);
+      }
+    }
+    return json(res, 200, { sent: rows.length, notifications: push.sent || 0, pushConfigured: push.configured, storefrontUpdated, category });
   } catch (e) {
     return json(res, 400, { error: e.message || 'Message failed' });
   }
