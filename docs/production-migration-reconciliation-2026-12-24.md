@@ -121,7 +121,7 @@ The latest Supabase warning report no longer includes the anonymous-sign-in-rela
 
 Do not delete or alter the existing `anon` role policies. They provide intentional public storefront, product, seller and homepage reads and are separate from anonymous Auth accounts.
 
-Leaked-password protection is still reported as disabled. It is an Auth configuration control, not a SQL migration, and requires dashboard configuration plus verification of password-signup/login behavior.
+Leaked-password protection is still reported as disabled. The ShopMore Supabase organization is confirmed to be on the **Free** plan. Supabase documents this feature as available on the Pro plan and above, so the warning cannot be cleared on the current plan without upgrading. No upgrade has been initiated. Free-plan password controls (minimum length and required character types) remain configurable in Auth settings. See [Supabase password security](https://supabase.com/docs/guides/auth/password-security).
 
 ## Safe next steps
 
@@ -178,7 +178,8 @@ Read-only verification confirmed the expected policies and predicates are presen
 
 ## Remaining security/performance work
 
-- Leaked-password protection remains the only warning in the latest warning-level advisor report. It is an Auth configuration change, not a SQL migration; it has not been changed through this workflow.
+- Leaked-password protection remains the only warning in the latest warning-level advisor report. The project organization is on the Free plan; Supabase restricts this feature to Pro and above, so it is not actionable without a paid upgrade. No upgrade or Auth setting change was made.
+- A read-only review of the current main branch index.html found client-side email signup and password-reset flows still accept six-character passwords. The free-plan mitigation is to raise the minimum to eight characters for new passwords (signup and password reset) while preserving existing-account login compatibility. This is a code follow-up, not yet implemented or tested.
 - The latest advisor report shows zero RLS initialization-plan warnings, zero duplicate-index warnings, and zero multiple-permissive-policy warnings.
 - The earlier duplicate-index cleanup retained `messages_user_unread_created_idx` after confirming it was identical to the removed `messages_unread_idx`.
 
