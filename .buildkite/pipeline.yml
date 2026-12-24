@@ -24,6 +24,36 @@ steps:
 
   - wait: ~
 
+  # Run a signed Play Store bundle only when explicitly requested on main.
+  # Configure the four ANDROID_* values as protected Buildkite environment secrets.
+  - label: ":android: Build and verify signed ShopMore release AAB"
+    key: "build-aab"
+    if: build.branch == "main" && build.env("BUILD_ANDROID_RELEASE") == "true"
+    timeout_in_minutes: 60
+    command: |
+      set -euo pipefail
+      : "${ANDROID_KEYSTORE_BASE64:?Missing Buildkite secret ANDROID_KEYSTORE_BASE64}"
+      : "${ANDROID_KEYSTORE_PASSWORD:?Missing Buildkite secret ANDROID_KEYSTORE_PASSWORD}"
+      : "${ANDROID_KEY_ALIAS:?Missing Buildkite secret ANDROID_KEY_ALIAS}"
+      : "${ANDROID_KEY_PASSWORD:?Missing Buildkite secret ANDROID_KEY_PASSWORD}"
+      test -n "$$ANDROID_HOME"
+      SDKMANAGER="$$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+      test -x "$$SDKMANAGER"
+      set +o pipefail
+      yes | "$$SDKMANAGER" --licenses >/dev/null
+      set -o pipefail
+      "$$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+      if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+      npm run android:prepare
+      bash scripts/build-android-release-aab.sh
+      buildkite-agent artifact upload android/app/build/outputs/bundle/release/app-release.aab
+    depends_on:
+      - "validate"
+    agents:
+      queue: "default"
+
+  - wait: ~
+
   - label: ":cloudflare: Deploy storefront to Cloudflare"
     key: "deploy-cloudflare"
     if: build.branch == "main"
