@@ -20,7 +20,7 @@ test('async route renders are guarded against stale completions', () => {
 
 test('navigation loading is connected to route rendering without a global click overlay', () => {
   assert.match(html, /function render\(scroll\)/);
-  assert.match(html, /if\(isAsyncRoute&&!productDataReady/);
+  assert.match(html, /if\(isAsyncRoute&&\(!productDataReady\|\|showShopSkeleton\)&&!preserveServerProductFallback&&\(route\.route!=="product"\|\|routeChanged\|\|!currentView\|\|!currentView\.querySelector\("\[data-variant-picker\]"\)\)\)/);
   assert.match(html, /routeLoadingView\(route\.route\)/);
   assert.doesNotMatch(html, /document\.addEventListener\(["']click["'][^;]*shopmore-navigation-loading/);
 });
