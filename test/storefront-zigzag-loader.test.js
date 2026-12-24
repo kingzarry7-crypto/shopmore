@@ -28,11 +28,13 @@ test('zigzag loader has no panel/background and respects reduced motion', () => 
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)[\s\S]*?\.shopmore-zigzag-loader>svg path/);
 });
 
-test('every storefront route transition reuses the branded homepage loading screen', () => {
-  assert.match(html, /class="shopmore-navigation-emblem" src="\/assets\/shopmore-owner-logo\.png"/);
-  assert.match(html, /shopmore-navigation-title">Welcome to ShopMore/);
-  assert.match(html, /shopmore-navigation-subtitle">Everything you need\. One easy shop\./);
-  assert.match(html, /routeChanged&&route\.route!=="home"/);
-  assert.match(html, /loader\.classList\.toggle\("is-active",!!isLoading\)/);
-  assert.match(html, /#navigation-loading \.shopmore-navigation-spinner path[\s\S]*?animation:shopmoreLaunchDraw/);
+test('every storefront route transition uses the ShopMore spotlight loader', () => {
+  assert.match(html, /id="navigation-loading"[^>]*aria-label="Loading ShopMore page"/);
+  assert.match(html, /#navigation-loading:before[\\s\\S]*?shopmoreSpotlightSweep/);
+  assert.match(html, /#navigation-loading:after[\\s\\S]*?radial-gradient/);
+  assert.match(html, /#navigation-loading \.shopmore-navigation-loading-card[\\s\\S]*?shopmoreSpotlightPulse/);
+  assert.match(html, /#navigation-loading \.shopmore-navigation-emblem[\\s\\S]*?display:none!important/);
+  assert.match(html, /setNavigationLoading\\(routeChanged\\|\\|/);
+  assert.match(html, /loader\\.classList\\.toggle\\("is-active",!!isLoading\\)/);
+  assert.match(html, /@media\\(prefers-reduced-motion:reduce\\)[\\s\\S]*?#navigation-loading:before/);
 });
