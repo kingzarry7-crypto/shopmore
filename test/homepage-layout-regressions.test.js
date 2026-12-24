@@ -237,3 +237,18 @@ test('product search row fills the available width through the camera control', 
   assert.match(css, /#app \.lux-topbar>\.lux-search input\{[\s\S]*?flex:1 1 0%!important;[\s\S]*?width:0!important/);
   assert.match(css, /#app \.lux-topbar>\.lux-search #search-button,[\s\S]*?#shopmore-visual-scan\{[\s\S]*?flex:0 0 34px!important/);
 });
+
+
+test('bottom navigation has a route-aware frosted-glass active state', () => {
+  const start = html.indexOf('function ensureBottomNavViewportHost()');
+  const end = html.indexOf('function bindFooterNavVisibility()', start);
+  const repair = html.slice(start, end);
+  assert.match(repair, /var activeHash=\(location\.hash\|\|"#\/"\)\.split\("\?"\)\[0\]/);
+  assert.match(repair, /classList\.toggle\("shopmore-nav-active",active\)/);
+  assert.match(repair, /setAttribute\("aria-current","page"\)/);
+  const glass = styleBody('shopmore-glass-bottom-navigation-v1');
+  assert.ok(glass, 'frosted-glass navigation styles should exist');
+  assert.match(glass, /backdrop-filter:saturate\(165%\) blur\(22px\)/);
+  assert.match(glass, /\.shopmore-nav-active/);
+  assert.match(glass, /prefers-reduced-motion:reduce/);
+});
