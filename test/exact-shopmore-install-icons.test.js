@@ -26,7 +26,7 @@ test('admin shortcut manifest is generated only at the configured private path',
 
 test('service worker versions and precaches the exact storefront icon',()=>{
  const sw=read('service-worker.js');
- assert.ok(sw.includes('v35-owner-logo-jpg'));
+ assert.ok(sw.includes('v36-skeleton-shimmer'));
  assert.ok(sw.includes('shopmore-owner-logo.png'));
  assert.ok(sw.includes('shopmore-owner-logo.png'));
 });
