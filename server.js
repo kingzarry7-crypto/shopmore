@@ -88,6 +88,7 @@ const API_ROUTES = {
   '/api/admin/cjdropshipping/import': './api/admin/cjdropshipping/import.js',
   '/api/admin/orders': './api/admin/orders.js',
   '/api/admin/messages': './api/admin/messages.js',
+  '/api/admin/notifications': './api/admin/notifications.js',
   '/api/admin/broadcast': './api/admin/broadcast.js',
   '/api/admin/abandoned-carts': './api/admin/abandoned-carts.js',
   '/api/admin/coupons': './api/admin/coupons.js',
