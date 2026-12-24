@@ -5,15 +5,16 @@ const path = require('node:path');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 
-test('product cards show ShopMore branding while product photos load', () => {
-  assert.match(html, /id="shopmore-branded-product-image-loading"/);
-  assert.match(html, /shopmore-owner-logo\.png/);
-  assert.match(html, /content:"ShopMore"/);
-  assert.match(html, /onload="var box=this\.closest/);
-  assert.match(html, /is-loaded/);
+test('product cards and product details use shimmer-only image placeholders', () => {
+  assert.match(html, /id="shopmore-product-image-skeleton-loading"/);
+  assert.match(html, /shopmoreProductImageShimmer/);
+  assert.match(html, /shopmore-product-image-skeleton-loading/);
+  assert.doesNotMatch(html, /id="shopmore-branded-product-image-loading"/);
+  assert.doesNotMatch(html, /background-image:url\('\/assets\/shopmore-owner-logo\.png'\)/);
+  assert.doesNotMatch(html, /content:"ShopMore"/);
 });
 
-test('product detail photos reveal after loading and keep branded fallback on failure', () => {
+test('product detail photos reveal after loading and retain an image error state', () => {
   assert.match(html, /class="detail-main-image"/);
   assert.match(html, /closest/);
   assert.match(html, /is-error/);
