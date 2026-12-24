@@ -1924,9 +1924,9 @@ function gadgetAdvertisingHeroMarkup(source){
   return Number(!!bp)-Number(!!ap)||Number(bp&&bp.priority||0)-Number(ap&&ap.priority||0)||Number(b.sales_count||0)-Number(a.sales_count||0);
  });
  var fallbacks=[
-  {title:'Phones made for your everyday',kicker:'SMARTPHONE DEALS',copy:'Discover smartphones, accessories and everyday mobile essentials.',image:gadgetSpotlightImageUrl('https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=1100&q=85'),alt:'Modern smartphone',href:'/shop?category=Phones%20%26%20Accessories'},
-  {title:'Sound better. Go further.',kicker:'AUDIO & ACCESSORIES',copy:'Explore headphones, earbuds, speakers and useful tech accessories.',image:gadgetSpotlightImageUrl('https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1100&q=85'),alt:'Wireless headphones',href:'/shop?category=Phones%20%26%20Accessories'},
-  {title:'Smart upgrades. Better days.',kicker:'GADGET SPOTLIGHT',copy:'Find practical gadgets and clever upgrades for work, home and travel.',image:gadgetSpotlightImageUrl('https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1100&q=85'),alt:'Smartwatch',href:'/shop?category=Phones%20%26%20Accessories'}
+  {title:'Phones made for your everyday',kicker:'SMARTPHONE DEALS',copy:'Discover smartphones, accessories and everyday mobile essentials.',image:'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=1100&q=85',alt:'Modern smartphone',href:'/shop?category=Phones%20%26%20Accessories'},
+  {title:'Sound better. Go further.',kicker:'AUDIO & ACCESSORIES',copy:'Explore headphones, earbuds, speakers and useful tech accessories.',image:'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1100&q=85',alt:'Wireless headphones',href:'/shop?category=Phones%20%26%20Accessories'},
+  {title:'Smart upgrades. Better days.',kicker:'GADGET SPOTLIGHT',copy:'Find practical gadgets and clever upgrades for work, home and travel.',image:'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1100&q=85',alt:'Smartwatch',href:'/shop?category=Phones%20%26%20Accessories'}
  ];
  var slides=rows.slice(0,3).map(function(p){
   var deal=flashDealCampaign(p),discount='';
