@@ -6821,3 +6821,42 @@ html body #app #view .hero-banner .hero-slider .hero-slide .hero-photo{
   }
 }
 </style>
+
+
+<style id="shopmore-mobile-search-controls-flush-v5">
+/* Remove the visible gap between the search and camera controls on phones. */
+@media(max-width:767px){
+  #app .lux-topbar>.lux-search{
+    display:flex!important;
+    gap:0!important;
+    column-gap:0!important;
+    padding:0!important;
+    overflow:hidden!important;
+  }
+  #app .lux-topbar>.lux-search #search-box{
+    flex:1 1 0!important;
+    width:1%!important;
+    min-width:0!important;
+    margin:0!important;
+    padding-right:8px!important;
+  }
+  #app .lux-topbar>.lux-search #search-button,
+  #app .lux-topbar>.lux-search #shopmore-visual-scan{
+    box-sizing:border-box!important;
+    display:flex!important;
+    flex:0 0 42px!important;
+    width:42px!important;
+    min-width:42px!important;
+    max-width:42px!important;
+    height:42px!important;
+    min-height:42px!important;
+    max-height:42px!important;
+    margin:0!important;
+    padding:0!important;
+    border-radius:0!important;
+    box-shadow:none!important;
+  }
+  #app .lux-topbar>.lux-search #search-button{border-left:1px solid #e5e5e5!important}
+  #app .lux-topbar>.lux-search #shopmore-visual-scan{border-left:1px solid #e5e5e5!important}
+}
+</style>
