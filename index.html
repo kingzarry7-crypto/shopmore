@@ -1902,11 +1902,11 @@ function gadgetSpotlightImageUrl(source){
   // Cloudflare Images uses its foreground segmentation model to return a
   // transparent cutout. The original is retained as a graceful fallback.
   var allowed=imageUrl.origin===window.location.origin||
-   /(^|\\.)images\\.unsplash\\.com$/i.test(imageUrl.hostname)||
-   /(^|\\.)supabase\\.co$/i.test(imageUrl.hostname)||
-   /(^|\\.)cloudinary\\.com$/i.test(imageUrl.hostname)||
-   /(^|\\.)shopify\\.com$/i.test(imageUrl.hostname)||
-   /(^|\\.)amazonaws\\.com$/i.test(imageUrl.hostname);
+   /(^|\.)images\.unsplash\.com$/i.test(imageUrl.hostname)||
+   /(^|\.)supabase\.co$/i.test(imageUrl.hostname)||
+   /(^|\.)cloudinary\.com$/i.test(imageUrl.hostname)||
+   /(^|\.)shopify\.com$/i.test(imageUrl.hostname)||
+   /(^|\.)amazonaws\.com$/i.test(imageUrl.hostname);
   if(!allowed)return raw;
   return window.location.origin+'/cdn-cgi/image/segment=foreground,format=auto/'+imageUrl.href;
  }catch(_){return raw;}
