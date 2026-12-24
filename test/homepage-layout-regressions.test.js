@@ -49,7 +49,7 @@ test('gadget advertising hero renders real product and fallback image elements',
   const heroEnd = html.indexOf('\nfunction home()', heroStart);
   assert.ok(heroStart >= 0 && heroEnd > heroStart, 'gadget advertising hero renderer exists');
   const hero = html.slice(heroStart, heroEnd);
-  assert.match(hero, /var image=p\.image\|\|/);
+  assert.match(hero, /var image=gadgetSpotlightImageUrl\(p\.image\|\|/);
   assert.match(hero, /image:image/);
   assert.match(hero, /image=gadgetSpotlightImageUrl\(image\)/);
   assert.match(hero, /item\.image=gadgetSpotlightImageUrl\(item\.image\)/);
