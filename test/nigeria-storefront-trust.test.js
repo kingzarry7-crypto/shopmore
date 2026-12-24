@@ -62,8 +62,8 @@ test('navigation loader keeps its visual shell hidden without leaking placeholde
   const html = read('index.html');
   assert.ok(html.includes('id="navigation-loading"'));
   assert.ok(html.includes('aria-hidden="true" hidden'));
-  assert.ok(html.includes('<span class="shopmore-navigation-label" aria-hidden="true"></span>'));
-  assert.ok(!html.includes('<span class="shopmore-navigation-label">Loading your discoveries'));
+  assert.ok(html.includes('shopmore-navigation-skeleton-image'));
+  assert.ok(!html.includes('shopmore-navigation-label'));
   assert.ok(html.includes('<div id="modal-root" class="modal-root" hidden></div>'));
 });
 
