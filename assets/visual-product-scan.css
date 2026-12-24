@@ -129,3 +129,21 @@
   width:34px!important;
   min-width:34px!important;
 }
+
+
+/* Header search and camera icons: remove decorative button backgrounds. */
+#app .lux-topbar>.lux-search #search-button,
+#app .lux-topbar>.lux-search #shopmore-visual-scan.lux-scan-button{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+}
+#app .lux-topbar>.lux-search #search-button:hover,
+#app .lux-topbar>.lux-search #shopmore-visual-scan.lux-scan-button:hover,
+#app .lux-topbar>.lux-search #search-button:active,
+#app .lux-topbar>.lux-search #shopmore-visual-scan.lux-scan-button:active{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
