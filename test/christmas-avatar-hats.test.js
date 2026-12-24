@@ -12,6 +12,8 @@ test('seasonal Santa hats decorate profile photos and avatar fallbacks throughou
   assert.match(html, /#account-avatar-placeholder/);
   assert.match(html, /\.product-review-avatar-fallback/);
   assert.match(html, /\.sm-christmas-avatar-hat/);
+  assert.match(html, /\.sm-christmas-avatar-host\{position:relative!important/);
+  assert.doesNotMatch(html, /#app \.sm-christmas-avatar-(?:host|hat)/);
   assert.match(html, /pointer-events:none/);
 });
 
