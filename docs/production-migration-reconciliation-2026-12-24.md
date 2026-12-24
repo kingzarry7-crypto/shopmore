@@ -124,9 +124,43 @@ All 63 public tables in the earlier inventory had RLS enabled. This does not pro
 6. Run the complete migration set against a disposable database before considering any further production push. A Supabase development branch can incur hourly charges; obtain approval for any paid branch.
 7. Review each anonymous-access policy and multiple-permissive policy with table-specific customer, supplier, and admin access tests before altering them.
 
+
+## Production RLS performance cleanup completed
+
+Applied production migration:
+- Version: `20261224223313`
+- Name: `shopmore_rls_initplan_and_duplicate_policy_cleanup`
+- Repository source on this branch: `supabase/migrations/20261224223313_shopmore_rls_initplan_and_duplicate_policy_cleanup.sql`
+
+The migration changed only these existing policy predicates to use statement-level `(select auth.uid())` evaluation:
+- `customer_addresses` (SELECT, INSERT, UPDATE, DELETE)
+- `messages` (customer SELECT and mark-read UPDATE)
+- `order_items` (customer/admin SELECT)
+- `orders` (customer/admin SELECT)
+- `profiles` (self/admin SELECT)
+- `saved_items` (customer SELECT)
+
+It removed two redundant SELECT policies:
+- `messages_self_read` (same customer/admin predicate as the retained `messages_customer_read`)
+- `products_seller_self_read` (seller ownership already included in `products_authenticated_read`)
+
+Post-apply verification confirmed:
+- Updated policy definitions are present.
+- `order_items_seller_self_read` remains, preserving seller access to their own order items.
+- Public catalogue policy and admin product write policies remain.
+- The advisor's RLS initialization-plan warnings dropped from 11 to 0.
+- Multiple permissive policy warnings dropped from 5 to 3. Remaining warnings are for homepage hero banners, order items, and seller accounts; those policies have different purposes and were not merged blindly.
+
+## Remaining security/performance work
+
+- Anonymous-access warnings still cover 19 resources. These relate to policies on tables where anonymous Supabase Auth users receive the `authenticated` role as well as explicitly public policies. The reviewed predicates are mostly user-scoped or admin-scoped; do not disable anonymous sign-in or remove public storefront reads without confirming intended auth behavior and testing.
+- Leaked-password protection remains disabled. It is an Auth configuration change, not a SQL migration; it has not been changed.
+- One duplicate index warning remains on `public.messages`. Inspect index definitions and usage before dropping either index.
+- Three multiple-permissive-policy warnings remain: homepage hero banners, order items, and seller accounts. They are retained until role/access equivalence is proven with tests.
+
 ## Explicit non-actions
 
 - No historical production migrations were replayed or renamed in the database.
 - No production data, orders, payments, supplier records, or customer records were changed.
-- No RLS policy, grant, index, or password-security setting was changed.
+- No grants, indexes, or password-security settings were changed. RLS policies were changed only by the explicitly listed performance migration.
 - The only production schema addition in this pass was the isolated, verified `product_review_requests` table and its status index.
