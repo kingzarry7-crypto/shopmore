@@ -321,3 +321,17 @@ test('assistant product recommendations are shown once in product cards, not rep
  assert.equal(chat.removeProductTitleLines(answer,cards),'Here are matching products:\n\nTell me if you need another option.');
  assert.equal(chat.removeProductTitleLines('1. **Xiaomi Redmi 14C 4GB+64GB**',cards),'Here are some matching products:');
 });
+
+
+test('Android assistant greeting keeps a readable horizontal bubble beside the launcher',()=>{
+ const css=fs.readFileSync(path.join(root,'support-chat.css'),'utf8');
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ const fix=css.slice(css.lastIndexOf('/* Android WebView can shrink the assistant greeting'));
+ assert.match(fix,/\.sm-chat-greeting\{[\s\S]*?width:210px!important/);
+ assert.match(fix,/min-width:150px!important/);
+ assert.match(fix,/max-width:calc\(100vw - 100px\)!important/);
+ assert.match(fix,/writing-mode:horizontal-tb!important/);
+ assert.match(fix,/white-space:normal!important/);
+ assert.doesNotMatch(fix,/width:max-content/);
+ assert.match(html,/support-chat\.css\?v=20261224-android-greeting-width1/);
+});
