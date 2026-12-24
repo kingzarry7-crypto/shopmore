@@ -30,3 +30,13 @@ test('homepage returns real product names, NGN prices and crawlable product link
   assert.match(worker, /element\.setInnerContent\(catalogueHtml, \{ html: true \}\)/);
   assert.match(worker, /shopmore-crawlable-catalogue-styles/);
 });
+
+
+test('View All Products uses only the shared skeleton shimmer and has no legacy navigation overlay', () => {
+  assert.match(storefront, /shop:"Loading all products…"/);
+  assert.match(storefront, /route\.route==="shop"\?\(productDataReady\?Promise\.resolve\(shop\(\)\):loadProducts\(\)\.then\(shop\)\)/);
+  assert.match(storefront, /shopmore-route-loading shopmore-skeleton-route/);
+  assert.match(storefront, /shopmore-skeleton-loading/);
+  assert.doesNotMatch(storefront, /id="navigation-loading"|function setNavigationLoading|setNavigationLoading\(/);
+  assert.doesNotMatch(storefront, /shopmore-navigation-loading|shopmore-navigation-skeleton/);
+});
