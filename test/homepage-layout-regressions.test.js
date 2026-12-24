@@ -246,9 +246,20 @@ test('bottom navigation has a route-aware frosted-glass active state', () => {
   assert.match(repair, /var activeHash=\(location\.hash\|\|"#\/"\)\.split\("\?"\)\[0\]/);
   assert.match(repair, /classList\.toggle\("shopmore-nav-active",active\)/);
   assert.match(repair, /setAttribute\("aria-current","page"\)/);
-  const glass = styleBody('shopmore-glass-bottom-navigation-v1');
+  const glass = styleBody('shopmore-glass-bottom-navigation-v2');
   assert.ok(glass, 'frosted-glass navigation styles should exist');
-  assert.match(glass, /backdrop-filter:saturate\(165%\) blur\(22px\)/);
+  assert.match(glass, /backdrop-filter:saturate\(155%\) blur\(18px\)/);
   assert.match(glass, /\.shopmore-nav-active/);
   assert.match(glass, /prefers-reduced-motion:reduce/);
+});
+
+
+test('bottom navigation glass uses ShopMore gold and teal instead of black styling',()=>{
+ const glass=styleBody('shopmore-glass-bottom-navigation-v2');
+ assert.ok(glass,'updated ShopMore brand glass style should exist');
+ assert.match(glass,/background:rgba\(255,253,247,\.88\)!important/);
+ assert.match(glass,/color:#0f766e!important/);
+ assert.match(glass,/rgba\(212,175,106,\.48\)/);
+ assert.doesNotMatch(glass,/background:rgba\(17,24,39|#101010|#000/);
+ assert.match(glass,/shopmore-nav-glass-sheen/);
 });
