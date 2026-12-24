@@ -270,3 +270,17 @@ test('bottom navigation glass uses ShopMore gold and teal instead of black styli
  assert.match(glass,/\.lux-mobile-nav:before/);
  assert.match(glass,/\.lux-mobile-nav:after/);
 });
+
+test('product gallery is stable, responsive, and includes selectable thumbnails',()=>{
+ const gallery=styleBody('shopmore-full-size-product-image-gallery');
+ assert.ok(gallery,'responsive product gallery styles should exist');
+ assert.match(gallery,/#modal-root:has\(\.product-gallery-viewer\).*background:#fff/s);
+ assert.match(gallery,/height:100dvh/);
+ assert.match(gallery,/object-fit:contain!important/);
+ assert.match(gallery,/product-gallery-thumbnails/);
+ assert.match(gallery,/env\(safe-area-inset-bottom/);
+ assert.match(html,/class="product-gallery-thumbnails"/);
+ assert.match(html,/data-gallery-to=/);
+ assert.match(html,/e\.target&&e\.target\.id==="product-gallery-image"/);
+ assert.match(html,/Math\.abs\(delta\)>65/);
+});
