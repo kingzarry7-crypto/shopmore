@@ -6931,3 +6931,29 @@ html body #app #view .hero-banner .hero-slider .hero-slide .hero-photo{
   }
 }
 </style>
+
+
+<style id="shopmore-mobile-search-fill-row-v7">
+/* The marked blank strip is outside the search wrapper: force the wrapper to fill its entire grid row. */
+@media(max-width:767px){
+  #app .lux-topbar>.lux-search{
+    display:block!important;
+    grid-column:1/-1!important;
+    justify-self:stretch!important;
+    align-self:stretch!important;
+    box-sizing:border-box!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  #app .lux-topbar>.lux-search #search-box{
+    display:block!important;
+    box-sizing:border-box!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+  }
+}
+</style>
