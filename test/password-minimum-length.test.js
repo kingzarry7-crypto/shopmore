@@ -30,6 +30,8 @@ test('email password recovery requires at least eight characters in both reset f
 
 test('password creation fields tell customers the eight-character minimum', () => {
   assert.ok(html.includes('placeholder="At least 8 characters"'));
+  const resetModal = functionBody('showResetPasswordModal', 'updatePassword');
+  assert.match(resetModal, /placeholder="At least 8 characters"/);
 });
 
 test('phone OTP length and existing email password login remain unchanged', () => {
