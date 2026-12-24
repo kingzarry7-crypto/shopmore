@@ -336,7 +336,7 @@ test("order creation uses the shared skeleton loader and starts Flutterwave chec
   const start = source.indexOf('async function placeOrder(form)');
   const end = source.indexOf('\ndocument.addEventListener("click",function(e){', start);
   const handler = source.slice(start, end);
-  assert.match(handler, /btn\.innerHTML=shopmoreSkeletonLoaderMarkup\("Creating secure order…"/);
+  assert.match(handler, /submitButton.innerHTML=shopmoreSkeletonLoaderMarkup\("Creating secure order…"/);
   assert.match(handler, /api\("\/api\/flutterwave\/create"/);
   assert.doesNotMatch(handler, /Submitting payment reference|Loading secure payment instructions|paymentReference|transfer reference/i);
 });
@@ -384,7 +384,7 @@ test('loaded product details render immediately without showing the navigation s
 
   assert.match(renderer, /var productDataReady=\(route\.route==="product"\|\|route\.route==="categories"\)&&productsLoaded/);
   assert.match(renderer, /route\.route==="product"\?\(productDataReady\?Promise\.resolve\(detail\(\)\):new Promise/);
-  assert.match(renderer, /setNavigationLoading\\(routeChanged\\|\\|\\(isAsyncRoute&&!productDataReady\\)\\)/);
+  assert.match(renderer, /setNavigationLoading\(routeChanged\|\|\(isAsyncRoute&&!productDataReady\)\)/);
   assert.match(renderer, /navigationRenderId!==renderId/);
 });
 
