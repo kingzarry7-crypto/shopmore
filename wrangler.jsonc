@@ -9,8 +9,24 @@
     "run_worker_first": true,
     "html_handling": "auto-trailing-slash"
   },
-  "triggers": { "crons": ["*/5 * * * *"] },
+  "triggers": {
+    "crons": [
+      "*/5 * * * *"
+    ]
+  },
   "vars": {
     "API_ORIGIN": "https://shopmore-production-a2df.up.railway.app"
+  },
+  "images": {
+    "url_transformations": {
+      "enabled": true,
+      "allowed_origins": [
+        "images.unsplash.com",
+        "*.supabase.co",
+        "*.cloudinary.com",
+        "*.shopify.com",
+        "*.amazonaws.com"
+      ]
+    }
   }
 }

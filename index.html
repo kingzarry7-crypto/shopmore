@@ -1893,6 +1893,24 @@ function promotionShowcaseMarkup(source){
  }).join('');
  return '<section class="shopmore-promo-section" id="shopmore-promotions"><div class="container"><div class="section-head"><div><h2>ShopMore Promotions</h2><p>Current offers on selected products.</p></div><a class="text-link" href="#/flash-sale">View all offers →</a></div><div class="shopmore-promo-grid" id="shopmore-promotion-grid" aria-live="polite">'+cards+'</div></div></section>';
 }
+function gadgetSpotlightImageUrl(source){
+ var raw=String(source||'').trim();
+ if(!raw)return raw;
+ try{
+  var imageUrl=new URL(raw,window.location.origin);
+  if(imageUrl.protocol!=='https:'&&imageUrl.protocol!=='http:')return raw;
+  // Cloudflare Images uses its foreground segmentation model to return a
+  // transparent cutout. The original is retained as a graceful fallback.
+  var allowed=imageUrl.origin===window.location.origin||
+   /(^|\.)images\.unsplash\.com$/i.test(imageUrl.hostname)||
+   /(^|\.)supabase\.co$/i.test(imageUrl.hostname)||
+   /(^|\.)cloudinary\.com$/i.test(imageUrl.hostname)||
+   /(^|\.)shopify\.com$/i.test(imageUrl.hostname)||
+   /(^|\.)amazonaws\.com$/i.test(imageUrl.hostname);
+  if(!allowed)return raw;
+  return window.location.origin+'/cdn-cgi/image/segment=foreground,format=auto/'+imageUrl.href;
+ }catch(_){return raw;}
+}
 function gadgetAdvertisingHeroMarkup(source){
  var words=/phone|smartphone|iphone|android|laptop|notebook|tablet|ipad|camera|smartwatch|watch|earbuds|headphones|headset|speaker|power bank|charger|electronics|gaming|console|projector|monitor|keyboard|mouse|gadget/i;
  var rows=(Array.isArray(source)?source:[]).filter(function(p){
@@ -1918,10 +1936,12 @@ function gadgetAdvertisingHeroMarkup(source){
   var title=String(p.title||'Featured gadget');
   if(title.length>54)title=title.slice(0,51).trim()+'…';
   var image=p.image||('/products/'+p.id+'.svg'),href='/product/'+encodeURIComponent(p.slug);
+  image=gadgetSpotlightImageUrl(image);
   return {title:title,kicker:deal?'ACTIVE GADGET OFFER':'GADGET SPOTLIGHT',copy:deal?(deal.name||'Save on selected gadgets'):'Explore useful technology and accessories selected for everyday life.',image:image,alt:title,href:href,discount:discount,price:Number(p.price)>0?money(Number(p.price)):''};
  });
  fallbacks.forEach(function(item){if(slides.length<3)slides.push(item)});
  var cards=slides.map(function(item,index){
+  item.image=gadgetSpotlightImageUrl(item.image);
   return '<article class="shopmore-gadget-ad-slide '+(index===0?'active':'')+'" aria-hidden="'+(index===0?'false':'true')+'"><div class="shopmore-gadget-ad-copy"><span class="shopmore-gadget-ad-kicker">'+esc(item.kicker)+'</span><h1>'+esc(item.title)+'</h1><p>'+esc(item.copy)+'</p>'+(item.price?'<strong class="shopmore-gadget-ad-price">'+esc(item.price)+'</strong>':'')+'<a class="shopmore-gadget-ad-cta" href="'+esc(item.href)+'">Shop gadgets <span aria-hidden="true">→</span></a></div><div class="shopmore-gadget-ad-art"><img src="'+esc(item.image)+'" alt="'+esc(item.alt)+'" '+(index===0?'fetchpriority="high"':'loading="lazy"')+' decoding="async"></div>'+(item.discount?'<div class="shopmore-gadget-ad-discount">'+esc(item.discount)+'</div>':'')+'</article>';
  }).join('');
  return '<section class="shopmore-gadget-ad-wrap" aria-label="ShopMore gadget advertisements"><div class="container"><div class="shopmore-gadget-ad-slider" aria-roledescription="carousel" aria-label="Gadget deals">'+cards+'<button class="hero-arrow hero-prev" type="button" aria-label="Previous gadget advert">‹</button><button class="hero-arrow hero-next" type="button" aria-label="Next gadget advert">›</button><div class="hero-dots" role="tablist" aria-label="Choose gadget advert">'+slides.map(function(item,index){return '<button class="hero-dot '+(index===0?'active':'')+'" type="button" aria-label="Gadget advert '+(index+1)+'" aria-selected="'+(index===0?'true':'false')+'"></button>'}).join('')+'</div></div></div></section>';
