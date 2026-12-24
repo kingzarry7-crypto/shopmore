@@ -286,3 +286,18 @@ test('product gallery is stable, responsive, and includes selectable thumbnails'
  assert.match(html,/e\.target&&e\.target\.id==="product-gallery-image"/);
  assert.match(html,/Math\.abs\(delta\)>65/);
 });
+
+
+test('gadget spotlight uses the product-card panel surface and the duplicate lower hero panel is removed',()=>{
+ const panel=styleBody('shopmore-gadget-product-panel-unified-v1');
+ assert.ok(panel,'unified product-card style should exist');
+ assert.match(panel,/background:#fff!important/);
+ assert.match(panel,/border:1px solid #e5e7eb!important/);
+ assert.match(panel,/border-radius:18px!important/);
+ const homeStart=html.indexOf('function home()');
+ const homeEnd=html.indexOf('\\nfunction productSortPrice',homeStart);
+ assert.ok(homeStart>=0&&homeEnd>homeStart,'homepage renderer should exist');
+ const home=html.slice(homeStart,homeEnd);
+ assert.match(home,/gadgetAdvertisingHeroMarkup\\(products\\)/);
+ assert.doesNotMatch(home,/legacyHeroMarkup\\(\\)/,'remove the separate duplicate promotional panel after the homepage product sections');
+});
