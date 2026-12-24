@@ -70,3 +70,15 @@ test('message categories have a constrained database column and unread index', (
   assert.match(migration, /messages_user_unread_created_idx/);
   assert.match(schema, /category text not null default 'announcement'/);
 });
+
+
+test('storefront displays the live store announcement and admin broadcasts update it', () => {
+  const html = read('index.html');
+  const api = read('api/admin/messages.js');
+  assert.match(html, /id="shopmore-store-announcement"/);
+  assert.match(html, /function loadStoreAnnouncement\(\)/);
+  assert.match(html, /store announcement",loadStoreAnnouncement/);
+  assert.match(api, /category === 'announcement' && target === 'all'/);
+  assert.match(api, /announcement: \(title \+ ' · ' \+ body\)\.slice\(0, 240\)/);
+  assert.match(api, /storefrontUpdated/);
+});
