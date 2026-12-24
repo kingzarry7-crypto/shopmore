@@ -80,7 +80,7 @@ test('support assistant launcher restores the human avatar, opens on tap, and sh
  assert.match(css,/sm-chat-launch-fallback\{display:none!important/);
  assert.match(css,/sm-chat-greeting/);
  assert.match(html,/support-chat\.js\?v=20261209-intentional-drag3/);
- assert.match(html,/support-chat\.css\?v=20261209-intentional-drag3/);
+ assert.match(html,/support-chat\.css\?v=20261224-android-greeting-width1/);
 });
 
 test('assistant profile avatar toggles the dashboard closed and supports Escape',()=>{
@@ -320,4 +320,18 @@ test('assistant product recommendations are shown once in product cards, not rep
  const answer='Here are matching products:\n1. **Xiaomi Redmi 14C 4GB+64GB**\n2. **Refurbished Apple iPhone 12**\n\nTell me if you need another option.';
  assert.equal(chat.removeProductTitleLines(answer,cards),'Here are matching products:\n\nTell me if you need another option.');
  assert.equal(chat.removeProductTitleLines('1. **Xiaomi Redmi 14C 4GB+64GB**',cards),'Here are some matching products:');
+});
+
+
+test('Android assistant greeting keeps a readable horizontal bubble beside the launcher',()=>{
+ const css=fs.readFileSync(path.join(root,'support-chat.css'),'utf8');
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ const fix=css.slice(css.lastIndexOf('/* Android WebView can shrink the assistant greeting'));
+ assert.match(fix,/\.sm-chat-greeting\{[\s\S]*?width:210px!important/);
+ assert.match(fix,/min-width:150px!important/);
+ assert.match(fix,/max-width:calc\(100vw - 100px\)!important/);
+ assert.match(fix,/writing-mode:horizontal-tb!important/);
+ assert.match(fix,/white-space:normal!important/);
+ assert.match(fix,/width:210px!important/);
+ assert.match(html,/support-chat\.css\?v=20261224-android-greeting-width1/);
 });
