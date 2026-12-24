@@ -244,6 +244,9 @@ test('bottom navigation has a route-aware frosted-glass active state', () => {
   const end = html.indexOf('function bindFooterNavVisibility()', start);
   const repair = html.slice(start, end);
   assert.match(repair, /var activeHash=\(location\.hash\|\|"#\/"\)\.split\("\?"\)\[0\]/);
+  assert.match(repair, /var savedRoute=activeHash\.indexOf\("\#\/account\/saved-items"\)===0/);
+  assert.match(repair, /item===saved\?savedRoute/);
+  assert.match(repair, /activeHash\.indexOf\("\#\/account"\)===0&&!savedRoute/);
   assert.match(repair, /classList\.toggle\("shopmore-nav-active",active\)/);
   assert.match(repair, /setAttribute\("aria-current","page"\)/);
   const glass = styleBody('shopmore-glass-bottom-navigation-v2');
