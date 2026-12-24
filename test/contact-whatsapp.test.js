@@ -11,7 +11,7 @@ test('contact support page shows only the WhatsApp action and keeps its phone nu
   assert.ok(contact.includes('aria-label="WhatsApp"'));
   assert.ok(contact.includes('<span>WhatsApp</span>'));
   assert.ok(contact.includes('shopmore-whatsapp-icon'));
-  assert.ok(!contact.includes('09034832649'));
+  assert.ok(!contact.includes('09121392118'));
   assert.ok(!contact.includes('Chat on WhatsApp'));
   assert.ok(contact.includes('rel="noopener noreferrer"'));
 });
