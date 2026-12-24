@@ -33,7 +33,7 @@ test('shop rendering and in-place filter updates both use the same sorting helpe
   assert.match(html, /function updateShopInPlace\(nextHash\)/);
 });
 
-test('product links use native clean URLs and direct product routes show the zigzag loader', () => {
+test('product links use native clean URLs and direct product routes show the skeleton shimmer', () => {
   assert.ok(html.split('href="/product/').length - 1 >= 5);
   assert.ok(!html.includes('href="#/product/'));
   assert.ok(!html.includes('a[href^="/product/"]'));
@@ -43,5 +43,5 @@ test('product links use native clean URLs and direct product routes show the zig
   assert.match(html, /route\.route==="account"/);
   assert.match(html, /route\.route==="account-section"/);
   assert.doesNotMatch(html, /route\.route==="orders"/);
-  assert.match(html, /product:"Loading product details…"/);
+    assert.match(html, /product:"Opening product…"/);
 });
