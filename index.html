@@ -437,6 +437,16 @@ html[data-shopmore-theme="dark"] #app .checkout-support{color:var(--sm-muted)!im
 @keyframes shopmoreLaunchDraw{to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){#shopmore-launch-screen{transition:none}.shopmore-launch-zigzag path{animation:none;stroke-dashoffset:0}}
 @media(prefers-color-scheme:dark){html[data-shopmore-theme="dark"] #shopmore-launch-screen{background:#101a18;color:#f4eee3}html[data-shopmore-theme="dark"] .shopmore-launch-title{color:#f5e6c8}html[data-shopmore-theme="dark"] .shopmore-launch-subtitle{color:#b9c8c0}}
+#navigation-loading{position:fixed;inset:0;z-index:9998;display:grid;place-items:center;padding:24px;background:#fff!important;color:#142b25!important;opacity:1;visibility:visible;transition:opacity .22s ease,visibility .22s ease;pointer-events:none}
+#navigation-loading[hidden]{display:none!important}
+#navigation-loading .shopmore-navigation-loading-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;width:min(100%,360px);padding:0;margin:0;border:0;border-radius:0;background:transparent!important;box-shadow:none!important;text-align:center;color:#142b25!important}
+#navigation-loading .shopmore-navigation-emblem{display:block;width:clamp(112px,29vw,154px);height:auto;object-fit:contain}
+#navigation-loading .shopmore-navigation-title{font-family:Georgia,"Times New Roman",serif;font-size:clamp(25px,6vw,32px);font-weight:600;letter-spacing:-.035em;color:#143c35}
+#navigation-loading .shopmore-navigation-subtitle{margin-top:-9px;color:#66756e;font-size:13px;letter-spacing:.08em}
+#navigation-loading .shopmore-navigation-spinner{width:76px;height:48px;display:block;overflow:visible;background:transparent}
+#navigation-loading .shopmore-navigation-spinner path{fill:none;stroke:url(#shopmore-zigzag-gradient);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:shopmoreLaunchDraw 1.15s ease-in-out infinite alternate;filter:none}
+@media(prefers-reduced-motion:reduce){#navigation-loading{transition:none}#navigation-loading .shopmore-navigation-spinner path{animation:none;stroke-dashoffset:0}}
+@media(prefers-color-scheme:dark){html[data-shopmore-theme="dark"] #navigation-loading{background:#101a18!important;color:#f4eee3!important}html[data-shopmore-theme="dark"] #navigation-loading .shopmore-navigation-title{color:#f5e6c8}html[data-shopmore-theme="dark"] #navigation-loading .shopmore-navigation-subtitle{color:#b9c8c0}}
 </style>
 
 <style id="shopmore-bottom-nav-zero-side-gutters-v1">
@@ -1650,7 +1660,7 @@ html[data-shopmore-palette="midnight"] #app,html[data-shopmore-palette="amoled"]
     <svg class="shopmore-launch-zigzag" viewBox="0 0 64 40" aria-hidden="true" focusable="false"><defs><linearGradient id="shopmore-launch-gradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d4af6a"/><stop offset=".5" stop-color="#f5e6c8"/><stop offset="1" stop-color="#15803d"/></linearGradient></defs><path pathLength="1" d="M3 20 13 6 23 34 33 6 43 34 53 6 61 20"/></svg>
   </div>
 </div>
-<div id="app"></div><div id="navigation-loading" class="shopmore-navigation-loading" role="status" aria-live="polite" aria-label="Loading page" aria-hidden="true" hidden><div class="shopmore-navigation-loading-card"><svg class="shopmore-navigation-spinner" viewBox="0 0 64 40" aria-hidden="true" focusable="false"><defs><linearGradient id="shopmore-zigzag-gradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d4af6a"/><stop offset=".5" stop-color="#f5e6c8"/><stop offset="1" stop-color="#15803d"/></linearGradient></defs><path pathLength="1" d="M3 20 13 6 23 34 33 6 43 34 53 6 61 20"/></svg><span class="shopmore-navigation-label" aria-hidden="true"></span></div></div><div id="modal-root" class="modal-root" hidden></div><div id="toast-root"></div>
+<div id="app"></div><div id="navigation-loading" class="shopmore-navigation-loading" role="status" aria-live="polite" aria-label="Loading ShopMore page" aria-hidden="true" hidden><div class="shopmore-navigation-loading-card"><img class="shopmore-navigation-emblem" src="/assets/shopmore-owner-logo.png" alt="" width="512" height="512" decoding="async"><strong class="shopmore-navigation-title">Welcome to ShopMore</strong><span class="shopmore-navigation-subtitle">Everything you need. One easy shop.</span><svg class="shopmore-navigation-spinner" viewBox="0 0 64 40" aria-hidden="true" focusable="false"><defs><linearGradient id="shopmore-zigzag-gradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d4af6a"/><stop offset=".5" stop-color="#f5e6c8"/><stop offset="1" stop-color="#15803d"/></linearGradient></defs><path pathLength="1" d="M3 20 13 6 23 34 33 6 43 34 53 6 61 20"/></svg></div></div><div id="modal-root" class="modal-root" hidden></div><div id="toast-root"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/flash-sale-page.js?v=20261214-image-fallback1"></script>
 <script>
@@ -2809,7 +2819,7 @@ function bindFooterNavVisibility(){
 }
 function setNavigationLoading(isLoading){
   var loader=document.getElementById("navigation-loading");
-  if(loader){loader.hidden=!isLoading;loader.setAttribute("aria-hidden",isLoading?"false":"true");}
+  if(loader){loader.hidden=!isLoading;loader.setAttribute("aria-hidden",isLoading?"false":"true");loader.classList.toggle("is-active",!!isLoading);}
 }
 function routeLoadingView(routeName){
   var messages={product:"Loading product details…",categories:"Loading categories and products…","new-arrivals":"Loading new arrivals…",account:"Loading your account…","account-section":"Loading account section…","referral-detail":"Loading referral details…",orders:"Loading your orders…",track:"Loading tracking details…",checkout:"Loading checkout items and delivery fees…"};
@@ -2840,7 +2850,7 @@ function render(scroll){
   var promise;
   try{promise=isAsyncRoute?(route.route==="product"?(productDataReady?Promise.resolve(detail()):new Promise(function(resolve){requestAnimationFrame(function(){resolve(detail())})})):route.route==="flash-sale"?(productsLoaded?Promise.resolve().then(function(){return window.shopMoreDedicatedFlashSale()}):loadProducts().then(function(){return window.shopMoreDedicatedFlashSale()})).catch(function(error){return shopMoreFlashSaleErrorView(error)}):route.route==="categories"?(productDataReady?Promise.resolve(categoriesPage()):loadProducts().then(categoriesPage)):route.route==="new-arrivals"?(newArrivalsDataReady?Promise.resolve(newArrivalsPage()):loadProducts().then(newArrivalsPage)):route.route==="order-detail"?orderDetails():route.route==="account"?account():route.route==="account-section"?renderAccountSectionPage(route.section):route.route==="referral-detail"?referralDetailsPage(route.referralId):route.route==="checkout"?checkout():track()):Promise.resolve(route.route==="home"?home():route.route==="flash-sale"?(productsLoaded?shopMoreDedicatedFlashSale():"<section class=\"container shopmore-route-loading\">Loading Flash Sale…</section>"):route.route==="shop"?(preserveServerShopFallback?currentView.innerHTML:shop()):route.route==="categories"?categoriesPage():route.route==="brand"?brand():route.route==="cart"?cartPage():route.route==="checkout"?checkout():route.route==="about"?about():route.route==="app-info"?appInfoPage():route.route==="payment-info"?paymentInfoPage():route.route==="notifications"?notificationsPage():route.route==="returns"?returns():route.route==="contact"?contact():route.route==="why"?why():route.route==="settings"?settingsPage():route.route==="themes"?themesPage():route.route==="success"?success():notFound());}
   catch(error){console.error("Shop More route rendering failed:",error);promise=Promise.resolve('<div class="container empty"><h2>This page could not be loaded</h2><p>Please try again or return home.</p><button class="btn primary" onclick="render(true)">Retry</button> <a class="btn light" href="#/">Return home</a></div>');}
-  setNavigationLoading(isAsyncRoute&&!productDataReady);if(route.route==="new-arrivals"&&newArrivalsDataReady)setNavigationLoading(false);
+  setNavigationLoading((routeChanged&&route.route!=="home")||(isAsyncRoute&&!productDataReady));if(route.route==="new-arrivals"&&newArrivalsDataReady&&!routeChanged)setNavigationLoading(false);
   Promise.resolve(promise).then(function(view){
     if(navigationRenderId!==renderId)return;
     appRoot=document.getElementById("app");currentView=appRoot&&appRoot.querySelector("#view");var keepServerProductFallback=route.route==="product"&&!!(currentView&&currentView.querySelector("[data-shopmore-seo-fallback]"))&&(!productsLoaded||!products.some(function(item){return item.slug===route.slug}));
