@@ -12,9 +12,9 @@ test('ShopMore exposes shipping, privacy, terms, returns and contact information
   assert.ok(html.includes('href="/shipping#returns-refunds"'));
   assert.ok(!html.includes('href="#/returns"'));
   assert.match(html, /href="#\/contact"/);
-  assert.match(html, /https:\/\/wa\.me\/2349121392118/);
-  assert.doesNotMatch(html, /href="tel:\+2349121392118"/);
-  assert.doesNotMatch(html, /09121392118/);
+  assert.match(html, /https:\/\/wa\.me\/2349034832649/);
+  assert.doesNotMatch(html, /href="tel:\+2349034832649"/);
+  assert.doesNotMatch(html, /09034832649/);
 });
 
 test('public policy pages contain operational guidance rather than draft placeholders', () => {
