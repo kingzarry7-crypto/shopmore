@@ -1,5 +1,7 @@
 function applySecurityHeaders(response) {
   const headers = new Headers(response.headers);
+  // Strip origin/runtime fingerprinting headers before any response leaves the edge.
+  for (const name of ['server', 'x-powered-by', 'x-aspnet-version', 'x-aspnetmvc-version']) headers.delete(name);
   headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   headers.set('X-Frame-Options', 'DENY');
   headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
