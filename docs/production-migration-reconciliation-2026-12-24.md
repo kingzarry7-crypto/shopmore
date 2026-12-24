@@ -152,6 +152,21 @@ Post-apply verification confirmed:
 - The duplicate `messages_unread_idx` was removed by production migration `20261224223354_remove_duplicate_messages_unread_index`; verification confirmed `messages_user_unread_created_idx` remains.
 - Multiple permissive policy warnings dropped from 5 to 3. Remaining warnings are for homepage hero banners, order items, and seller accounts; those policies have different purposes and were not merged blindly.
 
+
+## Multiple-permissive SELECT policy cleanup completed
+
+Production migration:
+- Version: `20261224223836`
+- Name: `consolidate_multiple_permissive_select_policies`
+- Repository source: `supabase/migrations/20261224223836_consolidate_multiple_permissive_select_policies.sql`
+
+Changes made:
+- `homepage_hero_banners`: split admin write permissions into INSERT/UPDATE/DELETE policies; retained a public anonymous SELECT policy for currently active banners; added one authenticated SELECT policy that permits currently active banners or admin access (including inactive banners).
+- `order_items`: combined customer/admin order visibility and seller-owned item visibility into one SELECT policy.
+- `seller_accounts`: separated anonymous public reads of active, subscribed sellers from authenticated reads, which include the seller's own account and the same active public listings.
+
+Read-only verification confirmed the expected policies and predicates are present. Supabase's three multiple-permissive-policy warnings disappeared after this migration. Existing public catalogue access and the admin banner write controls were retained.
+
 ## Remaining security/performance work
 
 - Anonymous-access warnings still cover 19 resources. These relate to policies on tables where anonymous Supabase Auth users receive the `authenticated` role as well as explicitly public policies. The reviewed predicates are mostly user-scoped or admin-scoped; do not disable anonymous sign-in or remove public storefront reads without confirming intended auth behavior and testing.
@@ -163,5 +178,5 @@ Post-apply verification confirmed:
 
 - No historical production migrations were replayed or renamed in the database.
 - No production data, orders, payments, supplier records, or customer records were changed.
-- No grants or password-security settings were changed. One identical duplicate index was removed by the explicitly listed migration. RLS policies were changed only by the explicitly listed performance migration.
+- No grants or password-security settings were changed. The explicitly listed RLS policy optimizations, policy consolidation, and duplicate-index removal were applied. RLS policies were changed only by the explicitly listed performance migration.
 - The only production schema addition in this pass was the isolated, verified `product_review_requests` table and its status index.
