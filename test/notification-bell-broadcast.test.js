@@ -82,3 +82,15 @@ test('storefront displays the live store announcement and admin broadcasts updat
   assert.match(api, /announcement: \(title \+ ' · ' \+ body\)\.slice\(0, 240\)/);
   assert.match(api, /storefrontUpdated/);
 });
+
+test('admin customer notification send button uses a Telegram-style flight and sent confirmation', () => {
+  const adminHtml = read('admin.html');
+  assert.match(adminHtml, /class="btn primary sm-telegram-send"/);
+  assert.match(adminHtml, /class="sm-send-plane"/);
+  assert.match(adminHtml, /@keyframes shopmorePlaneLaunch/);
+  assert.match(adminHtml, /@keyframes shopmorePlaneArrive/);
+  assert.match(adminHtml, /prefers-reduced-motion:reduce/);
+  assert.match(adminHtml, /button\.classList\.add\('is-sending'\)/);
+  assert.match(adminHtml, /button\.classList\.add\('is-sent'\)/);
+  assert.match(adminHtml, /button\.classList\.add\('is-error'\)/);
+});
