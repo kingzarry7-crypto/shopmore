@@ -7081,10 +7081,10 @@ body.lux-menu-open{overflow:hidden!important}
 /* Small seasonal Santa hats on customer profile photos and avatar placeholders. */
 #app .sm-christmas-avatar-host{position:relative!important;overflow:visible!important;isolation:isolate}
 #app .sm-christmas-avatar-hat{
- position:absolute!important;z-index:8!important;top:-.18em!important;right:-.04em!important;
- width:var(--sm-christmas-hat-size,19px)!important;height:calc(var(--sm-christmas-hat-size,19px)*.78)!important;
+ position:absolute!important;z-index:8!important;top:-.2em!important;right:-.08em!important;
+ width:var(--sm-christmas-hat-size,19px)!important;height:calc(var(--sm-christmas-hat-size,19px)*.82)!important;
  display:block!important;pointer-events:none!important;transform:rotate(17deg)!important;
- background:linear-gradient(to bottom,transparent 0 68%,#fff 69% 88%,#e9e4dc 89% 100%)!important;
+ background:linear-gradient(to bottom,#e53935 0 68%,#fff 69% 88%,#e9e4dc 89% 100%)!important;
  clip-path:polygon(5% 100%,96% 100%,75% 0,61% 0)!important;
  filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))!important;
 }
@@ -7107,8 +7107,10 @@ body.lux-menu-open{overflow:hidden!important}
   if(root&&root.matches&&root.matches(selector))nodes.push(root);
   if(root&&root.querySelectorAll)nodes=nodes.concat(Array.from(root.querySelectorAll(selector)));
   nodes.forEach(function(node){
-   var host=node.closest('.lux-profile-link,.account-detail-avatar-wrap,.product-review-avatar,[class*="avatar"]')||node.parentElement;
-   if(!host||host.querySelector(':scope > .sm-christmas-avatar-hat'))return;
+   var wrapper=node.closest('.lux-profile-link,.account-detail-avatar-wrap,.product-review-avatar');
+   var host=wrapper||(node.matches&&node.matches('img')?node.parentElement:node);
+   if(!host||host===node&&node.matches&&node.matches('img'))return;
+   if(host.querySelector(':scope > .sm-christmas-avatar-hat'))return;
    host.classList.add('sm-christmas-avatar-host');
    var width=Math.max(24,Math.min(100,host.getBoundingClientRect().width||40));
    var hat=document.createElement('span');

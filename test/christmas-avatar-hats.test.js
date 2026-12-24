@@ -20,3 +20,9 @@ test('Christmas avatar hats automatically disappear on December 31, 2026', () =>
   assert.match(html, /if\(!active\(\)\)\{removeAll\(\);return\}/);
   assert.match(html, /setTimeout\(function\(\)\{observer\.disconnect\(\);removeAll\(\)\},delay\)/);
 });
+
+test('Santa hats have a visible red crown and attach to an avatar wrapper, not an img element', () => {
+  assert.match(html, /background:linear-gradient\(to bottom,#e53935 0 68%,#fff 69% 88%/);
+  assert.match(html, /var wrapper=node\.closest\('\.lux-profile-link,\.account-detail-avatar-wrap,\.product-review-avatar'\)/);
+  assert.match(html, /node\.matches\('img'\)\?node\.parentElement:node/);
+});
