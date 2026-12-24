@@ -15,5 +15,5 @@ test('referral welcome animation and opening gift-box reward burst respect reduc
   assert.match(css, /@keyframes smReferralGiftLidOpenClose/);
   assert.match(css, /@keyframes smReferralGiftSparkBurst/);
   assert.match(css, /prefers-reduced-motion:reduce[\s\S]*sm-referral-gift-lid/);
-  assert.match(html, /\/assets\/premium\.css\?v=20261224-skeleton-shimmer-v1/);
+  assert.match(html, /\/assets\/premium\.css\?v=20261224-skeleton-shimmer-v2/);
 });
