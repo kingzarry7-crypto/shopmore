@@ -26,3 +26,7 @@ test('Santa hats have a visible red crown and attach to an avatar wrapper, not a
   assert.match(html, /var wrapper=node\.closest\('\.lux-profile-link,\.account-detail-avatar-wrap,\.product-review-avatar'\)/);
   assert.match(html, /node\.matches\('img'\)\?node\.parentElement:node/);
 });
+
+test('the signed-in header profile photo is decorated even when its URL is not in the profile-avatars bucket', () => {
+  assert.match(html, /#header-profile-image,#header-profile-placeholder/);
+});
