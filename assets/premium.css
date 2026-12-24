@@ -1663,24 +1663,6 @@ html body #app .lux-footer .footer-brand .footer-brand-name{
 }
 
 
-/* Reusable ShopMore zigzag loading mark: transparent SVG only, no panel or backdrop. */
-.shopmore-zigzag-loader{
-  display:inline-flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
-  gap:10px!important;padding:18px 12px!important;margin:0 auto!important;
-  background:transparent!important;background-color:transparent!important;background-image:none!important;
-  border:0!important;border-radius:0!important;box-shadow:none!important;color:inherit;
-  text-align:center;font-size:13px;line-height:1.5;
-}
-.shopmore-zigzag-loader>svg{display:block!important;width:68px!important;height:44px!important;overflow:visible!important;background:transparent!important}
-.shopmore-zigzag-loader>svg path{
-  fill:none!important;stroke-width:4!important;stroke-linecap:round!important;stroke-linejoin:round!important;
-  stroke-dasharray:1!important;stroke-dashoffset:1!important;
-  animation:shopmoreZigzagDraw .65s cubic-bezier(.35,.02,.3,1) infinite!important;
-}
-@media(prefers-reduced-motion:reduce){
-  .shopmore-zigzag-loader>svg path{animation:none!important;stroke-dasharray:1!important;stroke-dashoffset:0!important}
-}
-
 /* Mobile browsers should not animate layout sections against the scroll
    timeline: transforms can shift painted content while the viewport scrolls. */
 @media(max-width:767px){
@@ -2910,3 +2892,8 @@ html.shopmore-android #app #view .hero-banner .hero-slider .hero-slide .hero-pho
 .shopmore-navigation-skeleton-price{height:13px;width:48%}
 @media(max-width:767px){#app .shopmore-skeleton-loading{gap:10px}#app .shopmore-product-loading{min-height:34vh}}
 @media(prefers-reduced-motion:reduce){#app .shopmore-skeleton-block:after,.shopmore-navigation-skeleton-image:after,.shopmore-navigation-skeleton-line:after,.shopmore-navigation-skeleton-price:after{animation:none;transform:none;opacity:.35}}
+
+/* Initial storefront load also uses the shared skeleton shimmer. */
+#shopmore-launch-screen.shopmore-initial-skeleton{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:rgba(248,250,248,.96)}
+#shopmore-launch-screen.shopmore-initial-skeleton[hidden]{display:none!important}
+#shopmore-launch-screen .shopmore-initial-skeleton-card{display:flex;flex-direction:column;gap:11px;width:min(190px,48vw);padding:12px;background:#fff;border:1px solid rgba(21,128,61,.08);border-radius:16px;box-shadow:0 12px 34px rgba(20,55,35,.08)}
