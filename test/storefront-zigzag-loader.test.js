@@ -38,3 +38,9 @@ test('every storefront route transition uses the ShopMore spotlight loader', () 
   assert.match(html, /loader\.classList\.toggle\("is-active",!!isLoading\)/);
   assert.match(html, /@media\\(prefers-reduced-motion:reduce\\)[\s\\S]*?#navigation-loading:before/);
 });
+test('async storefront page placeholders use the same ShopMore spotlight sweep', () => {
+  assert.match(html, /shopmore-spotlight-route-loader-v2/);
+  assert.match(html, /shopmore-spotlight-inline/);
+  assert.match(html, /shopmoreSpotlightSweep/);
+  assert.doesNotMatch(html, /function routeLoadingView\(routeName\)[\s\S]*?shopmoreZigzagLoaderMarkup/);
+});
