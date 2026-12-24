@@ -80,7 +80,7 @@ test('support assistant launcher restores the human avatar, opens on tap, and sh
  assert.match(css,/sm-chat-launch-fallback\{display:none!important/);
  assert.match(css,/sm-chat-greeting/);
  assert.match(html,/support-chat\.js\?v=20261209-intentional-drag3/);
- assert.match(html,/support-chat\.css\?v=20261209-intentional-drag3/);
+ assert.match(html,/support-chat\.css\?v=20261224-android-greeting-width1/);
 });
 
 test('assistant profile avatar toggles the dashboard closed and supports Escape',()=>{
