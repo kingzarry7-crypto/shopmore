@@ -21,7 +21,8 @@ test('async route renders are guarded against stale completions', () => {
 
 test('navigation loader is connected to route rendering, not global click interception', () => {
   assert.match(html, /function render\(scroll\)/);
-    assert.match(html, /setNavigationLoading\\(routeChanged\\|\\|\\(isAsyncRoute&&!productDataReady\\)\\)/);\n  assert.doesNotMatch(html, /document\.addEventListener\(["']click["'][^;]*shopmore-navigation-loading/);
+    assert.match(html, /setNavigationLoading\(routeChanged\|\|\(isAsyncRoute&&!productDataReady\)\)/);
+  assert.doesNotMatch(html, /document\.addEventListener\(["']click["'][^;]*shopmore-navigation-loading/);
 });
 
 test("checkout is covered by the shared skeleton route loader before delivery settings resolve", () => {
