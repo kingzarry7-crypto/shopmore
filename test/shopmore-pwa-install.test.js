@@ -93,3 +93,16 @@ test('Android native launcher icon generation uses the exact supplied ShopMore l
   assert.ok(generator.includes('shopmore-owner-logo.png') && generator.includes('ic_launcher_foreground.png') && generator.includes('mipmap-anydpi-v26') && generator.includes('ic_launcher_round.xml'));
   assert.ok(generator.includes('shopmore-owner-logo.png') && generator.includes('ic_launcher_foreground.png') && generator.includes('mipmap-anydpi-v26') && generator.includes('ic_launcher_round.xml'));
 });
+
+
+test('Android build installs native hardware-back bridge and storefront route handler', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const patcher = fs.readFileSync(path.join(root, 'scripts/patch-android-back-navigation.js'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.ok(pkg.scripts['android:prepare'].includes('patch-android-back-navigation.js'));
+  assert.ok(pkg.scripts['android:build:debug'].includes('patch-android-back-navigation.js'));
+  assert.ok(patcher.includes('extends\\s+BridgeActivity'));
+  assert.ok(patcher.includes('ShopMore Android hardware back navigation'));
+  assert.ok(html.includes('window.__shopMoreHandleAndroidBack=function()'));
+  assert.ok(html.includes('if(state.shopMoreRoute){history.back();return true;}'));
+});
