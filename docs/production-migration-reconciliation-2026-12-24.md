@@ -1,6 +1,6 @@
 # ShopMore production migration reconciliation
 
-**Status:** Ongoing. Production migration `product_review_invitations` was safely applied and verified on 2026-12-24. Historical migration reconciliation remains incomplete. No other production schema or data changes were made.
+**Status:** Ongoing. Four narrowly scoped production migrations were applied and verified on 2026-12-24: the review-invitations table, RLS initialization-plan cleanup, duplicate unread-index removal, and multiple-permissive SELECT policy consolidation. Historical migration reconciliation remains incomplete. These changes affected schema, policies, and an index only; no customer, order, payment, or supplier records were modified.
 
 ## Current snapshot
 
@@ -10,7 +10,7 @@
 - Exact filename matches between production and repository: **6**.
 - One-to-one matches by migration-name suffix: **80 total** (the 6 exact matches are included).
 - Production ledger entries with no one-to-one local suffix match: **18**.
-- Local migration files with no one-to-one production suffix match: **11**.
+- Local migration files with no one-to-one production suffix match: **12**.
 - Local duplicate timestamp-prefix groups: **4**.
 
 A suffix match is a useful lead, not proof that SQL contents are identical. The original applied SQL or a trusted deployment artifact must still be compared before changing historical filenames or migration tracking.
@@ -105,12 +105,10 @@ The review-invitation table was the notable missing table found in the inspected
 
 ## Current Supabase advisor findings
 
-The latest warning-level advisor snapshot returned:
-- Anonymous-access policy warnings across 19 resources. These must be reviewed against intended public access; a warning alone does not prove data exposure.
-- Leaked-password protection disabled.
-- 11 RLS initialization-plan performance warnings.
-- One duplicate index warning on `public.messages`.
-- Five multiple-permissive-policy warnings.
+The latest warning-level advisor snapshot (refreshed after the four production migrations) returned only:
+- Leaked-password protection disabled (one Auth configuration warning).
+
+The latest snapshot no longer reports anonymous-access policy warnings, RLS initialization-plan warnings, the duplicate `public.messages` index warning, or multiple-permissive-policy warnings. This is an advisor snapshot, not a substitute for end-to-end role/access tests.
 
 All 63 public tables in the earlier inventory had RLS enabled. This does not prove each policy or column grant is correct.
 
@@ -119,16 +117,11 @@ All 63 public tables in the earlier inventory had RLS enabled. This does not pro
 
 The application repository has no `signInAnonymously` call, and a read-only count of `auth.users` found 0 anonymous users and 12 permanent users. The current ShopMore sign-in flow therefore does not appear to rely on anonymous Auth accounts.
 
-The remaining 19 advisor findings are the Supabase lint rule for **anonymous sign-ins enabled**, repeated against resources whose `authenticated` policies could also apply to anonymous Auth users. They do not mean that 19 tables have unrestricted public SELECT access.
-
-Recommended setting change (not performed through the available database connector):
-- Open the Supabase Dashboard for project `rsywqilmggkbnjektivp`.
-- Go to **Authentication → Sign In / Providers**: https://supabase.com/dashboard/project/rsywqilmggkbnjektivp/auth/providers
-- Turn **Allow anonymous sign-ins** off if guest accounts are not a planned ShopMore feature.
+The latest Supabase warning report no longer includes the anonymous-sign-in-related findings. The connector does not expose the Auth provider settings, so the dashboard toggle itself has not been independently inspected or changed from this workflow.
 
 Do not delete or alter the existing `anon` role policies. They provide intentional public storefront, product, seller and homepage reads and are separate from anonymous Auth accounts.
 
-Leaked-password protection is also an Auth configuration control, not a SQL migration. It remains disabled pending dashboard configuration and verification of password-signup/login behavior.
+Leaked-password protection is still reported as disabled. It is an Auth configuration control, not a SQL migration, and requires dashboard configuration plus verification of password-signup/login behavior.
 
 ## Safe next steps
 
@@ -185,10 +178,9 @@ Read-only verification confirmed the expected policies and predicates are presen
 
 ## Remaining security/performance work
 
-- Anonymous-access warnings still cover 19 resources. These relate to policies on tables where anonymous Supabase Auth users receive the `authenticated` role as well as explicitly public policies. The reviewed predicates are mostly user-scoped or admin-scoped; do not disable anonymous sign-in or remove public storefront reads without confirming intended auth behavior and testing.
-- Leaked-password protection remains disabled. It is an Auth configuration change, not a SQL migration; it has not been changed.
-- The duplicate index warning on `public.messages` was resolved after comparing definitions: `messages_unread_idx` and `messages_user_unread_created_idx` were identical partial indexes on `(user_id, created_at DESC) WHERE read_at IS NULL`. Both showed zero scans at inspection. The older `messages_unread_idx` was dropped; the identically defined `messages_user_unread_created_idx` remains.
-- Three multiple-permissive-policy warnings remain: homepage hero banners, order items, and seller accounts. They are retained until role/access equivalence is proven with tests.
+- Leaked-password protection remains the only warning in the latest warning-level advisor report. It is an Auth configuration change, not a SQL migration; it has not been changed through this workflow.
+- The latest advisor report shows zero RLS initialization-plan warnings, zero duplicate-index warnings, and zero multiple-permissive-policy warnings.
+- The earlier duplicate-index cleanup retained `messages_user_unread_created_idx` after confirming it was identical to the removed `messages_unread_idx`.
 
 ## Explicit non-actions
 
