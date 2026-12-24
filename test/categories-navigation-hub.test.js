@@ -23,7 +23,7 @@ test("category route supports selected departments and renders the new hub", () 
   assert.match(html, /route\.route==="categories"\|\|/);
   assert.match(html, /var productDataReady=\(route\.route==="product"\|\|route\.route==="categories"\)&&productsLoaded/);
   assert.match(html, /route\.route==="categories"\?\(productDataReady\?Promise\.resolve\(categoriesPage\(\)\):loadProducts\(\)\.then\(categoriesPage\)\)/);
-  assert.match(html, /categories:"Loading categories and products…"/);
+  assert.match(html, /categories:"Loading categories…"/);
   assert.match(html, /function categoriesPage\(\)/);
   assert.match(html, /shopmore-category-sidebar/);
   assert.match(html, /shopmore-category-tiles/);
