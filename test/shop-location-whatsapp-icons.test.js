@@ -31,6 +31,6 @@ test('support chat WhatsApp action includes its own accessible icon', () => {
 test('WhatsApp destinations retain the existing ShopMore support number', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   const js = fs.readFileSync('support-chat.js', 'utf8');
-  assert.ok(html.includes('wa.me/2349121392118'));
+  assert.ok(html.includes('wa.me/2349034832649'));
   assert.ok(js.includes('state.settings.whatsapp_number'));
 });
