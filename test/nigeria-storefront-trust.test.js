@@ -10,7 +10,7 @@ const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 test('homepage product requests have a bounded timeout and keep the existing retry/cache fallback', () => {
   const html = read('index.html');
   assert.ok(html.includes('new AbortController()'));
-  assert.ok(html.includes('setTimeout(function(){controller.abort()},10000)'));
+  assert.ok(html.includes('setTimeout(function(){controller.abort()},20000)'));
   assert.ok(html.includes('if(attempt<2)'));
   assert.ok(html.includes('readCachedProducts()'));
   assert.ok(html.includes('shopmore_product_catalog_cache_v1'));
