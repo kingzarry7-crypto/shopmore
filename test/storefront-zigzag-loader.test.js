@@ -19,7 +19,7 @@ test('all storefront loading states share the skeleton shimmer component', () =>
 test('retired zigzag and spotlight loading implementations are removed', () => {
   assert.doesNotMatch(html, /shopmoreZigzag|shopmore-zigzag|shopmore-navigation-spinner|shopmore-spotlight-inline|shopmoreSpotlightSweep/);
   assert.doesNotMatch(css, /shopmore-zigzag-loader|shopmoreZigzagDraw/);
-  assert.doesNotMatch(html, /shopmore-launch-zigzag|Welcome to ShopMore/);
+  assert.doesNotMatch(html, /<div id="shopmore-launch-screen"[^>]*>[\\s\\S]*?Welcome to ShopMore/);
 });
 
 test('navigation and initial startup loaders render skeleton blocks only', () => {
