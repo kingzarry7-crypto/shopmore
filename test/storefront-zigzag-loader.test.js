@@ -11,7 +11,7 @@ test('all storefront loading states share the skeleton shimmer component', () =>
   assert.match(html, /shopmoreSkeletonLoaderMarkup\(messages\[routeName\]\)/);
   assert.match(html, /shopmoreSkeletonLoaderMarkup\("Loading reviews, please wait\."\)/);
   assert.match(html, /class="shopmore-skeleton-loading"/);
-  assert.match(html, /shopmore-navigation-skeleton-image/);
+  assert.match(html, /shopmore-skeleton-block shopmore-skeleton-image/);
   assert.match(css, /shopmoreSkeletonShimmer|shopmore-skeleton-block:after/);
   assert.match(css, /prefers-reduced-motion:reduce/);
 });
@@ -22,11 +22,12 @@ test('retired zigzag and spotlight loading implementations are removed', () => {
   assert.doesNotMatch(html, /<div id="shopmore-launch-screen"[^>]*>[\\s\\S]*?Welcome to ShopMore/);
 });
 
-test('navigation and initial startup loaders render skeleton blocks only', () => {
-  assert.match(html, /id="navigation-loading"[^>]*aria-label="Loading ShopMore page"/);
+test('navigation and initial startup loaders render shared skeleton blocks only', () => {
   assert.match(html, /class="shopmore-initial-skeleton"/);
-  assert.match(html, /shopmore-navigation-skeleton-line wide/);
-  assert.match(html, /setNavigationLoading\(routeChanged\|\|/);
-  assert.match(html, /loader\.classList\.toggle\("is-active",!!isLoading\)/);
-  assert.match(css, /shopmore-navigation-loading-card/);
+  assert.match(html, /class="shopmore-skeleton-loading"/);
+  assert.match(html, /shopmore-skeleton-block shopmore-skeleton-line wide/);
+  assert.match(html, /function routeLoadingView\(routeName\)/);
+  assert.match(html, /shopmoreSkeletonLoaderMarkup\(messages\[routeName\]\)/);
+  assert.doesNotMatch(html, /id="navigation-loading"|shopmore-navigation-skeleton|setNavigationLoading/);
+  assert.doesNotMatch(css, /shopmore-navigation-loading-card/);
 });
