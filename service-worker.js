@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME = "shopmore-pwa-v37-product-image-shimmer";
+const CACHE_NAME = "shopmore-pwa-v38-view-all-products-shimmer";
 const APP_SHELL = [
   "/",
   "/index.html",
