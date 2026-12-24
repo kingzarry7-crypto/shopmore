@@ -335,3 +335,18 @@ test('Android assistant greeting keeps a readable horizontal bubble beside the l
  assert.match(fix,/width:210px!important/);
  assert.match(html,/support-chat\.css\?v=20261224-android-greeting-width1/);
 });
+
+
+test('assistant photo uploads show an in-composer preview and handle read/upload failures visibly',()=>{
+ const widget=fs.readFileSync(path.join(root,'support-chat.js'),'utf8');
+ const css=fs.readFileSync(path.join(root,'support-chat.css'),'utf8');
+ assert.match(widget,/id="sm-chat-upload-preview" hidden aria-live="polite"/);
+ assert.match(widget,/URL\.createObjectURL\(file\)/);
+ assert.match(widget,/Selected image preview/);
+ assert.match(widget,/Uploading image…/);
+ assert.match(widget,/reader\.onerror=/);
+ assert.match(widget,/Image upload failed/);
+ assert.match(widget,/clearImagePreview\(\)/);
+ assert.match(css,/\.sm-chat-upload-preview>img/);
+ assert.match(css,/\.sm-chat-upload-status/);
+});
