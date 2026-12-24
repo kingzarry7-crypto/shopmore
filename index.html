@@ -2736,17 +2736,21 @@ function ensureBottomNavViewportHost(){
   /* Keep the glass highlight synchronized with the current client-side route. */
   var activeHash=(location.hash||"#/").split("?")[0];
   var savedRoute=activeHash.indexOf("#/account/saved-items")===0;
-  [home,category,flash,saved,account].forEach(function(item){
+  var navItems=[home,category,flash,saved,account];
+  var activeIndex=0;
+  navItems.forEach(function(item,index){
     var href=item.getAttribute("href")||"";
     var active=href==="#/"?activeHash==="#/":
       href==="#/categories"?activeHash.indexOf("#/categories")===0:
       href==="#/flash-sale"?activeHash==="#/flash-sale":
       item===saved?savedRoute:
       href==="#/account"?activeHash.indexOf("#/account")===0&&!savedRoute:false;
+    if(active)activeIndex=index;
     item.classList.toggle("shopmore-nav-active",active);
     if(active)item.setAttribute("aria-current","page");
     else item.removeAttribute("aria-current");
   });
+  nav.style.setProperty("--shopmore-active-index",String(activeIndex));
   nav.hidden=false;
   nav.setAttribute("aria-label","Quick navigation");
   nav.setAttribute("aria-hidden","false");
@@ -6900,46 +6904,65 @@ html body #app #view .hero-banner .hero-slider .hero-slide .hero-photo{
 </style>
 
 
-<style id="shopmore-glass-bottom-navigation-v2">
-/* ShopMore brand glass: warm translucent white, champagne gold and teal.
-   Avoid dark/black surfaces; keep the active state calm and premium. */
+<style id="shopmore-glass-bottom-navigation-v3">
+/* A single liquid-glass lens glides between the five ShopMore destinations. */
 body>.lux-mobile-nav{
-  isolation:isolate!important;
+  isolation:isolate!important;position:relative!important;
   background:rgba(255,253,247,.88)!important;
-  -webkit-backdrop-filter:saturate(155%) blur(18px)!important;
-  backdrop-filter:saturate(155%) blur(18px)!important;
+  -webkit-backdrop-filter:saturate(165%) blur(20px)!important;
+  backdrop-filter:saturate(165%) blur(20px)!important;
   border-top:1px solid rgba(212,175,106,.38)!important;
   box-shadow:0 -5px 22px rgba(15,118,110,.07),0 -1px 0 rgba(255,255,255,.9)!important;
 }
+body>.lux-mobile-nav:before{
+  content:""!important;position:absolute!important;z-index:0!important;
+  left:0!important;top:5px!important;bottom:5px!important;width:20%!important;
+  box-sizing:border-box!important;border-radius:16px!important;
+  transform:translate3d(calc(var(--shopmore-active-index,0)*100%),0,0)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(250,239,211,.88) 58%,rgba(224,243,236,.76))!important;
+  border:1px solid rgba(212,175,106,.48)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.98),inset 0 -1px 0 rgba(255,255,255,.55),0 4px 16px rgba(15,118,110,.11),0 1px 5px rgba(212,175,106,.16)!important;
+  transition:transform .62s cubic-bezier(.22,1,.36,1),border-radius .35s ease,filter .35s ease!important;
+  pointer-events:none!important;
+}
+body>.lux-mobile-nav:after{
+  content:""!important;position:absolute!important;z-index:0!important;
+  top:7px!important;bottom:7px!important;left:0!important;width:20%!important;
+  border-radius:15px!important;pointer-events:none!important;
+  transform:translate3d(calc(var(--shopmore-active-index,0)*100%),0,0)!important;
+  background:linear-gradient(105deg,transparent 18%,rgba(255,255,255,.68) 48%,transparent 76%)!important;
+  background-size:220% 100%!important;
+  animation:shopmore-glass-flow 3.4s ease-in-out infinite!important;
+  transition:transform .62s cubic-bezier(.22,1,.36,1)!important;
+}
 body>.lux-mobile-nav>a,
 body>.lux-mobile-nav>button[data-bottom-wishlist]{
-  position:relative!important;isolation:isolate!important;overflow:hidden!important;
-  z-index:0!important;border:0!important;border-radius:14px!important;
+  position:relative!important;isolation:isolate!important;z-index:1!important;
+  overflow:hidden!important;border:0!important;border-radius:14px!important;
   background:transparent!important;color:#64746f!important;
-  transition:color .24s ease,background .24s ease,box-shadow .24s ease!important;
+  box-shadow:none!important;
+  transition:color .34s ease,transform .42s cubic-bezier(.22,1,.36,1),filter .34s ease!important;
   -webkit-tap-highlight-color:transparent!important;
 }
 body>.lux-mobile-nav>a.shopmore-nav-active,
 body>.lux-mobile-nav>button[data-bottom-wishlist].shopmore-nav-active{
-  color:#0f766e!important;
-  background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(250,239,211,.78))!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.98),inset 0 0 0 1px rgba(212,175,106,.48),0 3px 12px rgba(15,118,110,.08)!important;
-}
-body>.lux-mobile-nav>a.shopmore-nav-active:before,
-body>.lux-mobile-nav>button[data-bottom-wishlist].shopmore-nav-active:before{
-  content:""!important;position:absolute!important;z-index:-1!important;top:-35%!important;bottom:-35%!important;left:-55%!important;width:38%!important;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.72),transparent)!important;
-  transform:skewX(-22deg)!important;animation:shopmore-nav-glass-sheen 2.8s ease-in-out infinite!important;pointer-events:none!important;
+  color:#0f766e!important;background:transparent!important;
+  filter:drop-shadow(0 1px 2px rgba(212,175,106,.2))!important;
+  transform:translateY(-1px)!important;
 }
 body>.lux-mobile-nav>a.shopmore-nav-active svg,
-body>.lux-mobile-nav>button[data-bottom-wishlist].shopmore-nav-active svg{color:#0f766e!important;filter:drop-shadow(0 1px 2px rgba(212,175,106,.25))}
+body>.lux-mobile-nav>button[data-bottom-wishlist].shopmore-nav-active svg{color:#0f766e!important}
 body>.lux-mobile-nav>a small,
-body>.lux-mobile-nav>button[data-bottom-wishlist] small{color:inherit!important;font-weight:600!important;letter-spacing:.005em!important}
+body>.lux-mobile-nav>button[data-bottom-wishlist] small{color:inherit!important;font-weight:650!important;letter-spacing:.005em!important}
 body>.lux-mobile-nav>a:active,
-body>.lux-mobile-nav>button[data-bottom-wishlist]:active{background:rgba(212,175,106,.16)!important}
-@keyframes shopmore-nav-glass-sheen{0%,18%{left:-55%;opacity:0}35%{opacity:.8}72%,100%{left:125%;opacity:0}}
+body>.lux-mobile-nav>button[data-bottom-wishlist]:active{transform:scale(.94)!important}
+@keyframes shopmore-glass-flow{
+  0%,12%{background-position:140% 0;opacity:.2}
+  48%{opacity:.72}
+  82%,100%{background-position:-140% 0;opacity:.2}
+}
 @media(prefers-reduced-motion:reduce){
+ body>.lux-mobile-nav:before,body>.lux-mobile-nav:after{transition:none!important;animation:none!important}
  body>.lux-mobile-nav>a,body>.lux-mobile-nav>button[data-bottom-wishlist]{transition:none!important}
- body>.lux-mobile-nav>a.shopmore-nav-active:before,body>.lux-mobile-nav>button[data-bottom-wishlist].shopmore-nav-active:before{animation:none!important;display:none!important}
 }
 </style>
