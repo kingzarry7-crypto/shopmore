@@ -36,7 +36,8 @@ test('homepage returns real product names, NGN prices and crawlable product link
 
 test('View All Products uses only the shared skeleton shimmer and has no legacy navigation overlay', () => {
   assert.match(storefront, /shop:"Loading all products…"/);
-  assert.match(storefront, /route\.route==="shop"\?\(productDataReady\?Promise\.resolve\(shop\(\)\):loadProducts\(\)\.then\(shop\)\)/);
+  assert.match(storefront, /var showShopSkeleton=route\.route==="shop"&&\(!productDataReady\|\|routeChanged\)/);
+  assert.match(storefront, /route\.route==="shop"\?\(productDataReady\?new Promise\(function\(resolve\)\{setTimeout\(function\(\)\{resolve\(shop\(\)\)\},320\)\}\):loadProducts\(\)\.then\(function\(\)\{return new Promise\(function\(resolve\)\{setTimeout\(function\(\)\{resolve\(shop\(\)\)\},320\)\}\)\}\)\)/);
   assert.match(storefront, /shopmore-route-loading shopmore-skeleton-route/);
   assert.match(storefront, /shopmore-skeleton-loading/);
   assert.doesNotMatch(storefront, /id="navigation-loading"|function setNavigationLoading|setNavigationLoading\(/);
