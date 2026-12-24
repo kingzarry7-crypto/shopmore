@@ -53,7 +53,7 @@ test('gadget advertising hero renders real product and fallback image elements',
   assert.match(hero, /image:image/);
   assert.match(hero, /image=gadgetSpotlightImageUrl\(image\)/);
   assert.match(hero, /item\.image=gadgetSpotlightImageUrl\(item\.image\)/);
-  assert.match(hero, /image:'https:\/\/images\.unsplash\.com/);
+  assert.match(hero, /image:(?:gadgetSpotlightImageUrl\()?['"]https:\/\/images\.unsplash\.com/);
   assert.match(hero, /class="shopmore-gadget-ad-art"><img src=/);
   assert.match(hero, /decoding="async"/);
   assert.match(hero, /loading="lazy"/);
