@@ -20,7 +20,7 @@ test('product choice fields are normalized before product detail rendering', () 
 test('direct product routes wait for the product feed and offer a retry after a feed failure', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.match(html, /productsLoaded=false/);
-  assert.match(html, /if\(!productsLoaded\)return '<div class="container empty shopmore-product-loading"/);
+  assert.match(html, /if\(!productsLoaded\)return '<div class="container page shopmore-product-loading"/);
   assert.match(html, /if\(productsLoadError\)return '<div class="container empty shopmore-product-error"/);
   assert.match(html, /data-retry-products/);
   assert.match(html, /options:normalizeProductChoices\(p\.options\),colors:normalizeProductChoices\(p\.colors\)/);
