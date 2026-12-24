@@ -80,8 +80,6 @@ header{background:rgba(18,18,21,.97)!important;border-color:#34343a!important}
 .detail-media,.media,.thumb,.checkout-item-media{background:#25252b!important}
 .modal-root{background:rgba(0,0,0,.72)!important}
 .modal.auth-modal{background:#171719!important}
-.shopmore-navigation-loading{background:transparent!important}
-.shopmore-navigation-loading-card{background:transparent!important;box-shadow:none!important;border:0!important}
 footer{background:#0b0b0e!important}
 
 
@@ -1613,7 +1611,7 @@ html[data-shopmore-palette="midnight"] #app,html[data-shopmore-palette="amoled"]
 <body>
 
 
-<div id="shopmore-launch-screen" class="shopmore-initial-skeleton" role="status" aria-live="polite" aria-label="Loading ShopMore storefront"><div class="shopmore-initial-skeleton-card"><span class="shopmore-navigation-skeleton-image"></span><span class="shopmore-navigation-skeleton-line wide"></span><span class="shopmore-navigation-skeleton-line"></span><span class="shopmore-navigation-skeleton-price"></span></div></div>
+<div id="shopmore-launch-screen" class="shopmore-initial-skeleton" role="status" aria-live="polite" aria-label="Loading ShopMore storefront"><div class="shopmore-skeleton-loading"><span class="shopmore-skeleton-card"><i class="shopmore-skeleton-block shopmore-skeleton-image"></i><i class="shopmore-skeleton-block shopmore-skeleton-line wide"></i><i class="shopmore-skeleton-block shopmore-skeleton-line"></i><i class="shopmore-skeleton-block shopmore-skeleton-price"></i></span></div></div>
 <div id="app"></div><div id="modal-root" class="modal-root" hidden></div><div id="toast-root"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/flash-sale-page.js?v=20261214-image-fallback1"></script>
@@ -2792,7 +2790,7 @@ function render(scroll){
   document.documentElement.dataset.shopmoreRoute=route.route;document.body.dataset.shopmoreRoute=route.route;
   var renderId=++navigationRenderId,isAsyncRoute=route.route==="product"||route.route==="shop"||route.route==="categories"||route.route==="new-arrivals"||route.route==="order-detail"||route.route==="account"||route.route==="account-section"||route.route==="referral-detail"||route.route==="track"||route.route==="checkout"||route.route==="flash-sale";
   var productDataReady=(route.route==="product"||route.route==="shop"||route.route==="categories")&&productsLoaded;var newArrivalsDataReady=route.route==="new-arrivals"&&productsLoaded;
-  var appRoot=document.getElementById("app"),currentView=appRoot&&appRoot.querySelector("#view");var serverProductFallback=route.route==="product"&&appRoot&&appRoot.querySelector("[data-shopmore-seo-fallback]");if(serverProductFallback&&!currentView){appRoot.innerHTML=shell(serverProductFallback.outerHTML);currentView=appRoot.querySelector("#view");}var preserveServerProductFallback=route.route==="product"&&!!(currentView&&currentView.querySelector("[data-shopmore-seo-fallback]"))&&(!productsLoaded||!products.some(function(item){return item.slug===route.slug}));var serverShopFallback=route.route==="shop"&&appRoot&&appRoot.querySelector("[data-shopmore-shop-fallback]");if(serverShopFallback&&!currentView){appRoot.innerHTML=shell(serverShopFallback.outerHTML);currentView=appRoot.querySelector("#view");}var preserveServerShopFallback=route.route==="shop"&&!!(currentView&&currentView.querySelector("[data-shopmore-shop-fallback]"))&&!productsLoaded;
+  var appRoot=document.getElementById("app"),currentView=appRoot&&appRoot.querySelector("#view");var serverProductFallback=route.route==="product"&&appRoot&&appRoot.querySelector("[data-shopmore-seo-fallback]");if(serverProductFallback&&!currentView){appRoot.innerHTML=shell(serverProductFallback.outerHTML);currentView=appRoot.querySelector("#view");}var preserveServerProductFallback=route.route==="product"&&!!(currentView&&currentView.querySelector("[data-shopmore-seo-fallback]"))&&(!productsLoaded||!products.some(function(item){return item.slug===route.slug}));var serverShopFallback=route.route==="shop"&&appRoot&&appRoot.querySelector("[data-shopmore-shop-fallback]");if(serverShopFallback&&!currentView){appRoot.innerHTML=shell(serverShopFallback.outerHTML);currentView=appRoot.querySelector("#view");}
   if(route.route==="home"&&currentView){try{currentView.innerHTML=home();}catch(homeRenderError){console.error("ShopMore homepage immediate render failed:",homeRenderError);}}
   if(isAsyncRoute&&!productDataReady&&!preserveServerProductFallback&&(route.route!=="product"||routeChanged||!currentView||!currentView.querySelector("[data-variant-picker]"))){if(route.route!=="new-arrivals"||!newArrivalsDataReady){var loadingView=routeLoadingView(route.route);if(currentView)currentView.innerHTML=loadingView;else if(appRoot)appRoot.innerHTML=shell(loadingView);}}
   var promise;
