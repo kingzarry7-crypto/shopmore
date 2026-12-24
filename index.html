@@ -230,7 +230,7 @@ footer .footer-grid h4{font-size:11px}
 .shopmore-variant-choice:focus-visible{outline:2px solid rgba(21,128,61,.28);outline-offset:2px}
 @media(max-width:600px){.shopmore-variant-picker{padding:9px;gap:8px}.shopmore-variant-choice{min-height:36px;padding:6px 9px;font-size:12px}}
 </style>
-<link rel="stylesheet" href="/assets/premium.css?v=20261224-skeleton-shimmer-v1">
+<link rel="stylesheet" href="/assets/premium.css?v=20261224-skeleton-shimmer-v2">
 <link rel="stylesheet" href="/assets/product-detail.css?v=20261208-delivery-information">
 
 <style id="shopmore-responsive-repair">
@@ -1590,22 +1590,20 @@ html[data-shopmore-palette] #app .settings-theme-card.is-selected{border-color:v
 html[data-shopmore-palette="midnight"] #app,html[data-shopmore-palette="amoled"] #app{background:var(--palette-bg)!important;color:var(--palette-text)!important}
 .shopmore-themes-reset{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:22px;padding:16px;border:1px solid var(--palette-border,#e5e9e6);border-radius:14px;background:var(--palette-surface,#fff)}.shopmore-themes-reset strong,.shopmore-themes-reset small{display:block}.shopmore-themes-reset small{margin-top:4px;color:var(--palette-muted,#68756f);font-size:12px}.shopmore-themes-reset .btn{white-space:nowrap}@media(max-width:480px){.shopmore-themes-reset{align-items:flex-start;flex-direction:column}.shopmore-themes-reset .btn{width:100%}}.shopmore-themes-page{max-width:980px!important;padding-top:24px!important}.shopmore-themes-page .settings-top{margin-bottom:20px}.shopmore-themes-page .settings-theme-gallery-head{margin:0 0 12px}.shopmore-themes-page .settings-theme-gallery{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.shopmore-themes-page .settings-theme-card{padding:12px;gap:11px;min-height:128px}.shopmore-themes-page .settings-theme-preview{height:62px}.shopmore-themes-page .settings-theme-card-copy strong{font-size:13px}.shopmore-themes-page .settings-theme-card-copy small{font-size:11px}.shopmore-themes-footnote{margin:18px 0 0;color:var(--palette-muted,#68756f);font-size:11px}@media(max-width:680px){.shopmore-themes-page .settings-theme-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.shopmore-themes-page .settings-theme-card{min-height:118px;padding:10px}.shopmore-themes-page .settings-theme-preview{height:52px}}</style>
 
-<style id="shopmore-branded-product-image-loading">
-/* Branded image placeholder: visible during slow loads and when a photo is unavailable. */
-#app .card .media{position:relative;isolation:isolate;overflow:hidden;background:#f6f7f5!important}
-#app .card .media:before,#app .detail-media:not(.is-loaded):before{content:"";position:absolute;z-index:1;inset:0;display:block;background-color:#f6f7f5;background-image:url('/assets/shopmore-owner-logo.png');background-repeat:no-repeat;background-position:center calc(50% - 13px);background-size:clamp(54px,18%,88px) auto;pointer-events:none}
-#app .card .media:after,#app .detail-media:not(.is-loaded):after{content:"ShopMore";position:absolute;z-index:1;left:0;right:0;top:calc(50% + 26px);text-align:center;color:#66736c;font-size:clamp(11px,2.6vw,15px);font-weight:800;letter-spacing:.04em;pointer-events:none}
-#app .card .media img{position:relative;z-index:0;opacity:0;transition:opacity .28s ease}
-#app .card .media.is-loaded:before,#app .card .media.is-loaded:after{display:none}
+<style id="shopmore-product-image-skeleton-loading">
+/* Product photos use the same neutral shimmer treatment; no logo or text loader. */
+#app .card .media,#app .detail-media{position:relative;isolation:isolate;overflow:hidden;background:#eef1ee!important}
+#app .card .media:before,#app .detail-media:not(.is-loaded):before{content:"";position:absolute;z-index:1;inset:0;display:block;background:linear-gradient(100deg,#eef1ee 25%,#f9faf9 45%,#eef1ee 65%);background-size:400% 100%;animation:shopmoreProductImageShimmer 1.25s ease-in-out infinite;pointer-events:none}
+#app .card .media:after,#app .detail-media:after{content:none!important;display:none!important}
+@keyframes shopmoreProductImageShimmer{0%{background-position:100% 0}100%{background-position:0 0}}
+#app .card .media img{position:relative;z-index:0;opacity:0;transition:opacity .2s ease}
+#app .card .media.is-loaded:before,#app .detail-media.is-loaded:before{display:none}
 #app .card .media.is-loaded img{opacity:1}
 #app .card .media .badge,#app .card .media button{z-index:2}
-#app .detail-media{position:relative;isolation:isolate;background:#f6f7f5!important}
-#app .detail-media:after{top:calc(50% + 26px)}
-#app .detail-media .detail-main-image{position:relative;z-index:0;opacity:0;transition:opacity .28s ease}
-#app .detail-media.is-loaded:before,#app .detail-media.is-loaded:after{display:none}
+#app .detail-media .detail-main-image{position:relative;z-index:0;opacity:0;transition:opacity .2s ease}
 #app .detail-media.is-loaded .detail-main-image{opacity:1}
 #app .detail-media.is-error .detail-main-image{display:none!important}
-@media(prefers-reduced-motion:reduce){#app .card .media img,#app .detail-media .detail-main-image{transition:none}}
+@media(prefers-reduced-motion:reduce){#app .card .media:before,#app .detail-media:before{animation:none}#app .card .media img,#app .detail-media .detail-main-image{transition:none}}
 </style>
 </head>
 <body>
