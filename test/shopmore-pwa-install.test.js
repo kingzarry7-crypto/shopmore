@@ -101,7 +101,7 @@ test('Android build installs native hardware-back bridge and storefront route ha
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.ok(pkg.scripts['android:prepare'].includes('patch-android-back-navigation.js'));
   assert.ok(pkg.scripts['android:build:debug'].includes('patch-android-back-navigation.js'));
-  assert.ok(patcher.includes('extends\\\\s+BridgeActivity'));
+  assert.ok(patcher.includes('extends\\s+BridgeActivity'));
   assert.ok(patcher.includes('ShopMore Android hardware back navigation'));
   assert.ok(html.includes('window.__shopMoreHandleAndroidBack=function()'));
   assert.ok(html.includes('if(state.shopMoreRoute){history.back();return true;}'));
