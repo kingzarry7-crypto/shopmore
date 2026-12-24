@@ -79,7 +79,7 @@ test('support assistant launcher restores the human avatar, opens on tap, and sh
  assert.match(css,/#shopmore-support-launch \.sm-chat-launch-avatar\{display:block!important/);
  assert.match(css,/sm-chat-launch-fallback\{display:none!important/);
  assert.match(css,/sm-chat-greeting/);
- assert.match(html,/support-chat\.js\?v=20261209-intentional-drag3/);
+ assert.match(html,/support-chat\.js\?v=20261224-image-preview1/);
  assert.match(html,/support-chat\.css\?v=20261224-android-greeting-width1/);
 });
 
