@@ -1,0 +1,22 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+
+test('seasonal Santa hats decorate profile photos and avatar fallbacks throughout the storefront', () => {
+  assert.match(html, /shopmore-christmas-avatar-hats/);
+  assert.match(html, /img\[src\*="\/profile-avatars\/"\]/);
+  assert.match(html, /#header-profile-placeholder/);
+  assert.match(html, /#account-avatar-placeholder/);
+  assert.match(html, /\.product-review-avatar-fallback/);
+  assert.match(html, /\.sm-christmas-avatar-hat/);
+  assert.match(html, /pointer-events:none/);
+});
+
+test('Christmas avatar hats automatically disappear on December 31, 2026', () => {
+  assert.match(html, /new Date\(2026,11,31,0,0,0,0\)/);
+  assert.match(html, /if\(!active\(\)\)\{removeAll\(\);return\}/);
+  assert.match(html, /setTimeout\(function\(\)\{observer\.disconnect\(\);removeAll\(\)\},delay\)/);
+});
