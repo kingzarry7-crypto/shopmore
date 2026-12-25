@@ -98,10 +98,10 @@ test('homepage add-to-cart opens a configurable bottom sheet and bends the selec
 
 test('product cards align add-to-cart buttons at the bottom despite different title lengths', () => {
   const styles = fs.readFileSync(path.join(__dirname, '..', 'assets', 'shopmore-home-clean.css'), 'utf8');
-  assert.match(styles, /#app \\.products>\\.card\\s*\\{/);
-  assert.match(styles, /#app \\.products>\\.card>\\.info\\s*\\{[^}]*display:flex/s);
-  assert.match(styles, /#app \\.products>\\.card>\\.info>\\.price-row\\s*\\{[^}]*margin-top:auto/s);
-  assert.match(styles, /#app \\.products>\\.card>\\.info>\\.add\\s*\\{[^}]*flex:0 0 auto/s);
+  assert.match(styles, /#app \.products>\.card\s*\{/);
+  assert.match(styles, /#app \.products>\.card>\.info\s*\{[^}]*display:flex/s);
+  assert.match(styles, /#app \.products>\.card>\.info>\.price-row\s*\{[^}]*margin-top:auto/s);
+  assert.match(styles, /#app \.products>\.card>\.info>\.add\s*\{[^}]*flex:0 0 auto/s);
 });
 
 
