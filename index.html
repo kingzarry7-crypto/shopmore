@@ -1717,6 +1717,61 @@ body.shopmore-cart-sheet-lock{overflow:hidden!important}
 }
 #app .sm-account-edit:focus-visible{outline:2px solid #0f6e56!important;outline-offset:3px!important}
 </style>
+
+<style id="shopmore-header-flat-icons-v1">
+/* Keep the header controls visually light: no button tiles around cart or search. */
+#app a#cart-link.lux-bag{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  position:relative!important;
+  min-width:0!important;
+  min-height:0!important;
+  padding:4px!important;
+  background:transparent!important;
+  color:var(--text,#171717)!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  text-decoration:none!important;
+}
+#app a#cart-link.lux-bag .lux-bag-icon{display:none!important}
+#app a#cart-link.lux-bag::before{
+  content:"🛒";
+  display:block;
+  font-family:system-ui,sans-serif;
+  font-size:29px;
+  line-height:1;
+}
+#app a#cart-link.lux-bag #cart-count{
+  position:absolute!important;
+  top:-3px!important;
+  right:-5px!important;
+}
+#app .lux-search #search-button{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-width:42px!important;
+  min-height:42px!important;
+  padding:0!important;
+  background:transparent!important;
+  color:var(--text,#171717)!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  outline-offset:3px;
+}
+#app .lux-search #search-button svg{
+  width:25px!important;
+  height:25px!important;
+  fill:none!important;
+  stroke:currentColor!important;
+  stroke-width:1.9!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+}
+</style>
 </head>
 <body>
 
