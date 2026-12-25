@@ -674,3 +674,19 @@
 }
 #shopmore-support-root #sm-chat-whatsapp .sm-chat-whatsapp-icon{width:21px;height:21px;flex:0 0 21px;color:#25D366!important}
 #shopmore-support-root #sm-chat-whatsapp .sm-chat-whatsapp-icon svg{display:block;width:100%;height:100%;stroke:none!important}
+
+
+/* Final WhatsApp support button lock: keep its approved colours across browser states and inherited button styles. */
+#shopmore-support-root .sm-chat-tools button#sm-chat-whatsapp,
+#shopmore-support-root .sm-chat-tools button#sm-chat-whatsapp:focus,
+#shopmore-support-root .sm-chat-tools button#sm-chat-whatsapp:focus-visible,
+#shopmore-support-root .sm-chat-tools button#sm-chat-whatsapp:disabled,
+#shopmore-support-root .sm-chat-tools button#sm-chat-whatsapp[disabled]{
+  background:#fff!important;background-color:#fff!important;
+  color:#111!important;-webkit-text-fill-color:#111!important;
+  border:1px solid #d1d5db!important;opacity:1!important;
+}
+#shopmore-support-root .sm-chat-tools button#sm-chat-whatsapp .sm-chat-whatsapp-icon{color:#25D366!important;}
+#shopmore-support-root .sm-chat-tools button#sm-chat-whatsapp .sm-chat-whatsapp-icon svg{fill:none!important;stroke:none!important;}
+#shopmore-support-root .sm-chat-tools button#sm-chat-whatsapp .sm-chat-whatsapp-icon svg path:first-child{fill:#25D366!important;}
+#shopmore-support-root .sm-chat-tools button#sm-chat-whatsapp .sm-chat-whatsapp-icon svg path:last-child{fill:#fff!important;}
