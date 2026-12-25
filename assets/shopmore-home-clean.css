@@ -130,3 +130,43 @@
  #app .shopmore-reference-home .shopmore-home-product-shelf .title{-webkit-line-clamp:3;font-size:12px}
  #app .shopmore-reference-home .shopmore-home-product-shelf .add.shopmore-grid-add{min-height:38px;font-size:11px}
 }
+
+
+/* Keep product-card actions aligned even when product titles vary in length. */
+#app .products>.card{
+  display:flex!important;
+  flex-direction:column!important;
+  height:100%!important;
+  min-width:0!important;
+}
+#app .products>.card>.info{
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  min-width:0!important;
+}
+#app .products>.card>.info>.price-row{
+  margin-top:auto!important;
+  min-height:30px!important;
+  align-items:center!important;
+  flex-wrap:wrap!important;
+}
+#app .products>.card>.info>.add{
+  flex:0 0 auto!important;
+  width:100%!important;
+  min-height:48px!important;
+  margin-top:12px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:9px!important;
+  white-space:nowrap!important;
+}
+#app .products>.card>.info>.title{
+  overflow-wrap:anywhere;
+}
+@media(max-width:760px){
+  #app .products>.card>.info{padding:10px!important}
+  #app .products>.card>.info>.price-row{min-height:34px!important;gap:6px!important}
+  #app .products>.card>.info>.add{min-height:46px!important;margin-top:10px!important}
+}
