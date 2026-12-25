@@ -199,7 +199,12 @@ module.exports=async function handler(req,res){
     const withSales=orders===null
       ? withPromotions.map(product=>({...product,sales_count:null}))
       : aggregateProductSales(withPromotions,orders);
-    return json(res,200,{products:withSales});
+    let gadgetSpotlight={enabled:true,product_ids:null};
+    try{
+      const spotlightResult=await supa('/rest/v1/store_settings?id=eq.1&select=gadget_spotlight_enabled,gadget_spotlight_product_ids',{},true);
+      if(spotlightResult.ok){const row=(await spotlightResult.json())[0]||{};gadgetSpotlight={enabled:row.gadget_spotlight_enabled!==false,product_ids:Array.isArray(row.gadget_spotlight_product_ids)?row.gadget_spotlight_product_ids.map(String):null};}
+    }catch(spotlightError){console.warn('ShopMore Gadget Spotlight settings unavailable:',spotlightError.message);}
+    return json(res,200,{products:withSales,gadgetSpotlight});
   }catch(e){ console.error('ShopMore product catalog request failed:', e && e.message ? e.message : e); return json(res,503,{error:e.message||'Product database unavailable'}); }
 };
 
