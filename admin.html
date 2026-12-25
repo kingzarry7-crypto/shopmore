@@ -2783,6 +2783,41 @@ document.addEventListener('click',async function(event){
   await loadDashboard();
  }catch(error){msg(error.message||'CJ variants could not be refreshed');button.disabled=false;button.textContent=original}
 });
+
+function initAdminOdometerObserver(){
+ if(!document.body||typeof MutationObserver==='undefined')return;
+ const animateWithin=root=>{
+  if(!root||root.nodeType!==1)return;
+  if(root.matches&&root.matches('.stat b,[data-odometer-value]')){
+   if(root.dataset.odometerReady!=='true'){
+    const value=root.dataset.odometerValue||root.textContent||'0';
+    root.dataset.odometerReady='true';animateAdminOdometer(root,value);
+   }else if(root.matches('.stat b')&&root.childElementCount===0){
+    delete root.dataset.odometerReady;animateWithin(root);
+   }
+  }
+  if(root.querySelectorAll)root.querySelectorAll('.stat b,[data-odometer-value]').forEach(node=>{
+   if(node.dataset.odometerReady==='true')return;
+   node.dataset.odometerReady='true';
+   animateAdminOdometer(node,node.dataset.odometerValue||node.textContent||'0');
+  });
+ };
+ animateWithin(document.body);
+ const observer=new MutationObserver(records=>{
+  records.forEach(record=>{
+   if(record.type==='childList'){
+    record.addedNodes.forEach(node=>{if(node.nodeType===1)animateWithin(node)});
+    if(record.target&&record.target.matches&&record.target.matches('.stat b')&&record.target.childElementCount===0){
+     delete record.target.dataset.odometerReady;animateWithin(record.target);
+    }
+   }
+  });
+ });
+ observer.observe(document.body,{subtree:true,childList:true});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initAdminOdometerObserver,{once:true});
+else initAdminOdometerObserver();
+
 </script>
 
 </body>
