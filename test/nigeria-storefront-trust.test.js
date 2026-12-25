@@ -22,30 +22,28 @@ test('public product catalogue responses use short shared caching with stale rev
   assert.ok(api.includes('active=eq.true'));
 });
 
-test('footer places order tracking in Company and removes Help and My Account links', () => {
+test('footer keeps the compact visit and trust details while policies remain in the main menu', () => {
   const html = read('index.html');
   const footerStart = html.indexOf('<footer class="lux-footer">');
   const footerEnd = html.indexOf('</footer>', footerStart);
   assert.ok(footerStart >= 0 && footerEnd > footerStart, 'footer should exist');
   const footer = html.slice(footerStart, footerEnd);
-  const companyStart = footer.indexOf('>Company</h4>');
-  const visitStart = footer.indexOf('>Visit Shop More</h4>', companyStart);
-  assert.ok(companyStart >= 0 && visitStart > companyStart, 'Company section should exist');
-  const company = footer.slice(companyStart, visitStart);
-  assert.ok(company.includes('Track your order'), 'Track your order should be in Company');
-  assert.ok(company.includes('href="#/account/orders"'), 'Track your order should open customer orders');
-  assert.ok(company.includes('Shipping information'), 'Shipping information should remain in Company');
-  assert.ok(!footer.includes('>Help</h4>'), 'footer Help section should be removed');
-  assert.ok(!footer.includes('My account'), 'My account footer link should be removed');
-  assert.ok(!footer.includes('href="#/account"'), 'account shortcut should be removed');
-  assert.ok(!footer.includes('Returns &amp; refunds'), 'separate returns footer link should be removed');
-  assert.ok(!footer.includes('href="#/returns"'), 'separate returns route should not be linked in footer');
-  const drawer = html.slice(html.indexOf('<nav class="lux-menu-links">'), html.indexOf('</nav>', html.indexOf('<nav class="lux-menu-links">')));
-  assert.ok(drawer.includes('href="/shipping"'), 'main menu should point to Shipping Information');
-  assert.ok(!drawer.includes('Returns &amp; refunds'), 'main menu should not show a separate returns destination');
-  const guestInfo = html.slice(html.indexOf('<section class="guest-info-accordions">'), html.indexOf('</section>', html.indexOf('<section class="guest-info-accordions">')));
-  assert.ok(!guestInfo.includes('Returns &amp; refunds'), 'guest information should not show a separate returns destination');
+  for (const selector of ['class="footer-visit-column"', 'class="footer-address-link"', 'class="footer-location-link"', 'class="footer-security-line"', 'class="footer-flutterwave-line"']) assert.ok(footer.includes(selector), selector + ' should remain');
+  assert.ok(!footer.includes('>Help</h4>'));
+  assert.ok(!footer.includes('My account'));
+  assert.ok(!footer.includes('href="#/account"'));
+  assert.ok(!footer.includes('Returns &amp; refunds'));
+  assert.ok(!footer.includes('href="#/returns"'));
+  const drawerStart = html.indexOf('<nav class="lux-menu-links">');
+  const drawerEnd = html.indexOf('</nav>', drawerStart);
+  const drawer = html.slice(drawerStart, drawerEnd);
+  assert.ok(drawer.includes('href="/shipping"'));
+  assert.ok(!drawer.includes('Returns &amp; refunds'));
+  const guestStart = html.indexOf('<section class="guest-info-accordions">');
+  const guestEnd = html.indexOf('</section>', guestStart);
+  assert.ok(!html.slice(guestStart, guestEnd).includes('Returns &amp; refunds'));
 });
+
 
 test('returns and refunds policy is included in Shipping Information', () => {
   const shipping = read('shipping.html');
