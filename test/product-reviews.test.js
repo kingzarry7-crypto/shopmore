@@ -89,7 +89,15 @@ test('product review customer avatars stay circular and cannot stretch into the 
 });
 
 
-test('cart recommendations show six products with a visible add-to-cart action wired to the cart', () => {\n  const html = read('index.html');\n  assert.match(html, /var recs=products\\.filter[\\s\\S]*?\\.slice\\(0,6\\)/);\n  assert.match(html, /data-cart-recommend=.[^>]*🛒 Add to cart/);\n  assert.match(html, /cartRecommend=e\\.target[\\s\\S]*?add\\(cartRecommend\\.dataset\\.cartRecommend,1,cartRecommend\\)/);\n  assert.match(html, /#app \\.cart-recommendation button\\{display:flex[\\s\\S]*?width:100%[\\s\\S]*?visibility:visible/);\n});\n\ntest('homepage product card Add to Cart opens the bottom option sheet instead of adding immediately', () => {
+test('cart recommendations show six products with a visible add-to-cart action wired to the cart', () => {
+  const html = read('index.html');
+  assert.match(html, /var recs=products\.filter[\s\S]*?\.slice\(0,6\)/);
+  assert.match(html, /data-cart-recommend=.[^>]*🛒 Add to cart/);
+  assert.match(html, /cartRecommend=e\.target[\s\S]*?add\(cartRecommend\.dataset\.cartRecommend,1,cartRecommend\)/);
+  assert.match(html, /#app \.cart-recommendation button\{display:flex[\s\S]*?width:100%[\s\S]*?visibility:visible/);
+});
+
+test('homepage product card Add to Cart opens the bottom option sheet instead of adding immediately', () => {
   const html = read('index.html');
   assert.match(html, /document\.querySelectorAll\("\[data-add\]"\)\.forEach\(function\(b\)\{b\.onclick=function\(event\)\{event\.preventDefault\(\);event\.stopPropagation\(\);openHomepageCartSheet\(b\.dataset\.add,b\)\}\}\);/);
   assert.match(html, /function openHomepageCartSheet\(id,source\)/);
