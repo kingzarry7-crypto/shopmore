@@ -75,5 +75,8 @@ test('homepage product cards expose save, share and add-to-cart actions', () => 
   assert.match(card, /data-wish=/);
   assert.match(card, /data-share-product=/);
   assert.match(card, /data-add=/);
-  assert.match(styles, /\.shopmore-reference-home \.shopmore-home-featured \.heart[^{]*\{[^}]*display:none/);
+  assert.doesNotMatch(styles, /\.shopmore-home-featured \.product-share-icon[^{]*\{[^}]*display:none/);
+  assert.doesNotMatch(styles, /\.shopmore-home-featured \.heart[^{]*\{[^}]*display:none/);
+  assert.doesNotMatch(styles, /\.shopmore-home-featured \.add[^{]*\{[^}]*display:none/);
+  assert.match(styles, /\.shopmore-reference-home \.shopmore-home-product-shelf \.heart\\?[^}]*display:/);
 });
