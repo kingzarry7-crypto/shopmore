@@ -81,7 +81,10 @@ begin
     update public.revenuecat_supplier_events set outcome='seller_not_found' where event_id=p_event_id;
     return jsonb_build_object('ok',true,'ignored',true,'reason','seller_not_found');
   end if;
-  if v_seller.verification_status <> 'verified' or v_seller.seller_status='suspended' then
+
+  -- IS DISTINCT FROM rejects NULL verification states as well as unverified accounts.
+  if v_seller.verification_status is distinct from 'verified'
+     or v_seller.seller_status='suspended' then
     update public.revenuecat_supplier_events set outcome='seller_not_eligible' where event_id=p_event_id;
     return jsonb_build_object('ok',true,'ignored',true,'reason','seller_not_eligible');
   end if;
@@ -91,7 +94,10 @@ begin
       update public.revenuecat_supplier_events set outcome='invalid_subscription_period' where event_id=p_event_id;
       return jsonb_build_object('ok',true,'ignored',true,'reason','invalid_subscription_period');
     end if;
-    if v_seller.subscription_provider='flutterwave'
+
+    -- Protect all existing active paid subscriptions, including legacy rows whose
+    -- provider is NULL, rather than only rows explicitly labelled Flutterwave.
+    if v_seller.subscription_provider is distinct from 'revenuecat'
        and v_seller.subscription_status='active'
        and v_seller.current_period_end>now() then
       update public.revenuecat_supplier_events set outcome='other_provider_subscription_active' where event_id=p_event_id;
