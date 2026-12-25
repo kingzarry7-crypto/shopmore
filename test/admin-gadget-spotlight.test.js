@@ -31,3 +31,14 @@ test('homepage uses the saved spotlight order and does not show fallback slides 
   assert.match(home, /gadgetAdvertisingHeroMarkup\(products\)/);
   assert.match(home, /if\(!selected\)fallbacks\.forEach/);
 });
+
+test('Gadget Spotlight save action stays available above the product list and uses an allowed update method', () => {
+  const admin = read('admin.html');
+  const endpoint = read('api/admin/gadget-spotlight.js');
+  const view = admin.slice(admin.indexOf('function gadgetSpotlightView('), admin.indexOf('async function loadGadgetSpotlight('));
+  assert.ok(view.indexOf('gadget-spotlight-save') < view.indexOf('gadget-spotlight-products'));
+  assert.doesNotMatch(view, /gadget-spotlight-reset|Discard changes/);
+  assert.match(admin, /api\('\/api\/admin\/gadget-spotlight',[\s\S]{0,100},'PATCH'\)/);
+  assert.match(admin, /gadget-spotlight-actions/);
+  assert.match(endpoint, /req\.method !== 'POST' && req\.method !== 'PATCH'/);
+});
