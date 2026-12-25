@@ -33,7 +33,7 @@ test('LinkedIn profile URL is editable in admin and included in public settings'
   assert.ok(migration.includes('add column if not exists social_linkedin_url text not null default'));
   assert.ok(newSocialMigration.includes('add column if not exists social_facebook_url text not null default'));
   assert.ok(newSocialMigration.includes('add column if not exists social_youtube_url text not null default'));
-  assert.ok(html.includes("key:'social_linkedin_url',label:'LinkedIn'"));
+  assert.ok(/\{key:'social_linkedin_url',[^}]*label:'LinkedIn'/.test(html));
   assert.ok(html.includes("key:'social_facebook_url',label:'Facebook'"));
   assert.ok(html.includes("key:'social_youtube_url',label:'YouTube'"));
 });
