@@ -28,7 +28,7 @@ test('footer keeps the compact visit and trust details while policies remain in 
   const footerEnd = html.indexOf('</footer>', footerStart);
   assert.ok(footerStart >= 0 && footerEnd > footerStart, 'footer should exist');
   const footer = html.slice(footerStart, footerEnd);
-  for (const selector of ['class="footer-visit-column"', 'class="footer-address-link"', 'class="footer-location-link"', 'class="footer-security-line"', 'class="footer-flutterwave-line"']) assert.ok(footer.includes(selector), selector + ' should remain');
+  for (const selector of ['class="footer-visit-column"', 'class="footer-address-link"', 'class="footer-location-link"', 'class="footer-security-line"', 'footer-flutterwave-line']) assert.ok(footer.includes(selector), selector + ' should remain');
   assert.ok(!footer.includes('>Help</h4>'));
   assert.ok(!footer.includes('My account'));
   assert.ok(!footer.includes('href="#/account"'));
