@@ -2789,7 +2789,7 @@ function initAdminOdometerObserver(){
  if(!document.body||typeof MutationObserver==='undefined')return;
  const animateWithin=root=>{
   if(!root||root.nodeType!==1)return;
-  if(root.matches&&root.matches('.stat b,[data-odometer-value]')){
+  if(root.matches&&root.matches('.stat b,[data-odometer-value]')&&!(root.matches('.stat b')&&root.querySelector('[data-odometer-value]'))){
    if(root.dataset.odometerReady!=='true'){
     const value=root.dataset.odometerValue||root.textContent||'0';
     root.dataset.odometerReady='true';animateAdminOdometer(root,value);
@@ -2798,6 +2798,7 @@ function initAdminOdometerObserver(){
    }
   }
   if(root.querySelectorAll)root.querySelectorAll('.stat b,[data-odometer-value]').forEach(node=>{
+   if(node.matches('.stat b')&&node.querySelector('[data-odometer-value]'))return;
    if(node.dataset.odometerReady==='true')return;
    node.dataset.odometerReady='true';
    animateAdminOdometer(node,node.dataset.odometerValue||node.textContent||'0');
