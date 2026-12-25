@@ -90,7 +90,7 @@ test('product WhatsApp order shares product photos and complete product details'
   assert.match(html, /Price: "\+money\(price\)/);
   assert.match(html, /Quantity: "\+quantity/);
   assert.match(html, /Product link: "\+productUrl/);
-  assert.match(html, /photos\.slice\(0,5\)/);
+  assert.match(html, /filter\(Boolean\)\.slice\(0,5\)/);
   assert.match(html, /wa\.me\/2349034832649\?text=/);
 });
 
