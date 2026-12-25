@@ -6,6 +6,7 @@ const routePath = require.resolve('../api/admin/broadcast');
 const originalLoad = Module._load;
 let recipientQuery = '';
 let recipientReads = 0;
+let newsletterReads = 0;
 let broadcastCalls = 0;
 let lastEmailPayload = '';
 let trackingPatchBody = '';
@@ -19,6 +20,7 @@ Module._load = function (request, parent, isMain) {
       SERVICE_KEY: 'test-signing-key',
       async requireAdmin() { return admin; },
       async supa(path) {
+        if (path.startsWith('/rest/v1/newsletter_subscribers?')) { newsletterReads += 1; return { ok: true, async json() { return [{ email: 'newsletter@example.com' }, { email: 'opted-in@example.com' }]; } }; }
         if (path.startsWith('/rest/v1/profiles?')) {
           recipientReads += 1;
           recipientQuery = path;
@@ -38,7 +40,7 @@ const handler = require(routePath);
 Module._load = originalLoad;
 
 async function call(body) {
-  recipientQuery = ''; recipientReads = 0; broadcastCalls = 0; trackingPatchBody = ''; trackingPatchUrl = '';
+  recipientQuery = ''; recipientReads = 0; newsletterReads = 0; broadcastCalls = 0; trackingPatchBody = ''; trackingPatchUrl = '';
   const originalFetch = global.fetch;
   let emailRequests = 0;
   global.fetch = async (url, options = {}) => {
@@ -52,7 +54,7 @@ async function call(body) {
   const res = { status(code) { this.statusCode = code; return this; }, json(payload) { this.payload = payload; return payload; } };
   try { await handler(req, res); }
   finally { global.fetch = originalFetch; }
-  return { statusCode: res.statusCode, payload: res.payload, recipientQuery, recipientReads, broadcastCalls, emailRequests, lastEmailPayload, trackingPatchBody, trackingPatchUrl };
+  return { statusCode: res.statusCode, payload: res.payload, recipientQuery, recipientReads, newsletterReads, broadcastCalls, emailRequests, lastEmailPayload, trackingPatchBody, trackingPatchUrl };
 }
 
 test('marketing broadcasts reject an all-customer audience before reading recipients or sending email', async () => {
@@ -72,7 +74,9 @@ test('marketing broadcasts target only customers with recorded marketing opt-in'
   assert.equal(result.statusCode, 200);
   assert.match(result.recipientQuery, /marketing_opt_in=eq\.true/);
   assert.equal(result.emailRequests, 1);
-  assert.equal(result.payload.sent, 1);
+  assert.equal(result.payload.sent, 2);
+  assert.equal(result.newsletterReads, 1);
+  assert.match(result.lastEmailPayload, /newsletter@example.com/);
   assert.match(result.lastEmailPayload, /Unsubscribe from marketing emails/);
   assert.match(result.lastEmailPayload, /List-Unsubscribe/);
   assert.match(result.lastEmailPayload, /Shop now/);
