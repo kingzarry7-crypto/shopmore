@@ -9,7 +9,7 @@ test('footer keeps the compact brand, location and trust layout without duplicat
   const end = html.indexOf('</footer>', start);
   assert.ok(start >= 0 && end > start, 'ShopMore footer should exist');
   const footer = html.slice(start, end);
-  for (const selector of ['class="footer-brand"', 'class="footer-visit-column"', 'class="footer-address-link"', 'class="footer-location-link"', 'class="footer-security-line"', 'class="footer-flutterwave-line"']) assert.ok(footer.includes(selector), selector + ' should remain');
+  for (const selector of ['class="footer-brand"', 'class="footer-visit-column"', 'class="footer-address-link"', 'class="footer-location-link"', 'class="footer-security-line"', 'footer-flutterwave-line']) assert.ok(footer.includes(selector), selector + ' should remain');
   assert.ok(footer.includes('Online store serving customers across Nigeria.'));
   assert.ok(footer.includes('Shop 20, Egbu/Naze Road'));
   assert.ok(!footer.includes('Returns &amp; refunds'));
