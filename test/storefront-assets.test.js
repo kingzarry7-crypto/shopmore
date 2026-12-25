@@ -100,21 +100,16 @@ test('mobile footer keeps the approved two-column layout with recognizable SVG i
   const footerEnd = html.indexOf('</footer>', footerStart);
   assert.ok(footerStart >= 0 && footerEnd > footerStart, 'storefront footer exists');
   const footer = html.slice(footerStart, footerEnd);
-  // The approved compact footer no longer renders the old Shop/Company icon menu.
-  // Assert the current two-column brand/location layout and the three-part trust row.
-  assert.match(footer, /class="footer-brand"/);
-  assert.match(footer, /class="footer-visit-column"/);
-  assert.match(footer, /class="footer-icon-pin"/);
-  assert.match(footer, /class="footer-icon-globe"/);
-  assert.match(footer, /class="footer-location-copy"/);
-  assert.match(footer, /class="footer-location-link"/);
-  assert.match(footer, /class="footer-address-link"/);
+  // Match the approved two-column Shop/Company footer reference.
+  for (const label of ['aria-label="Shop"', 'aria-label="Company"', 'All Products', 'Deals &amp; Offers', 'Track Order', 'About Us', 'Our Policies', 'Customer Support', 'Blog &amp; News', 'More', 'Help']) assert.ok(footer.includes(label), label + ' should remain');
+  assert.match(footer, /<svg viewBox="0 0 24 24"/);
+  assert.doesNotMatch(footer, /footer-visit-column|footer-address-link/);
   assert.match(footer, /class="footer-copyright-brand"/);
   assert.match(footer, /class="footer-security-line"/);
   assert.match(footer, /class="[^"]*\bfooter-flutterwave-line\b[^"]*"/);
   assert.match(footer, /Secured by <strong>ShopMore\.best<\/strong>/);
   assert.match(footer, /Payment secured by <strong>Flutterwave<\/strong>/);
-  assert.match(html, /shopmore-footer-two-column-v1/);
-  assert.match(html, /grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
-  assert.match(css, /grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\) minmax\(0,1\.25fr\)!important/);
+  assert.match(html, /shopmore-reference-footer-v1/);
+  assert.match(html, /grid-template-columns:1fr 1fr!important/);
+  assert.match(html, /footer-link-column/);
 });
