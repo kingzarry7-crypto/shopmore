@@ -107,8 +107,8 @@ test('mobile footer keeps the approved two-column layout with recognizable SVG i
   assert.match(footer, /class="[^"]*\bfooter-copyright-brand\b[^"]*"/);
   assert.match(footer, /class="[^"]*\bfooter-security-line\b[^"]*"/);
   assert.match(footer, /class="[^"]*\bfooter-flutterwave-line\b[^"]*"/);
-  assert.match(footer, /Secured by <strong>ShopMore\.best<\/strong>/);
-  assert.match(footer, /Payment secured by <strong>Flutterwave<\/strong>/);
+  assert.match(footer, /Secured by<br><strong>ShopMore<\/strong>/);
+  assert.match(footer, /Payments Secured by<br><strong>Flutterwave<\/strong>/);
   assert.match(html, /shopmore-reference-footer-v1/);
   assert.match(css, /\.footer-grid\{grid-template-columns:1fr 1fr;/);
   assert.match(css, /\.footer-link-column|\.footer-grid/);
