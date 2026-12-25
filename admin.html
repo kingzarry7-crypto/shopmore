@@ -475,10 +475,33 @@ async function verifyAdminPasswordResetCode(){if(!sb||!sb.auth)return err(adminI
 async function saveAdminPassword(){if(!sb||!passwordRecoveryMode)return err('Verify the 8-digit code from your email first.');const password=$('#admin-new-password').value,confirm=$('#admin-confirm-password').value;if(password.length<10)return err('Use a password with at least 10 characters.');if(password!==confirm)return err('The passwords do not match.');const button=$('#admin-save-password');button.disabled=true;button.textContent='Saving…';$('#auth-error').classList.add('hidden');try{const {data,error}=await sb.auth.updateUser({password});if(error)throw error;passwordRecoveryMode=false;$('#admin-new-password').value='';$('#admin-confirm-password').value='';$('#admin-new-password-wrap').hidden=true;$('#admin-login-wrap').hidden=false;if(data.user){const t=await token();if(t){const allowed=await checkAdmin(t);if(!allowed)await sb.auth.signOut()}}msg('Your admin password has been updated. You can now sign in with it.')}catch(e){err(e.message||'Could not save the new password.')}finally{button.disabled=false;button.textContent='Save password'}}
 async function api(path,body,method='POST'){const t=await token();const r=await fetch(path,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:body===undefined?undefined:JSON.stringify(body)}),j=await r.json().catch(()=>({}));if(!r.ok){const error=new Error(j.error||'Request failed');error.status=r.status;throw error}return j}
 async function loadDashboard(){try{const t=await token();if(!t)throw new Error('Admin session expired. Please sign in again.');const r=await fetch('/api/admin/dashboard',{cache:'no-store',headers:{Authorization:'Bearer '+t,Accept:'application/json'}});const raw=await r.text();let j={};try{j=raw?JSON.parse(raw):{}}catch(_e){throw new Error('Admin dashboard returned invalid data ('+r.status+'): '+raw.slice(0,220))}if(!r.ok)throw new Error(j.error||('Admin dashboard request failed ('+r.status+')'));if(!Array.isArray(j.orders)||!Array.isArray(j.products)||!Array.isArray(j.users)||!Array.isArray(j.messages)||!j.analytics)throw new Error('Admin dashboard response is missing required data.');cache=j;renderTab()}catch(e){console.error('Shop More admin dashboard:',e);msg(e.message||'Could not load admin data')}}
+function animateAdminOdometer(element,value){
+ if(!element)return;
+ const text=String(value??'0');
+ const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ element.setAttribute('aria-label',text);
+ element.classList.add('odometer-value');
+ if(reduced){element.textContent=text;return}
+ const fragment=document.createDocumentFragment();
+ for(const char of text){
+  if(/\d/.test(char)){
+   const digit=document.createElement('span');digit.className='odometer-digit';digit.setAttribute('aria-hidden','true');
+   const ribbon=document.createElement('span');ribbon.className='odometer-ribbon';
+   for(let n=0;n<=9;n++){const cell=document.createElement('span');cell.textContent=String(n);ribbon.appendChild(cell)}
+   digit.appendChild(ribbon);fragment.appendChild(digit);
+   ribbon.style.transform='translateY(0)';
+   requestAnimationFrame(()=>{ribbon.style.transform='translateY(-'+Number(char)+'em)'});
+  }else{
+   const part=document.createElement('span');part.className='odometer-static';part.setAttribute('aria-hidden','true');part.textContent=char;fragment.appendChild(part);
+  }
+ }
+ element.replaceChildren(fragment);
+}
+function setAdminMetric(id,value){const element=document.getElementById(id);if(element)animateAdminOdometer(element,value)}
 function money(n){return new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(Number(n)||0)}
-function renderStats(){const a=cache.analytics||{};$('#stat-orders').textContent=cache.orders.length;$('#stat-paid').textContent=money(a.paidRevenue);$('#stat-users').textContent=customerState.total??cache.users.length;$('#stat-products').textContent=cache.products.length;$('#stat-today').textContent=money(a.sales?.today);$('#stat-week').textContent=money(a.sales?.week);$('#stat-month').textContent=money(a.sales?.month);$('#stat-pending').textContent=Number(a.pendingPaymentCount||0)}
+function renderStats(){const a=cache.analytics||{};setAdminMetric('stat-orders',cache.orders.length);setAdminMetric('stat-paid',money(a.paidRevenue));setAdminMetric('stat-users',customerState.total??cache.users.length);setAdminMetric('stat-products',cache.products.length);setAdminMetric('stat-today',money(a.sales?.today));setAdminMetric('stat-week',money(a.sales?.week));setAdminMetric('stat-month',money(a.sales?.month));setAdminMetric('stat-pending',Number(a.pendingPaymentCount||0))}
 function visitorAnalyticsView(){return '<section class="panel"><div class="row" style="justify-content:space-between;align-items:center"><div><h2>Visitor analytics</h2><p class="muted small">Anonymous visitor activity from Google Analytics 4. Personal names and contact details are not available for anonymous visitors.</p></div><div class="row"><select id="ga4-days" aria-label="Analytics date range"><option value="7">Last 7 days</option><option value="28" selected>Last 28 days</option><option value="90">Last 90 days</option></select><button class="btn light" id="ga4-refresh" type="button">Refresh</button></div></div><div id="ga4-content" class="muted">Loading visitor analytics…</div></section>'}
-function ga4Number(n){return new Intl.NumberFormat('en-NG',{maximumFractionDigits:0}).format(Number(n)||0)}
+function ga4Number(n){const value=new Intl.NumberFormat('en-NG',{maximumFractionDigits:0}).format(Number(n)||0);return '<span class="odometer-metric" data-odometer-value="'+escapeAttr(value)+'">'+escapeHtml(value)+'</span>'}
 function ga4Bars(rows,labelKey,valueKey){if(!rows||!rows.length)return '<p class="muted small">No data for this period yet.</p>';const max=Math.max(1,...rows.map(x=>Number(x[valueKey])||0));return '<div style="display:grid;gap:11px">'+rows.map(x=>'<div style="display:grid;gap:5px"><div class="row" style="justify-content:space-between"><span>'+escapeHtml(x[labelKey])+'</span><strong>'+ga4Number(x[valueKey])+'</strong></div><div style="height:8px;border-radius:99px;background:#edf0f4;overflow:hidden"><span style="display:block;height:100%;width:'+Math.max(2,Math.round((Number(x[valueKey])||0)/max*100))+'%;background:#147a5a;border-radius:99px"></span></div></div>').join('')+'</div>'}
 async function loadVisitorAnalytics(){const refresh=$('#ga4-refresh'),range=$('#ga4-days');if(refresh)refresh.onclick=loadVisitorAnalytics;if(range)range.onchange=loadVisitorAnalytics;const root=$('#ga4-content');if(!root)return;root.textContent='Loading visitor analytics…';try{const days=Number($('#ga4-days')?.value||28),data=await api('/api/admin/visitor-analytics?days='+days,undefined,'GET');if(!data.configured){root.innerHTML='<div class="notice"><strong>Google Analytics connection needs one more setup step</strong><p>'+escapeHtml(data.error)+'</p><p>Copy your numeric GA4 Property ID (not the G- Measurement ID). Create a Google Cloud service account, enable the Google Analytics Data API, and grant its email Viewer access to your GA4 property. Then add GA4_PROPERTY_ID and GA4_SERVICE_ACCOUNT_JSON as private Railway production variables.</p></div>';return}const s=data.summary||{};root.innerHTML='<div class="stats" style="margin:14px 0"><div class="stat"><b>'+ga4Number(data.realtime?.activeUsers)+'</b><span>Active visitors right now</span></div><div class="stat"><b>'+ga4Number(s.totalUsers)+'</b><span>Total visitors</span></div><div class="stat"><b>'+ga4Number(s.newUsers)+'</b><span>New visitors</span></div><div class="stat"><b>'+ga4Number(s.returningUsers)+'</b><span>Returning visitors (estimated)</span></div><div class="stat"><b>'+ga4Number(s.sessions)+'</b><span>Sessions</span></div><div class="stat"><b>'+ga4Number(s.pageViews)+'</b><span>Page views</span></div><div class="stat"><b>'+((Number(s.engagementRate)||0)*100).toFixed(1)+'%</b><span>Engagement rate</span></div></div><div class="grid2"><section class="panel"><h3>Most viewed pages and products</h3><div class="table-wrap"><table class="table"><thead><tr><th>Page</th><th>Views</th><th>Visitors</th></tr></thead><tbody>'+(data.pages||[]).map(p=>'<tr><td><strong>'+escapeHtml(p.title)+'</strong><br><span class="muted">'+escapeHtml(p.path)+'</span></td><td>'+ga4Number(p.views)+'</td><td>'+ga4Number(p.users)+'</td></tr>').join('')+'</tbody></table></div></section><section class="panel"><h3>Traffic sources</h3>'+ga4Bars(data.channels,'name','sessions')+'</section><section class="panel"><h3>Visitor devices</h3>'+ga4Bars(data.devices,'name','users')+'</section><section class="panel"><h3>Top cities (approximate)</h3>'+ga4Bars(data.cities,'name','users')+'</section></div><p class="muted small">Updated '+escapeHtml(new Date(data.generatedAt).toLocaleString())+'. Google Analytics may apply privacy thresholds and reporting delays.</p>'}catch(error){root.innerHTML='<div class="notice">'+escapeHtml(error.message||'Could not load analytics')+'</div>'}}
 
@@ -2238,6 +2261,14 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
 @media(prefers-reduced-motion:reduce){
   #app *,#dashboard *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* Rolling odometer for admin dashboard metrics */
+.odometer-value{display:inline-flex;align-items:baseline;white-space:nowrap;font-variant-numeric:tabular-nums;vertical-align:baseline}
+.odometer-digit{display:inline-block;position:relative;overflow:hidden;height:1em;line-height:1em;min-width:.56em;vertical-align:baseline}
+.odometer-ribbon{display:flex;flex-direction:column;will-change:transform;transition:transform 850ms cubic-bezier(.18,.72,.22,1)}
+.odometer-ribbon span{display:block;height:1em;line-height:1em;text-align:center}
+.odometer-static{display:inline-block;white-space:pre}
+@media(prefers-reduced-motion:reduce){.odometer-ribbon{transition:none!important}}
 
 </style>
 
