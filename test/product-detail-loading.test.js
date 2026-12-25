@@ -104,7 +104,7 @@ test('ShopMore original gold and teal emblem is used in header and footer', () =
   assert.ok(html.includes('/assets/shopmore-owner-logo.png?v=20261207-owner-logo'), 'header and footer use the uploaded owner logo');
   assert.match(html, /class="header-logo-symbol" src="\/assets\/shopmore-owner-logo\.png\?v=20261207-owner-logo"/);
   const footerLogo = html.indexOf('<div class="shopmore-footer-brand-lockup">');
-  const footerCopyright = html.indexOf('© 2025 ShopMore');
+  const footerCopyright = html.indexOf('© 2026 ShopMore');
   assert.ok(footerLogo >= 0 && footerCopyright > footerLogo, 'ShopMore logo lockup must appear above the copyright text');
   assert.deepEqual(logo.subarray(0, 8), Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
   assert.ok(logo.length > 5000, 'owner-supplied logo image is present and non-empty');
