@@ -1,17 +1,5 @@
 -- Minimal disposable PostgreSQL schema for account-deletion/read-receipt migration integration tests.
 create extension if not exists pgcrypto;
-do $ begin
-  create role anon;
-exception when duplicate_object then null;
-end $;
-do $ begin
-  create role authenticated;
-exception when duplicate_object then null;
-end $;
-do $ begin
-  create role service_role;
-exception when duplicate_object then null;
-end $;
 create schema auth;
 create schema private;
 create table auth.users(id uuid primary key);
