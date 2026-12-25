@@ -25,6 +25,7 @@ test('WhatsApp icon is applied to every WhatsApp chat link rendered in storefron
 test('support chat WhatsApp action includes its own accessible icon', () => {
   const js = fs.readFileSync('support-chat.js', 'utf8');
   const css = fs.readFileSync('support-chat.css', 'utf8');
+  const html = fs.readFileSync('index.html', 'utf8');
   assert.ok(js.includes('id="sm-chat-whatsapp"><span class="sm-chat-whatsapp-icon"'));
   assert.ok(js.includes('viewBox="0 0 32 32"'));
   assert.ok(js.includes('fill="#25D366"'));
