@@ -29,7 +29,7 @@ steps:
     command: |
       set -euo pipefail
       command -v docker >/dev/null || { echo "Docker is required on the Buildkite default queue for PostgreSQL integration tests."; exit 1; }
-      PG_CONTAINER="shopmore-pg-$BUILDKITE_BUILD_ID"
+      PG_CONTAINER="shopmore-pg-${BUILDKITE_BUILD_ID}"
       cleanup() { docker rm -f "$PG_CONTAINER" >/dev/null 2>&1 || true; }
       trap cleanup EXIT
       docker run -d --name "$PG_CONTAINER" -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=shopmore_test postgres:16
