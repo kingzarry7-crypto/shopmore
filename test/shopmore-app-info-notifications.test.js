@@ -83,7 +83,7 @@ test('signed-in settings page exposes a working payments destination and chat me
 
 test('footer shows a real lock icon, ShopMore.best security text and Flutterwave payment mark below copyright', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  const footerStart = html.indexOf('<div class="footer-bottom"><span class="footer-copyright-brand">');
+  const footerStart = html.indexOf('<div class="footer-bottom shopmore-footer-trust-row-v3"');
   const footerEnd = html.indexOf('</div></footer>', footerStart);
   assert.ok(footerStart >= 0 && footerEnd > footerStart, 'footer bottom must exist');
   const footer = html.slice(footerStart, footerEnd);
