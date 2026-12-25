@@ -28,7 +28,7 @@ module.exports = async function (req, res) {
     const enabled = body.enabled === true || body.enabled === 'true';
     if (productIds.length) {
       const filter = productIds.map(id => '"' + id.replace(/"/g, '') + '"').join(',');
-      const products = await supa('/rest/v1/products?select=id,active,stock,category,title,description&id=in.(' + encodeURIComponent(filter) + ')', {}, true);
+      const products = await supa('/rest/v1/products?select=id,active,stock,category,title,description,product_variants(stock,active)&id=in.(' + encodeURIComponent(filter) + ')', {}, true);
       if (!products.ok) throw new Error('Could not verify selected products');
       const rows = await products.json();
       const byId = new Map(rows.map(row => [String(row.id), row]));
@@ -39,7 +39,9 @@ module.exports = async function (req, res) {
         if (!/phone|smartphone|iphone|android|laptop|notebook|tablet|ipad|camera|smartwatch|watch|earbuds|headphones|headset|speaker|power bank|charger|electronics|gaming|console|projector|monitor|keyboard|mouse|gadget/i.test(text)) {
           throw new Error('Only gadget and electronics products can be selected');
         }
-        if (Number(product.stock || 0) <= 0) throw new Error('Selected products must be in stock');
+        const variants = Array.isArray(product.product_variants) ? product.product_variants : [];
+        const inStock = variants.length ? variants.some(variant => variant && variant.active !== false && Number(variant.stock) > 0) : Number(product.stock || 0) > 0;
+        if (!inStock) throw new Error('Selected products must be in stock');
       }
     }
     const update = await supa('/rest/v1/store_settings?id=eq.1', {
