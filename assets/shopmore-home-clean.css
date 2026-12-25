@@ -19,7 +19,7 @@
 #app .shopmore-clean-home .shopmore-gadget-ad-slider .hero-dots{bottom:12px}
 #app .shopmore-clean-home .shopmore-gadget-ad-slider .hero-dot{background:rgba(65,48,81,.25)}
 #app .shopmore-clean-home .shopmore-gadget-ad-slider .hero-dot.active{background:#7138b8}
-#app .shopmore-clean-home .shopmore-home-categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:24px clamp(14px,3vw,34px) 10px}
+#app .shopmore-clean-home .lux-categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:24px clamp(14px,3vw,34px) 10px}
 #app .shopmore-clean-home .shopmore-home-category{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:4px 2px;color:#34313d;text-decoration:none;text-align:center}
 #app .shopmore-clean-home .shopmore-home-category-icon{width:54px;height:54px;display:grid;place-items:center;color:#7138b8}
 #app .shopmore-clean-home .shopmore-home-category-icon svg{width:42px;height:42px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -60,7 +60,7 @@
   #app .shopmore-clean-home .shopmore-gadget-ad-art img{object-position:center}
   #app .shopmore-clean-home .shopmore-gadget-ad-discount{right:9px;top:9px;padding:6px 9px;font-size:10px}
   #app .shopmore-clean-home .shopmore-gadget-ad-slider .hero-arrow{display:none}
-  #app .shopmore-clean-home .shopmore-home-categories{padding-top:20px;padding-bottom:4px;gap:2px}
+  #app .shopmore-clean-home .lux-categories{padding-top:20px;padding-bottom:4px;gap:2px}
   #app .shopmore-clean-home .shopmore-home-category-icon{width:46px;height:46px}
   #app .shopmore-clean-home .shopmore-home-category-icon svg{width:37px;height:37px}
   #app .shopmore-clean-home .shopmore-home-featured{padding-top:24px}
