@@ -65,3 +65,15 @@ test('cart quantity and removal actions rerender the animated progress from the 
   assert.match(handlers, /if\(route\.route==="cart"\)render\(false\)/);
   assert.match(handlers, /function removeCartLine\(index\)[\s\S]*render\(false\)/);
 });
+
+test('cart banner animates the ShopMore bag into the fixed shopping cart', () => {
+  assert.match(storefront, /class="sm-banner"/);
+  assert.match(storefront, /class="sm-bag"/);
+  assert.match(storefront, /class="sm-cart"/);
+  assert.match(storefront, /@keyframes smHop/);
+  assert.match(storefront, /@keyframes smBump/);
+  assert.match(storefront, /prefers-reduced-motion:reduce/);
+  assert.match(storefront, /Good things/);
+  assert.match(storefront, /await!/);
+  assert.doesNotMatch(storefront, /cart-await-art/);
+});
