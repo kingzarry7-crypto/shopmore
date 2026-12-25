@@ -4,12 +4,14 @@ RevenueCat is being added as an Android in-app subscription provider for ShopMor
 
 ## Required RevenueCat setup
 
-Create a RevenueCat project and connect the existing Google Play app whose package name is `best.shopmore.app`. Configure two auto-renewing subscription products and an entitlement named `seller_pro` (or another agreed stable entitlement). Map the exact Google Play product IDs to ShopMore plans:
+Connect the Google Play app whose package name is `best.shopmore.app`. Configure two auto-renewing subscription products and a seller subscription entitlement. The entitlement identifier must match the one used by the Android client; do not assume the existing Test Store entitlement is the production entitlement.
+
+Map the exact Google Play product IDs to ShopMore plans:
 
 - `REVENUECAT_STARTER_PRODUCT_ID` → `starter` (₦10,000/month)
 - `REVENUECAT_PROFESSIONAL_PRODUCT_ID` → `professional` (₦25,000/month)
 
-The Google Play product IDs must be the same exact IDs configured in RevenueCat. Do not use display names as product IDs.
+The Google Play product IDs must be the same exact IDs configured in RevenueCat. Do not use display names as product IDs. These prices reflect the current ShopMore web plan configuration; confirm that the Play Console base plans and regional pricing match before launch.
 
 ## Server environment
 
@@ -19,7 +21,11 @@ Set these on the ShopMore API runtime (Railway):
 - `REVENUECAT_STARTER_PRODUCT_ID`: exact Starter product ID.
 - `REVENUECAT_PROFESSIONAL_PRODUCT_ID`: exact Professional product ID.
 
-Configure RevenueCat webhook URL as `https://shopmore-production-a2df.up.railway.app/api/revenuecat/webhook`. Keep the existing Flutterwave webhook unchanged.
+Configure the RevenueCat webhook URL using the verified public Railway API domain:
+
+`https://<SHOPMORE_RAILWAY_API_DOMAIN>/api/revenuecat/webhook`
+
+The domain above is a placeholder, not a live URL. Confirm the actual Railway API domain before saving the webhook. Keep the existing Flutterwave webhook unchanged.
 
 ## Event processing
 
@@ -27,4 +33,6 @@ RevenueCat app user IDs must be the authenticated ShopMore Supabase user UUID, n
 
 ## Remaining client integration
 
-The Android app still needs the RevenueCat Capacitor SDK wired to the signed-in Supabase user UUID, purchase/restore controls in the seller subscription screen, and entitlement refresh on app resume. Use the RevenueCat public SDK key in the app only; never expose the webhook Authorization secret or RevenueCat secret API key. Do not release paid purchase buttons until the product IDs, entitlement and webhook are configured and tested with Google Play license testers.
+The Android app still needs the RevenueCat Capacitor SDK wired to the signed-in Supabase user UUID, purchase/restore controls in the seller subscription screen, and entitlement refresh on app resume. Use the RevenueCat public SDK key in the app only; never expose the webhook Authorization secret or RevenueCat secret API key.
+
+Do not release paid purchase buttons until the Play Store products, entitlement, webhook, database migration, and Android client are configured and tested with Google Play license testers. Keep Flutterwave web checkout available throughout the rollout.
