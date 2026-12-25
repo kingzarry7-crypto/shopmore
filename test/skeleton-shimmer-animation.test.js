@@ -13,7 +13,7 @@ test('shared skeleton placeholders use a visible continuous shimmer animation', 
 
 test('navigation and product-list skeletons use a smooth visible sweep with staggered card timing', () => {
   assert.match(premiumCss, /--shopmore-skeleton-duration:\s*1\.25s/);
-  assert.match(premiumCss, /shopmore-skeleton-card:nth-child\(2\) .shopmore-skeleton-block::after\s*\{[^}]*animation-delay:\s*\.18s/i);
+  assert.match(premiumCss, /#app \.shopmore-skeleton-card:nth-child\(2\) \.shopmore-skeleton-block::after\s*\{[^}]*animation-delay:\s*\.18s/i);
   assert.match(premiumCss, /shopmoreSkeletonSweep[^{]*\{[\s\S]*?100%\s*\{[^}]*transform:\s*translateX\(\s*110%\s*\)/i);
   assert.match(premiumCss, /linear-gradient\(105deg,transparent 0%,rgba\(255,255,255,\.12\) 28%,rgba\(255,255,255,\.9\) 48%/i);
 });
