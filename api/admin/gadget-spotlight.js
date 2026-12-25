@@ -22,7 +22,7 @@ module.exports = async function (req, res) {
         productIds: Array.isArray(row.gadget_spotlight_product_ids) ? row.gadget_spotlight_product_ids.map(String) : null
       });
     }
-    if (req.method !== 'PUT' && req.method !== 'PATCH') return json(res, 405, { error: 'Method not allowed' });
+    if (req.method !== 'POST' && req.method !== 'PUT' && req.method !== 'PATCH') return json(res, 405, { error: 'Method not allowed' });
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
     const productIds = parseSelection(body);
     const enabled = body.enabled === true || body.enabled === 'true';
