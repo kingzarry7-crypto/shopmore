@@ -36,3 +36,26 @@ RevenueCat app user IDs must be the authenticated ShopMore Supabase user UUID, n
 The Android app still needs the RevenueCat Capacitor SDK wired to the signed-in Supabase user UUID, purchase/restore controls in the seller subscription screen, and entitlement refresh on app resume. Use the RevenueCat public SDK key in the app only; never expose the webhook Authorization secret or RevenueCat secret API key.
 
 Do not release paid purchase buttons until the Play Store products, entitlement, webhook, database migration, and Android client are configured and tested with Google Play license testers. Keep Flutterwave web checkout available throughout the rollout.
+
+
+## Verified RevenueCat project status (25 December 2026)
+
+The connected RevenueCat project was inspected. Its Android app is:
+
+- App name: `ShopMore Android`
+- RevenueCat app ID: `app125a9f231a`
+- Package name: `best.shopmore.app`
+- Public Android SDK key: `goog_mszyCDNYSbGRUojwrSUXfUQpLOR` (public client key; never substitute a secret API key)
+- Google Play service-account credentials: **not connected**
+
+The project's current `default` offering and entitlement are still attached to the separate RevenueCat Test Store app, not ShopMore Android:
+
+- Test Store products: `monthly`, `yearly`, and `lifetime`
+- Existing Test Store entitlement identifier: `best_shopmore_app_pro`
+- No webhook integration is configured in the RevenueCat project.
+
+These Test Store products are not evidence of real Google Play subscription products. Do not map them to Starter or Professional, and do not treat the existing entitlement as the production seller entitlement until the Play Store products are created and attached to the Android app.
+
+## Current release gate
+
+The Android SDK integration and seller purchase UI are not complete. Before enabling purchases, connect the Google Play service account in RevenueCat, create the actual Play Console subscription products and base plans, attach the correct products to a seller entitlement and current offering, configure the authenticated webhook URL and authorization secret, and test with Google Play license testers. Until then, keep the seller payment experience on the existing Flutterwave path and fail closed for RevenueCat.
