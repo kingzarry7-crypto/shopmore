@@ -60,7 +60,7 @@ test('gadget spotlight image failures fall back to each slide original image ins
   assert.match(hero, /data-fallback-src=/);
   assert.match(hero, /this\.src=this\.dataset\.fallbackSrc/);
   assert.match(hero, /this\.dataset\.fallbackTried/);
-  assert.match(hero, /image:originalImage/);
+  assert.match(hero, /image:image,originalImage:originalImage/);
 });
 
 test('gadget hero prioritizes its lead image and defers the remaining campaign images', () => {
@@ -73,7 +73,7 @@ test('gadget hero prioritizes its lead image and defers the remaining campaign i
   assert.match(hero, /decoding="async"/);
   assert.match(hero, /image:'https:\/\/images\.unsplash\.com/);
   assert.match(hero, /item\.image=gadgetSpotlightImageUrl\(item\.image\)/);
-  assert.match(hero, /originalImage=p\\.image\\|\\|p\\.image_url/);
+  assert.match(hero, /originalImage=p\.image\|\|p\.image_url/);
   assert.match(hero, /data-fallback-src=/);
   assert.match(hero, /item\.image=gadgetSpotlightImageUrl\(item\.image\)/);
   assert.match(hero, /rows\.slice\(0,3\)/);
