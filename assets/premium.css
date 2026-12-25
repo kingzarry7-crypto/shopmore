@@ -3324,3 +3324,17 @@ html.shopmore-android #app #view .hero-banner .hero-slider .hero-slide .hero-pho
   .lux-footer .footer-link-column>a:not(.footer-more-link){gap:8px!important}
   .lux-footer .footer-link-column>a>span{font-size:12px!important}
 }
+
+
+/* ShopMore logo, slogan and social brand row */
+.lux-footer .shopmore-footer-brand-social-v1{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:16px!important;width:100%!important;box-sizing:border-box!important;padding:20px 24px 18px!important;margin:0!important;border-top:1px solid #e7e7e7!important;border-bottom:1px solid #e7e7e7!important;background:#fff!important}
+.lux-footer .shopmore-footer-brand-lockup{display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;min-width:0!important}
+.lux-footer .shopmore-footer-brand-lockup>img{display:block!important;flex:0 0 54px!important;width:54px!important;height:54px!important;object-fit:contain!important;border-radius:10px!important}
+.lux-footer .shopmore-footer-brand-lockup>strong{color:#101828!important;font-size:clamp(20px,4vw,30px)!important;line-height:1!important;letter-spacing:-.04em!important;white-space:nowrap!important}
+.lux-footer .shopmore-footer-brand-lockup sup{font-size:9px!important;vertical-align:top!important}
+.lux-footer .shopmore-footer-tagline{display:block!important;margin-left:auto!important;padding-left:14px!important;border-left:1px solid #a7a7a7!important;color:#666!important;font-size:clamp(12px,2.4vw,17px)!important;line-height:1.5!important}
+.lux-footer .shopmore-footer-socials{display:flex!important;align-items:center!important;gap:22px!important;min-height:38px!important;flex-wrap:wrap!important}
+.lux-footer .shopmore-footer-socials>span{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:34px!important;height:34px!important;margin:0!important;padding:0!important}
+.lux-footer .shopmore-footer-socials svg{display:block!important;width:30px!important;height:30px!important}
+.lux-footer .shopmore-social-facebook{color:#1877F2!important}.lux-footer .shopmore-social-instagram{color:#E1306C!important}.lux-footer .shopmore-social-x{color:#111!important}.lux-footer .shopmore-social-youtube{color:#FF0033!important}.lux-footer .shopmore-social-tiktok{color:#111!important}
+@media(max-width:600px){.lux-footer .shopmore-footer-brand-social-v1{padding:16px 18px 14px!important;gap:13px!important}.lux-footer .shopmore-footer-brand-lockup{gap:9px!important}.lux-footer .shopmore-footer-brand-lockup>img{flex-basis:42px!important;width:42px!important;height:42px!important}.lux-footer .shopmore-footer-brand-lockup>strong{font-size:clamp(17px,5vw,23px)!important}.lux-footer .shopmore-footer-tagline{padding-left:9px!important;font-size:11px!important}.lux-footer .shopmore-footer-socials{gap:19px!important}.lux-footer .shopmore-footer-socials>span{width:30px!important;height:30px!important}.lux-footer .shopmore-footer-socials svg{width:27px!important;height:27px!important}}
