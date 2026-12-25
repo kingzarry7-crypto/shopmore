@@ -2159,7 +2159,7 @@ function gadgetAdvertisingHeroMarkup(source){
   var originalImage=p.image||p.image_url||('/products/'+p.id+'.svg'),image=originalImage,href='/product/'+encodeURIComponent(p.slug);
   return {title:title,kicker:deal?'ACTIVE GADGET OFFER':String(p.category||'GADGET SPOTLIGHT').toUpperCase(),copy:deal?(deal.name||'Save on selected gadgets'):'Explore useful technology and accessories selected for everyday life.',image:image,originalImage:originalImage,alt:title,href:href,discount:discount,price:Number(p.price)>0?money(Number(p.price)):''};
  });
- fallbacks.forEach(function(item){if(slides.length<3)slides.push(item)});
+ if(!selected)fallbacks.forEach(function(item){if(slides.length<3)slides.push(item)});
  var cards=slides.map(function(item,index){
   item.originalImage=item.originalImage||item.image;
   item.image=gadgetSpotlightImageUrl(item.image);
