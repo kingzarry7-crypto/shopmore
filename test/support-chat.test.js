@@ -29,12 +29,14 @@ test('customer support APIs enforce conversation ownership and admin allowlistin
 test('storefront support widget and Cloudflare build assets are wired together',()=>{
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
  const build=fs.readFileSync(path.join(root,'scripts/build-cloudflare.js'),'utf8');
- const config=fs.readFileSync(path.join(root,'.circleci/config.yml'),'utf8');
+ const pipeline=fs.readFileSync(path.join(root,'.buildkite/pipeline.yml'),'utf8');
  assert.match(html,/support-chat\.css/);
  assert.match(html,/support-chat\.js/);
  assert.match(build,/support-chat\.js/);
  assert.match(build,/support-chat\.css/);
- assert.match(config,/node --check support-chat\.js/);
+ assert.match(pipeline,/node --check support-chat\.js/);
+ assert.match(pipeline,/npm test/);
+ assert.match(pipeline,/key: "deploy-cloudflare"/);
 });
 
 
