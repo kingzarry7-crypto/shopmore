@@ -28,6 +28,8 @@ module.exports=async function(req,res){
  try{
   const r=await supa('/rest/v1/profiles?email=eq.'+encodeURIComponent(email),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({marketing_opt_in:false})},true);
   if(!r.ok)throw new Error('Preference update failed ('+r.status+').');
+  const newsletter=await supa('/rest/v1/newsletter_subscribers?email=eq.'+encodeURIComponent(email),{method:'DELETE',headers:{Prefer:'return=minimal'}},true);
+  if(!newsletter.ok)throw new Error('Newsletter preference update failed ('+newsletter.status+').');
   return page(res,200,'You are unsubscribed','Your email address has been removed from ShopMore promotional campaigns. Important order and account emails may still be sent.','');
  }catch(error){return page(res,503,'Could not update preferences','We could not update your email preference right now. Please try again later.','');}
 };
