@@ -31,6 +31,14 @@ test('RevenueCat events are idempotent and server-side subscription state is aut
   assert.match(migration, /revoke all on function public\.apply_revenuecat_supplier_event[\s\S]*?from public,anon,authenticated/);
 });
 
+test('nullable or unverified sellers cannot receive RevenueCat access', () => {
+  assert.match(migration, /verification_status is distinct from 'verified'/);
+});
+
+test('RevenueCat cannot overwrite an existing active subscription, including legacy rows without a provider', () => {
+  assert.match(migration, /subscription_provider is distinct from 'revenuecat'[\s\S]*?subscription_status='active'[\s\S]*?current_period_end>now\(\)/);
+});
+
 test('cancellations and billing issues do not prematurely remove paid access', () => {
   assert.match(migration, /CANCELLATION','BILLING_ISSUE','SUBSCRIPTION_PAUSED/);
   assert.match(migration, /recorded_no_immediate_access_change/);
