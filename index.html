@@ -1925,12 +1925,12 @@ function home(){
   return '<a class="shopmore-home-category-globe" href="/shop?category='+encodeURIComponent(item[0])+'" aria-label="Shop '+esc(item[0])+'"><span class="shopmore-home-globe-art" aria-hidden="true"><span>'+esc(item[1])+'</span></span><span class="shopmore-home-globe-label">'+esc(item[0])+'</span></a>';
  }).join("");
  return '<div class="shopmore-clean-home shopmore-reference-home">'+gadgetAdvertisingHeroMarkup(products)+
-  '<section class="shopmore-home-category-grid" aria-label="Shop categories">'+categoryMarkup+'</section>'+
+  '<section class="lux-categories shopmore-home-category-grid" aria-label="Shop categories">'+categoryMarkup+'</section>'+
   flashDealShelfMarkup(products,'home')+
   shelf("New In","shopmore-home-new-arrivals",arrivals,"/new-arrivals")+
   shelf("Best Sellers","shopmore-home-best-sellers",bestSellers,"/shop?sort=popular")+
   shelf("Featured for you","shopmore-home-featured",featured,"/shop")+
-  '<section class="lux-trust container" aria-label="ShopMore shopping benefits"><div><strong>Fast dispatch</strong><small>Ready-to-ship items</small></div><div><strong>Secure payment</strong><small>Powered by Flutterwave</small></div><div><strong>Easy sign-in</strong><small>Email or phone</small></div><div><strong>Order updates</strong><small>Track in your account</small></div></section>'+
+  '<section class="lux-trust container" aria-label="ShopMore shopping benefits"><div><svg class="lux-trust-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h11v11H3zM14 11h4l3 3v4h-7zM7 18.5a1.5 1.5 0 1 0 0 .01M17.5 18.5a1.5 1.5 0 1 0 0 .01M14 14h7"/></svg><span><strong>Fast dispatch</strong><small>Ready-to-ship items</small></span></div><div><svg class="lux-trust-icon lux-trust-icon-secure" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 20 6v5.4c0 5-3.4 8.2-8 9.8-4.6-1.6-8-4.8-8-9.8V6z"/><path d="m8.2 12.1 2.5 2.5 5.2-5.3"/></svg><span class="lux-trust-payment-copy" aria-label="Secure payment powered by Flutterwave"><strong>Secure payment</strong><small>Powered by Flutterwave</small></span></div><div><svg class="lux-trust-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0M16 8.5l2 2 3.5-3.8"/></svg><span><strong>Easy sign-in</strong><small>Email or phone</small></span></div><div><svg class="lux-trust-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2.8 8 4.4v9.6l-8 4.4-8-4.4V7.2zM4.2 7.3 12 12l7.8-4.7M12 21V12"/><path d="m9 14.5 2 2 4-4"/></svg><span><strong>Order updates</strong><small>Track in your account</small></span></div></section>'+
  '</div>';
 }
 
