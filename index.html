@@ -2531,15 +2531,12 @@ function cartPage(){var minimum=minimumOrderConfig().amount,amount=sub(),unlocke
 <linearGradient id="smF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eefaf3"/><stop offset="1" stop-color="#9fcdb7"/></linearGradient>
 <radialGradient id="smW"><stop offset=".3" stop-color="#e8ecee"/><stop offset=".4" stop-color="#555"/><stop offset="1" stop-color="#111"/></radialGradient>
 <radialGradient id="smS"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<filter id="smCartDepth" x="-25%" y="-25%" width="150%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blur"/><feOffset in="blur" dx="0" dy="5" result="offset"/><feComponentTransfer in="offset" result="shadow"><feFuncA type="linear" slope=".38"/></feComponentTransfer><feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
 <rect x="4" y="6" width="372" height="178" rx="16" fill="#eaf5f0"/>
 <ellipse cx="205" cy="168" rx="72" ry="9" fill="url(#smS)"/>
 <g class="sm-shadow"><ellipse rx="40" ry="7" fill="url(#smS)"/></g>
-<g class="sm-cart">
-<path d="M142 66L166 56H260L248 66Z" fill="#aab6bc"/>
-<path d="M248 66L260 56L244 108L232 122Z" fill="#8d999f"/>
-<path d="M142 66H248L232 122H160Z" fill="#c9d3d8" opacity=".6"/>
-</g>
+
 <g class="sm-bag">
 <path d="M-12-62C-12-88 16-88 16-62" fill="none" stroke="#7a5a35" stroke-width="3"/>
 <path d="M26-64L40-70L43-8L30 0Z" fill="#6fa78c"/>
@@ -2549,13 +2546,8 @@ function cartPage(){var minimum=minimumOrderConfig().amount,amount=sub(),unlocke
 <text x="-2" y="-30" text-anchor="middle" font-size="9" font-weight="700" fill="#1f5a43">SHOPMORE</text>
 <path d="M-13-22H9" stroke="#b79a5b" stroke-width="1.5"/>
 </g>
-<g class="sm-cart" fill="none" stroke="url(#smM)" stroke-linecap="round" stroke-linejoin="round">
-<path d="M145 80H244M149 94H240M154 108H236M160 66L172 122M178 66L185 122M196 66L198 122M214 66L210 122M232 66L222 122" stroke="#8b979e" stroke-width="2"/>
-<path d="M142 66H248L232 122H160Z" stroke-width="5"/>
-<path d="M270 44H258L232 134L226 146H164M172 122L164 146" stroke-width="6"/>
-<path d="M256 44H276" stroke="#c9342f" stroke-width="10"/>
-<circle cx="170" cy="158" r="10" fill="url(#smW)" stroke="none"/>
-<circle cx="222" cy="158" r="10" fill="url(#smW)" stroke="none"/>
+<g class="sm-cart" filter="url(#smCartDepth)">
+<text x="205" y="145" text-anchor="middle" font-size="112" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">🛒</text>
 </g>
 <g font-size="15" font-style="italic" font-weight="700" fill="#2f6e55" text-anchor="middle">
 <text x="325" y="98">Good things</text><text x="325" y="118">await!</text>
