@@ -40,5 +40,6 @@ test('Gadget Spotlight save action stays available above the product list and us
   assert.doesNotMatch(view, /gadget-spotlight-reset|Discard changes/);
   assert.match(admin, /api\('\/api\/admin\/gadget-spotlight',[\s\S]{0,100},'PATCH'\)/);
   assert.match(admin, /gadget-spotlight-actions/);
-  assert.match(endpoint, /req\.method !== 'POST'/);\n  assert.match(endpoint, /req\.method !== 'PATCH'/);
+  assert.match(endpoint, /req\.method !== 'POST'/);
+  assert.match(endpoint, /req\.method !== 'PATCH'/);
 });
