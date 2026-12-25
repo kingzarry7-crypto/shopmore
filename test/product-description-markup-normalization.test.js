@@ -100,8 +100,8 @@ test('homepage keeps its hero at the top while loading cached products immediate
   assert.ok(!/await\s+loadProducts\s*\(/.test(startup), 'initial homepage render must not await the product network request');
   assert.ok(sourceHtml.includes('cache:"default",priority:"high"'), 'product API fetch should use normal HTTP caching and high priority');
   assert.ok(home.includes('shopMorePopularProducts(products).slice(0,4)'), 'homepage should render the compact featured product row');
-  assert.ok(sourceHtml.includes('shopMoreNewArrivals(products).slice(0,10)'));
-  assert.ok(sourceHtml.includes('href="#/new-arrivals">See more new arrivals'));
+  assert.ok(home.includes('shopMorePopularProducts(products).slice(0,4)'), 'homepage should keep the featured product shelf compact');
+  assert.ok(!home.includes('shopMoreNewArrivals(products).slice(0,10)'), 'legacy ten-item new-arrivals panel should not return to the simplified homepage');
   assert.ok(sourceHtml.includes("function media(p,priority)"));
   assert.ok(sourceHtml.includes('fetchpriority="high"'));
 });
