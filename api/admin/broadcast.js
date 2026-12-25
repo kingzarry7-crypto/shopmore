@@ -123,7 +123,7 @@ module.exports=async function(req,res){
     const r=await supa(path+'&limit=1000&offset='+offset,{},true);
     if(!r.ok)throw new Error('Could not load '+label);
     const page=await r.json();
-    emails.push(...page.map(x=>String(x.email||'').trim().toLowerCase()).filter(email=>/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email)));
+    emails.push(...page.map(x=>String(x.email||'').trim().toLowerCase()).filter(email=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)));
     if(page.length<1000)break;
    }
   }
