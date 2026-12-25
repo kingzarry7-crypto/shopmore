@@ -150,3 +150,14 @@ test('supplier product descriptions render sanitized rich text instead of escape
   assert.match(css, /\.product-description-full img[\s\S]*?max-width:100%[\s\S]*?height:auto/);
   assert.match(html, /url\.protocol!==\"https:\"/);
 });
+
+
+test('WhatsApp support panel action stays white with black text and the official WhatsApp mark', () => {
+  const css = fs.readFileSync(path.join(root, 'support-chat.css'), 'utf8');
+  const js = fs.readFileSync(path.join(root, 'support-chat.js'), 'utf8');
+  assert.match(css, /#shopmore-support-panel[\s\S]*?background:#fff/);
+  assert.match(css, /#shopmore-support-root #sm-chat-whatsapp[\s\S]*?background:#fff!important[\s\S]*?color:#111827!important/);
+  assert.match(js, /id="sm-chat-whatsapp"[\s\S]*?fill="#25D366"/);
+  assert.match(js, /fill="#fff"/);
+  assert.match(js, /aria-label="WhatsApp support"/);
+});
