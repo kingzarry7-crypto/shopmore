@@ -87,7 +87,7 @@ test('footer shows a real lock icon, ShopMore.best security text and Flutterwave
   const footerEnd = html.indexOf('</div></footer>', footerStart);
   assert.ok(footerStart >= 0 && footerEnd > footerStart, 'footer bottom must exist');
   const footer = html.slice(footerStart, footerEnd);
-  assert.match(footer, /© 2025 ShopMore<br>All rights reserved\./);
+  assert.match(footer, /© 2026 ShopMore<br>All rights reserved\./);
   assert.match(footer, /<svg class="footer-trust-shield"[^>]*stroke="currentColor"/);
 
   assert.match(footer, /Secured by<br><strong>ShopMore<\/strong>/);
