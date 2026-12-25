@@ -24,7 +24,10 @@ test('Gadget Spotlight selection is saved through an admin-only API', () => {
 
 test('homepage uses the saved spotlight order and does not show fallback slides after an explicit clear', () => {
   const home = read('index.html');
+  const productsApi = read('api/products.js');
   assert.match(home, /gadgetSpotlightConfig/);
-  assert.match(home, /gadget_spotlight_product_ids/);
+  assert.match(productsApi, /gadget_spotlight_product_ids/);
+  assert.match(productsApi, /gadgetSpotlight/);
   assert.match(home, /gadgetAdvertisingHeroMarkup\(products\)/);
+  assert.match(home, /if\(!selected\)fallbacks\.forEach/);
 });
