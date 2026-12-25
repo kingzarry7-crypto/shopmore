@@ -80,7 +80,7 @@ test('gadget hero prioritizes its lead image and defers the remaining campaign i
   assert.match(hero, /fallbacks\.forEach\(function\(item\)\{if\(slides\.length<3\)slides\.push\(item\)\}/);
 });
 
-test('product WhatsApp order opens WhatsApp directly with product details and photo links', () => {
+test('product WhatsApp order opens WhatsApp directly with text details and no product images', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.match(html, /data-whatsapp-order="'\+p\.id\+/);
   assert.match(html, /document\.querySelectorAll\("\[data-whatsapp-order\]"\)/);
@@ -91,10 +91,9 @@ test('product WhatsApp order opens WhatsApp directly with product details and ph
   assert.match(handler, /Price: "\+money\(price\)/);
   assert.match(handler, /Quantity: "\+quantity/);
   assert.match(handler, /Product link: "\+productUrl/);
-  assert.match(handler, /filter\(Boolean\)\.slice\(0,5\)/);
   assert.match(handler, /wa\.me\/2349034832649\?text=/);
   assert.match(handler, /window\.location\.href=waUrl/);
-  assert.doesNotMatch(handler, /navigator\.share|navigator\.canShare|Preparing product photos|await fetch\(/);
+  assert.doesNotMatch(handler, /product\.images|product\.image_url|product\.image|Product photos|navigator\.share|navigator\.canShare|await fetch\(/);
 });
 
 test('assistant launcher has an iOS-safe visible fallback while its avatar image loads or fails', () => {
