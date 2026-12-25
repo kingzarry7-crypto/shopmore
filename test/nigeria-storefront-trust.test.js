@@ -28,12 +28,10 @@ test('footer keeps the compact visit and trust details while policies remain in 
   const footerEnd = html.indexOf('</footer>', footerStart);
   assert.ok(footerStart >= 0 && footerEnd > footerStart, 'footer should exist');
   const footer = html.slice(footerStart, footerEnd);
-  for (const selector of ['class="footer-visit-column"', 'class="footer-address-link"', 'class="footer-location-link"', 'class="footer-security-line"', 'footer-flutterwave-line']) assert.ok(footer.includes(selector), selector + ' should remain');
-  assert.ok(!footer.includes('>Help</h4>'));
-  assert.ok(!footer.includes('My account'));
-  assert.ok(!footer.includes('href="#/account"'));
-  assert.ok(!footer.includes('Returns &amp; refunds'));
-  assert.ok(!footer.includes('href="#/returns"'));
+  for (const label of ['aria-label="Shop"', 'aria-label="Company"', 'All Products', 'Deals &amp; Offers', 'Track Order', 'About Us', 'Our Policies', 'Customer Support', 'Blog &amp; News', 'More', 'Help', 'footer-security-line', 'footer-flutterwave-line']) assert.ok(footer.includes(label), label + ' should remain');
+  assert.ok(!footer.includes('footer-visit-column') && !footer.includes('footer-address-link'));
+  assert.ok(!footer.includes('My account') && !footer.includes('href="#/account"'));
+  assert.ok(!footer.includes('Returns &amp; refunds') && !footer.includes('href="#/returns"'));
   const drawerStart = html.indexOf('<nav class="lux-menu-links">');
   const drawerEnd = html.indexOf('</nav>', drawerStart);
   const drawer = html.slice(drawerStart, drawerEnd);
