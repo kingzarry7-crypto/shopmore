@@ -159,5 +159,5 @@ test('WhatsApp support panel action stays white with black text and the official
   assert.match(css, /#shopmore-support-root #sm-chat-whatsapp[\s\S]*?background:#fff!important[\s\S]*?color:#111827!important/);
   assert.match(js, /id="sm-chat-whatsapp"[\s\S]*?fill="#25D366"/);
   assert.match(js, /fill="#fff"/);
-  assert.match(js, /aria-label="WhatsApp support"/);
+  assert.match(js, /id="sm-chat-whatsapp"><span class="sm-chat-whatsapp-icon"/);
 });
