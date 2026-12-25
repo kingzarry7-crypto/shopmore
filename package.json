@@ -9,7 +9,7 @@
     "check": "node --check server.js && node --check cloudflare/worker.mjs && node --check service-worker.js && node --check scripts/build-cloudflare.js && node --check storefront-settings.js && node --check assets/admin-store-settings.js && node --check assets/flash-text-overlay.js && node --check api/_store-settings.js && node --check api/admin/store-settings.js && node --check api/admin/visitor-analytics.js",
     "test": "node --test",
     "build:cloudflare": "node scripts/build-cloudflare.js",
-    "deploy:cloudflare": "npm run build:cloudflare && npx wrangler@4.160.1 deploy --config wrangler.jsonc",
+    "deploy:cloudflare": "npm run build:cloudflare && npx wrangler@4.168.0 deploy --config wrangler.jsonc",
     "android:prepare": "npm run build:cloudflare && npx cap add android && node scripts/generate-android-icons.js && npx cap sync android && node scripts/patch-android-back-navigation.js",
     "android:build:debug": "npm run build:cloudflare && npx cap sync android && node scripts/generate-android-icons.js && node scripts/patch-android-back-navigation.js && cd android && ./gradlew assembleDebug",
     "test:b2b-pilot-rehearsal": "node --test test/b2b-pilot-rehearsal.test.js",
