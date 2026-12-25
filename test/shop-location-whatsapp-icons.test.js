@@ -6,8 +6,9 @@ test('contact page and footer show the complete physical shop address', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   const address = 'Shop 20, Egbu/Naze Road, opposite Gold Hotel Exclusive, before Kendesmond Plaza, Owerri North, Imo State, Nigeria';
   assert.ok(html.includes(address));
-  assert.ok(html.includes('Get directions <span aria-hidden="true">›</span>'));
-  assert.ok(html.includes('class="footer-visit-column"'));
+  assert.ok(html.includes('Get directions to our shop'));
+  assert.ok(html.includes('function contact(){'));
+  assert.ok(html.includes('class="shopmore-location-icon"'));
   assert.ok(html.includes('www.google.com/maps/search/?api=1&query='));
 });
 
