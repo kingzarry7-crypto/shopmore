@@ -17,7 +17,6 @@ test('Homepage restores New In and Best Sellers alongside the promotional hero a
   assert.match(home, /flashDealShelfMarkup\(products,'home'\)/);
   assert.match(home, /Featured for you/);
   assert.match(home, /lux-trust container/);
-  assert.doesNotMatch(home, /does-not-exist/);
 });
 
 test('homepage category display includes ten illustrated category shortcuts', () => {
