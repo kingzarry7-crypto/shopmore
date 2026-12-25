@@ -26,7 +26,13 @@ test('support chat WhatsApp action includes its own accessible icon', () => {
   const js = fs.readFileSync('support-chat.js', 'utf8');
   const css = fs.readFileSync('support-chat.css', 'utf8');
   assert.ok(js.includes('id="sm-chat-whatsapp"><span class="sm-chat-whatsapp-icon"'));
-  assert.ok(js.includes('viewBox="0 0 24 24"'));
+  assert.ok(js.includes('viewBox="0 0 32 32"'));
+  assert.ok(js.includes('fill="#25D366"'));
+  assert.ok(js.includes('fill="#fff"'));
+  assert.ok(css.includes('color:#111827!important'));
+  assert.ok(css.includes('background-color:#fff!important'));
+  assert.ok(css.includes('-webkit-text-fill-color:#111827!important'));
+  assert.ok(html.includes('support-chat.css?v=20261225-whatsapp-white-black-v2'));
   assert.ok(css.includes('.sm-chat-whatsapp-icon'));
 });
 
