@@ -64,6 +64,7 @@ const API_ROUTES = {
   '/api/flutterwave/create': './api/flutterwave/create.js',
   '/api/flutterwave/verify': './api/flutterwave/verify.js',
   '/api/flutterwave/webhook': './api/flutterwave/webhook.js',
+  '/api/revenuecat/webhook': './api/revenuecat/webhook.js',
   '/api/admin/dashboard': './api/admin/dashboard.js',
   '/api/admin/visitor-analytics': './api/admin/visitor-analytics.js',
   '/api/admin/products': './api/admin/products.js',

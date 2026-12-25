@@ -24,18 +24,19 @@ steps:
 
   - wait: ~
 
-  # Run a signed Play Store bundle only when explicitly requested on main.
-  # Configure the four ANDROID_* values as protected Buildkite environment secrets.
+  # Android release remains explicitly gated by BUILD_ANDROID_RELEASE=true.
+  # Allow the subscription feature branch to produce a test AAB before merge.
+  # Keep the four ANDROID_* signing values as protected Buildkite environment secrets.
   - label: ":android: Build and verify signed ShopMore release AAB"
     key: "build-aab"
-    if: build.branch == "main" && build.env("BUILD_ANDROID_RELEASE") == "true"
+    if: (build.branch == "main" || build.branch == "feature/revenuecat-seller-subscriptions") && build.env("BUILD_ANDROID_RELEASE") == "true"
     timeout_in_minutes: 60
     command: |
       set -euo pipefail
-      : "${ANDROID_KEYSTORE_BASE64:?Missing Buildkite secret ANDROID_KEYSTORE_BASE64}"
-      : "${ANDROID_KEYSTORE_PASSWORD:?Missing Buildkite secret ANDROID_KEYSTORE_PASSWORD}"
-      : "${ANDROID_KEY_ALIAS:?Missing Buildkite secret ANDROID_KEY_ALIAS}"
-      : "${ANDROID_KEY_PASSWORD:?Missing Buildkite secret ANDROID_KEY_PASSWORD}"
+      : "$${ANDROID_KEYSTORE_BASE64:?Missing Buildkite secret ANDROID_KEYSTORE_BASE64}"
+      : "$${ANDROID_KEYSTORE_PASSWORD:?Missing Buildkite secret ANDROID_KEYSTORE_PASSWORD}"
+      : "$${ANDROID_KEY_ALIAS:?Missing Buildkite secret ANDROID_KEY_ALIAS}"
+      : "$${ANDROID_KEY_PASSWORD:?Missing Buildkite secret ANDROID_KEY_PASSWORD}"
       test -n "$$ANDROID_HOME"
       SDKMANAGER="$$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
       test -x "$$SDKMANAGER"
@@ -59,8 +60,8 @@ steps:
     if: build.branch == "main"
     command: |
       set -euo pipefail
-      : "${CLOUDFLARE_API_TOKEN:?Missing Buildkite secret CLOUDFLARE_API_TOKEN}"
-      : "${CLOUDFLARE_ACCOUNT_ID:?Missing Buildkite secret CLOUDFLARE_ACCOUNT_ID}"
+      : "$${CLOUDFLARE_API_TOKEN:?Missing Buildkite secret CLOUDFLARE_API_TOKEN}"
+      : "$${CLOUDFLARE_ACCOUNT_ID:?Missing Buildkite secret CLOUDFLARE_ACCOUNT_ID}"
       if [ -f package-lock.json ]; then npm ci; else npm install; fi
       npx wrangler@4.160.1 whoami
       npm run deploy:cloudflare
