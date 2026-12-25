@@ -15,6 +15,14 @@ test('product details WhatsApp order action uses the official green mark on whit
   assert.match(button, /fill="#25D366"/);
   assert.match(button, /fill="#fff"/);
   assert.match(button, /Order on WhatsApp/);
-  assert.match(html, /#app\s+#view\s+\.shopmore-product-actions\s+\.shopmore-whatsapp-order-button[\s\S]*?background(?:-color)?:\s*#fff/i);
-  assert.match(html, /#app\s+#view\s+\.shopmore-product-actions\s+\.shopmore-whatsapp-order-button[\s\S]*?color:\s*#111/i);
+
+  // The product action's base colours are deliberately inline so global
+  // button styles cannot recolour it. Test the actual rendered button markup.
+  const style = button.match(/style="([^"]+)"/);
+  assert.ok(style, 'WhatsApp order button must define its own base styling');
+  assert.match(style[1], /(?:^|;)\s*color:\s*#111(?:;|$)/i);
+  assert.match(style[1], /(?:^|;)\s*background:\s*#fff(?:;|$)/i);
+
+  // The scoped rule protects the label and white surface from theme overrides.
+  assert.match(html, /#app #view \.shopmore-product-actions button\.shopmore-whatsapp-order-button\{[^}]*background:#fff!important[^}]*color:#111!important/i);
 });
