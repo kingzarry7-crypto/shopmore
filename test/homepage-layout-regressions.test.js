@@ -49,9 +49,9 @@ test('gadget advertising hero renders real product and fallback image elements',
   const heroEnd = html.indexOf('\nfunction home()', heroStart);
   assert.ok(heroStart >= 0 && heroEnd > heroStart, 'gadget advertising hero renderer exists');
   const hero = html.slice(heroStart, heroEnd);
-  assert.match(hero, /var image=p\.image\|\|/);
+  assert.match(hero, /var originalImage=p\.image\|\|p\.image_url/);
   assert.match(hero, /image:image/);
-  assert.match(hero, /image=gadgetSpotlightImageUrl\(image\)/);
+  assert.match(hero, /image:originalImage/);\n  assert.match(hero, /data-fallback-src=/);\n  assert.match(hero, /this\\.src=this\\.dataset\\.fallbackSrc/);
   assert.match(hero, /item\.image=gadgetSpotlightImageUrl\(item\.image\)/);
   assert.match(hero, /image:'https:\/\/images\.unsplash\.com/);
   assert.match(hero, /class="shopmore-gadget-ad-art"><img src=/);
