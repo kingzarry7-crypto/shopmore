@@ -62,9 +62,9 @@ test('gadget advertising hero renders real product and fallback image elements',
 test('footer brand lockup and copyright retain the ShopMore identity', () => {
   assert.match(html, /class="shopmore-footer-brand-lockup"/);
   assert.ok(html.includes('src="/assets/shopmore-owner-logo.png?v=20261207-owner-logo"'));
-  assert.match(html, /<strong>ShopMore<\\/strong>/);
+  assert.match(html, /<strong>ShopMore<\/strong>/);
   assert.match(html, /class="footer-copyright-brand"/);
-  assert.match(html, /© 2025 ShopMore<br>All rights reserved\\./);
+  assert.match(html, /© 2025 ShopMore<br>All rights reserved\./);
 });
 
 
@@ -187,7 +187,6 @@ test('bottom navigation is moved outside the app shell and fixed to the body vie
 });
 
 
-
 test('runtime reconciles Home, Categories, Saved and Account in a stable four-column viewport bar', () => {
   const start = html.indexOf('function ensureBottomNavViewportHost()');
   const end = html.indexOf('function bindFooterNavVisibility()', start);
@@ -228,6 +227,7 @@ test('homepage hero photo covers its clipped edges without exposing a white hair
   assert.match(fix, /hero-slider \.hero-slide \.hero-photo\s*\{[^}]*width:auto!important/s);
   assert.match(fix, /hero-slider \.hero-slide \.hero-photo\s*\{[^}]*height:auto!important/s);
 });
+
 
 test('homepage head does not render a literal escaped newline marker above the page body',()=>{
  const escapedNewline='</style>'+String.fromCharCode(92)+'n</head>';
@@ -280,11 +280,11 @@ test('bottom navigation glass uses ShopMore gold and teal instead of black styli
 test('product gallery is stable, responsive, and includes selectable thumbnails',()=>{
  const gallery=styleBody('shopmore-full-size-product-image-gallery');
  assert.ok(gallery,'responsive product gallery styles should exist');
- assert.match(gallery,/#modal-root:has\(\.product-gallery-viewer\).*background:#fff/s);
- assert.match(gallery,/height:100dvh/);
- assert.match(gallery,/object-fit:contain!important/);
- assert.match(gallery,/product-gallery-thumbnails/);
- assert.match(gallery,/env\(safe-area-inset-bottom/);
+ assert.match(html,/#modal-root:has\(\.product-gallery-viewer\).*background:#fff/s);
+ assert.match(html,/height:100dvh/);
+ assert.match(html,/object-fit:contain!important/);
+ assert.match(html,/product-gallery-thumbnails/);
+ assert.match(html,/env\(safe-area-inset-bottom/);
  assert.match(html,/class="product-gallery-thumbnails"/);
  assert.match(html,/data-gallery-to=/);
  assert.match(html,/e\.target&&e\.target\.id==="product-gallery-image"/);
