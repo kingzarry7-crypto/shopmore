@@ -2925,3 +2925,70 @@ html.shopmore-android #app #view .hero-banner .hero-slider .hero-slide .hero-pho
     will-change:auto;
   }
 }
+
+
+/* ShopMore compact footer — approved Option A, without mockup-only blank space. */
+#app .lux-footer{
+  min-height:0!important;
+  height:auto!important;
+  padding:14px 0 8px!important;
+  margin:0!important;
+}
+#app .lux-footer .footer-grid{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  gap:12px 18px!important;
+  padding:0 0 10px!important;
+  margin:0 auto!important;
+  align-items:start!important;
+}
+#app .lux-footer .footer-grid>div{min-width:0!important;margin:0!important;padding:0!important}
+#app .lux-footer .footer-grid>div:first-child{
+  grid-column:1/-1!important;
+  display:grid!important;
+  grid-template-columns:auto minmax(0,1fr)!important;
+  align-items:center!important;
+  column-gap:9px!important;
+  row-gap:3px!important;
+}
+#app .lux-footer .footer-grid>div:first-child .footer-brand{gap:6px!important;min-height:0!important}
+#app .lux-footer .footer-grid>div:first-child .footer-logo-wrap,
+#app .lux-footer .footer-grid>div:first-child .footer-logo-symbol{width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important}
+#app .lux-footer .footer-grid>div:first-child .footer-brand-name{font-size:15px!important;line-height:1.15!important}
+#app .lux-footer .footer-grid>div:first-child>p{margin:0!important;font-size:11px!important;line-height:1.3!important}
+#app .lux-footer .footer-social-links{grid-column:1/-1!important;gap:7px!important;margin:4px 0 0!important}
+#app .lux-footer .footer-social-link{width:27px!important;height:27px!important;box-shadow:none!important}
+#app .lux-footer .footer-social-link svg{width:15px!important;height:15px!important}
+#app .lux-footer .footer-grid h4{display:flex!important;align-items:center!important;gap:5px!important;margin:0 0 5px!important;font-size:12px!important;line-height:1.25!important}
+#app .lux-footer .footer-heading-icon svg{width:15px!important;height:15px!important}
+#app .lux-footer .footer-grid a{display:flex!important;align-items:center!important;gap:6px!important;margin:3px 0!important;font-size:11px!important;line-height:1.35!important}
+#app .lux-footer .footer-item-icon svg{width:14px!important;height:14px!important}
+#app .lux-footer .footer-grid>div:last-child{grid-column:1/-1!important;border-top:1px solid var(--sm-border,#e5e5e5)!important;padding-top:8px!important}
+#app .lux-footer .footer-grid>div:last-child>p{margin:3px 0!important;font-size:11px!important;line-height:1.35!important}
+#app .lux-footer .footer-grid>div:last-child .footer-location{display:flex!important;align-items:center!important;gap:6px!important}
+#app .lux-footer .footer-bottom{
+  display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+  justify-content:space-between!important;gap:7px 12px!important;
+  padding:8px 0 0!important;margin:0!important;
+  border-top:1px solid var(--sm-border,#e5e5e5)!important;
+  font-size:10px!important;line-height:1.3!important;
+}
+#app .lux-footer .footer-copyright-brand{display:flex!important;align-items:center!important;gap:5px!important}
+#app .lux-footer .footer-copyright-brand img{width:20px!important;height:20px!important}
+#app .lux-footer .footer-security-stack{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important}
+#app .lux-footer .footer-security-line{display:inline-flex!important;align-items:center!important;gap:4px!important;font-size:10px!important;line-height:1.25!important}
+#app .lux-footer .footer-security-line svg{width:17px!important;height:17px!important}
+#app .lux-footer .footer-flutterwave-logo{width:20px!important;height:20px!important}
+@media(max-width:767px){
+  #app .lux-footer{padding:12px 0 6px!important}
+  #app .lux-footer .footer-grid{gap:10px 14px!important;padding-bottom:8px!important}
+  #app .lux-footer .footer-grid>div:first-child{column-gap:7px!important}
+  #app .lux-footer .footer-grid h4{font-size:11px!important;margin-bottom:4px!important}
+  #app .lux-footer .footer-grid a{font-size:10px!important;margin:2px 0!important}
+  #app .lux-footer .footer-grid>div:last-child{padding-top:7px!important}
+  #app .lux-footer .footer-bottom{justify-content:flex-start!important;gap:6px 10px!important}
+  #app .lux-footer .footer-security-stack{gap:7px!important}
+}
+/* Keep the real page height content-driven; never add the mockup's large blank tail. */
+#app .lux-footer:after{content:none!important}
+#app .lux-footer .footer-grid,#app .lux-footer .footer-bottom{min-height:0!important;height:auto!important}
