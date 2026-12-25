@@ -30,15 +30,14 @@ steps:
       set -euo pipefail
       command -v docker >/dev/null || { echo "Docker is required on the Buildkite default queue for PostgreSQL integration tests."; exit 1; }
       PG_CONTAINER="shopmore-pg-${BUILDKITE_BUILD_ID}"
-      cleanup() { docker rm -f "$PG_CONTAINER" >/dev/null 2>&1 || true; }
+      cleanup() { docker rm -f "shopmore-pg-${BUILDKITE_BUILD_ID}" >/dev/null 2>&1 || true; }
       trap cleanup EXIT
-      docker run -d --name "$PG_CONTAINER" -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=shopmore_test postgres:16
-      ready=0
+      docker run -d --name "shopmore-pg-${BUILDKITE_BUILD_ID}" -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=shopmore_test postgres:16
       for attempt in $(seq 1 60); do
-        if docker exec "$PG_CONTAINER" pg_isready -U postgres -d shopmore_test >/dev/null 2>&1; then ready=1; break; fi
+        if docker exec "shopmore-pg-${BUILDKITE_BUILD_ID}" pg_isready -U postgres -d shopmore_test >/dev/null 2>&1; then break; fi
         sleep 2
       done
-      test "$ready" = 1 || { echo "PostgreSQL did not become ready."; exit 1; }
+      docker exec "shopmore-pg-${BUILDKITE_BUILD_ID}" pg_isready -U postgres -d shopmore_test || { echo "PostgreSQL did not become ready."; exit 1; }
 
       docker exec "$PG_CONTAINER" createdb -U postgres promotions_test
       docker exec "$PG_CONTAINER" createdb -U postgres account_deletion_test
