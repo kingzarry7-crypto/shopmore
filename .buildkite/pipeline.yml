@@ -61,7 +61,6 @@ steps:
       docker exec -i "$PG_CONTAINER" psql -U postgres -d supplier_publishing_test -v ON_ERROR_STOP=1 < test/sql/supplier-publishing.integration.sql
     depends_on:
       - "validate"
-      - "postgres-integration"
     agents:
       queue: "default"
 
@@ -112,5 +111,6 @@ steps:
       npm run deploy:cloudflare
     depends_on:
       - "validate"
+      - "postgres-integration"
     agents:
       queue: "default"
