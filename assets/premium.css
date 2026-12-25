@@ -3088,3 +3088,74 @@ html.shopmore-android #app #view .hero-banner .hero-slider .hero-slide .hero-pho
   .lux-footer .footer-security-stack{gap:8px!important}
 }
 .lux-footer:after{content:none!important}
+
+
+/* Final mobile alignment pass: match the approved three-part footer trust row. */
+.lux-footer .footer-brand-name{color:#172033!important}
+.lux-footer .footer-brand strong{color:#172033!important}
+.lux-footer .footer-security-stack{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.25fr)!important;
+  align-items:center!important;
+  justify-content:stretch!important;
+  gap:8px!important;
+  width:100%!important;
+  min-width:0!important;
+}
+.lux-footer .footer-security-line{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:5px!important;
+  min-width:0!important;
+  white-space:normal!important;
+  font-size:9px!important;
+  line-height:1.25!important;
+  text-align:left!important;
+}
+.lux-footer .footer-security-line>span{display:block!important;min-width:0!important}
+.lux-footer .footer-security-line strong{display:inline!important;font-weight:750!important}
+.lux-footer .footer-security-line svg{
+  display:block!important;
+  flex:0 0 18px!important;
+  width:18px!important;
+  height:18px!important;
+}
+.lux-footer .footer-flutterwave-logo{
+  display:block!important;
+  flex:0 0 22px!important;
+  width:22px!important;
+  height:22px!important;
+  object-fit:contain!important;
+}
+.lux-footer .footer-copyright-brand{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:4px!important;
+  min-width:0!important;
+  font-size:9px!important;
+  line-height:1.25!important;
+}
+.lux-footer .footer-copyright-brand img{flex:0 0 20px!important;width:20px!important;height:20px!important}
+@media(max-width:600px){
+  .lux-footer .footer-bottom{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.25fr)!important;
+    align-items:center!important;
+    justify-content:stretch!important;
+    gap:7px!important;
+    padding:9px 10px 0!important;
+  }
+  .lux-footer .footer-security-stack{grid-column:1/-1!important;grid-row:2!important}
+  .lux-footer .footer-copyright-brand{grid-column:1/-1!important;grid-row:1!important;justify-content:center!important}
+  .lux-footer .footer-security-stack{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  }
+  .lux-footer .footer-security-line{font-size:10px!important;justify-content:flex-start!important}
+  .lux-footer .footer-copyright-brand{font-size:10px!important}
+}
