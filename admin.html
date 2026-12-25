@@ -344,6 +344,15 @@ html,body,#dashboard,#admin-view,.main,.wrap{
     max-width: 100%;
   }
 }
+
+.gadget-spotlight-actions{position:sticky;top:8px;z-index:20;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px -2px;padding:10px;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:13px;box-shadow:0 8px 24px rgba(15,23,42,.10);backdrop-filter:blur(12px)}
+.gadget-spotlight-actions .btn{min-height:44px}.gadget-spotlight-actions #gadget-spotlight-status{margin:0;min-width:0;overflow-wrap:anywhere}
+.gadget-spotlight-product-row{display:grid!important;grid-template-columns:22px 48px minmax(0,1fr)!important;align-items:center!important;gap:12px!important;width:100%;min-width:0;overflow:hidden}
+.gadget-spotlight-product-row>input{width:18px;height:18px;min-width:18px;margin:0}
+.gadget-spotlight-product-copy{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal}
+.gadget-spotlight-product-copy strong{display:block;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.4}
+.gadget-spotlight-product-copy .small{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:560px){.gadget-spotlight-actions{top:6px;margin-inline:0;padding:9px}.gadget-spotlight-actions .btn{width:100%}.gadget-spotlight-product-row{grid-template-columns:20px 42px minmax(0,1fr)!important;gap:9px!important}}
 </style>
 <style id="shopmore-compact-variant-editor">
 .variant-editor-row{padding:9px!important;margin:6px 0!important;border-radius:10px!important}
@@ -575,11 +584,11 @@ function gadgetSpotlightCandidates(){
 function gadgetSpotlightView(){
  const selected=gadgetSpotlightSelection;
  const rows=gadgetSpotlightCandidates();
- return '<section class="panel"><div class="row" style="justify-content:space-between;align-items:center"><div><h2>Gadget Spotlight</h2><p class="muted small">Choose up to three in-stock gadget products for the existing homepage carousel. Your selection stays saved until you change it.</p></div><span class="badge">'+selected.size+' / 3 selected</span></div><label class="row" style="gap:10px;margin:14px 0"><input id="gadget-spotlight-enabled" type="checkbox" '+(gadgetSpotlightState.enabled?'checked':'')+'><strong>Show Gadget Spotlight on the homepage</strong></label><div id="gadget-spotlight-products" class="product-list">'+(rows.length?rows.map(product=>{
+ return '<section class="panel gadget-spotlight-panel"><div class="row" style="justify-content:space-between;align-items:center"><div><h2>Gadget Spotlight</h2><p class="muted small">Choose up to three in-stock gadget products for the existing homepage carousel. Your selection stays saved until you change it.</p></div><span class="badge">'+selected.size+' / 3 selected</span></div><div class="gadget-spotlight-actions"><button class="btn primary" type="button" id="gadget-spotlight-save">Save Gadget Spotlight</button><p class="muted small" id="gadget-spotlight-status" role="status" aria-live="polite"></p></div><label class="row" style="gap:10px;margin:14px 0"><input id="gadget-spotlight-enabled" type="checkbox" '+(gadgetSpotlightState.enabled?'checked':'')+'><strong>Show Gadget Spotlight on the homepage</strong></label><div id="gadget-spotlight-products" class="product-list gadget-spotlight-products">'+(rows.length?rows.map(product=>{
   const image=product.image_url||(Array.isArray(product.images)?product.images[0]:'');
   const checked=selected.has(String(product.id));
-  return '<label class="product-row" style="display:flex;align-items:center;gap:12px;cursor:pointer"><input type="checkbox" class="gadget-spotlight-product" data-gadget-spotlight-product="'+escapeAttr(product.id)+'" '+(checked?'checked':'')+' '+(!checked&&selected.size>=3?'disabled':'')+'><div class="thumb">'+(image?'<img src="'+escapeAttr(image)+'" alt="" loading="lazy">':'')+'</div><div style="min-width:0;flex:1"><strong>'+escapeHtml(product.title||'Untitled product')+'</strong><div class="small muted">'+escapeHtml(product.category||'Gadget')+' · '+money(product.price)+' · Stock '+Number(product.stock||0)+'</div></div></label>';
- }).join(''):'<p class="muted small">No in-stock gadget products are available to select.</p>')+'</div><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn light" type="button" id="gadget-spotlight-reset">Discard changes</button><button class="btn primary" type="button" id="gadget-spotlight-save">Save Gadget Spotlight</button></div><p class="muted small" id="gadget-spotlight-status" role="status" aria-live="polite"></p></section>';
+  return '<label class="product-row gadget-spotlight-product-row"><input type="checkbox" class="gadget-spotlight-product" data-gadget-spotlight-product="'+escapeAttr(product.id)+'" '+(checked?'checked':'')+' '+(!checked&&selected.size>=3?'disabled':'')+'><div class="thumb">'+(image?'<img src="'+escapeAttr(image)+'" alt="" loading="lazy">':'')+'</div><div class="gadget-spotlight-product-copy"><strong>'+escapeHtml(product.title||'Untitled product')+'</strong><div class="small muted">'+escapeHtml(product.category||'Gadget')+' · '+money(product.price)+' · Stock '+Number(product.stock||0)+'</div></div></label>';
+ }).join(''):'<p class="muted small">No in-stock gadget products are available to select.</p>')+'</div></section>';
 }
 async function loadGadgetSpotlight(){
  const root=$('#admin-view');
@@ -611,7 +620,7 @@ function bindGadgetSpotlight(){
   const enabled=$('#gadget-spotlight-enabled')?.checked!==false;
   button.disabled=true;button.textContent='Saving…';if(status)status.textContent='Publishing your selection…';
   try{
-   const saved=await api('/api/admin/gadget-spotlight',{enabled,productIds:Array.from(gadgetSpotlightSelection)});
+   const saved=await api('/api/admin/gadget-spotlight',{enabled,productIds:Array.from(gadgetSpotlightSelection)},'PATCH');
    gadgetSpotlightState={enabled:saved.enabled,productIds:saved.productIds};
    gadgetSpotlightSelection=new Set(saved.productIds);
    msg('Gadget Spotlight saved. The homepage will use your selected products.');
