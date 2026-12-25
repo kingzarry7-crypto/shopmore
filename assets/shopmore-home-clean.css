@@ -170,3 +170,34 @@
   #app .products>.card>.info>.price-row{min-height:34px!important;gap:6px!important}
   #app .products>.card>.info>.add{min-height:46px!important;margin-top:10px!important}
 }
+
+
+/* Compact product tiles: show a short title here; full details remain on product view. */
+#app .products>.card>.info{
+  gap:6px!important;
+  padding:9px!important;
+}
+#app .products>.card>.info>.title{
+  display:-webkit-box!important;
+  -webkit-box-orient:vertical!important;
+  -webkit-line-clamp:2!important;
+  overflow:hidden!important;
+  line-height:1.3!important;
+  max-height:2.6em!important;
+  min-height:2.6em!important;
+  overflow-wrap:anywhere!important;
+}
+#app .products>.card>.info>.price-row{
+  margin-top:0!important;
+  min-height:26px!important;
+}
+#app .products>.card>.info>.add{
+  min-height:42px!important;
+  margin-top:6px!important;
+}
+@media(max-width:760px){
+  #app .products>.card>.info{padding:8px!important;gap:5px!important}
+  #app .products>.card>.info>.title{font-size:13px!important;line-height:1.3!important;max-height:2.6em!important;min-height:2.6em!important}
+  #app .products>.card>.info>.price-row{min-height:24px!important}
+  #app .products>.card>.info>.add{min-height:40px!important;margin-top:5px!important}
+}
