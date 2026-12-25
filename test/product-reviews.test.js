@@ -82,6 +82,8 @@ test('admin dashboard exposes a review moderation queue', () => {
 
 test('product review customer avatars stay circular and cannot stretch into the rating row', () => {
   const html = read('index.html');
-  assert.match(html, /\.product-review-avatar\s*\{[^}]*width:\s*44px!important[^}]*height:\s*44px!important[^}]*border-radius:\s*50%!important[^}]*overflow:\s*hidden!important/s);
-  assert.match(html, /\.product-review-avatar-image\s*\{[^}]*position:\s*absolute!important[^}]*inset:\s*0!important[^}]*width:\s*100%!important[^}]*height:\s*100%!important[^}]*object-fit:\s*cover!important/s);
+  const style = html.split('<style id="shopmore-review-avatar-crop-v1">')[1]?.split('</style>')[0] || '';
+  assert.ok(style, 'review avatar override must be present');
+  assert.match(style, /width:44px!important[\\s\\S]*height:44px!important[\\s\\S]*border-radius:50%!important[\\s\\S]*overflow:hidden!important/);
+  assert.match(style, /\.product-review-avatar-image\\{[\\s\\S]*position:absolute!important[\\s\\S]*inset:0!important[\\s\\S]*width:100%!important[\\s\\S]*height:100%!important[\\s\\S]*object-fit:cover!important/);
 });
