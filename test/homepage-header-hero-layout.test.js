@@ -66,3 +66,15 @@ test('homepage and support launcher retain mobile width, safe-area, and bottom-n
   assert.match(storefront, /img\{max-width:100%;height:auto\}/);
   assert.match(supportCss, /bottom:calc\(var\(--nav-h,54px\) \+ env\(safe-area-inset-bottom,0px\) \+ 44px\)!important/);
 });
+
+
+test('account profile edit action is a compact text link without a pill panel', () => {
+  const start = storefront.indexOf('<style id="shopmore-account-edit-link-compact-v1">');
+  const end = storefront.indexOf('</style>', start);
+  assert.ok(start >= 0 && end > start, 'compact edit profile styles must be present');
+  const css = storefront.slice(start, end);
+  assert.match(css, /\.sm-account-edit\{[^}]*font-size:13px!important/);
+  assert.match(css, /background:transparent!important/);
+  assert.match(css, /border:0!important/);
+  assert.match(css, /box-shadow:none!important/);
+});
