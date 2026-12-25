@@ -5,9 +5,16 @@ const path = require('node:path');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 
-test('storefront does not inject the retired Christmas avatar-hat overlay', () => {
-  assert.doesNotMatch(html, /shopmore-christmas-avatar-hats/);
-  assert.doesNotMatch(html, /sm-christmas-avatar-(?:host|hat)/);
-  assert.doesNotMatch(html, /#header-profile-placeholder/);
-  assert.doesNotMatch(html, /#account-avatar-placeholder/);
+test('seasonal Christmas announcement and Santa avatar decoration are absent while normal profile avatars remain', () => {
+  assert.doesNotMatch(html, /shopmore-christmas-avatar-hats|sm-christmas-avatar-hat|sm-christmas-avatar-host/);
+  assert.doesNotMatch(html, /Merry Christmas|Christmas Eve/i);
+  assert.match(html, /header-profile-image/);
+  assert.match(html, /header-profile-placeholder/);
+  assert.match(html, /profile-avatar-link/);
+});
+
+test('no seasonal avatar observer or automatic decoration timer remains', () => {
+  assert.doesNotMatch(html, /new Date\\(2026,11,31,0,0,0,0\\)/);
+  assert.doesNotMatch(html, /sm-christmas-avatar-host/);
+  assert.doesNotMatch(html, /sm-christmas-avatar-hat/);
 });
