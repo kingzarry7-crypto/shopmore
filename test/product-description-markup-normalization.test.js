@@ -83,7 +83,8 @@ test('homepage keeps its hero at the top while loading cached products immediate
   const homeStart = sourceHtml.indexOf('function home()');
   const homeEnd = sourceHtml.indexOf('\\nfunction ', homeStart + 10);
   const home = sourceHtml.slice(homeStart, homeEnd);
-  assert.ok(home.indexOf('<section class="hero hero-banner"') < home.indexOf('Popular right now'), 'hero must remain in its original top position');
+  assert.ok(home.indexOf('gadgetAdvertisingHeroMarkup(products)') >= 0, 'clean gadget advertising hero must remain at the top of the homepage');
+  assert.ok(home.indexOf('gadgetAdvertisingHeroMarkup(products)') < home.indexOf('<section class="lux-categories"'), 'hero must appear before the category shortcuts');
   assert.ok(!sourceHtml.includes("'+heroMarkup+'"), 'hero must not be relocated through a deferred markup variable');
   assert.ok(sourceHtml.includes('var cachedHomeProducts=readCachedProducts()'));
   assert.ok(sourceHtml.includes('products=cachedHomeProducts;productsLoaded=true'));
@@ -98,9 +99,9 @@ test('homepage keeps its hero at the top while loading cached products immediate
   assert.ok(firstRender >= 0 && backgroundRefresh > firstRender, 'homepage must render before starting the background catalogue refresh');
   assert.ok(!/await\s+loadProducts\s*\(/.test(startup), 'initial homepage render must not await the product network request');
   assert.ok(sourceHtml.includes('cache:"default",priority:"high"'), 'product API fetch should use normal HTTP caching and high priority');
-  assert.ok(sourceHtml.includes('shopMorePopularProducts(products).slice(0,10)'));
-  assert.ok(sourceHtml.includes('shopMoreNewArrivals(products).slice(0,10)'));
-  assert.ok(sourceHtml.includes('href="#/new-arrivals">See more new arrivals'));
+  assert.ok(home.includes('shopMorePopularProducts(products).slice(0,4)'), 'homepage should render the compact featured product row');
+  assert.ok(home.includes('shopMorePopularProducts(products).slice(0,4)'), 'homepage should keep the featured product shelf compact');
+  assert.ok(!home.includes('shopMoreNewArrivals(products).slice(0,10)'), 'legacy ten-item new-arrivals panel should not return to the simplified homepage');
   assert.ok(sourceHtml.includes("function media(p,priority)"));
   assert.ok(sourceHtml.includes('fetchpriority="high"'));
 });

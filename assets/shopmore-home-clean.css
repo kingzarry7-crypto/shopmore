@@ -1,0 +1,70 @@
+/* ShopMore approved clean mobile homepage — Option A */
+#app .shopmore-clean-home{background:#fff;color:#171725;padding-bottom:24px}
+#app .shopmore-clean-home .shopmore-gadget-ad-wrap{padding:0;margin:0}
+#app .shopmore-clean-home .shopmore-gadget-ad-wrap>.container{width:100%;max-width:none;padding:0;margin:0}
+#app .shopmore-clean-home .shopmore-gadget-ad-slider{border-radius:0;min-height:clamp(310px,58vw,540px);box-shadow:none;background:#f3f1f5;overflow:hidden}
+#app .shopmore-clean-home .shopmore-gadget-ad-slide{min-height:clamp(310px,58vw,540px);background:#f3f1f5;color:#171725}
+#app .shopmore-clean-home .shopmore-gadget-ad-copy{position:absolute;z-index:2;left:0;top:0;width:48%;height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:clamp(20px,5vw,64px);color:#171725}
+#app .shopmore-clean-home .shopmore-gadget-ad-kicker{color:#6d35b1;font-size:11px;font-weight:800;letter-spacing:.1em}
+#app .shopmore-clean-home .shopmore-gadget-ad-copy h1{font-size:clamp(27px,4.2vw,52px);line-height:1.08;letter-spacing:-.045em;margin:12px 0;color:#171725}
+#app .shopmore-clean-home .shopmore-gadget-ad-copy p{font-size:clamp(12px,1.5vw,17px);line-height:1.5;color:#555465;margin:0 0 18px}
+#app .shopmore-clean-home .shopmore-gadget-ad-price{color:#171725;font-size:18px;margin:0 0 12px}
+#app .shopmore-clean-home .shopmore-gadget-ad-cta{align-self:flex-start;background:#7138b8;color:#fff;border-radius:999px;padding:12px 19px;font-size:13px;font-weight:750;box-shadow:none}
+#app .shopmore-clean-home .shopmore-gadget-ad-art{position:absolute;inset:0 0 0 42%;height:100%;width:58%;display:flex;align-items:center;justify-content:center}
+#app .shopmore-clean-home .shopmore-gadget-ad-art img{width:100%;height:100%;object-fit:cover;object-position:center}
+#app .shopmore-clean-home .shopmore-gadget-ad-discount{top:16px;right:16px;border-radius:999px;background:#7138b8;color:#fff}
+#app .shopmore-clean-home .shopmore-gadget-ad-slider .hero-arrow{width:34px;height:34px;font-size:23px;background:rgba(255,255,255,.82);color:#342047;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+#app .shopmore-clean-home .shopmore-gadget-ad-slider .hero-prev{left:10px}
+#app .shopmore-clean-home .shopmore-gadget-ad-slider .hero-next{right:10px}
+#app .shopmore-clean-home .shopmore-gadget-ad-slider .hero-dots{bottom:12px}
+#app .shopmore-clean-home .shopmore-gadget-ad-slider .hero-dot{background:rgba(65,48,81,.25)}
+#app .shopmore-clean-home .shopmore-gadget-ad-slider .hero-dot.active{background:#7138b8}
+#app .shopmore-clean-home .lux-categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:24px clamp(14px,3vw,34px) 10px}
+#app .shopmore-clean-home .shopmore-home-category{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:4px 2px;color:#34313d;text-decoration:none;text-align:center}
+#app .shopmore-clean-home .shopmore-home-category-icon{width:54px;height:54px;display:grid;place-items:center;color:#7138b8}
+#app .shopmore-clean-home .shopmore-home-category-icon svg{width:42px;height:42px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#app .shopmore-clean-home .shopmore-home-category-label{font-size:clamp(10px,2.7vw,14px);font-weight:550;line-height:1.2}
+#app .shopmore-clean-home .shopmore-home-featured{padding:28px clamp(14px,3vw,34px) 18px}
+#app .shopmore-clean-home .shopmore-home-featured .lux-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px}
+#app .shopmore-clean-home .shopmore-home-featured .lux-section-head h2{margin:0;color:#171725;font-size:clamp(21px,3.5vw,29px);letter-spacing:-.04em}
+#app .shopmore-clean-home .shopmore-home-featured .lux-section-head p{display:none}
+#app .shopmore-clean-home .shopmore-home-featured .lux-link{color:#7138b8;font-size:13px;font-weight:650;white-space:nowrap}
+#app .shopmore-clean-home .shopmore-home-featured .products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,2.5vw,22px)}
+#app .shopmore-clean-home .shopmore-home-featured .card{min-width:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
+#app .shopmore-clean-home .shopmore-home-featured .card:hover{transform:none;box-shadow:none}
+#app .shopmore-clean-home .shopmore-home-featured .media{aspect-ratio:1/1;background:#fff;border-radius:0}
+#app .shopmore-clean-home .shopmore-home-featured .media img{object-fit:contain}
+#app .shopmore-clean-home .shopmore-home-featured .product-type-badge,
+#app .shopmore-clean-home .shopmore-home-featured .product-share-icon,
+#app .shopmore-clean-home .shopmore-home-featured .heart,
+#app .shopmore-clean-home .shopmore-home-featured .meta,
+#app .shopmore-clean-home .shopmore-home-featured .rating,
+#app .shopmore-clean-home .shopmore-home-featured .add{display:none!important}
+#app .shopmore-clean-home .shopmore-home-featured .info{gap:5px;padding:8px 2px 0}
+#app .shopmore-clean-home .shopmore-home-featured .title{font-size:clamp(11px,2.7vw,14px);font-weight:550;line-height:1.35;color:#24212b}
+#app .shopmore-clean-home .shopmore-home-featured .price-row{margin:0}
+#app .shopmore-clean-home .shopmore-home-featured .price{font-size:clamp(13px,3vw,17px);font-weight:750;color:#171725}
+#app .shopmore-clean-home .shopmore-home-featured .old,
+#app .shopmore-clean-home .shopmore-home-featured .sale-percent{font-size:10px}
+#app .shopmore-clean-home .shopmore-home-skeleton-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+#app .shopmore-clean-home .shopmore-products-unavailable{border:0;background:#faf9fc;border-radius:12px}
+@media(max-width:640px){
+  #app .shopmore-clean-home .shopmore-gadget-ad-slider,
+  #app .shopmore-clean-home .shopmore-gadget-ad-slide{min-height:clamp(300px,70vw,420px)}
+  #app .shopmore-clean-home .shopmore-gadget-ad-copy{width:48%;padding:20px 12px 28px 18px}
+  #app .shopmore-clean-home .shopmore-gadget-ad-copy h1{font-size:clamp(22px,6vw,34px);margin:8px 0}
+  #app .shopmore-clean-home .shopmore-gadget-ad-copy p{font-size:12px;line-height:1.4;margin-bottom:12px}
+  #app .shopmore-clean-home .shopmore-gadget-ad-kicker{font-size:9px}
+  #app .shopmore-clean-home .shopmore-gadget-ad-cta{padding:10px 13px;font-size:11px}
+  #app .shopmore-clean-home .shopmore-gadget-ad-art{left:43%;width:57%}
+  #app .shopmore-clean-home .shopmore-gadget-ad-art img{object-position:center}
+  #app .shopmore-clean-home .shopmore-gadget-ad-discount{right:9px;top:9px;padding:6px 9px;font-size:10px}
+  #app .shopmore-clean-home .shopmore-gadget-ad-slider .hero-arrow{display:none}
+  #app .shopmore-clean-home .lux-categories{padding-top:20px;padding-bottom:4px;gap:2px}
+  #app .shopmore-clean-home .shopmore-home-category-icon{width:46px;height:46px}
+  #app .shopmore-clean-home .shopmore-home-category-icon svg{width:37px;height:37px}
+  #app .shopmore-clean-home .shopmore-home-featured{padding-top:24px}
+  #app .shopmore-clean-home .shopmore-home-featured .products{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  #app .shopmore-clean-home .shopmore-home-featured .shopmore-home-skeleton-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){#app .shopmore-clean-home *{scroll-behavior:auto!important;transition:none!important}}
