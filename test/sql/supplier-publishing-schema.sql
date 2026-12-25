@@ -1,17 +1,5 @@
 -- Minimal disposable PostgreSQL schema for supplier storefront publishing integration tests.
 create extension if not exists pgcrypto;
-do $ begin
-  create role anon;
-exception when duplicate_object then null;
-end $;
-do $ begin
-  create role authenticated;
-exception when duplicate_object then null;
-end $;
-do $ begin
-  create role service_role;
-exception when duplicate_object then null;
-end $;
 create table public.profiles(id uuid primary key, role text not null default 'customer');
 create function public.set_updated_at() returns trigger language plpgsql as $$
 begin new.updated_at=now(); return new; end $$;
