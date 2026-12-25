@@ -82,7 +82,7 @@ test('gadget hero prioritizes its lead image and defers the remaining campaign i
 
 test('product WhatsApp order shares product photos and complete product details', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.match(html, /data-whatsapp-order="\'+p\.id\+'/);
+  assert.match(html, /data-whatsapp-order="'\+p\.id\+/);
   assert.match(html, /document\.querySelectorAll\("\[data-whatsapp-order\]"\)/);
   assert.match(html, /navigator\.canShare\(\{files:files\}\)/);
   assert.match(html, /navigator\.share\(\{files:files,title:product\.title,text:details\}\)/);
