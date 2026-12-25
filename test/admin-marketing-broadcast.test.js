@@ -48,7 +48,7 @@ async function call(body) {
     if (String(url).includes('/domains/domain_shopmore')) { trackingPatchUrl = String(url); trackingPatchBody = String(options.body || ''); return { ok: true, async text() { return ''; }, async json() { return { data: { id: 'domain_shopmore', tracking_subdomain: 'rsend', click_tracking: true } }; } }; }
     emailRequests += 1;
     lastEmailPayload = String(options.body || '');
-    return { ok: true, async text() { return ''; }, async json() { return { data: [{ id: 're_test_123' }] }; } };
+    return { ok: true, async text() { return ''; }, async json() { const batch = JSON.parse(String(options.body || '[]')); return { data: batch.map((_item, index) => ({ id: 're_test_' + index })) }; } };
   };
   const req = { method: 'POST', body };
   const res = { status(code) { this.statusCode = code; return this; }, json(payload) { this.payload = payload; return payload; } };
