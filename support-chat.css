@@ -656,3 +656,21 @@
 .sm-chat-upload-details strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#17202b;font-size:11px;font-weight:750}
 .sm-chat-upload-status{display:block;color:#667085;font-size:10px;line-height:1.35}
 @media(max-width:520px){.sm-chat-upload-preview{padding:7px}.sm-chat-upload-preview>img{width:58px;height:58px;flex-basis:58px}}
+
+
+/* WhatsApp action: white surface, readable black label, authentic green WhatsApp mark. */
+#shopmore-support-root #sm-chat-whatsapp,
+#shopmore-support-root #sm-chat-whatsapp:visited,
+#shopmore-support-root #sm-chat-whatsapp:hover,
+#shopmore-support-root #sm-chat-whatsapp:active{
+  background:#fff!important;
+  background-color:#fff!important;
+  color:#111827!important;
+  -webkit-text-fill-color:#111827!important;
+  border:1px solid #d1d5db!important;
+  box-shadow:none!important;
+  opacity:1!important;
+  font-weight:750!important;
+}
+#shopmore-support-root #sm-chat-whatsapp .sm-chat-whatsapp-icon{width:21px;height:21px;flex:0 0 21px;color:#25D366!important}
+#shopmore-support-root #sm-chat-whatsapp .sm-chat-whatsapp-icon svg{display:block;width:100%;height:100%;stroke:none!important}
