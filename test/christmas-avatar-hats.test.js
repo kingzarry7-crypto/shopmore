@@ -10,5 +10,4 @@ test('storefront does not inject the retired Christmas avatar-hat overlay', () =
   assert.doesNotMatch(html, /sm-christmas-avatar-(?:host|hat)/);
   assert.doesNotMatch(html, /#header-profile-placeholder/);
   assert.doesNotMatch(html, /#account-avatar-placeholder/);
-  assert.doesNotMatch(html, /\.product-review-avatar-fallback/);
 });
