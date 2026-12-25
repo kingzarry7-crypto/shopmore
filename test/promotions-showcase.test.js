@@ -79,3 +79,11 @@ test('promotion API reports backend failures instead of returning a successful e
   assert.match(api, /json\(res, 503, \{ error:/);
   assert.match(api, /console\.error\('\[promotions\]/);
 });
+
+
+test('each gadget spotlight slide uses its own product category as the eyebrow label', () => {
+  const start = html.indexOf('function gadgetAdvertisingHeroMarkup(source)');
+  const end = html.indexOf('\nfunction legacyHeroMarkup()', start);
+  const hero = html.slice(start, end);
+  assert.match(hero, /kicker:\s*deal\s*\?\s*'ACTIVE GADGET OFFER'\s*:\s*String\(p\.category\s*\|\|\s*'GADGET SPOTLIGHT'\)\.toUpperCase\(\)/);
+});
