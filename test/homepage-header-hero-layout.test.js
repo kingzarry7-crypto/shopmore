@@ -66,3 +66,9 @@ test('homepage and support launcher retain mobile width, safe-area, and bottom-n
   assert.match(storefront, /img\{max-width:100%;height:auto\}/);
   assert.match(supportCss, /bottom:calc\(var\(--nav-h,54px\) \+ env\(safe-area-inset-bottom,0px\) \+ 44px\)!important/);
 });
+
+
+test('storefront header does not render or load the seasonal announcement banner', () => {
+  assert.doesNotMatch(storefront, /id="shopmore-store-announcement"/);
+  assert.doesNotMatch(storefront, /runShopMoreEnhancement\("store announcement",loadStoreAnnouncement\)/);
+});
