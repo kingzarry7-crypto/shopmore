@@ -34,12 +34,8 @@
 #app .shopmore-clean-home .shopmore-home-featured .card:hover{transform:none;box-shadow:none}
 #app .shopmore-clean-home .shopmore-home-featured .media{aspect-ratio:1/1;background:#fff;border-radius:0}
 #app .shopmore-clean-home .shopmore-home-featured .media img{object-fit:contain}
-#app .shopmore-clean-home .shopmore-home-featured .product-type-badge,
-#app .shopmore-clean-home .shopmore-home-featured .product-share-icon,
-#app .shopmore-clean-home .shopmore-home-featured .heart,
 #app .shopmore-clean-home .shopmore-home-featured .meta,
-#app .shopmore-clean-home .shopmore-home-featured .rating,
-#app .shopmore-clean-home .shopmore-home-featured .add{display:none!important}
+#app .shopmore-clean-home .shopmore-home-featured .rating{display:none!important}
 #app .shopmore-clean-home .shopmore-home-featured .info{gap:5px;padding:8px 2px 0}
 #app .shopmore-clean-home .shopmore-home-featured .title{font-size:clamp(11px,2.7vw,14px);font-weight:550;line-height:1.35;color:#24212b}
 #app .shopmore-clean-home .shopmore-home-featured .price-row{margin:0}
@@ -107,4 +103,30 @@
  #app .shopmore-reference-home .shopmore-home-globe-label{font-size:clamp(10px,2.9vw,13px)}
  #app .shopmore-reference-home .shopmore-home-product-shelf{padding:25px 12px 10px}
  #app .shopmore-reference-home .shopmore-home-product-shelf .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+}
+
+/* Keep the core shopping actions visible on every homepage product shelf. */
+#app .shopmore-reference-home .shopmore-home-product-shelf .card{position:relative;min-width:0;overflow:hidden;border:1px solid #e6e9ed;border-radius:12px;background:#fff;box-shadow:0 2px 10px rgba(20,30,40,.045)}
+#app .shopmore-reference-home .shopmore-home-product-shelf .media{position:relative;overflow:hidden;border-radius:11px 11px 0 0}
+#app .shopmore-reference-home .shopmore-home-product-shelf .product-type-badge{display:block;z-index:3}
+#app .shopmore-reference-home .shopmore-home-product-shelf .heart,
+#app .shopmore-reference-home .shopmore-home-product-shelf .product-share-icon{display:grid!important;place-items:center;position:absolute;z-index:4;width:36px;height:36px;border:1px solid #e5e7eb;border-radius:50%;background:rgba(255,255,255,.96);color:#20252b;box-shadow:0 2px 9px rgba(0,0,0,.12);cursor:pointer}
+#app .shopmore-reference-home .shopmore-home-product-shelf .heart{top:9px;right:9px;font-size:20px;line-height:1}
+#app .shopmore-reference-home .shopmore-home-product-shelf .heart.active{color:#e11d48}
+#app .shopmore-reference-home .shopmore-home-product-shelf .product-share-icon{top:51px;right:9px}
+#app .shopmore-reference-home .shopmore-home-product-shelf .add.shopmore-grid-add{display:flex!important;width:100%;min-height:40px;align-items:center;justify-content:center;gap:7px;margin-top:9px;padding:9px 10px;border:0;border-radius:8px;background:#17251c;color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+#app .shopmore-reference-home .shopmore-home-product-shelf .add.shopmore-grid-add:disabled{opacity:.55;cursor:not-allowed}
+#app .shopmore-reference-home .shopmore-home-product-shelf .shopmore-grid-cart-icon{width:18px;height:18px;flex:0 0 18px}
+#app .shopmore-reference-home .shopmore-home-product-shelf .info{display:flex;gap:7px;padding:10px!important}
+#app .shopmore-reference-home .shopmore-home-product-shelf .title{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:3;min-height:0;font-size:13px;line-height:1.35;font-weight:550;color:#20252b}
+#app .shopmore-reference-home .shopmore-home-product-shelf .price-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px}
+#app .shopmore-reference-home .shopmore-home-product-shelf .price{font-size:15px;font-weight:800;color:#147a43}
+#app .shopmore-reference-home .shopmore-home-product-shelf .old{font-size:11px;color:#9b9b9b}
+#app .shopmore-reference-home .shopmore-home-product-shelf .sale-percent{font-size:10px;color:#d14a4a}
+@media(max-width:640px){
+ #app .shopmore-reference-home .shopmore-home-product-shelf .heart,
+ #app .shopmore-reference-home .shopmore-home-product-shelf .product-share-icon{width:32px;height:32px}
+ #app .shopmore-reference-home .shopmore-home-product-shelf .product-share-icon{top:47px}
+ #app .shopmore-reference-home .shopmore-home-product-shelf .title{-webkit-line-clamp:3;font-size:12px}
+ #app .shopmore-reference-home .shopmore-home-product-shelf .add.shopmore-grid-add{min-height:38px;font-size:11px}
 }
