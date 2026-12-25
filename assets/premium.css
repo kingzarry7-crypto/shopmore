@@ -3429,3 +3429,37 @@ html.shopmore-android #app #view .hero-banner .hero-slider .hero-slide .hero-pho
  .lux-footer .footer-link-column>a.footer-more-link{min-height:28px!important;margin-top:2px!important}
  .lux-footer .footer-link-column h4{margin-bottom:8px!important}
 }
+
+/* Refined shimmer for category navigation, View More and the full product catalogue. */
+#app .shopmore-skeleton-block,
+#shopmore-launch-screen .shopmore-skeleton-block,
+#app .shopmore-product-skeleton span{
+  --shopmore-skeleton-duration:1.25s;
+  background-color:#e9eee9!important;
+}
+#app .shopmore-skeleton-block::after,
+#shopmore-launch-screen .shopmore-skeleton-block::after,
+#app .shopmore-product-skeleton span::after{
+  animation-duration:var(--shopmore-skeleton-duration)!important;
+  animation-timing-function:cubic-bezier(.22,.61,.36,1)!important;
+}
+#app .shopmore-skeleton-card:nth-child(2) .shopmore-skeleton-block::after,
+#app .shopmore-product-skeleton:nth-child(2) span::after{
+  animation-delay:.18s!important;
+}
+#app .shopmore-skeleton-card:nth-child(3) .shopmore-skeleton-block::after,
+#app .shopmore-product-skeleton:nth-child(3) span::after{
+  animation-delay:.36s!important;
+}
+#app .shopmore-skeleton-card:nth-child(4) .shopmore-skeleton-block::after,
+#app .shopmore-product-skeleton:nth-child(4) span::after{
+  animation-delay:.54s!important;
+}
+#app .shopmore-product-skeleton span:nth-child(2)::after{animation-delay:.08s!important}
+#app .shopmore-product-skeleton span:nth-child(3)::after{animation-delay:.16s!important}
+#app .shopmore-product-skeleton span:nth-child(4)::after{animation-delay:.24s!important}
+@media(prefers-reduced-motion:reduce){
+ #app .shopmore-skeleton-block::after,
+ #shopmore-launch-screen .shopmore-skeleton-block::after,
+ #app .shopmore-product-skeleton span::after{animation:none!important}
+}
