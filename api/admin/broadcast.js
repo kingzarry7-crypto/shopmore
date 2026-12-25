@@ -117,13 +117,18 @@ module.exports=async function(req,res){
   const audience=String(b.audience||'subscribers');
   if(audience!=='subscribers')return json(res,400,{error:'Marketing broadcasts can only be sent to customers with recorded marketing opt-in'});
   if(b.confirmSend!==true)return json(res,400,{error:'Confirm the campaign before sending it to opted-in customers.'});
-  const filter='email=not.is.null&marketing_opt_in=eq.true',emails=[];
-  for(let offset=0;offset<100000;offset+=1000){
-   const r=await supa('/rest/v1/profiles?select=email&'+filter+'&order=id.asc&limit=1000&offset='+offset,{},true);
-   if(!r.ok)throw new Error('Could not load recipients');
-   const page=await r.json();emails.push(...page.map(x=>String(x.email||'').trim().toLowerCase()).filter(Boolean));
-   if(page.length<1000)break;
+  const emails=[];
+  async function readAudience(path,label){
+   for(let offset=0;offset<100000;offset+=1000){
+    const r=await supa(path+'&limit=1000&offset='+offset,{},true);
+    if(!r.ok)throw new Error('Could not load '+label);
+    const page=await r.json();
+    emails.push(...page.map(x=>String(x.email||'').trim().toLowerCase()).filter(email=>/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email)));
+    if(page.length<1000)break;
+   }
   }
+  await readAudience('/rest/v1/profiles?select=email&email=not.is.null&marketing_opt_in=eq.true&order=id.asc','opted-in customer recipients');
+  await readAudience('/rest/v1/newsletter_subscribers?select=email&email=not.is.null&order=email.asc','newsletter subscribers');
   const uniqueEmails=[...new Set(emails)];
   if(!uniqueEmails.length)return json(res,200,{sent:0,message:'No customers have recorded marketing opt-in.'});
   const result=await sendBatch(uniqueEmails,campaign,process.env.EMAIL_FROM,key);
