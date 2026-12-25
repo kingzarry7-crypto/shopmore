@@ -68,3 +68,15 @@ test('mobile bottom navigation keeps five actions in a white floating liquid-gla
   assert.match(html, /backdrop-filter:blur\(24px\) saturate\(180%\)/);
   assert.match(html, /background:rgba\(255,255,255,.76\)/);
 });
+
+test('homepage product cards expose save, share and add-to-cart actions', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'assets', 'shopmore-home-clean.css'), 'utf8');
+  const card = html.slice(html.indexOf('function card(p){'), html.indexOf('function initHeroSlider'));
+  assert.match(card, /data-wish=/);
+  assert.match(card, /data-share-product=/);
+  assert.match(card, /data-add=/);
+  assert.doesNotMatch(styles, /\.shopmore-home-featured \.product-share-icon[^{]*\{[^}]*display:none/);
+  assert.doesNotMatch(styles, /\.shopmore-home-featured \.heart[^{]*\{[^}]*display:none/);
+  assert.doesNotMatch(styles, /\.shopmore-home-featured \.add[^{]*\{[^}]*display:none/);
+  assert.match(styles, /\.shopmore-reference-home \.shopmore-home-product-shelf \.heart\\?[^}]*display:/);
+});
