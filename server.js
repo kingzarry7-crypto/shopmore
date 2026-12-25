@@ -109,6 +109,7 @@ const API_ROUTES = {
   '/api/store-settings': './api/store-settings.js',
   '/api/hero-banners': './api/hero-banners.js',
   '/api/admin/hero-banners': './api/admin/hero-banners.js',
+  '/api/admin/gadget-spotlight': './api/admin/gadget-spotlight.js',
   '/api/cron/release-expired': './api/cron/release-expired.js'
 };
 
