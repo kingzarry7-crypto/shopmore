@@ -57,6 +57,9 @@ steps:
   - label: ":cloudflare: Deploy storefront to Cloudflare"
     key: "deploy-cloudflare"
     if: build.branch == "main"
+    secrets:
+      - CLOUDFLARE_API_TOKEN
+      - CLOUDFLARE_ACCOUNT_ID
     command: |
       set -euo pipefail
       : "$${CLOUDFLARE_API_TOKEN:?Missing Buildkite secret CLOUDFLARE_API_TOKEN}"
