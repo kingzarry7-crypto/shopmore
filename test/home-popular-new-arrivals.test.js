@@ -94,3 +94,12 @@ test('homepage add-to-cart opens a configurable bottom sheet and bends the selec
   assert.match(html, /shopmoreSheetRise/);
   assert.match(html, /prefers-reduced-motion:reduce/);
 });
+
+
+test('product cards align add-to-cart buttons at the bottom despite different title lengths', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'assets', 'shopmore-home-clean.css'), 'utf8');
+  assert.match(styles, /\.card\s*\{[^}]*display:flex[^}]*flex-direction:column/s);
+  assert.match(styles, /\.card\s+\.info\s*\{[^}]*display:flex[^}]*flex:1/s);
+  assert.match(styles, /\.card\s+\.price-row\s*\{[^}]*margin-top:auto/s);
+  assert.match(styles, /\.card\s+\.add\s*\{[^}]*flex-shrink:0/s);
+});
