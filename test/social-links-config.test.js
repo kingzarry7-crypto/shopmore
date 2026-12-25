@@ -31,12 +31,14 @@ test('LinkedIn profile URL is editable in admin and included in public settings'
   assert.ok(handler.includes("social_linkedin_url: ['linkedin.com']"));
   assert.ok(migration.includes('add column if not exists social_linkedin_url text not null default'));
   assert.ok(html.includes("key:'social_linkedin_url',label:'LinkedIn'"));
+  assert.ok(html.includes("key:'social_facebook_url',label:'Facebook'"));
+  assert.ok(html.includes("key:'social_youtube_url',label:'YouTube'"));
 });
 
 test('unconfigured social settings remain empty by default', () => {
   const { normalizeStoreSettings } = require('../api/_store-settings');
   const settings = normalizeStoreSettings(null);
-  for (const key of ['social_tiktok_url','social_instagram_url','social_x_url','social_linkedin_url']) {
+  for (const key of ['social_tiktok_url','social_instagram_url','social_x_url','social_linkedin_url','social_facebook_url','social_youtube_url']) {
     assert.equal(settings[key], '');
   }
 });
