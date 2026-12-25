@@ -85,7 +85,7 @@
 #app .shopmore-reference-home .shopmore-gadget-ad-art{left:48%;width:52%;padding:18px;box-sizing:border-box}
 #app .shopmore-reference-home .shopmore-gadget-ad-art img{border-radius:16px;object-fit:contain;mix-blend-mode:multiply}
 #app .shopmore-reference-home .shopmore-gadget-ad-slider .hero-dot.active{background:#a86b18}
-#app .shopmore-reference-home .shopmore-home-category-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px 10px;padding:28px clamp(14px,3vw,36px) 18px}
+#app .shopmore-reference-home .lux-categories{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px 10px;padding:28px clamp(14px,3vw,36px) 18px}
 #app .shopmore-reference-home .shopmore-home-category-globe{display:flex;min-width:0;flex-direction:column;align-items:center;gap:10px;color:#171717;text-decoration:none;text-align:center}
 #app .shopmore-reference-home .shopmore-home-globe-art{width:clamp(70px,10vw,112px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 34% 24%,#fff 0 7%,#e8fff1 18%,#b8f1d0 55%,#75c99c 76%,#e6fff1 100%);border:2px solid #c8f0d8;box-shadow:inset 0 4px 12px rgba(255,255,255,.95),0 5px 0 #594b3e,0 9px 10px rgba(0,0,0,.12)}
 #app .shopmore-reference-home .shopmore-home-globe-art span{font-size:clamp(30px,5vw,54px);filter:drop-shadow(0 3px 2px rgba(0,0,0,.12))}
@@ -102,7 +102,7 @@
  #app .shopmore-reference-home .shopmore-gadget-ad-copy h1{font-size:clamp(23px,6.1vw,34px);margin:9px 0}
  #app .shopmore-reference-home .shopmore-gadget-ad-copy p{font-size:12px;line-height:1.4}
  #app .shopmore-reference-home .shopmore-gadget-ad-art{left:47%;width:53%;padding:8px}
- #app .shopmore-reference-home .shopmore-home-category-grid{gap:20px 4px;padding:24px 10px 12px}
+ #app .shopmore-reference-home .lux-categories{gap:20px 4px;padding:24px 10px 12px}
  #app .shopmore-reference-home .shopmore-home-globe-art{width:clamp(55px,17vw,86px)}
  #app .shopmore-reference-home .shopmore-home-globe-label{font-size:clamp(10px,2.9vw,13px)}
  #app .shopmore-reference-home .shopmore-home-product-shelf{padding:25px 12px 10px}
