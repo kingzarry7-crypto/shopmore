@@ -24,11 +24,12 @@ steps:
 
   - wait: ~
 
-  # Run a signed Play Store bundle only when explicitly requested on main.
-  # Configure the four ANDROID_* values as protected Buildkite environment secrets.
+  # Android release remains explicitly gated by BUILD_ANDROID_RELEASE=true.
+  # Allow the subscription feature branch to produce a test AAB before merge.
+  # Keep the four ANDROID_* signing values as protected Buildkite environment secrets.
   - label: ":android: Build and verify signed ShopMore release AAB"
     key: "build-aab"
-    if: build.branch == "main" && build.env("BUILD_ANDROID_RELEASE") == "true"
+    if: (build.branch == "main" || build.branch == "feature/revenuecat-seller-subscriptions") && build.env("BUILD_ANDROID_RELEASE") == "true"
     timeout_in_minutes: 60
     command: |
       set -euo pipefail
