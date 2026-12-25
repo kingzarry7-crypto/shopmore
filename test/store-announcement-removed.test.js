@@ -5,9 +5,10 @@ const path = require('node:path');
 
 const storefrontHtml = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
 
-test('seasonal announcement strip is removed from the storefront shell and startup', () => {
-  assert.doesNotMatch(storefrontHtml, /id="shopmore-store-announcement"/);
-  assert.doesNotMatch(storefrontHtml, /function loadStoreAnnouncement\s*\(/);
-  assert.doesNotMatch(storefrontHtml, /runShopMoreEnhancement\("store announcement",\s*loadStoreAnnouncement\)/);
-  assert.doesNotMatch(storefrontHtml, /\.shopmore-store-announcement\s*\{/);
+test('hard-coded seasonal banner is removed while admin-controlled announcements remain', () => {
+  assert.doesNotMatch(storefrontHtml, /Merry Christmas/i);
+  assert.match(storefrontHtml, /<div class="shopmore-store-announcement" id="shopmore-store-announcement"[^>]*hidden><\/div>/);
+  assert.match(storefrontHtml, /function loadStoreAnnouncement\s*\(/);
+  assert.match(storefrontHtml, /runShopMoreEnhancement\("store announcement",\s*loadStoreAnnouncement\)/);
+  assert.match(storefrontHtml, /\.shopmore-store-announcement\s*\{/);
 });
