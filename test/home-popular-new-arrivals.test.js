@@ -108,6 +108,5 @@ test('product cards align add-to-cart buttons at the bottom despite different ti
 test('product cards stay compact and clamp long names until the product is opened', () => {
   const styles = fs.readFileSync(path.join(__dirname, '..', 'assets', 'shopmore-home-clean.css'), 'utf8');
   assert.match(styles, /#app \.products>\.card>\.info>\.title\s*\{[^}]*-webkit-line-clamp:2/s);
-  assert.match(styles, /#app \.products>\.card>\.info>\.\.title\s*\{/);
   assert.match(styles, /#app \.products>\.card>\.info>\.title\s*\{[^}]*max-height:2\.6em/s);
 });
