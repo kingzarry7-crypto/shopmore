@@ -4,6 +4,8 @@
     ['support_email', 'Support email', 'email'],
     ['support_phone', 'Support phone', 'tel'],
     ['announcement', 'Store announcement / delivery banner', 'text'],
+    ['social_facebook_url', 'Facebook profile URL', 'url'],
+    ['social_youtube_url', 'YouTube channel URL', 'url'],
     ['social_tiktok_url', 'TikTok profile URL', 'url'],
     ['social_instagram_url', 'Instagram profile URL', 'url'],
     ['social_x_url', 'X profile URL', 'url'],
