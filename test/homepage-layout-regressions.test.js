@@ -63,7 +63,7 @@ test('footer brand lockup and copyright retain the ShopMore identity', () => {
   assert.match(html, /class="shopmore-footer-brand-lockup"/);
   assert.ok(html.includes('src="/assets/shopmore-owner-logo.png?v=20261207-owner-logo"'));
   assert.match(html, /<strong>ShopMore<\/strong>/);
-  assert.match(html, /class="footer-copyright-brand"/);
+  assert.match(html, /class="[^"]*\\bfooter-copyright-brand\\b[^"]*"/);
   assert.match(html, /© 2025 ShopMore<br>All rights reserved\./);
 });
 
