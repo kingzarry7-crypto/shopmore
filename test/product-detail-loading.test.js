@@ -54,12 +54,13 @@ test('header and footer logo images show an SM fallback if the original emblem f
 test('gadget spotlight image failures fall back to each slide original image instead of reusing one product photo', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const heroStart = html.indexOf('function gadgetAdvertisingHeroMarkup(source)');
-  const heroEnd = html.indexOf('\\nfunction legacyHeroMarkup', heroStart);
+  const heroEnd = html.indexOf('\nfunction legacyHeroMarkup', heroStart);
   const hero = html.slice(heroStart, heroEnd);
-  assert.match(hero, /originalImage=p\\.image\\|\\|p\\.image_url/);
+  assert.match(hero, /originalImage=p\.image\|\|p\.image_url/);
   assert.match(hero, /data-fallback-src=/);
-  assert.match(hero, /this\\.src=this\\.dataset\\.fallbackSrc/);
-  assert.match(hero, /this\\.dataset\\.fallbackTried/);
+  assert.match(hero, /this\.src=this\.dataset\.fallbackSrc/);
+  assert.match(hero, /this\.dataset\.fallbackTried/);
+  assert.match(hero, /image:originalImage/);
 });
 
 test('gadget hero prioritizes its lead image and defers the remaining campaign images', () => {
