@@ -1989,7 +1989,7 @@ function gadgetAdvertisingHeroMarkup(source){
   if(title.length>54)title=title.slice(0,51).trim()+'…';
   var image=p.image||('/products/'+p.id+'.svg'),href='/product/'+encodeURIComponent(p.slug);
   image=gadgetSpotlightImageUrl(image);
-  return {title:title,kicker:deal?'ACTIVE GADGET OFFER':'GADGET SPOTLIGHT',copy:deal?(deal.name||'Save on selected gadgets'):'Explore useful technology and accessories selected for everyday life.',image:image,alt:title,href:href,discount:discount,price:Number(p.price)>0?money(Number(p.price)):''};
+  return {title:title,kicker:deal?'ACTIVE GADGET OFFER':String(p.category||'GADGET SPOTLIGHT').toUpperCase(),copy:deal?(deal.name||'Save on selected gadgets'):'Explore useful technology and accessories selected for everyday life.',image:image,alt:title,href:href,discount:discount,price:Number(p.price)>0?money(Number(p.price)):''};
  });
  fallbacks.forEach(function(item){if(slides.length<3)slides.push(item)});
  var cards=slides.map(function(item,index){
