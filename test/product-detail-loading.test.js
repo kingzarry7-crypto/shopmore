@@ -72,7 +72,9 @@ test('gadget hero prioritizes its lead image and defers the remaining campaign i
   assert.match(hero, /index===0\?'fetchpriority="high"':'loading="lazy"'/);
   assert.match(hero, /decoding="async"/);
   assert.match(hero, /image:'https:\/\/images\.unsplash\.com/);
-  assert.match(hero, /image=gadgetSpotlightImageUrl\(image\)/);
+  assert.match(hero, /item\.image=gadgetSpotlightImageUrl\(item\.image\)/);
+  assert.match(hero, /originalImage=p\\.image\\|\\|p\\.image_url/);
+  assert.match(hero, /data-fallback-src=/);
   assert.match(hero, /item\.image=gadgetSpotlightImageUrl\(item\.image\)/);
   assert.match(hero, /rows\.slice\(0,3\)/);
   assert.match(hero, /fallbacks\.forEach\(function\(item\)\{if\(slides\.length<3\)slides\.push\(item\)\}/);
