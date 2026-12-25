@@ -78,7 +78,9 @@ test('theme control is in customer settings rather than the header and the cart 
   assert.match(storefront, /settings-appearance[\s\S]*?data-theme-switch/);
   assert.match(storefront, /settings-theme-control/);
   assert.match(storefront, /lux-bag#cart-link\{width:34px!important;height:34px!important;min-width:34px!important/);
-  assert.match(storefront, /lux-bag#cart-link \.lux-bag-icon\{width:19px!important;height:19px!important/);
+  assert.match(storefront, /class="lux-bag-emoji" aria-hidden="true">🛒/);
+  assert.match(storefront, /shopmore-header-icon-cleanup-v1/);
+  assert.match(storefront, /#app \\.lux-search #search-button\\{[\\s\\S]*?border:0!important;[\\s\\S]*?background:transparent!important;box-shadow:none!important/);
 });
 
 test('admin dashboard uses the matching white-and-black responsive design with semantic status colors', () => {
