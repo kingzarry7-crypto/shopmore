@@ -68,3 +68,43 @@
   #app .shopmore-clean-home .shopmore-home-featured .shopmore-home-skeleton-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(prefers-reduced-motion:reduce){#app .shopmore-clean-home *{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* Oraimo-reference-inspired ShopMore homepage */
+#app .shopmore-reference-home{background:#fff;color:#171717;padding-bottom:28px}
+#app .shopmore-reference-home .shopmore-gadget-ad-wrap{padding:0}
+#app .shopmore-reference-home .shopmore-gadget-ad-slider,
+#app .shopmore-reference-home .shopmore-gadget-ad-slide{min-height:clamp(360px,56vw,650px);background:#fff0df}
+#app .shopmore-reference-home .shopmore-gadget-ad-slider{border-radius:0;box-shadow:none}
+#app .shopmore-reference-home .shopmore-gadget-ad-slide{color:#171717}
+#app .shopmore-reference-home .shopmore-gadget-ad-copy{width:49%;padding:clamp(22px,5vw,66px);color:#171717}
+#app .shopmore-reference-home .shopmore-gadget-ad-kicker{color:#a56816;font-size:clamp(10px,1.2vw,14px);letter-spacing:.08em}
+#app .shopmore-reference-home .shopmore-gadget-ad-copy h1{font-size:clamp(30px,4.5vw,58px);line-height:1.04;color:#171717}
+#app .shopmore-reference-home .shopmore-gadget-ad-copy p{color:#49413a;font-size:clamp(13px,1.6vw,18px)}
+#app .shopmore-reference-home .shopmore-gadget-ad-cta{background:linear-gradient(100deg,#e4a33c,#f9d88a);color:#171717;border:1px solid #d29a42;border-radius:999px;padding:13px 25px}
+#app .shopmore-reference-home .shopmore-gadget-ad-art{left:48%;width:52%;padding:18px;box-sizing:border-box}
+#app .shopmore-reference-home .shopmore-gadget-ad-art img{border-radius:16px;object-fit:contain;mix-blend-mode:multiply}
+#app .shopmore-reference-home .shopmore-gadget-ad-slider .hero-dot.active{background:#a86b18}
+#app .shopmore-reference-home .lux-categories{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px 10px;padding:28px clamp(14px,3vw,36px) 18px}
+#app .shopmore-reference-home .shopmore-home-category-globe{display:flex;min-width:0;flex-direction:column;align-items:center;gap:10px;color:#171717;text-decoration:none;text-align:center}
+#app .shopmore-reference-home .shopmore-home-globe-art{width:clamp(70px,10vw,112px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 34% 24%,#fff 0 7%,#e8fff1 18%,#b8f1d0 55%,#75c99c 76%,#e6fff1 100%);border:2px solid #c8f0d8;box-shadow:inset 0 4px 12px rgba(255,255,255,.95),0 5px 0 #594b3e,0 9px 10px rgba(0,0,0,.12)}
+#app .shopmore-reference-home .shopmore-home-globe-art span{font-size:clamp(30px,5vw,54px);filter:drop-shadow(0 3px 2px rgba(0,0,0,.12))}
+#app .shopmore-reference-home .shopmore-home-globe-label{font-size:clamp(11px,1.45vw,16px);font-weight:550;line-height:1.25}
+#app .shopmore-reference-home .shopmore-home-product-shelf{padding:30px clamp(14px,3vw,36px) 14px}
+#app .shopmore-reference-home .shopmore-home-shelf-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px}
+#app .shopmore-reference-home .shopmore-home-shelf-head h2{margin:0;font-size:clamp(22px,3vw,30px);letter-spacing:-.04em;color:#171717}
+#app .shopmore-reference-home .shopmore-home-shelf-head a{font-size:14px;font-weight:700;white-space:nowrap}
+#app .shopmore-reference-home .shopmore-home-product-shelf .products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:640px){
+ #app .shopmore-reference-home .shopmore-gadget-ad-slider,
+ #app .shopmore-reference-home .shopmore-gadget-ad-slide{min-height:clamp(330px,93vw,470px)}
+ #app .shopmore-reference-home .shopmore-gadget-ad-copy{width:48%;padding:24px 10px 34px 18px}
+ #app .shopmore-reference-home .shopmore-gadget-ad-copy h1{font-size:clamp(23px,6.1vw,34px);margin:9px 0}
+ #app .shopmore-reference-home .shopmore-gadget-ad-copy p{font-size:12px;line-height:1.4}
+ #app .shopmore-reference-home .shopmore-gadget-ad-art{left:47%;width:53%;padding:8px}
+ #app .shopmore-reference-home .lux-categories{gap:20px 4px;padding:24px 10px 12px}
+ #app .shopmore-reference-home .shopmore-home-globe-art{width:clamp(55px,17vw,86px)}
+ #app .shopmore-reference-home .shopmore-home-globe-label{font-size:clamp(10px,2.9vw,13px)}
+ #app .shopmore-reference-home .shopmore-home-product-shelf{padding:25px 12px 10px}
+ #app .shopmore-reference-home .shopmore-home-product-shelf .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+}
