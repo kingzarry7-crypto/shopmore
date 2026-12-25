@@ -80,3 +80,17 @@ test('homepage product cards expose save, share and add-to-cart actions', () => 
   assert.doesNotMatch(styles, /\.shopmore-home-featured \.add[^{]*\{[^}]*display:none/);
   assert.match(styles, /\.shopmore-reference-home \.shopmore-home-product-shelf \.heart\\?[^}]*display:/);
 });
+
+
+test('homepage add-to-cart opens a configurable bottom sheet and bends the selected product image into the cart', () => {
+  assert.match(html, /function openHomepageCartSheet\(id,source\)/);
+  assert.match(html, /role="dialog" aria-modal="true" aria-label="Choose product options"/);
+  assert.match(html, /variantAttributeControls\(p,variant,selection\)/);
+  assert.match(html, /data-sheet-qty/);
+  assert.match(html, /data-sheet-add/);
+  assert.match(html, /data-sheet-buy/);
+  assert.match(html, /shopmore-bend-to-cart/);
+  assert.match(html, /@keyframes shopmoreImageBendToCart/);
+  assert.match(html, /shopmoreSheetRise/);
+  assert.match(html, /prefers-reduced-motion:reduce/);
+});
