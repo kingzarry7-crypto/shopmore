@@ -55,9 +55,6 @@ jobs:
           command: node --test test/account-mobile-layout.test.js test/responsive-layout.test.js
 
 workflows:
-  shopmore-validation-and-deploy:
+  shopmore-validation-only:
     jobs:
       - validate
-      - android-debug:
-          requires:
-            - validate
