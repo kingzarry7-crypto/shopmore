@@ -80,18 +80,21 @@ test('gadget hero prioritizes its lead image and defers the remaining campaign i
   assert.match(hero, /fallbacks\.forEach\(function\(item\)\{if\(slides\.length<3\)slides\.push\(item\)\}/);
 });
 
-test('product WhatsApp order shares product photos and complete product details', () => {
+test('product WhatsApp order opens WhatsApp directly with product details and photo links', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.match(html, /data-whatsapp-order="'\+p\.id\+/);
   assert.match(html, /document\.querySelectorAll\("\[data-whatsapp-order\]"\)/);
-  assert.match(html, /navigator\.canShare\(\{files:files\}\)/);
-  assert.match(html, /navigator\.share\(\{files:files,title:product\.title,text:details\}\)/);
-  assert.match(html, /Product: "\+product\.title/);
-  assert.match(html, /Price: "\+money\(price\)/);
-  assert.match(html, /Quantity: "\+quantity/);
-  assert.match(html, /Product link: "\+productUrl/);
-  assert.match(html, /filter\(Boolean\)\.slice\(0,5\)/);
-  assert.match(html, /wa\.me\/2349034832649\?text=/);
+  const start = html.indexOf('document.querySelectorAll("[data-whatsapp-order]")');
+  const end = html.indexOf('/* Buy Now uses history.pushState', start);
+  const handler = html.slice(start, end);
+  assert.match(handler, /Product: "\+product\.title/);
+  assert.match(handler, /Price: "\+money\(price\)/);
+  assert.match(handler, /Quantity: "\+quantity/);
+  assert.match(handler, /Product link: "\+productUrl/);
+  assert.match(handler, /filter\(Boolean\)\.slice\(0,5\)/);
+  assert.match(handler, /wa\.me\/2349034832649\?text=/);
+  assert.match(handler, /window\.location\.href=waUrl/);
+  assert.doesNotMatch(handler, /navigator\.share|navigator\.canShare|Preparing product photos|await fetch\(/);
 });
 
 test('assistant launcher has an iOS-safe visible fallback while its avatar image loads or fails', () => {
