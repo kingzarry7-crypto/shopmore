@@ -3159,3 +3159,34 @@ html.shopmore-android #app #view .hero-banner .hero-slider .hero-slide .hero-pho
   .lux-footer .footer-security-line{font-size:10px!important;justify-content:flex-start!important}
   .lux-footer .footer-copyright-brand{font-size:10px!important}
 }
+
+
+/* Keep copyright, ShopMore security and Flutterwave side-by-side on phones. */
+@media(max-width:600px){
+  .lux-footer .footer-bottom{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.25fr)!important;
+    align-items:center!important;
+    gap:7px!important;
+    padding:9px 8px 0!important;
+  }
+  .lux-footer .footer-copyright-brand{
+    grid-column:1!important;
+    grid-row:1!important;
+    justify-content:flex-start!important;
+    font-size:9px!important;
+  }
+  .lux-footer .footer-security-stack{
+    display:contents!important;
+  }
+  .lux-footer .footer-security-line{
+    grid-row:1!important;
+    justify-content:flex-start!important;
+    gap:4px!important;
+    font-size:9px!important;
+  }
+  .lux-footer .footer-security-line:not(.footer-flutterwave-line){grid-column:2!important}
+  .lux-footer .footer-flutterwave-line{grid-column:3!important}
+  .lux-footer .footer-security-line svg{flex-basis:16px!important;width:16px!important;height:16px!important}
+  .lux-footer .footer-flutterwave-logo{flex-basis:18px!important;width:18px!important;height:18px!important}
+}
