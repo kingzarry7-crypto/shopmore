@@ -9,7 +9,7 @@ test('footer keeps the compact brand, location and trust layout without duplicat
   const end = html.indexOf('</footer>', start);
   assert.ok(start >= 0 && end > start, 'ShopMore footer should exist');
   const footer = html.slice(start, end);
-  for (const label of ['aria-label="Shop"', 'aria-label="Company"', 'All Products', 'Deals &amp; Offers', 'Track Order', 'About Us', 'Our Policies', 'Customer Support', 'Blog &amp; News', 'More', 'Help', 'footer-security-line', 'footer-flutterwave-line']) assert.ok(footer.includes(label), label + ' should remain');
+  for (const label of ['aria-label="Shop"', 'aria-label="Company"', 'All Products', 'Deals &amp; Offers', 'Track Order', 'About Us', 'Our Policies', 'Customer Support', 'Terms &amp; Services', 'More', 'Help', 'footer-security-line', 'footer-flutterwave-line']) assert.ok(footer.includes(label), label + ' should remain');
   assert.ok(!footer.includes('footer-visit-column') && !footer.includes('footer-address-link'), 'old visit-address block should not return');
   assert.ok(!footer.includes('Returns &amp; refunds') && !footer.includes('My account'));
   const drawerStart = html.indexOf('<nav class="lux-menu-links">');
