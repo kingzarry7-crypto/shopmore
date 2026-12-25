@@ -2140,6 +2140,7 @@ function gadgetAdvertisingHeroMarkup(source){
   var stock=variants.length?variants.some(function(v){return v&&v.active!==false&&Number(v.stock)>0}):Number(p.stock||0)>0;
   return words.test(text)&&stock;
  });
+ if(selected&&!rows.length)return '';
  if(!selected)rows.sort(function(a,b){
   var ap=flashDealCampaign(a),bp=flashDealCampaign(b);
   return Number(!!bp)-Number(!!ap)||Number(bp&&bp.priority||0)-Number(ap&&ap.priority||0)||Number(b.sales_count||0)-Number(a.sales_count||0);
