@@ -1,0 +1,55 @@
+name: Trigger ShopMore Buildkite pipeline
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Branch to build in Buildkite
+        required: true
+        default: main
+        type: string
+      commit:
+        description: Commit SHA or HEAD
+        required: true
+        default: HEAD
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shopmore-buildkite-trigger-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  trigger-buildkite:
+    name: Trigger Buildkite (validation and deployment run there)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger ShopMore pipeline
+        env:
+          BUILDKITE_API_TOKEN: ${{ secrets.BUILDKITE_API_TOKEN }}
+          BUILDKITE_ORGANIZATION_SLUG: ${{ secrets.BUILDKITE_ORGANIZATION_SLUG }}
+          BUILDKITE_PIPELINE_SLUG: shopmore
+          BUILD_BRANCH: ${{ github.event_name == 'workflow_dispatch' && inputs.branch || github.ref_name }}
+          BUILD_COMMIT: ${{ github.event_name == 'workflow_dispatch' && inputs.commit || github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${BUILDKITE_API_TOKEN:?Add BUILDKITE_API_TOKEN in GitHub Actions secrets (Buildkite token needs write_builds scope)}"
+          : "${BUILDKITE_ORGANIZATION_SLUG:?Add BUILDKITE_ORGANIZATION_SLUG in GitHub Actions secrets (your Buildkite organization slug)}"
+          payload="$(jq -n \
+            --arg branch "$BUILD_BRANCH" \
+            --arg commit "$BUILD_COMMIT" \
+            --arg message "Triggered from GitHub for ShopMore" \
+            '{branch:$branch, commit:$commit, message:$message}')"
+          response="$(curl --fail-with-body --silent --show-error \
+            -X POST \
+            -H "Authorization: Bearer $BUILDKITE_API_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data "$payload" \
+            "https://api.buildkite.com/v2/organizations/$BUILDKITE_ORGANIZATION_SLUG/pipelines/$BUILDKITE_PIPELINE_SLUG/builds")"
+          echo "$response" | jq '{number, state, branch, commit, web_url}'
