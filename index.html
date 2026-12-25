@@ -1925,7 +1925,7 @@ function home(){
   return '<a class="shopmore-home-category-globe" href="/shop?category='+encodeURIComponent(item[0])+'" aria-label="Shop '+esc(item[0])+'"><span class="shopmore-home-globe-art" aria-hidden="true"><span>'+esc(item[1])+'</span></span><span class="shopmore-home-globe-label">'+esc(item[0])+'</span></a>';
  }).join("");
  return '<div class="shopmore-clean-home shopmore-reference-home">'+gadgetAdvertisingHeroMarkup(products)+
-  '<section class="lux-categories shopmore-home-category-grid" aria-label="Shop categories">'+categoryMarkup+'</section>'+
+  '<section class="lux-categories" aria-label="Shop categories">'+categoryMarkup+'</section>'+
   flashDealShelfMarkup(products,'home')+
   shelf("New In","shopmore-home-new-arrivals",arrivals,"/new-arrivals")+
   shelf("Best Sellers","shopmore-home-best-sellers",bestSellers,"/shop?sort=popular")+
