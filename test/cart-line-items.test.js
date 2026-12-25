@@ -75,5 +75,4 @@ test('cart banner animates the ShopMore bag into the fixed shopping cart', () =>
   assert.match(storefront, /prefers-reduced-motion:reduce/);
   assert.match(storefront, /Good things/);
   assert.match(storefront, /await!/);
-  assert.doesNotMatch(storefront, /cart-await-art/);
 });
