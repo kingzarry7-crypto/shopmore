@@ -104,8 +104,8 @@ test('mobile footer keeps the approved two-column layout with recognizable SVG i
   for (const label of ['aria-label="Shop"', 'aria-label="Company"', 'All Products', 'Deals &amp; Offers', 'Track Order', 'About Us', 'Our Policies', 'Customer Support', 'Blog &amp; News', 'More', 'Help']) assert.ok(footer.includes(label), label + ' should remain');
   assert.match(footer, /<svg viewBox="0 0 24 24"/);
   assert.doesNotMatch(footer, /footer-visit-column|footer-address-link/);
-  assert.match(footer, /class="footer-copyright-brand"/);
-  assert.match(footer, /class="footer-security-line"/);
+  assert.match(footer, /class="[^"]*\\bfooter-copyright-brand\\b[^"]*"/);
+  assert.match(footer, /class="[^"]*\\bfooter-security-line\\b[^"]*"/);
   assert.match(footer, /class="[^"]*\bfooter-flutterwave-line\b[^"]*"/);
   assert.match(footer, /Secured by <strong>ShopMore\.best<\/strong>/);
   assert.match(footer, /Payment secured by <strong>Flutterwave<\/strong>/);
