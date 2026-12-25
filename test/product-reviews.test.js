@@ -78,3 +78,10 @@ test('admin dashboard exposes a review moderation queue', () => {
   assert.ok(sender.includes('customer_opted_out'));
   assert.ok(sender.includes('status=eq.failed'));
 });
+
+
+test('product review customer avatars stay circular and cannot stretch into the rating row', () => {
+  const html = read('index.html');
+  assert.match(html, /\.product-review-avatar\s*\{[^}]*width:\s*44px!important[^}]*height:\s*44px!important[^}]*border-radius:\s*50%!important[^}]*overflow:\s*hidden!important/s);
+  assert.match(html, /\.product-review-avatar-image\s*\{[^}]*position:\s*absolute!important[^}]*inset:\s*0!important[^}]*width:\s*100%!important[^}]*height:\s*100%!important[^}]*object-fit:\s*cover!important/s);
+});
