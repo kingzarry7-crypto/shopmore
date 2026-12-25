@@ -1646,6 +1646,57 @@ body.shopmore-cart-sheet-lock{overflow:hidden!important}
 @media(prefers-reduced-motion:reduce){#modal-root .shopmore-cart-sheet,#modal-root.shopmore-cart-sheet-open .shopmore-cart-sheet-backdrop,.shopmore-cart-sheet-image.shopmore-bend-to-cart{animation:none!important;transform:none!important}}
 @media(max-width:480px){#modal-root .shopmore-cart-sheet{padding-left:22px;padding-right:22px;max-height:94dvh}#modal-root .shopmore-cart-sheet-product{grid-template-columns:96px minmax(0,1fr);gap:12px}#modal-root .shopmore-cart-sheet-image{width:96px;height:96px}#modal-root .shopmore-cart-sheet-summary h2{font-size:15px}#modal-root .shopmore-cart-sheet-summary strong{font-size:23px}}
 </style>
+
+<style id="shopmore-review-avatar-crop-v1">
+/* Keep customer review portraits circular and isolated from the star row. */
+#app .product-review-customer{
+  align-items:center!important;
+  min-height:44px!important;
+}
+#app .product-review-avatar{
+  position:relative!important;
+  display:block!important;
+  box-sizing:border-box!important;
+  width:44px!important;
+  min-width:44px!important;
+  max-width:44px!important;
+  height:44px!important;
+  min-height:44px!important;
+  max-height:44px!important;
+  flex:0 0 44px!important;
+  aspect-ratio:1/1!important;
+  border-radius:50%!important;
+  overflow:hidden!important;
+  isolation:isolate!important;
+  line-height:0!important;
+}
+#app .product-review-avatar-image{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:100%!important;
+  max-width:100%!important;
+  height:100%!important;
+  min-height:100%!important;
+  max-height:100%!important;
+  border-radius:50%!important;
+  object-fit:cover!important;
+  object-position:center!important;
+}
+#app .product-review-avatar-fallback{
+  position:absolute!important;
+  inset:0!important;
+  display:grid!important;
+  place-items:center!important;
+  width:100%!important;
+  height:100%!important;
+  border-radius:50%!important;
+  line-height:1!important;
+}
+#app .product-review-stars{display:flex!important;align-items:center!important;gap:2px!important;line-height:1.2!important}
+</style>
 </head>
 <body>
 
