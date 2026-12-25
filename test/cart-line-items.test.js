@@ -70,6 +70,8 @@ test('cart banner animates the ShopMore bag into the fixed shopping cart', () =>
   assert.match(storefront, /class="sm-banner"/);
   assert.match(storefront, /class="sm-bag"/);
   assert.match(storefront, /class="sm-cart"/);
+  assert.match(storefront, /🛒/);
+  assert.match(storefront, /smCartDepth/);
   assert.match(storefront, /@keyframes smHop/);
   assert.match(storefront, /@keyframes smBump/);
   assert.match(storefront, /prefers-reduced-motion:reduce/);
