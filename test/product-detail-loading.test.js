@@ -80,6 +80,20 @@ test('gadget hero prioritizes its lead image and defers the remaining campaign i
   assert.match(hero, /fallbacks\.forEach\(function\(item\)\{if\(slides\.length<3\)slides\.push\(item\)\}/);
 });
 
+test('product WhatsApp order shares product photos and complete product details', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /data-whatsapp-order="\'+p\.id\+'/);
+  assert.match(html, /document\.querySelectorAll\("\[data-whatsapp-order\]"\)/);
+  assert.match(html, /navigator\.canShare\(\{files:files\}\)/);
+  assert.match(html, /navigator\.share\(\{files:files,title:product\.title,text:details\}\)/);
+  assert.match(html, /Product: "\+product\.title/);
+  assert.match(html, /Price: "\+money\(price\)/);
+  assert.match(html, /Quantity: "\+quantity/);
+  assert.match(html, /Product link: "\+productUrl/);
+  assert.match(html, /photos\.slice\(0,5\)/);
+  assert.match(html, /wa\.me\/2349034832649\?text=/);
+});
+
 test('assistant launcher has an iOS-safe visible fallback while its avatar image loads or fails', () => {
   const css = fs.readFileSync(path.join(root, 'support-chat.css'), 'utf8');
   assert.ok(css.includes('#shopmore-support-launch .sm-chat-launch-fallback'));
