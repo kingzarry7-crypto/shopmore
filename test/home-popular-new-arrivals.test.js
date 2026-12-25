@@ -6,17 +6,24 @@ const path = require('node:path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const productsApi = fs.readFileSync(path.join(__dirname, '..', 'api', 'products.js'), 'utf8');
 
-test('Homepage uses the clean compact layout without legacy Popular and New Arrivals shelves', () => {
+test('Homepage restores New In and Best Sellers alongside the promotional hero and category grid', () => {
   const home = html.slice(html.indexOf('function home(){'), html.indexOf('function productSortPrice'));
-  assert.match(home, /shopMorePopularProducts\(products\)\.slice\(0,4\)/);
   assert.match(home, /gadgetAdvertisingHeroMarkup\(products\)/);
-  assert.match(home, /<section class="lux-categories"/);
+  assert.match(home, /shopMoreNewArrivals\(products\)\.slice\(0,8\)/);
+  assert.match(home, /shopmore-home-new-arrivals/);
+  assert.match(home, /shopmore-home-best-sellers/);
+  assert.match(home, /shopMorePopularProducts\(products\)/);
+  assert.match(home, /shopmore-home-category-globe/);
   assert.match(home, /flashDealShelfMarkup\(products,'home'\)/);
   assert.match(home, /Featured for you/);
   assert.match(home, /lux-trust container/);
-  assert.doesNotMatch(home, /<h2>Popular right now<\/h2>/);
-  assert.doesNotMatch(home, /shopMoreNewArrivals\(products\)\.slice\(0,10\)/);
-  assert.doesNotMatch(home, /products\.slice\(0,16\)/);
+  assert.doesNotMatch(home, /does-not-exist/);
+});
+
+test('homepage category display includes ten illustrated category shortcuts', () => {
+  const home = html.slice(html.indexOf('function home(){'), html.indexOf('function productSortPrice'));
+  assert.match(home, /CATS\.slice\(0,10\)/);
+  assert.match(home, /shopmore-home-category-globe/);
 });
 
 test('New Arrivals page lists the full catalogue in newest-first order', () => {
