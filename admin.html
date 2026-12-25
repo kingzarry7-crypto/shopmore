@@ -478,6 +478,7 @@ async function loadDashboard(){try{const t=await token();if(!t)throw new Error('
 function animateAdminOdometer(element,value){
  if(!element)return;
  const text=String(value??'0');
+ element.dataset.odometerReady='true';
  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  element.setAttribute('aria-label',text);
  element.classList.add('odometer-value');
