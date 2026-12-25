@@ -37,5 +37,5 @@ test('product image placeholders use shimmer only and never the ShopMore logo lo
   assert.match(html, /shopmoreProductImageShimmer/);
   assert.doesNotMatch(html, /background-image:url\(['"]\/assets\/shopmore-owner-logo\.png/);
   assert.doesNotMatch(html, /content:"ShopMore"/);
-  assert.match(html, /premium\\.css\\?v=[^\"']+/);
+  assert.match(html, /premium\.css\?v=[^\"']+/);
 });
