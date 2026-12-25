@@ -59,8 +59,10 @@ test('gadget advertising hero renders real product and fallback image elements',
   assert.match(hero, /loading="lazy"/);
 });
 
-test('footer branding includes the ShopMore wordmark beside the emblem', () => {
-  assert.match(html, /class="footer-brand-name">SHOP MORE<\/strong>/);
+test('footer copyright retains the ShopMore logo fallback and brand name', () => {
+  assert.match(html, /class="footer-copyright-brand"/);
+  assert.match(html, /class="footer-logo-wrap"/);
+  assert.match(html, /© 2026 Shop More/);
 });
 
 
