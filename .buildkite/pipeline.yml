@@ -29,7 +29,6 @@ steps:
     command: |
       set -euo pipefail
       command -v docker >/dev/null || { echo "Docker is required on the Buildkite default queue for PostgreSQL integration tests."; exit 1; }
-      PG_CONTAINER="shopmore-pg-${BUILDKITE_BUILD_ID}"
       cleanup() { docker rm -f "shopmore-pg-${BUILDKITE_BUILD_ID}" >/dev/null 2>&1 || true; }
       trap cleanup EXIT
       docker run -d --name "shopmore-pg-${BUILDKITE_BUILD_ID}" -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=shopmore_test postgres:16
@@ -39,25 +38,25 @@ steps:
       done
       docker exec "shopmore-pg-${BUILDKITE_BUILD_ID}" pg_isready -U postgres -d shopmore_test || { echo "PostgreSQL did not become ready."; exit 1; }
 
-      docker exec "$PG_CONTAINER" createdb -U postgres promotions_test
-      docker exec "$PG_CONTAINER" createdb -U postgres account_deletion_test
-      docker exec "$PG_CONTAINER" createdb -U postgres supplier_publishing_test
+      docker exec "shopmore-pg-${BUILDKITE_BUILD_ID}" createdb -U postgres promotions_test
+      docker exec "shopmore-pg-${BUILDKITE_BUILD_ID}" createdb -U postgres account_deletion_test
+      docker exec "shopmore-pg-${BUILDKITE_BUILD_ID}" createdb -U postgres supplier_publishing_test
 
-      docker exec "$PG_CONTAINER" psql -U postgres -d promotions_test -v ON_ERROR_STOP=1 -c "create role anon; create role authenticated; create role service_role;"
-      docker exec -i "$PG_CONTAINER" psql -U postgres -d promotions_test -v ON_ERROR_STOP=1 < test/sql/promotions-schema.sql
-      docker exec -i "$PG_CONTAINER" psql -U postgres -d promotions_test -v ON_ERROR_STOP=1 < supabase/migrations/20261103210000_automatic_promotions.sql
-      docker exec -i "$PG_CONTAINER" psql -U postgres -d promotions_test -v ON_ERROR_STOP=1 < test/sql/automatic-promotions.integration.sql
+      docker exec "shopmore-pg-${BUILDKITE_BUILD_ID}" psql -U postgres -d promotions_test -v ON_ERROR_STOP=1 -c "create role anon; create role authenticated; create role service_role;"
+      docker exec -i "shopmore-pg-${BUILDKITE_BUILD_ID}" psql -U postgres -d promotions_test -v ON_ERROR_STOP=1 < test/sql/promotions-schema.sql
+      docker exec -i "shopmore-pg-${BUILDKITE_BUILD_ID}" psql -U postgres -d promotions_test -v ON_ERROR_STOP=1 < supabase/migrations/20261103210000_automatic_promotions.sql
+      docker exec -i "shopmore-pg-${BUILDKITE_BUILD_ID}" psql -U postgres -d promotions_test -v ON_ERROR_STOP=1 < test/sql/automatic-promotions.integration.sql
 
-      docker exec -i "$PG_CONTAINER" psql -U postgres -d account_deletion_test -v ON_ERROR_STOP=1 < test/sql/account-deletion-schema.sql
-      docker exec -i "$PG_CONTAINER" psql -U postgres -d account_deletion_test -v ON_ERROR_STOP=1 < supabase/migrations/20261202160000_customer_account_deletion.sql
-      docker exec -i "$PG_CONTAINER" psql -U postgres -d account_deletion_test -v ON_ERROR_STOP=1 < supabase/migrations/20261208180000_preserve_referral_review_audit_on_account_deletion.sql
-      docker exec -i "$PG_CONTAINER" psql -U postgres -d account_deletion_test -v ON_ERROR_STOP=1 < supabase/migrations/20261208190000_support_message_read_receipts.sql
-      docker exec -i "$PG_CONTAINER" psql -U postgres -d account_deletion_test -v ON_ERROR_STOP=1 < test/sql/account-deletion.integration.sql
+      docker exec -i "shopmore-pg-${BUILDKITE_BUILD_ID}" psql -U postgres -d account_deletion_test -v ON_ERROR_STOP=1 < test/sql/account-deletion-schema.sql
+      docker exec -i "shopmore-pg-${BUILDKITE_BUILD_ID}" psql -U postgres -d account_deletion_test -v ON_ERROR_STOP=1 < supabase/migrations/20261202160000_customer_account_deletion.sql
+      docker exec -i "shopmore-pg-${BUILDKITE_BUILD_ID}" psql -U postgres -d account_deletion_test -v ON_ERROR_STOP=1 < supabase/migrations/20261208180000_preserve_referral_review_audit_on_account_deletion.sql
+      docker exec -i "shopmore-pg-${BUILDKITE_BUILD_ID}" psql -U postgres -d account_deletion_test -v ON_ERROR_STOP=1 < supabase/migrations/20261208190000_support_message_read_receipts.sql
+      docker exec -i "shopmore-pg-${BUILDKITE_BUILD_ID}" psql -U postgres -d account_deletion_test -v ON_ERROR_STOP=1 < test/sql/account-deletion.integration.sql
 
-      docker exec -i "$PG_CONTAINER" psql -U postgres -d supplier_publishing_test -v ON_ERROR_STOP=1 < test/sql/supplier-publishing-schema.sql
-      docker exec -i "$PG_CONTAINER" psql -U postgres -d supplier_publishing_test -v ON_ERROR_STOP=1 < supabase/migrations/20261206141321_supplier_catalogue_wholesale_pricing.sql
-      docker exec -i "$PG_CONTAINER" psql -U postgres -d supplier_publishing_test -v ON_ERROR_STOP=1 < supabase/migrations/20261208120000_supplier_retail_storefront_publishing.sql
-      docker exec -i "$PG_CONTAINER" psql -U postgres -d supplier_publishing_test -v ON_ERROR_STOP=1 < test/sql/supplier-publishing.integration.sql
+      docker exec -i "shopmore-pg-${BUILDKITE_BUILD_ID}" psql -U postgres -d supplier_publishing_test -v ON_ERROR_STOP=1 < test/sql/supplier-publishing-schema.sql
+      docker exec -i "shopmore-pg-${BUILDKITE_BUILD_ID}" psql -U postgres -d supplier_publishing_test -v ON_ERROR_STOP=1 < supabase/migrations/20261206141321_supplier_catalogue_wholesale_pricing.sql
+      docker exec -i "shopmore-pg-${BUILDKITE_BUILD_ID}" psql -U postgres -d supplier_publishing_test -v ON_ERROR_STOP=1 < supabase/migrations/20261208120000_supplier_retail_storefront_publishing.sql
+      docker exec -i "shopmore-pg-${BUILDKITE_BUILD_ID}" psql -U postgres -d supplier_publishing_test -v ON_ERROR_STOP=1 < test/sql/supplier-publishing.integration.sql
     depends_on:
       - "validate"
     agents:
