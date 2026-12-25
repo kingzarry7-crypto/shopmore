@@ -49,3 +49,16 @@ test('homepage uses shimmer product-card skeletons instead of a loading message 
   assert.match(styles, /@keyframes shopmoreSkeletonShimmer/);
   assert.match(styles, /prefers-reduced-motion:reduce[^}]*shopmore-product-skeleton/);
 });
+
+
+test('mobile bottom navigation keeps five actions in a white floating liquid-glass pill', () => {
+  assert.match(html, /<nav class="lux-mobile-nav" aria-label="Quick navigation">/);
+  assert.match(html, /href="#\\/"[^>]*>⌂<small>Home<\\/small>/);
+  assert.match(html, /href="#\\/categories"[^>]*>[\\s\\S]*?<small>Categories<\\/small>/);
+  assert.match(html, /href="#\\/flash-sale"[^>]*>[\\s\\S]*?<small>Flash Sale<\\/small>/);
+  assert.match(html, /data-bottom-wishlist>[\\s\\S]*?<small>Saved<\\/small>/);
+  assert.match(html, /href="#\\/account"[^>]*>◎<small>Account<\\/small>/);
+  assert.match(html, /grid-template-columns:repeat\\(5,minmax\\(0,1fr\\)\\)!important/);
+  assert.match(html, /backdrop-filter:blur\\(24px\\) saturate\\(180%\\)/);
+  assert.match(html, /background:rgba\\(255,255,255,.76\\)/);
+});
