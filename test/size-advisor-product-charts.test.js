@@ -12,6 +12,12 @@ const advisor = fs.readFileSync(path.join(root, 'assets', 'size-advisor.js'), 'u
 
 test('seller product editor captures and persists validated garment size charts', () => {
   assert.match(admin, /name="size_chart"/);
+  assert.match(admin, /id="size-chart-editor"/);
+  assert.match(admin, /data-size-bust/);
+  assert.match(admin, /data-size-waist/);
+  assert.match(admin, /data-size-hips/);
+  assert.match(admin, /readSizeChartEditor\(\)/);
+  assert.match(admin, /add-size-chart-row/);
   assert.match(admin, /size_chart/);
   assert.match(api, /normalizeSizeChart/);
   assert.match(api, /size_chart/);
