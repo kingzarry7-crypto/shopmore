@@ -20,6 +20,6 @@ test('seller product editor captures and persists validated garment size charts'
 
 test('public product catalogue returns seller size charts for the product advisor', () => {
   assert.match(products, /size_chart/);
-  assert.match(advisor, /size_chart/);
+  assert.match(advisor, /data-shopmore-size-chart/);
   assert.match(advisor, /window\.shopmoreProductSizeCharts/);
 });
