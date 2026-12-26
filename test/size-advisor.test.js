@@ -44,3 +44,11 @@ test('size chart tab is handled in capture phase and renders seller chart rows',
   assert.match(js, /profile\.tab === 'chart'\s*\? chartMarkup/);
   assert.match(js, /chartMarkup\(chart && Array\.isArray\(chart\.sizes\) \? chart\.sizes : \[\]\)/);
 });
+
+test('size guide action is compact, right-aligned, and has no panel background', () => {
+  assert.match(css, /justify-content:flex-end!important/);
+  assert.match(css, /background:transparent!important/);
+  assert.match(css, /border-radius:0!important/);
+  assert.match(css, /font-size:12px!important/);
+  assert.match(css, /width:15px!important/);
+});
