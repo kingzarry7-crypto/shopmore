@@ -55,6 +55,18 @@
       weightUnit: profile.weightUnit || 'kg'
     };
   }
+  function heightSliderValue(p) { return p.unit === 'ft' ? Math.round(p.height / 2.54) : Math.round(p.height); }
+  function weightSliderValue(p) { return p.weightUnit === 'lbs' ? Math.round(p.weight * 2.2046226218) : Math.round(p.weight); }
+  function heightLabel(p) {
+    if (p.unit !== 'ft') return Math.round(p.height) + ' <small>cm</small>';
+    var inches = Math.round(p.height / 2.54);
+    return Math.floor(inches / 12) + ' ft ' + (inches % 12) + ' in';
+  }
+  function weightLabel(p) {
+    return p.weightUnit === 'lbs'
+      ? Math.round(p.weight * 2.2046226218) + ' <small>lbs</small>'
+      : Math.round(p.weight) + ' <small>kg</small>';
+  }
   function chartForProduct() {
     var buybox = document.querySelector('#app .shopmore-product-buybox');
     if (buybox) {
@@ -142,17 +154,17 @@
     return '<div class="sm-size-progress"><i></i><i></i><i></i></div><small class="sm-size-step">01 / 03</small>' +
       '<h3>Let’s find your fit</h3><p class="sm-size-intro">Adjust your measurements to get a size recommendation.</p>' +
       '<div class="sm-size-measure-layout"><div class="sm-size-avatar-wrap">' + avatar(p) + '</div><div class="sm-size-controls">' +
-      control('HEIGHT', 'height', p.height, 140, 210, p.unit === 'cm' ? 'cm' : 'cm') +
+      control('HEIGHT', 'height', heightSliderValue(p), p.unit === 'ft' ? 55 : 140, p.unit === 'ft' ? 83 : 210, p.unit === 'ft' ? 'ft/in' : 'cm', heightLabel(p)) +
       '<div class="sm-size-unit-row"><button data-unit="cm" class="' + (p.unit === 'cm' ? 'active' : '') + '">CM</button><button data-unit="ft" class="' + (p.unit === 'ft' ? 'active' : '') + '">FT/IN</button></div>' +
-      control('WEIGHT', 'weight', p.weight, 40, 140, p.weightUnit) +
+      control('WEIGHT', 'weight', weightSliderValue(p), p.weightUnit === 'lbs' ? 88 : 40, p.weightUnit === 'lbs' ? 309 : 140, p.weightUnit, weightLabel(p)) +
       '<div class="sm-size-unit-row"><button data-weight-unit="kg" class="' + (p.weightUnit === 'kg' ? 'active' : '') + '">KG</button><button data-weight-unit="lbs" class="' + (p.weightUnit === 'lbs' ? 'active' : '') + '">LBS</button></div></div></div>' +
       '<div class="sm-size-extra"><h4>Refine your fit</h4>' + control('BUST', 'bust', p.bust, 65, 130, 'cm') + control('WAIST', 'waist', p.waist, 50, 120, 'cm') + control('HIPS', 'hips', p.hips, 70, 145, 'cm') + '</div>' +
       '<div class="sm-size-estimate"><div><strong>LIVE ESTIMATE</strong><small>' + (estimate ? 'Based on this seller’s product size chart' : 'Seller size chart needed for a reliable recommendation') + '</small></div><b>' + (estimate ? esc(estimate) : '—') + '</b></div>' + (estimate ? '<p class="sm-size-reason" aria-live="polite">' + esc(recommendationReason(p, chart, estimate)) + '</p>' : '') +
       '<p class="sm-size-privacy">♙ Saved privately on this device, so every piece shows your size.</p>' +
       '<button type="button" class="sm-size-continue" data-size-tab="chart">CONTINUE →</button>';
   }
-  function control(label, key, value, min, max, unit) {
-    return '<label class="sm-size-control"><span>' + label + '</span><strong data-size-value="' + key + '">' + value + ' <small>' + unit + '</small></strong><input type="range" data-size-measure="' + key + '" min="' + min + '" max="' + max + '" value="' + value + '"></label>';
+  function control(label, key, value, min, max, unit, display) {
+    return '<label class="sm-size-control"><span>' + label + '</span><strong data-size-value="' + key + '">' + (display || (value + ' <small>' + unit + '</small>')) + '</strong><input type="range" data-size-measure="' + key + '" min="' + min + '" max="' + max + '" value="' + value + '"></label>';
   }
   function chartMarkup(rows) {
     if (!rows.length) return '<h3>Size chart</h3><p class="sm-size-intro">The seller has not added a measurement chart for this product yet. Please contact the seller before choosing a size. We won’t guess your fit.</p>';
@@ -215,7 +227,11 @@
   function onModalInput(event) {
     var input = event.target.closest('[data-size-measure]');
     if (!input) return;
-    profile[input.getAttribute('data-size-measure')] = Number(input.value);
+    var key = input.getAttribute('data-size-measure');
+    var value = Number(input.value);
+    if (key === 'height') profile.height = profile.unit === 'ft' ? value * 2.54 : value;
+    else if (key === 'weight') profile.weight = profile.weightUnit === 'lbs' ? value / 2.2046226218 : value;
+    else profile[key] = value;
     persist();
     refresh();
   }
@@ -234,8 +250,12 @@
       // doing so cancels pointer tracking and makes the slider feel jumpy.
       root.querySelectorAll('[data-size-value]').forEach(function (node) {
         var key = node.getAttribute('data-size-value');
-        var unit = key === 'weight' ? p.weightUnit : 'cm';
-        node.innerHTML = p[key] + ' <small>' + unit + '</small>';
+        node.innerHTML = key === 'height' ? heightLabel(p) : key === 'weight' ? weightLabel(p) : p[key] + ' <small>cm</small>';
+      });
+      root.querySelectorAll('[data-size-measure]').forEach(function (input) {
+        var key = input.getAttribute('data-size-measure');
+        if (key === 'height') { input.min = p.unit === 'ft' ? 55 : 140; input.max = p.unit === 'ft' ? 83 : 210; input.value = heightSliderValue(p); }
+        if (key === 'weight') { input.min = p.weightUnit === 'lbs' ? 88 : 40; input.max = p.weightUnit === 'lbs' ? 309 : 140; input.value = weightSliderValue(p); }
       });
       var avatarWrap = root.querySelector('.sm-size-avatar-wrap');
       if (avatarWrap) avatarWrap.innerHTML = avatar(p);
