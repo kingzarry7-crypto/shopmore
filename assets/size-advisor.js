@@ -91,12 +91,18 @@
   }
   function modalMarkup() {
     var p = currentProfile(), chart = chartForProduct(), estimate = recommendation(p, chart);
+    var productTitle = document.querySelector('#app .shopmore-product-title, #app .detail-buybox h1');
+    var productImage = document.querySelector('#app #main-product-img');
+    var titleText = productTitle ? productTitle.textContent.trim() : 'Selected product';
+    var imageMarkup = productImage && productImage.getAttribute('src')
+      ? '<img src="' + esc(productImage.getAttribute('src')) + '" alt="" loading="lazy">'
+      : '♧';
     var chartRows = chart && Array.isArray(chart.sizes) ? chart.sizes : [];
     return '<div class="sm-size-backdrop" data-size-close>' +
       '<section class="sm-size-dialog" role="dialog" aria-modal="true" aria-labelledby="sm-size-title">' +
       '<header class="sm-size-header"><h2 id="sm-size-title">Size Advisor</h2><button type="button" data-size-close aria-label="Close size advisor">×</button></header>' +
       '<nav class="sm-size-tabs"><button type="button" data-size-tab="find" class="' + (profile.tab !== 'chart' ? 'active' : '') + '">Find My Size</button><button type="button" data-size-tab="chart" class="' + (profile.tab === 'chart' ? 'active' : '') + '">Size Chart</button></nav>' +
-      '<div class="sm-size-product"><span class="sm-size-product-thumb">♧</span><div><strong>Product size guide</strong><small>Recommendation for this item</small></div></div>' +
+      '<div class="sm-size-product"><span class="sm-size-product-thumb">' + imageMarkup + '</span><div><strong>' + esc(titleText) + '</strong><small>Size guide for this item</small></div></div>' +
       '<div class="sm-size-content" data-size-content>' + (profile.tab === 'chart' ? chartMarkup(chartRows) : findMarkup(p, estimate)) + '</div>' +
       '</section></div>';
   }
