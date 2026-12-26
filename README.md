@@ -22,7 +22,7 @@ Shop More is a production-oriented ecommerce store for Nigeria. It contains the 
 
 ### Supabase
 
-Create a Supabase project and run `supabase/schema.sql` in the SQL editor.
+`supabase/schema.sql` is a legacy/base bootstrap, not a complete schema for every current ShopMore feature. It does not replace the ordered migration history in `supabase/migrations/`. Before creating a fresh production database or changing an existing one, reconcile and validate the migration history first; do not blindly run the base schema or replay migrations against a database that already has migration records. The current production migration history is under reconciliation, so use the existing configured project only with an explicitly reviewed migration plan.
 
 Then enable:
 
