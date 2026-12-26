@@ -48,6 +48,11 @@
     };
   }
   function chartForProduct() {
+    var buybox = document.querySelector('#app .shopmore-product-buybox');
+    if (buybox) {
+      var raw = buybox.getAttribute('data-shopmore-size-chart');
+      if (raw) { try { return JSON.parse(raw); } catch (_) {} }
+    }
     var node = document.querySelector('[data-shopmore-size-chart="' + activeProduct.replace(/[^a-zA-Z0-9_-]/g, '') + '"]');
     if (node) { try { return JSON.parse(node.textContent); } catch (_) {} }
     var charts = window.shopmoreProductSizeCharts;
@@ -124,7 +129,7 @@
   }
   function chartMarkup(rows) {
     if (!rows.length) return '<h3>Size chart</h3><p class="sm-size-intro">The seller has not added a measurement chart for this product yet. Please contact the seller before choosing a size. We won’t guess your fit.</p>';
-    return '<h3>Product size chart</h3><div class="sm-size-table-wrap"><table><thead><tr><th>Size</th><th>Bust (cm)</th><th>Waist (cm)</th><th>Hips (cm)</th></tr></thead><tbody>' +
+    var unit = chartForProduct() && chartForProduct().unit || 'cm'; return '<h3>Product size chart</h3><div class="sm-size-table-wrap"><table><thead><tr><th>Size</th><th>Bust (' + esc(unit) + ')</th><th>Waist (' + esc(unit) + ')</th><th>Hips (' + esc(unit) + ')</th></tr></thead><tbody>' +
       rows.map(function (row) { return '<tr><td>' + esc(row.label || row.size || '') + '</td><td>' + rangeText(row.bust) + '</td><td>' + rangeText(row.waist) + '</td><td>' + rangeText(row.hips) + '</td></tr>'; }).join('') +
       '</tbody></table></div>';
   }
