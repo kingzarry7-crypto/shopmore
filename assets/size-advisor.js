@@ -65,6 +65,7 @@
       var score = 0, count = 0;
       measures.forEach(function (key) {
         var value = Number(p[key]), range = row[key];
+        if (chart.unit === 'in' && Number.isFinite(value)) value = value / 2.54;
         if (range && Number.isFinite(value)) {
           var min = Array.isArray(range) ? Number(range[0]) : Number(range.min);
           var max = Array.isArray(range) ? Number(range[1]) : Number(range.max);
