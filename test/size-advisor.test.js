@@ -24,6 +24,9 @@ test('size guide opens from size options on product details and supports chart a
   assert.match(js, /waist/);
   assert.match(js, /hips/);
   assert.match(js, /localStorage/);
+  assert.match(js, /recommendationReason/);
+  assert.match(js, /fall within this size/);
+  assert.match(js, /fall outside this size/);
   assert.match(css, /prefers-reduced-motion/);
   assert.match(css, /@media/);
 });
