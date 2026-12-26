@@ -1,0 +1,76 @@
+name: Trigger ShopMore Buildkite
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shopmore-buildkite-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  trigger-buildkite:
+    name: Start Buildkite validation and deployment pipeline
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Buildkite
+        env:
+          BUILDKITE_API_TOKEN: ${{ secrets.BUILDKITE_API_TOKEN }}
+          BUILDKITE_ORGANIZATION_SLUG: ${{ secrets.BUILDKITE_ORGANIZATION_SLUG }}
+          BUILDKITE_PIPELINE_SLUG: shopmore
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          GITHUB_REF_NAME: ${{ github.head_ref || github.ref_name }}
+          GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_BASE_BRANCH: ${{ github.event.pull_request.base.ref }}
+          PR_HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+          PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          set -euo pipefail
+          : "${BUILDKITE_API_TOKEN:?Add BUILDKITE_API_TOKEN to GitHub Actions secrets}"
+          : "${BUILDKITE_ORGANIZATION_SLUG:?Add BUILDKITE_ORGANIZATION_SLUG to GitHub Actions secrets}"
+          : "${BUILDKITE_PIPELINE_SLUG:?Buildkite pipeline slug is required}"
+
+          payload="$(jq -n \
+            --arg commit "$GITHUB_SHA" \
+            --arg branch "$GITHUB_REF_NAME" \
+            --arg message "Triggered by GitHub Actions: $GITHUB_RUN_URL" \
+            --arg event "$GITHUB_EVENT_NAME" \
+            --arg pr_number "${PR_NUMBER:-}" \
+            --arg base_branch "${PR_BASE_BRANCH:-}" \
+            --arg head_branch "${PR_HEAD_BRANCH:-}" \
+            --arg head_repo "${PR_HEAD_REPO:-}" \
+            '{
+              commit: $commit,
+              branch: $branch,
+              message: $message,
+              env: { SHOPMORE_TRIGGER_SOURCE: "github-actions" }
+            } + (if $event == "pull_request" then {
+              pull_request: {
+                id: ($pr_number | tonumber),
+                base_branch: $base_branch,
+                head_branch: $head_branch,
+                head_repo: $head_repo
+              }
+            } else {} end)')"
+
+          response="$(curl --fail-with-body --silent --show-error \
+            --request POST \
+            --url "https://api.buildkite.com/v2/organizations/$BUILDKITE_ORGANIZATION_SLUG/pipelines/$BUILDKITE_PIPELINE_SLUG/builds" \
+            --header "Authorization: Bearer $BUILDKITE_API_TOKEN" \
+            --header "Content-Type: application/json" \
+            --data "$payload")"
+
+          build_number="$(printf '%s' "$response" | jq -r '.number // empty')"
+          build_url="$(printf '%s' "$response" | jq -r '.web_url // empty')"
+          test -n "$build_number"
+          echo "Buildkite build #$build_number queued."
+          if [ -n "$build_url" ]; then echo "$build_url"; fi
