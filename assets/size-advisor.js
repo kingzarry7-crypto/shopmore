@@ -135,10 +135,10 @@
       '<header class="sm-size-header"><h2 id="sm-size-title">Size Advisor</h2><button type="button" data-size-close aria-label="Close size advisor">×</button></header>' +
       '<nav class="sm-size-tabs"><button type="button" data-size-tab="find" class="' + (profile.tab !== 'chart' ? 'active' : '') + '">Find My Size</button><button type="button" data-size-tab="chart" class="' + (profile.tab === 'chart' ? 'active' : '') + '">Size Chart</button></nav>' +
       '<div class="sm-size-product"><span class="sm-size-product-thumb">' + imageMarkup + '</span><div><strong>' + esc(titleText) + '</strong><small>Size guide for this item</small></div></div>' +
-      '<div class="sm-size-content" data-size-content>' + (profile.tab === 'chart' ? chartMarkup(chartRows) : findMarkup(p, estimate)) + '</div>' +
+      '<div class="sm-size-content" data-size-content>' + (profile.tab === 'chart' ? chartMarkup(chartRows) : findMarkup(p, estimate, chart)) + '</div>' +
       '</section></div>';
   }
-  function findMarkup(p, estimate) {
+  function findMarkup(p, estimate, chart) {
     return '<div class="sm-size-progress"><i></i><i></i><i></i></div><small class="sm-size-step">01 / 03</small>' +
       '<h3>Let’s find your fit</h3><p class="sm-size-intro">Adjust your measurements to get a size recommendation.</p>' +
       '<div class="sm-size-measure-layout"><div class="sm-size-avatar-wrap">' + avatar(p) + '</div><div class="sm-size-controls">' +
@@ -201,7 +201,7 @@
       if (content) {
         content.innerHTML = profile.tab === 'chart'
           ? chartMarkup(chart && Array.isArray(chart.sizes) ? chart.sizes : [])
-          : findMarkup(currentProfile(), recommendation(currentProfile(), chart));
+          : findMarkup(currentProfile(), recommendation(currentProfile(), chart), chart);
       }
       document.querySelectorAll('#shopmore-size-advisor-root [data-size-tab]').forEach(function (button) {
         button.classList.toggle('active', button.getAttribute('data-size-tab') === profile.tab);
