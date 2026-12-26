@@ -109,18 +109,16 @@
     return 'Closest match: ' + names.join(' and ') + ' fall outside this size’s listed range. Compare the chart carefully before ordering.';
   }
   function avatar(p) {
-    var heightScale = Math.max(.78, Math.min(1.18, p.height / 177));
-    var bust = Math.max(.82, Math.min(1.22, p.bust / 92));
-    var waist = Math.max(.82, Math.min(1.25, p.waist / 74));
-    var hips = Math.max(.82, Math.min(1.25, p.hips / 100));
-    return '<svg class="sm-size-avatar" viewBox="0 0 150 260" role="img" aria-label="Illustration adjusts with your body measurements">' +
+    var heightScale = Math.max(.9, Math.min(1.1, p.height / 177));
+    return '<svg class="sm-size-avatar" viewBox="0 0 150 260" role="img" aria-label="Straight front-facing body measurement guide">' +
       '<path d="M22 18V239" class="sm-ruler"/>' +
       Array.from({length:15}, function (_, i) { return '<path d="M22 ' + (20+i*15) + 'h' + (i%2===0?12:6) + '" class="sm-ruler-tick"/>'; }).join('') +
       '<path d="M35 35H137" class="sm-height-line"/><circle cx="35" cy="35" r="3" class="sm-height-dot"/>' +
       '<g transform="translate(0 128) scale(1 ' + heightScale.toFixed(3) + ') translate(0 -128)">' +
       '<circle cx="83" cy="48" r="12" class="sm-body-fill"/>' +
-      '<path d="M74 62 C' + (83-25*bust).toFixed(1) + ' 63 ' + (83-25*bust).toFixed(1) + ' 82 ' + (83-22*bust).toFixed(1) + ' 104 L' + (83-17*waist).toFixed(1) + ' 132 L' + (83-29*hips).toFixed(1) + ' 151 L' + (83-25*hips).toFixed(1) + ' 163 L77 163 L80 235 L86 235 L83 164 L86 235 L92 235 L' + (83+25*hips).toFixed(1) + ' 163 L' + (83+29*hips).toFixed(1) + ' 151 L' + (83+17*waist).toFixed(1) + ' 132 L' + (83+22*bust).toFixed(1) + ' 104 C' + (83+25*bust).toFixed(1) + ' 82 ' + (83+25*bust).toFixed(1) + ' 63 92 62Z" class="sm-body-fill"/>' +
-      '<path d="M' + (83-22*bust).toFixed(1) + ' 76 Q' + (83-35*bust).toFixed(1) + ' 82 ' + (83-35*bust).toFixed(1) + ' 111 L' + (83-36*bust).toFixed(1) + ' 143 M' + (83+22*bust).toFixed(1) + ' 76 Q' + (83+35*bust).toFixed(1) + ' 82 ' + (83+35*bust).toFixed(1) + ' 111 L' + (83+36*bust).toFixed(1) + ' 143" class="sm-body-line"/>' +
+      '<path d="M78 61 L78 68 L88 68 L88 61 M72 69 L94 69 L102 74 L106 94 L99 124 L99 145 L67 145 L67 124 L60 94 L64 74 Z" class="sm-body-fill"/>' +
+      '<path d="M64 74 Q55 78 54 94 L51 142 M102 74 Q111 78 112 94 L115 142" class="sm-body-line"/>' +
+      '<path d="M83 145 L83 235 M67 145 L70 235 L77 235 L80 145 M86 145 L86 235 L93 235 L99 145" class="sm-body-line"/>' +
       '</g></svg>';
   }
   function modalMarkup() {
