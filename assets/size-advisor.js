@@ -253,6 +253,7 @@
         node.innerHTML = key === 'height' ? heightLabel(p) : key === 'weight' ? weightLabel(p) : p[key] + ' <small>cm</small>';
       });
       root.querySelectorAll('[data-size-measure]').forEach(function (input) {
+        if (input === document.activeElement) return;
         var key = input.getAttribute('data-size-measure');
         if (key === 'height') { input.min = p.unit === 'ft' ? 55 : 140; input.max = p.unit === 'ft' ? 83 : 210; input.value = heightSliderValue(p); }
         if (key === 'weight') { input.min = p.weightUnit === 'lbs' ? 88 : 40; input.max = p.weightUnit === 'lbs' ? 309 : 140; input.value = weightSliderValue(p); }
