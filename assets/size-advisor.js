@@ -27,9 +27,15 @@
     var buybox = document.querySelector('#app .shopmore-product-buybox');
     if (!buybox) return;
     var sizeControl = findSizeControl(buybox);
-    if (!sizeControl) return;
     if (buybox.querySelector('[data-shopmore-size-guide]')) return;
-    var anchor = sizeControl.closest('.shopmore-variant-group') || sizeControl.closest('.field') || sizeControl.parentElement;
+    // A seller may provide a chart even when the product has no selectable
+    // size option. In that case the guide still needs a visible entry point.
+    var chart = chartForProduct();
+    var hasChart = !!(chart && Array.isArray(chart.sizes) && chart.sizes.length);
+    if (!sizeControl && !hasChart) return;
+    var anchor = sizeControl
+      ? (sizeControl.closest('.shopmore-variant-group') || sizeControl.closest('.field') || sizeControl.parentElement)
+      : (buybox.querySelector('.shopmore-product-title, h1') || buybox);
     if (!anchor) return;
     var link = document.createElement('button');
     link.type = 'button';
