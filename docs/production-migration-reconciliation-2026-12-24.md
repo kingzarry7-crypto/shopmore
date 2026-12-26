@@ -52,6 +52,34 @@ The 19 production records without a local filename match are:
 - `20261208113405` — `product_delivery_information`
 - `20261226171750` — `add_product_size_charts`
 
+## Follow-up schema audit — 2026-12-27
+
+The unmatched-name files were checked against the live production schema and migration ledger. A filename not matching the ledger does not automatically mean the feature is absent: several are historical local filenames whose production migration was recorded under a different name.
+
+### Confirmed present in production under alternate migration names
+
+- Coupon tables and `apply_discount_code` exist; the production ledger records `shopmore_coupon_codes_and_redemptions`, not the local `discount_codes_and_redemptions` filename.
+- `store_settings` exists; the ledger records `shopmore_store_settings`.
+- `product_reviews` and `refresh_product_review_rating` exist; the ledger records `product_star_reviews`.
+- Seller marketplace tables and subscription/commission objects exist; the ledger records `shopmore_seller_marketplace_flutterwave`.
+- Promotion popup columns exist; the ledger records `add_store_promotion_popup_settings`.
+- `products.brand` exists; the ledger records `add_product_brands`.
+- Delivery-location columns and the location-aware delivery function exist; the ledger records `add_delivery_locations_and_city_rates`.
+- `profiles.cover_url` exists; the ledger records `add_customer_profile_cover_url`.
+- `products.size_chart` exists; the ledger records `add_product_size_charts`.
+- Supplier listing functions and tables exist, with later supplier catalogue and retail-publishing migrations in the production ledger. The local `supplier_auto_publish_admin_controls` file must not be replayed blindly over these later implementations.
+
+### Confirmed discrepancies needing separate review
+
+- Facebook and YouTube social URL columns are absent from production `store_settings`, and the corresponding local migration is not in the production ledger. The current admin settings API/UI references both fields. This is a real schema mismatch; do not remove this migration as an obsolete duplicate.
+- The customer preference defaults migration is not represented by a same-purpose production ledger entry. A read-only check found 6 of 12 profiles missing at least one of the seven preference keys in that migration. The `profiles.preferences` column itself exists. Do not backfill production profiles without a separately approved migration.
+- Product-variant `old_price` exists in production with only `product_variants_old_price_nonnegative`. Neither local old-price migration is in the ledger. The first local file adds a stricter, differently named check; the second has a malformed PL/pgSQL block terminator (`end; $;`). Neither should be replayed. Preserve the production constraint as observed.
+- The production ledger has later supplier implementations; the old local supplier auto-publish migration is not safe to treat as the canonical current implementation without a function-definition comparison.
+
+### Safety
+
+This was a read-only audit. No SQL migration was applied, no customer profile was updated, and no production data or schema was changed.
+
 ## Current snapshot
 
 - Supabase project: `shopmore` (`rsywqilmggkbnjektivp`), region `eu-west-1`, PostgreSQL 17.
