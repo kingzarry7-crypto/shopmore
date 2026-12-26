@@ -24,6 +24,29 @@ function normalizeProductDelivery(body, required) {
  if (rawFee !== null && (!Number.isSafeInteger(rawFee) || rawFee < 0 || rawFee > 100000000)) throw new Error('Product delivery fee must be a valid NGN amount');
  return { shipping_origin: origin, estimated_delivery_days: rawDays, product_delivery_fee: rawFee };
 }
+function normalizeSizeChart(value) {
+ if(value==null||value==='')return {unit:'cm',sizes:[]};
+ let chart=value;
+ if(typeof chart==='string'){try{chart=JSON.parse(chart)}catch{throw new Error('Size chart must be valid JSON')}}
+ if(!chart||typeof chart!=='object'||Array.isArray(chart))throw new Error('Size chart must be an object with a sizes array');
+ const unit=String(chart.unit||'cm').toLowerCase();
+ if(!['cm','in'].includes(unit))throw new Error('Size chart unit must be cm or in');
+ if(!Array.isArray(chart.sizes)||chart.sizes.length>30)throw new Error('Add between 1 and 30 size rows');
+ const sizes=chart.sizes.map((row,index)=>{
+  const label=String(row.label||row.size||'').trim().slice(0,30);
+  if(!label)throw new Error('Size chart row '+(index+1)+' needs a size label');
+  const normalized={label};
+  for(const key of ['bust','waist','hips']){
+   const range=row[key];
+   if(!Array.isArray(range)||range.length!==2)throw new Error('Size '+label+' needs '+key+' minimum and maximum');
+   const min=Number(range[0]),max=Number(range[1]);
+   if(!Number.isFinite(min)||!Number.isFinite(max)||min<=0||max<min||max>300)throw new Error('Size '+label+' has an invalid '+key+' range');
+   normalized[key]=[min,max];
+  }
+  return normalized;
+ });
+ return {unit,sizes};
+}
 function validateManualSalesCount(value){const count=Number(value??0);if(!Number.isInteger(count)||count<0||count>1000000)throw new Error('Manual sold count must be a whole number from 0 to 1,000,000');return count}
 function validateSalePrice(price, oldPrice) {
  const previous=Number(oldPrice||0),current=Number(price);
@@ -37,7 +60,7 @@ module.exports=async function(req,res){
    const b=typeof req.body==='string'?JSON.parse(req.body):(req.body||{}),title=String(b.title||'').trim(),category=String(b.category||'').trim(),description=String(b.description||'').trim(),price=Number(b.price);
    if(!title||!category||!description||!(price>0))throw new Error('Title, category, description and valid price are required');
    validateSalePrice(price,b.old_price);
-   const stock=Number(b.stock??0);if(!Number.isInteger(stock)||stock<0||stock>1000000)throw new Error('Opening stock must be a whole number from 0 to 1,000,000');const delivery=normalizeProductDelivery(b,true);const payload={id:String(b.id||('p_'+Date.now().toString(36))),slug:slugify(b.slug||title),title:title.slice(0,150),category:category.slice(0,60),brand:String(b.brand||'').trim().slice(0,80),description:description.slice(0,1500),price,old_price:Number(b.old_price||0),manual_sales_count:validateManualSalesCount(b.manual_sales_count),rating:Number(b.rating||0),reviews:Number(b.reviews||0),badge:String(b.badge||'').slice(0,40),options:Array.isArray(b.options)?b.options.slice(0,20):[],colors:Array.isArray(b.colors)?b.colors.slice(0,20):[],image_url:String(b.image_url||'').slice(0,1000),images:Array.isArray(b.images)?b.images.filter(x=>typeof x==='string').slice(0,12):[],stock,active:b.active!==false,...delivery};
+   const stock=Number(b.stock??0);if(!Number.isInteger(stock)||stock<0||stock>1000000)throw new Error('Opening stock must be a whole number from 0 to 1,000,000');const delivery=normalizeProductDelivery(b,true);const sizeChart=normalizeSizeChart(b.size_chart);const payload={id:String(b.id||('p_'+Date.now().toString(36))),slug:slugify(b.slug||title),title:title.slice(0,150),category:category.slice(0,60),brand:String(b.brand||'').trim().slice(0,80),description:description.slice(0,1500),price,old_price:Number(b.old_price||0),manual_sales_count:validateManualSalesCount(b.manual_sales_count),rating:Number(b.rating||0),reviews:Number(b.reviews||0),badge:String(b.badge||'').slice(0,40),options:Array.isArray(b.options)?b.options.slice(0,20):[],colors:Array.isArray(b.colors)?b.colors.slice(0,20):[],size_chart:sizeChart,image_url:String(b.image_url||'').slice(0,1000),images:Array.isArray(b.images)?b.images.filter(x=>typeof x==='string').slice(0,12):[],stock,active:b.active!==false,...delivery};
    const r=await supa('/rest/v1/products',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(payload)},true);if(!r.ok)throw new Error(await r.text());const product=(await r.json())[0];
    if(Array.isArray(b.variants)&&b.variants.length){
     const variants=normalizeVariants(b.variants,product.id,product.title);
@@ -105,7 +128,7 @@ module.exports=async function(req,res){
     if(!Number.isFinite(nextPrice)||nextPrice<=0)throw new Error('Product price must be greater than zero');
     validateSalePrice(nextPrice,b.old_price===undefined?current.old_price:b.old_price);
    }
-   const incomingVariants=Array.isArray(b.variants)?b.variants:null;
+   if(b.size_chart!==undefined)b.size_chart=normalizeSizeChart(b.size_chart);const incomingVariants=Array.isArray(b.variants)?b.variants:null;
    const variantStockReason=String(b.variant_stock_reason||'').trim();
    delete b.variants;delete b.variant_stock_reason;
    delete b.id;delete b.created_at;delete b.updated_at;
