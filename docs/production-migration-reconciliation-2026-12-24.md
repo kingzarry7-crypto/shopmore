@@ -267,3 +267,26 @@ Read-only verification confirmed the expected policies and predicates are presen
 - No production data, orders, payments, supplier records, or customer records were changed.
 - No grants or password-security settings were changed. The explicitly listed RLS policy optimizations, policy consolidation, and duplicate-index removal were applied. RLS policies were changed only by the explicitly listed performance migration.
 - The only production schema addition in this pass was the isolated, verified `product_review_requests` table and its status index.
+
+
+## Duplicate timestamp collision mapping — 2026-12-27
+
+The live production ledger provides unique version candidates for every file in the four duplicate-prefix groups. These mappings are based on matching migration names in the production ledger and the current repository filenames:
+
+| Current local filename | Production ledger version | Ledger name |
+|---|---:|---|
+| `202611030001_customer_addresses.sql` | `20261103135253` | `customer_addresses` |
+| `202611030001_product_image_gallery.sql` | `20261103023319` | `product_image_gallery` |
+| `20261103170000_harden_admin_policy_helper.sql` | `20261103124405` | `harden_admin_policy_helper` |
+| `20261103170000_shopmore_customer_preferences.sql` | `20261103165948` | `shopmore_customer_preferences` |
+| `20261103170000_shopmore_saved_items.sql` | `20261103161512` | `shopmore_saved_items` |
+| `20261203130000_fix_homepage_hero_admin_helper.sql` | `20261203111616` | `fix_homepage_hero_admin_helper` |
+| `20261203130000_restore_legacy_homepage_heroes.sql` | `20261203121013` | `restore_legacy_homepage_heroes` |
+| `20261205120000_flash_text_overlay_settings.sql` | `20261205140021` | `20261205120000_flash_text_overlay_settings` |
+| `20261205120000_linkedin_social_profile_setting.sql` | `20261205140022` | `20261205120000_linkedin_social_profile_setting` |
+
+GitHub file history was also inspected for each of these nine files. It confirms the files' historical introduction commits, but does not by itself prove that the current file bytes are identical to the SQL originally applied in production.
+
+**Do not rename these files yet.** Before any rename, compare each current SQL file against the exact historical blob at the commit that introduced it (and any later migration edits) and confirm the matching production migration source/version. Then update migration filenames only in a controlled branch and verify that a clean local migration run orders all versions uniquely. Do not alter the production ledger or replay these already-recorded changes.
+
+This mapping resolves the timestamp ambiguity, not the source-equivalence question. No migration file was renamed or deleted and no production database change was made during this audit.
