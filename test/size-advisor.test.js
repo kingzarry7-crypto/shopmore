@@ -1,0 +1,29 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const js = fs.readFileSync(path.join(__dirname, '..', 'assets', 'size-advisor.js'), 'utf8');
+const css = fs.readFileSync(path.join(__dirname, '..', 'assets', 'size-advisor.css'), 'utf8');
+
+test('product size guide assets are loaded by the storefront', () => {
+  assert.match(html, /\/assets\/size-advisor\.css\?v=/);
+  assert.match(html, /\/assets\/size-advisor\.js\?v=/);
+});
+
+test('size guide opens from size options on product details and supports chart and live measurements', () => {
+  assert.match(js, /data-opt-select=["']size/);
+  assert.match(js, /Size Guide/);
+  assert.match(js, /Find My Size/);
+  assert.match(js, /Size Chart/);
+  assert.match(js, /ResizeObserver|MutationObserver/);
+  assert.match(js, /height/);
+  assert.match(js, /weight/);
+  assert.match(js, /bust/);
+  assert.match(js, /waist/);
+  assert.match(js, /hips/);
+  assert.match(js, /localStorage/);
+  assert.match(css, /prefers-reduced-motion/);
+  assert.match(css, /@media/);
+});
