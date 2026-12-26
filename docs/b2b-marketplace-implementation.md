@@ -14,7 +14,7 @@ ShopMore will remain a hybrid marketplace:
 - Supplier settlement: only after delivery confirmation and the configured dispute period, using a payment-provider-supported delayed settlement/transfer arrangement. Do not describe ordinary split settlement as escrow.
 - Launch: controlled pilot with a small number of verified suppliers.
 - Development safety: test/sandbox credentials only. No live charges, subscriptions, refunds, transfers or payouts during implementation and QA.
-- CI/deploy: CircleCI and Cloudflare only. Do not inspect, configure, trigger or rely on Vercel.
+- CI/deploy: GitHub Actions triggers the ShopMore Buildkite pipeline. Buildkite runs validation and PostgreSQL integration on pull requests and main; Cloudflare deployment is restricted to successful main builds and targets the production `shopmore` Worker. Do not use CircleCI or Vercel for ShopMore validation or deployment.
 
 ## Existing repository findings
 
