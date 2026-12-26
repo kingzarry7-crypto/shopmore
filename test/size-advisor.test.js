@@ -39,6 +39,12 @@ test('size recommendation explanation receives the seller chart in every render 
   assert.match(js, /findMarkup\(currentProfile\(\), recommendation\(currentProfile\(\), chart\), chart\)/);
 });
 
+test('seller size chart remains accessible when product has no size selector', () => {
+  assert.match(js, /var hasChart = !!\(chart && Array\.isArray\(chart\.sizes\) && chart\.sizes\.length\)/);
+  assert.match(js, /if \(!sizeControl && !hasChart\) return/);
+  assert.match(js, /buybox\.querySelector\('\.shopmore-product-title, h1'\)/);
+});
+
 test('size chart tab is handled in capture phase and renders seller chart rows', () => {
   assert.match(js, /addEventListener\('click', onModalClick, true\)/);
   assert.match(js, /profile\.tab === 'chart'\s*\? chartMarkup/);
