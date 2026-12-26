@@ -2,6 +2,56 @@
 
 **Status:** Ongoing. Four narrowly scoped production migrations were applied and verified on 2026-12-24: the review-invitations table, RLS initialization-plan cleanup, duplicate unread-index removal, and multiple-permissive SELECT policy consolidation. Historical migration reconciliation remains incomplete. These changes affected schema, policies, and an index only; no customer, order, payment, or supplier records were modified.
 
+## Fresh production ledger comparison — 2026-12-27
+
+A fresh read-only comparison was run against the live Supabase migration ledger and the current `main` branch migration directory.
+
+- Production ledger: **100** migration records.
+- Repository: **95** SQL migration files.
+- Local files matched to a production record by normalized migration name: **81**.
+- Local files without a name match in the production ledger: **14**.
+- Production ledger records without a local filename match: **19**.
+- Local duplicate timestamp-prefix groups: **4** (the groups listed below remain).
+
+A name match does **not** mean the local filename timestamp matches the production version. Several files map to a different production version; use the ledger's version only after the SQL content is verified. The comparison is read-only and no migration tracking or schema was changed.
+
+The 14 local files without a ledger name match are:
+- `20261103130000_discount_codes_and_redemptions.sql`
+- `20261103150000_store_settings.sql`
+- `20261103230000_product_reviews.sql`
+- `20261105014500_seller_marketplace_flutterwave.sql`
+- `20261106190000_promotion_popup_settings.sql`
+- `202612010002_customer_preference_defaults.sql`
+- `202612020001_product_brands.sql`
+- `20261202133000_delivery_locations_and_city_rates.sql`
+- `202612040001_product_variant_old_price.sql`
+- `20261204100000_product_variant_old_price.sql`
+- `20261207120000_customer_profile_cover_photos.sql`
+- `20261208000200_supplier_auto_publish_admin_controls.sql`
+- `20261225090000_social_facebook_youtube_settings.sql`
+- `202612260001_size_advisor_product_charts.sql`
+
+The 19 production records without a local filename match are:
+- `20261004000549` — `shop_more_initial_schema`
+- `20261004073533` — `harden_shopmore_function_execute`
+- `20261004080123` — `add_store_contact_and_newsletter`
+- `20261004094206` — `ensure_product_images_bucket`
+- `20261004102022` — `fix_public_store_form_access`
+- `20261102204421` — `shopmore_private_owner_admin_allowlist`
+- `20261102235439` — `grant_anon_execute_is_admin_policy_helper`
+- `20261103121454` — `shopmore_store_settings`
+- `20261103221329` — `product_star_reviews`
+- `20261105020920` — `shopmore_seller_marketplace_flutterwave`
+- `20261106222450` — `add_store_promotion_popup_settings`
+- `20261114083608` — `human_ai_created_private_mvp_schema`
+- `20261202121621` — `add_product_brands`
+- `20261202132228` — `add_delivery_locations_and_city_rates`
+- `20261202192717` — `move_admin_helper_to_private_schema`
+- `20261208101719` — `restore_supplier_listing_retail_price_column`
+- `20261208102256` — `restore_supplier_listing_retail_price_rpc`
+- `20261208113405` — `product_delivery_information`
+- `20261226171750` — `add_product_size_charts`
+
 ## Current snapshot
 
 - Supabase project: `shopmore` (`rsywqilmggkbnjektivp`), region `eu-west-1`, PostgreSQL 17.
