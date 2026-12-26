@@ -235,7 +235,7 @@ test('homepage head does not render a literal escaped newline marker above the p
  const escapedNewline='</style>'+String.fromCharCode(92)+'n</head>';
  const realNewline='</style>'+String.fromCharCode(10)+'</head>';
  assert.equal(html.includes(escapedNewline),false);
- assert.match(html, /<\/style>\\n<link rel="stylesheet" href="\/assets\/size-advisor\.css\?v=[^"']+">\\n<\/head>/);
+ assert.ok(new RegExp('</style>'+String.fromCharCode(10)+'<link rel="stylesheet" href="/assets/size-advisor\\.css\\?v=[^\\"]+">'+String.fromCharCode(10)+'</head>').test(html));
 });
 
 
