@@ -2485,7 +2485,7 @@ return '<div class="container page shopmore-product-page" style="max-width:1180p
 +'<div class="detail shopmore-product-layout" style="grid-template-columns:1.05fr 1fr;gap:32px;align-items:start">'
 +'<div class="detail-gallery shopmore-product-gallery"><div class="detail-media shopmore-product-media" style="min-height:420px;border-radius:16px;background:var(--soft);overflow:hidden">'+mainImg+'</div>'
 +'<div class="detail-thumbs">'+thumbHtml+'</div></div>'
-+'<div class="detail-buybox shopmore-product-buybox">'
++'<div class="detail-buybox shopmore-product-buybox" data-shopmore-size-chart="'+esc(JSON.stringify(p.size_chart||{unit:'cm',sizes:[]}))+'">'
 +'<h1 class="shopmore-product-title" style="font-size:28px;margin:0 0 8px;letter-spacing:-.03em">'+esc(p.title)+'</h1>'
 +(flashCampaign?'<div class="shopmore-product-flash-panel" role="status"><span class="shopmore-product-flash-kicker">LIMITED-TIME OFFER</span><strong>⚡ FLASH SALE</strong><span class="shopmore-product-flash-copy">Special price on this selected product</span><span class="shopmore-flash-countdown shopmore-product-flash-timer" data-flash-end="'+esc(flashCampaign.ends_at)+'">Limited time</span></div>':'')
 +(p.brand?'<div class="shopmore-product-brand" style="display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:0 0 12px;font-size:14px"><span>Brand:</span><a href="/brand/'+encodeURIComponent(brandSlug(p.brand))+'" style="color:var(--brand);font-weight:750;text-decoration:none">'+esc(p.brand)+'</a><span aria-hidden="true">|</span><a href="/brand/'+encodeURIComponent(brandSlug(p.brand))+'" style="color:var(--brand);text-decoration:none">Similar products from '+esc(p.brand)+'</a></div>':'')
