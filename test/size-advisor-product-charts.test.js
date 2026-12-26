@@ -19,6 +19,8 @@ test('seller product editor captures and persists validated garment size charts'
   assert.match(admin, /readSizeChartEditor\(\)/);
   assert.match(admin, /add-size-chart-row/);
   assert.match(admin, /size_chart/);
+  assert.doesNotMatch(admin, /\\\\nfunction (?:renderSizeChartEditor|readSizeChartEditor|variantEditorRow)/);
+  assert.match(admin, /raw\.split\(\/\\\\s\*/);
   assert.match(api, /normalizeSizeChart/);
   assert.match(api, /size_chart/);
   assert.match(migration, /add column if not exists size_chart jsonb/i);
