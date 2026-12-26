@@ -48,3 +48,32 @@ body.sm-size-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.sm-size-dialog{scroll-behavior:auto}}
 
 .sm-size-reason{margin:0 0 14px;padding:10px 12px;border-radius:10px;background:#f4f5f1;color:#4f5851;font-size:11px;line-height:1.55}
+
+/* Keep the Size Guide as a compact, readable text action beside the size selector. */
+#app .shopmore-product-buybox button.shopmore-size-guide-link{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:max-content!important;
+  min-height:0!important;
+  height:auto!important;
+  margin:7px 0 13px!important;
+  padding:8px 12px!important;
+  border:1px solid #e5e7eb!important;
+  border-radius:8px!important;
+  background:#fff!important;
+  color:#111!important;
+  box-shadow:none!important;
+  font:600 14px/1.35 inherit!important;
+  text-decoration:underline!important;
+  text-underline-offset:3px!important;
+  cursor:pointer!important;
+}
+#app .shopmore-product-buybox button.shopmore-size-guide-link:hover,
+#app .shopmore-product-buybox button.shopmore-size-guide-link:focus-visible{
+  background:#fff!important;
+  color:#111!important;
+  border-color:#cbd5e1!important;
+}
