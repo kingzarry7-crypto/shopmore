@@ -184,6 +184,9 @@
   }
   function onKeyDown(event) { if (event.key === 'Escape') closeAdvisor(); }
   function onModalClick(event) {
+    // Keep Size Advisor interactions inside the dialog; storefront delegated
+    // click handlers must not interpret tab taps as product-page navigation.
+    event.stopPropagation();
     var close = event.target.closest('[data-size-close]');
     if (close) { closeAdvisor(); return; }
     var tab = event.target.closest('[data-size-tab]');
