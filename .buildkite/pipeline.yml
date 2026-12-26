@@ -1,3 +1,5 @@
+# Validation and PostgreSQL integration run on both pull requests and main.
+# Release/deployment steps are explicitly restricted to non-PR main builds.
 steps:
   - label: ":node: Validate ShopMore"
     key: "validate"
@@ -68,7 +70,7 @@ steps:
   # Configure the four ANDROID_* values as protected Buildkite environment secrets.
   - label: ":android: Build and verify signed ShopMore release AAB"
     key: "build-aab"
-    if: build.branch == "main" && build.env("BUILD_ANDROID_RELEASE") == "true"
+    if: build.branch == "main" && build.pull_request.id == null && build.env("BUILD_ANDROID_RELEASE") == "true"
     timeout_in_minutes: 60
     command: |
       set -euo pipefail
@@ -96,7 +98,7 @@ steps:
 
   - label: ":cloudflare: Deploy storefront to Cloudflare"
     key: "deploy-cloudflare"
-    if: build.branch == "main"
+    if: build.branch == "main" && build.pull_request.id == null
     secrets:
       - CLOUDFLARE_API_TOKEN
       - CLOUDFLARE_ACCOUNT_ID
