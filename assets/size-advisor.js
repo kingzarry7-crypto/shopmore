@@ -80,6 +80,26 @@
     matches.sort(function (a, b) { return a.score - b.score; });
     return matches.length ? matches[0].label : '';
   }
+  function recommendationReason(p, chart, label) {
+    if (!label || !chart || !Array.isArray(chart.sizes)) return '';
+    var row = chart.sizes.find(function (item) { return String(item.label || item.size || '') === String(label); });
+    if (!row) return '';
+    var checks = ['bust', 'waist', 'hips'].map(function (key) {
+      var value = Number(p[key]);
+      if (chart.unit === 'in' && Number.isFinite(value)) value = value / 2.54;
+      var range = row[key];
+      if (!range || !Number.isFinite(value)) return null;
+      var min = Array.isArray(range) ? Number(range[0]) : Number(range.min);
+      var max = Array.isArray(range) ? Number(range[1]) : Number(range.max);
+      if (!Number.isFinite(min) || !Number.isFinite(max)) return null;
+      return { key: key, inside: value >= min && value <= max, value: value, min: min, max: max };
+    }).filter(Boolean);
+    if (!checks.length) return 'This is the closest match in the seller’s chart. Check the measurements below before ordering.';
+    var outside = checks.filter(function (item) { return !item.inside; });
+    if (!outside.length) return 'Your bust, waist and hip measurements all fall within this size’s seller-provided ranges.';
+    var names = outside.map(function (item) { return item.key === 'hips' ? 'hips' : item.key; });
+    return 'Closest match: ' + names.join(' and ') + ' fall outside this size’s listed range. Compare the chart carefully before ordering.';
+  }
   function avatar(p) {
     var heightScale = Math.max(.78, Math.min(1.18, p.height / 177));
     var bust = Math.max(.82, Math.min(1.22, p.bust / 92));
@@ -121,7 +141,7 @@
       control('WEIGHT', 'weight', p.weight, 40, 140, p.weightUnit) +
       '<div class="sm-size-unit-row"><button data-weight-unit="kg" class="' + (p.weightUnit === 'kg' ? 'active' : '') + '">KG</button><button data-weight-unit="lbs" class="' + (p.weightUnit === 'lbs' ? 'active' : '') + '">LBS</button></div></div></div>' +
       '<div class="sm-size-extra"><h4>Refine your fit</h4>' + control('BUST', 'bust', p.bust, 65, 130, 'cm') + control('WAIST', 'waist', p.waist, 50, 120, 'cm') + control('HIPS', 'hips', p.hips, 70, 145, 'cm') + '</div>' +
-      '<div class="sm-size-estimate"><div><strong>LIVE ESTIMATE</strong><small>' + (estimate ? 'Based on this seller’s product size chart' : 'Seller size chart needed for a reliable recommendation') + '</small></div><b>' + (estimate ? esc(estimate) : '—') + '</b></div>' +
+      '<div class="sm-size-estimate"><div><strong>LIVE ESTIMATE</strong><small>' + (estimate ? 'Based on this seller’s product size chart' : 'Seller size chart needed for a reliable recommendation') + '</small></div><b>' + (estimate ? esc(estimate) : '—') + '</b></div>' + (estimate ? '<p class="sm-size-reason" aria-live="polite">' + esc(recommendationReason(p, chart, estimate)) + '</p>' : '') +
       '<p class="sm-size-privacy">♙ Saved privately on this device, so every piece shows your size.</p>' +
       '<button type="button" class="sm-size-continue" data-size-tab="chart">CONTINUE →</button>';
   }
