@@ -34,13 +34,13 @@ test('size guide opens from size options on product details and supports chart a
 
 
 test('size recommendation explanation receives the seller chart in every render path', () => {
-  assert.match(js, /function findMarkup\\(p, estimate, chart\\)/);
-  assert.match(js, /findMarkup\\(p, estimate, chart\\)/);
-  assert.match(js, /findMarkup\\(currentProfile\\(\\), recommendation\\(currentProfile\\(\\), chart\\), chart\\)/);
+  assert.match(js, /function findMarkup\(p, estimate, chart\)/);
+  assert.match(js, /findMarkup\(p, estimate, chart\)/);
+  assert.match(js, /findMarkup\(currentProfile\(\), recommendation\(currentProfile\(\), chart\), chart\)/);
 });
 
 test('size chart tab is handled in capture phase and renders seller chart rows', () => {
-  assert.match(js, /addEventListener\\('click', onModalClick, true\\)/);
-  assert.match(js, /profile\.tab === 'chart'\\s*\\? chartMarkup/);
-  assert.match(js, /chartMarkup\\(chart && Array\.isArray\\(chart\.sizes\\) \? chart\.sizes : \\[\\]\\)/);
+  assert.match(js, /addEventListener\('click', onModalClick, true\)/);
+  assert.match(js, /profile\.tab === 'chart'\s*\? chartMarkup/);
+  assert.match(js, /chartMarkup\(chart && Array\.isArray\(chart\.sizes\) \? chart\.sizes : \[\]\)/);
 });
