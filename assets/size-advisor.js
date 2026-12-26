@@ -13,7 +13,15 @@
     });
   }
   function findSizeControl(buybox) {
-    return buybox.querySelector('.shopmore-variant-picker [data-variant-attribute-name="Size"], .shopmore-variant-picker [data-variant-attribute-name="Clothing Size"], [data-opt-select="size"]');
+    var named = Array.from(buybox.querySelectorAll('.shopmore-variant-picker [data-variant-attribute-name]'));
+    var match = named.find(function (node) {
+      return /size/i.test(node.getAttribute('data-variant-attribute-name') || '');
+    });
+    if (match) return match;
+    var options = Array.from(buybox.querySelectorAll('[data-opt-select]'));
+    return options.find(function (node) {
+      return /size/i.test(node.getAttribute('data-opt-select') || '');
+    }) || null;
   }
   function ensureGuideLink() {
     var buybox = document.querySelector('#app .shopmore-product-buybox');
