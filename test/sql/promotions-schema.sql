@@ -1,5 +1,5 @@
 -- Real PostgreSQL integration tests for the automatic promotion RPC.
--- Runs only in a disposable GitHub Actions PostgreSQL service.
+-- Runs in an isolated disposable PostgreSQL instance in Buildkite.
 create schema if not exists auth;
 create table if not exists auth.users (id uuid primary key);
 create table if not exists public.orders (
