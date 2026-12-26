@@ -13,7 +13,8 @@ test('product size guide assets are loaded by the storefront', () => {
 });
 
 test('size guide opens from size options on product details and supports chart and live measurements', () => {
-  assert.match(js, /data-opt-select=["']size/);
+  assert.match(js, /getAttribute\(['"]data-opt-select['"]\)/);
+  assert.match(js, /data-variant-attribute-name/);
   assert.match(js, /Size Guide/);
   assert.match(js, /Find My Size/);
   assert.match(js, /Size Chart/);
