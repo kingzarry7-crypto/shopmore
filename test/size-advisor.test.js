@@ -9,7 +9,7 @@ const css = fs.readFileSync(path.join(__dirname, '..', 'assets', 'size-advisor.c
 
 test('product size guide assets are loaded by the storefront', () => {
   assert.match(html, /\/assets\/size-advisor\.css\?v=/);
-  assert.match(html, /\/assets\/size-advisor\.js\?v=20261226-size-advisor-v7/);
+  assert.match(html, /\/assets\/size-advisor\.js\?v=20261226-size-advisor-v8/);
 });
 
 test('size guide opens from size options on product details and supports chart and live measurements', () => {
