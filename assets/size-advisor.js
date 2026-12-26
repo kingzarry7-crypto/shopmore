@@ -218,8 +218,39 @@
     var root = document.querySelector('#shopmore-size-advisor-root');
     if (!root) return;
     var tab = profile.tab || 'find';
-    var content = root.querySelector('[data-size-content]');
-    if (tab === 'find' && content) content.innerHTML = findMarkup(currentProfile(), recommendation(currentProfile(), chartForProduct()));
+    var p = currentProfile();
+    var chart = chartForProduct();
+    var estimate = recommendation(p, chart);
+    if (tab === 'find') {
+      // Never replace the range-input DOM while the user is dragging it:
+      // doing so cancels pointer tracking and makes the slider feel jumpy.
+      root.querySelectorAll('[data-size-value]').forEach(function (node) {
+        var key = node.getAttribute('data-size-value');
+        var unit = key === 'weight' ? p.weightUnit : 'cm';
+        node.innerHTML = p[key] + ' <small>' + unit + '</small>';
+      });
+      var avatarWrap = root.querySelector('.sm-size-avatar-wrap');
+      if (avatarWrap) avatarWrap.innerHTML = avatar(p);
+      var estimateBox = root.querySelector('.sm-size-estimate');
+      if (estimateBox) {
+        var small = estimateBox.querySelector('small');
+        var value = estimateBox.querySelector('b');
+        if (small) small.textContent = estimate ? 'Based on this seller’s product size chart' : 'Seller size chart needed for a reliable recommendation';
+        if (value) value.textContent = estimate || '—';
+      }
+      var reason = root.querySelector('.sm-size-reason');
+      if (estimate && reason) reason.textContent = recommendationReason(p, chart, estimate);
+      else if (estimate && !reason) {
+        var privacy = root.querySelector('.sm-size-privacy');
+        if (privacy) {
+          var node = document.createElement('p');
+          node.className = 'sm-size-reason';
+          node.setAttribute('aria-live', 'polite');
+          node.textContent = recommendationReason(p, chart, estimate);
+          privacy.parentNode.insertBefore(node, privacy);
+        }
+      } else if (!estimate && reason) reason.remove();
+    }
     root.querySelectorAll('[data-size-tab]').forEach(function (button) { button.classList.toggle('active', button.getAttribute('data-size-tab') === tab); });
   }
   function watch() {
