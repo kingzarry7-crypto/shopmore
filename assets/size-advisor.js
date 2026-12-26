@@ -35,7 +35,7 @@
     link.type = 'button';
     link.className = 'shopmore-size-guide-link';
     link.setAttribute('data-shopmore-size-guide', '');
-    link.textContent = 'Size Guide';
+    link.textContent = 'Size guide';
     link.setAttribute('aria-haspopup', 'dialog');
     link.addEventListener('click', function () {
       var product = buybox.querySelector('[data-detail-add]');
