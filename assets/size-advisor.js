@@ -172,7 +172,7 @@
     root.innerHTML = modalMarkup();
     document.body.appendChild(root);
     document.body.classList.add('sm-size-open');
-    root.addEventListener('click', onModalClick);
+    root.addEventListener('click', onModalClick, true);
     root.addEventListener('input', onModalInput);
     document.addEventListener('keydown', onKeyDown);
   }
@@ -186,15 +186,23 @@
   function onModalClick(event) {
     // Keep Size Advisor interactions inside the dialog; storefront delegated
     // click handlers must not interpret tab taps as product-page navigation.
+    event.preventDefault();
     event.stopPropagation();
+    if (event.stopImmediatePropagation) event.stopImmediatePropagation();
     var close = event.target.closest('[data-size-close]');
     if (close) { closeAdvisor(); return; }
     var tab = event.target.closest('[data-size-tab]');
     if (tab) {
       profile.tab = tab.getAttribute('data-size-tab');
       persist();
-      var content = document.querySelector('#shopmore-size-advisor-root [data-size-content]');
-      if (content) content.innerHTML = profile.tab === 'chart' ? chartMarkup((chartForProduct() || {}).sizes || []) : findMarkup(currentProfile(), recommendation(currentProfile(), chartForProduct()));
+      var root = document.getElementById('shopmore-size-advisor-root');
+      var content = root && root.querySelector('[data-size-content]');
+      var chart = chartForProduct();
+      if (content) {
+        content.innerHTML = profile.tab === 'chart'
+          ? chartMarkup(chart && Array.isArray(chart.sizes) ? chart.sizes : [])
+          : findMarkup(currentProfile(), recommendation(currentProfile(), chart));
+      }
       document.querySelectorAll('#shopmore-size-advisor-root [data-size-tab]').forEach(function (button) {
         button.classList.toggle('active', button.getAttribute('data-size-tab') === profile.tab);
       });
