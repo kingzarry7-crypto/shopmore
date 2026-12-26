@@ -77,3 +77,27 @@ body.sm-size-open{overflow:hidden}
   color:#111!important;
   border-color:#cbd5e1!important;
 }
+
+/* Prevent storefront dark-header button styles from leaking into the Size Advisor. */
+#shopmore-size-advisor-root .sm-size-dialog .sm-size-header{
+  background:#fff!important;
+  color:#171a18!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+#shopmore-size-advisor-root .sm-size-dialog .sm-size-header h2{
+  color:#171a18!important;
+  background:transparent!important;
+  opacity:1!important;
+}
+#shopmore-size-advisor-root .sm-size-dialog .sm-size-header button{
+  background:#fff!important;
+  color:#171a18!important;
+  border:0!important;
+  box-shadow:none!important;
+  opacity:1!important;
+}
+#shopmore-size-advisor-root .sm-size-dialog{
+  background:#fff!important;
+  color:#171a18!important;
+}
