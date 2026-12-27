@@ -366,3 +366,23 @@
   #app .sm-loyalty-mall-panel{padding:16px!important}
   #app .sm-loyalty-points-panel .sm-loyalty-earning-grid{gap:10px!important}
 }
+
+#app .sm-loyalty-mall-panel .sm-loyalty-product-card{
+  background:#fff!important;color:#1f2937!important;border:1px solid #e5e7eb!important;
+  border-radius:16px!important;box-shadow:0 4px 14px rgba(31,41,55,.05)!important;overflow:hidden;
+}
+#app .sm-loyalty-mall-panel .sm-loyalty-product-copy,
+#app .sm-loyalty-mall-panel .sm-loyalty-product-copy strong{color:#1f2937!important}
+#app .sm-loyalty-mall-panel .sm-loyalty-product-copy small{color:#6b7280!important}
+#app .sm-loyalty-mall-panel .sm-loyalty-product-points{color:#c2410c!important;font-weight:800!important}
+#app .sm-loyalty-mall-panel .sm-loyalty-product-image{background:#fff7ed!important}
+#app .sm-loyalty-points-panel .sm-loyalty-history article,
+#app .sm-loyalty-points-panel .sm-loyalty-redemption-row{
+  background:#fff!important;color:#1f2937!important;border-color:#e5e7eb!important;
+}
+#app .sm-loyalty-points-panel .sm-loyalty-bottom-cta{
+  background:#fff7ed!important;color:#1f2937!important;border:1px solid #fed7aa!important;border-radius:14px!important;
+}
+#app .sm-loyalty-points-panel .sm-loyalty-bottom-cta strong,
+#app .sm-loyalty-points-panel .sm-loyalty-bottom-cta small{color:#1f2937!important}
+#app .sm-loyalty-points-panel .sm-loyalty-bottom-cta a{color:#c2410c!important}
