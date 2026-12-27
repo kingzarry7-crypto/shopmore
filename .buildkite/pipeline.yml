@@ -19,6 +19,7 @@ steps:
       node --check assets/promotion-popup.js
       node --check admin-store-settings.js
       node --check support-chat.js
+      node --check assets/shopmore-loyalty.js
       npm test
       node --test test/account-mobile-layout.test.js test/responsive-layout.test.js
     agents:
