@@ -1,0 +1,54 @@
+'use strict';
+const { json, requireAdmin, supa } = require('../_supabase');
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+module.exports = async function handler(req, res) {
+  const admin = await requireAdmin(req, res);
+  if (!admin) return;
+
+  try {
+    if (req.method === 'GET') {
+      const status = String(req.query?.status || '').trim();
+      const allowed = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
+      let query = '/rest/v1/shopmore_loyalty_redemptions?select=*,profiles(full_name,email,phone)&order=created_at.asc&limit=200';
+      if (status && allowed.includes(status)) query += '&status=eq.' + encodeURIComponent(status);
+      const response = await supa(query, {}, true);
+      if (!response.ok) throw new Error('Could not load Points Mall redemptions');
+      return json(res, 200, { redemptions: await response.json() });
+    }
+
+    if (req.method === 'PATCH') {
+      const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+      const id = String(body.id || '').trim();
+      const status = String(body.status || '').trim();
+      const trackingCode = String(body.trackingCode || '').trim().slice(0, 100);
+      if (!UUID_RE.test(id) || !['processing', 'shipped', 'delivered', 'cancelled'].includes(status)) {
+        return json(res, 400, { error: 'Choose a valid reward and status' });
+      }
+      if (status === 'shipped' && !trackingCode) {
+        return json(res, 400, { error: 'Enter the tracking code before marking this reward as shipped' });
+      }
+      const response = await supa('/rest/v1/rpc/update_shopmore_redemption_status', {
+        method: 'POST',
+        headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({
+          p_redemption_id: id,
+          p_status: status,
+          p_tracking_code: trackingCode || null
+        })
+      }, true);
+      if (!response.ok) {
+        const detail = await response.text().catch(() => '');
+        let message = 'Could not update the reward status';
+        try { message = JSON.parse(detail).message || message; } catch {}
+        return json(res, 409, { error: message });
+      }
+      return json(res, 200, { redemption: await response.json() });
+    }
+
+    return json(res, 405, { error: 'Method not allowed' });
+  } catch (error) {
+    return json(res, 400, { error: error.message || 'Points Mall operation failed' });
+  }
+};
