@@ -39,6 +39,9 @@ jobs:
           : "${BUILDKITE_ORGANIZATION_SLUG:?Add BUILDKITE_ORGANIZATION_SLUG to GitHub Actions secrets}"
           : "${BUILDKITE_PIPELINE_SLUG:?Buildkite pipeline slug is required}"
 
+          # Build the exact PR head SHA on its real branch. Do not pass Buildkite
+          # pull_request metadata: that enables the synthetic <number>/merge
+          # checkout ref, which may not exist when GitHub has not generated it.
           payload="$(jq -n \
             --arg commit "$GITHUB_SHA" \
             --arg branch "$GITHUB_REF_NAME" \
@@ -52,15 +55,15 @@ jobs:
               commit: $commit,
               branch: $branch,
               message: $message,
-              env: { SHOPMORE_TRIGGER_SOURCE: "github-actions" }
-            } + (if $event == "pull_request" then {
-              pull_request: {
-                id: ($pr_number | tonumber),
-                base_branch: $base_branch,
-                head_branch: $head_branch,
-                head_repo: $head_repo
+              env: {
+                SHOPMORE_TRIGGER_SOURCE: "github-actions",
+                SHOPMORE_TRIGGER_EVENT: $event,
+                SHOPMORE_PULL_REQUEST_NUMBER: $pr_number,
+                SHOPMORE_PULL_REQUEST_BASE_BRANCH: $base_branch,
+                SHOPMORE_PULL_REQUEST_HEAD_BRANCH: $head_branch,
+                SHOPMORE_PULL_REQUEST_HEAD_REPO: $head_repo
               }
-            } else {} end)')"
+            }')"
 
           response="$(curl --fail-with-body --silent --show-error \
             --request POST \
