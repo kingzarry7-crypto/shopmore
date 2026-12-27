@@ -181,11 +181,13 @@
         if (!window.crypto || typeof window.crypto.randomUUID !== 'function') {
           throw new Error('Secure redemption is not available in this browser. Please update your browser and try again.');
         }
+        // Keep the same request ID after a network error so a retry cannot debit twice.
+        button.dataset.requestId = button.dataset.requestId || window.crypto.randomUUID();
         payload = await customerApi('/api/loyalty', {
           action: 'redeem',
           productId: button.dataset.shopmoreRedeem,
           addressId: address.value,
-          requestId: window.crypto.randomUUID()
+          requestId: button.dataset.requestId
         });
         showStatus('Reward redeemed successfully. You can follow its progress below.', false);
       }
