@@ -302,7 +302,7 @@ begin
   select coalesce(sum(l.points_delta), 0)::integer into v_balance
   from public.shopmore_points_ledger l where l.user_id = p_user_id;
   if v_balance < v_cost then
-    raise exception 'You need ' || (v_cost-v_balance)::text || ' more points to redeem this reward';
+    raise exception 'You need % more points to redeem this reward', (v_cost-v_balance);
   end if;
 
   insert into public.shopmore_point_redemptions(
