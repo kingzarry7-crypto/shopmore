@@ -58,7 +58,9 @@
 
   window.shopmoreLoyaltyPage = function () {
     if (!window.profile) {
-      return '<main class="container page"><section class="panel"><h1>ShopMore Rewards</h1><p>Sign in to view your points and VIP progress.</p><button class="btn primary" type="button" onclick="openAuthModal()">Sign in</button></section></main>';
+      return typeof window.guestWelcomePage === 'function'
+        ? window.guestWelcomePage()
+        : '<main class="container page"><section class="panel"><h1>ShopMore Rewards</h1><p>Sign in to view your points and VIP progress.</p><a class="btn primary" href="#/account">My account</a></section></main>';
     }
 
     return Promise.all([
