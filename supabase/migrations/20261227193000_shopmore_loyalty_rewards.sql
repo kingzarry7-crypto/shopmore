@@ -147,7 +147,13 @@ begin
   where user_id = new.user_id;
 
   -- 4 points per ₦100 of merchandise subtotal; VIP earns a 1.5x multiplier.
-  v_points := greatest(1, floor(greatest(coalesce(new.subtotal, 0), 0) * 0.04)::bigint);
+  v_points := floor(greatest(coalesce(new.subtotal, 0), 0) * 0.04)::bigint;
+  if v_points = 0 and coalesce(new.subtotal, 0) > 0 then
+    v_points := 1;
+  end if;
+  if v_points <= 0 then
+    return new;
+  end if;
   if coalesce(v_is_vip, false) then
     v_points := floor(v_points * 1.5)::bigint;
   end if;
