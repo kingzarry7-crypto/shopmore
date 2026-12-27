@@ -426,6 +426,15 @@ security definer
 set search_path = pg_catalog, public
 as $
 begin
+  if exists (
+    select 1
+    from public.shopmore_loyalty_redemptions
+    where user_id = old.id
+      and status in ('pending', 'processing', 'shipped')
+  ) then
+    raise exception 'OPEN_LOYALTY_REDEMPTIONS';
+  end if;
+
   update public.shopmore_loyalty_redemptions
   set user_id = null,
       delivery_address = jsonb_build_object(
