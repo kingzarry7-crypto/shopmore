@@ -11,6 +11,9 @@ begin
  if exists(select 1 from public.shopmore_points_ledger where user_id='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee' and source_key='signup:welcome') then
    raise exception 'Existing admin accounts must not receive customer welcome points';
  end if;
+ if exists(select 1 from public.shopmore_points_ledger where user_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd' and source_key='signup:welcome') then
+   raise exception 'Existing seller accounts must not receive customer welcome points';
+ end if;
  select coalesce(sum(points_delta),0)::integer into v_balance from public.shopmore_points_ledger where user_id='11111111-1111-4111-8111-111111111111';
  if v_balance<>100 then raise exception 'Signup points expected 100, got %',v_balance;end if;
  v_result:=public.shopmore_daily_checkin('11111111-1111-4111-8111-111111111111');
@@ -39,6 +42,10 @@ begin
  insert into public.profiles(id,role,full_name) values(v_admin,'admin','ShopMore Admin');
  if exists(select 1 from public.shopmore_points_ledger where user_id=v_admin and source_key='signup:welcome') then
    raise exception 'New admin profiles must not receive customer welcome points';
+ end if;
+ insert into public.profiles(id,role,full_name) values('cccccccc-cccc-4ccc-8ccc-cccccccccccc','seller','ShopMore Seller');
+ if exists(select 1 from public.shopmore_points_ledger where user_id='cccccccc-cccc-4ccc-8ccc-cccccccccccc' and source_key='signup:welcome') then
+   raise exception 'New seller profiles must not receive customer welcome points';
  end if;
  insert into public.customer_addresses(id,user_id,recipient_name,phone,address,city,state,is_default) values(v_address,'11111111-1111-4111-8111-111111111111','Loyalty Customer','08000000000','1 Test Street','Lagos','Lagos',true);
  v_result:=public.shopmore_redeem_product('11111111-1111-4111-8111-111111111111','reward-test-product',v_address);v_redemption:=(v_result->>'id')::uuid;
