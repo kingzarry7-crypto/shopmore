@@ -100,10 +100,14 @@ security definer
 set search_path = ''
 as $$
 begin
-  insert into public.shopmore_points_ledger(user_id, points_delta, source_type, source_key, description)
-  values (new.id, 100, 'signup', 'signup:welcome', 'Welcome to ShopMore')
-  on conflict (user_id, source_key) do nothing;
-  perform public.shopmore_maybe_unlock_vip(new.id);
+  -- Profiles include customers, sellers and staff. Welcome points are a
+  -- customer benefit and must never be issued to non-customer accounts.
+  if new.role = 'customer' then
+    insert into public.shopmore_points_ledger(user_id, points_delta, source_type, source_key, description)
+    values (new.id, 100, 'signup', 'signup:welcome', 'Welcome to ShopMore')
+    on conflict (user_id, source_key) do nothing;
+    perform public.shopmore_maybe_unlock_vip(new.id);
+  end if;
   return new;
 end;
 $$;
@@ -117,6 +121,7 @@ for each row execute function public.shopmore_award_signup_points();
 insert into public.shopmore_points_ledger(user_id, points_delta, source_type, source_key, description)
 select p.id, 100, 'signup', 'signup:welcome', 'Welcome to ShopMore'
 from public.profiles p
+where p.role = 'customer'
 on conflict (user_id, source_key) do nothing;
 
 create or replace function public.shopmore_award_verified_purchase_points()
