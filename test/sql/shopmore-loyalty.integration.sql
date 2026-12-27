@@ -143,4 +143,4 @@ begin
     raise exception 'Reward history must be retained with personal delivery details anonymised';
   end if;
 end;
-$;
+$$;
