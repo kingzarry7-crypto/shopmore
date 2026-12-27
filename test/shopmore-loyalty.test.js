@@ -49,7 +49,8 @@ test('customers can reach the ShopMore loyalty page and use working actions', ()
   assert.match(html, /shopmore-loyalty\.css/);
   assert.match(html, /shopmore-loyalty\.js/);
   assert.match(client, /data-shopmore-checkin/);
-  assert.match(client, /data-shopmore-redeem/);\n  assert.match(client, /button\.dataset\.requestId = button\.dataset\.requestId \|\| window\.crypto\.randomUUID\(\)/);
+  assert.match(client, /data-shopmore-redeem/);
+  assert.match(client, /button\.dataset\.requestId = button\.dataset\.requestId \|\| window\.crypto\.randomUUID\(\)/);
   assert.match(css, /\.shopmore-loyalty/);
 });
 
