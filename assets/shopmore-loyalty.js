@@ -127,6 +127,14 @@
         '<section class="sm-loyalty-checkin"><div><span>DAILY REWARD</span><strong>Check in and earn 10 points</strong><small>Come back tomorrow for another check-in.</small></div>' +
         '<button type="button" class="btn primary" data-shopmore-checkin' + (checkedIn ? ' disabled' : '') +
         '>' + (checkedIn ? 'Checked in ✓' : 'Check in +10') + '</button></section>' +
+        '<section class="sm-loyalty-earning"><div class="sm-loyalty-section-heading"><div><h2>Ways to earn points</h2><p>Earn points as you shop and take part in the ShopMore community.</p></div></div>' +
+        '<div class="sm-loyalty-earning-list">' +
+        '<article><span>✦</span><div><strong>Welcome reward</strong><small>New ShopMore customers receive a one-time 100 points.</small></div><b>+100</b></article>' +
+        '<article><span>🛍</span><div><strong>Completed purchases</strong><small>Earn 4 points per ₦100 on a paid order after it is delivered. VIP members earn 1.5×.</small></div><b>4%</b></article>' +
+        '<article><span>✎</span><div><strong>Approved product review</strong><small>Earn points when your product review is approved.</small></div><b>+200</b></article>' +
+        '<article><span>▧</span><div><strong>Review with photos</strong><small>Add photos to an approved review to receive a bonus.</small></div><b>+200</b></article>' +
+        '<article><span>☼</span><div><strong>Daily check-in</strong><small>Check in once each day to keep earning.</small></div><b>+10</b></article>' +
+        '</div></section>' +
         '<section class="sm-loyalty-mall"><div class="sm-loyalty-section-heading"><div><span>SHOPMORE REWARDS</span><h2>Points Mall</h2><p>Choose a reward and redeem it with your points.</p></div>' +
         '<b>' + products.length + ' rewards</b></div>' + statusNote +
         '<div class="sm-loyalty-address-select">' + (addresses.length ?
