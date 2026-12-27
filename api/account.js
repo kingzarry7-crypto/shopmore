@@ -71,7 +71,7 @@ module.exports = async function handler(req, res) {
       let code = '';
       try { code = JSON.parse(detail).code || ''; } catch {}
       const migrationNotInstalled = code === 'PGRST205' ||
-        /relation ["']?public\\.shopmore_loyalty_redemptions["']? does not exist/i.test(detail);
+        /(?:relation .*shopmore_loyalty_redemptions.*does not exist|Could not find the table .*shopmore_loyalty_redemptions)/i.test(detail);
       if (!migrationNotInstalled) {
         throw new Error('Could not verify your Points Mall rewards. Please try again.');
       }
