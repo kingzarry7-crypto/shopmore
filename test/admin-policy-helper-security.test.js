@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
 test('admin allowlist helper is unavailable to anonymous users while authenticated RLS still works', () => {
-  const migration = fs.readFileSync(require.resolve('../supabase/migrations/20261103170000_harden_admin_policy_helper.sql'), 'utf8');
+  const migration = fs.readFileSync(require.resolve('../supabase/migrations/20261103124405_harden_admin_policy_helper.sql'), 'utf8');
   assert.match(migration, /revoke all on function public\.is_admin\(\) from public/i);
   assert.match(migration, /revoke all on function public\.is_admin\(\) from anon/i);
   assert.match(migration, /grant execute on function public\.is_admin\(\) to authenticated/i);
