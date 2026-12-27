@@ -126,5 +126,21 @@ begin
   if v_account.lifetime_points <> 10710 then
     raise exception 'Redeemed points must not reduce lifetime VIP progress';
   end if;
+
+  -- Existing ShopMore account deletion cascades auth.users -> profiles. Reward
+  -- delivery history must remain auditable while all saved address PII is removed.
+  delete from auth.users where id = v_user;
+  if exists (select 1 from public.shopmore_loyalty_accounts where user_id = v_user) then
+    raise exception 'Deleted customers must not retain a points wallet';
+  end if;
+  if exists (select 1 from public.shopmore_loyalty_ledger where user_id = v_user) then
+    raise exception 'Deleted customers must not retain identifiable points history';
+  end if;
+  if (select count(*) from public.shopmore_loyalty_redemptions
+      where user_id is null
+        and delivery_address->>'address' = '[deleted]'
+        and delivery_address->>'phone' = '') <> 2 then
+    raise exception 'Reward history must be retained with personal delivery details anonymised';
+  end if;
 end;
-$$;
+$;
