@@ -66,8 +66,16 @@ module.exports = async function handler(req, res) {
       {},
       true
     );
-    if (!loyaltyRedemptions.ok) throw new Error('Could not verify your Points Mall rewards. Please try again.');
-    if ((await loyaltyRedemptions.json()).length) {
+    if (!loyaltyRedemptions.ok) {
+      const detail = await loyaltyRedemptions.text().catch(() => '');
+      let code = '';
+      try { code = JSON.parse(detail).code || ''; } catch {}
+      const migrationNotInstalled = code === 'PGRST205' ||
+        /relation ["']?public\\.shopmore_loyalty_redemptions["']? does not exist/i.test(detail);
+      if (!migrationNotInstalled) {
+        throw new Error('Could not verify your Points Mall rewards. Please try again.');
+      }
+    } else if ((await loyaltyRedemptions.json()).length) {
       return json(res, 409, { error: 'Your account cannot be deleted while a Points Mall reward is being prepared or delivered. Please wait until it is delivered or contact ShopMore support.' });
     }
 
