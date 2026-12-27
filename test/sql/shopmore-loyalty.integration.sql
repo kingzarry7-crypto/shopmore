@@ -35,7 +35,7 @@ begin
   returning id into v_address;
 
   insert into public.product_reviews(user_id,product_id,status,photos)
-  values (v_user,v_product,'pending','["https://example.invalid/review.jpg"]')
+  values (v_user,v_product,'pending',ARRAY['https://example.invalid/review.jpg'])
   returning id into v_review;
   select * into v_account from public.shopmore_loyalty_accounts where user_id=v_user;
   if v_account.available_points <> 110 then
