@@ -2538,6 +2538,9 @@ function cartPage(){var minimum=minimumOrderConfig().amount,amount=sub(),unlocke
 <defs>
 <linearGradient id="smM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7f8"/><stop offset=".45" stop-color="#9aa6ad"/><stop offset=".6" stop-color="#e3e9ec"/><stop offset="1" stop-color="#5f6b72"/></linearGradient>
 <linearGradient id="smF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eefaf3"/><stop offset="1" stop-color="#9fcdb7"/></linearGradient>
+<linearGradient id="smBasket" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8fffb"/><stop offset=".42" stop-color="#b8d5c7"/><stop offset="1" stop-color="#789889"/></linearGradient>
+<linearGradient id="smMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9fffc"/><stop offset=".45" stop-color="#74877d"/><stop offset="1" stop-color="#34483d"/></linearGradient>
+<radialGradient id="smWheel" cx=".35" cy=".25" r=".8"><stop offset="0" stop-color="#8b9992"/><stop offset=".35" stop-color="#34443c"/><stop offset="1" stop-color="#101914"/></radialGradient>
 <radialGradient id="smW"><stop offset=".3" stop-color="#e8ecee"/><stop offset=".4" stop-color="#555"/><stop offset="1" stop-color="#111"/></radialGradient>
 <radialGradient id="smS"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
 <filter id="smCartDepth" x="-25%" y="-25%" width="150%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blur"/><feOffset in="blur" dx="0" dy="5" result="offset"/><feComponentTransfer in="offset" result="shadow"><feFuncA type="linear" slope=".38"/></feComponentTransfer><feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -2552,11 +2555,29 @@ function cartPage(){var minimum=minimumOrderConfig().amount,amount=sub(),unlocke
 <path d="M-30-64L-16-70H40L26-64Z" fill="#4f8269"/>
 <path d="M-30-64H26L30 0H-34Z" fill="url(#smF)"/>
 <path d="M-18-60C-18-90 12-90 12-60" fill="none" stroke="#a57f52" stroke-width="4" stroke-linecap="round"/>
+<path d="M-25-58H20L23-4H-29Z" fill="#fff" opacity=".2"/>
+<path d="M-25-58L-17-58L-18-4H-29Z" fill="#fff" opacity=".28"/>
+<path d="M18-58L26-62L29-2L23-4Z" fill="#477a61" opacity=".34"/>
 <text x="-2" y="-30" text-anchor="middle" font-size="9" font-weight="700" fill="#1f5a43">SHOPMORE</text>
 <path d="M-13-22H9" stroke="#b79a5b" stroke-width="1.5"/>
 </g>
-<g class="sm-cart" filter="url(#smCartDepth)">
-<text x="205" y="145" text-anchor="middle" font-size="112" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">🛒</text>
+<g class="sm-cart" filter="url(#smCartDepth)" aria-label="ShopMore shopping cart">
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M143 59h17l13 13" fill="none" stroke="#6c7a73" stroke-width="7"/>
+<path d="M143 59h17" fill="none" stroke="#f7fbf8" stroke-width="2.2"/>
+<path d="M164 70h111l-17 59h-78z" fill="url(#smBasket)" stroke="#53665d" stroke-width="3"/>
+<path d="M164 70h111l-17 59h-78z" fill="none" stroke="#f7fffb" stroke-opacity=".8" stroke-width="2"/>
+<path d="M181 72l-5 54m25-54-2 54m25-54 1 54m25-54 4 54" fill="none" stroke="url(#smMetal)" stroke-width="2.8"/>
+<path d="M167 86h103m-99 15h92m-88 15h84" fill="none" stroke="url(#smMetal)" stroke-width="2.8"/>
+<path d="M177 130l-7 17h72l8-17" fill="none" stroke="#65766e" stroke-width="5"/>
+<path d="M176 132h74" fill="none" stroke="#f5fbf7" stroke-width="1.8"/>
+<path d="M173 147h70" fill="none" stroke="#53665d" stroke-width="4"/>
+<circle cx="184" cy="153" r="10" fill="url(#smWheel)" stroke="#46564e" stroke-width="2"/>
+<circle cx="184" cy="153" r="3.1" fill="#dce8e1"/>
+<circle cx="239" cy="153" r="10" fill="url(#smWheel)" stroke="#46564e" stroke-width="2"/>
+<circle cx="239" cy="153" r="3.1" fill="#dce8e1"/>
+<path d="M166 73h103" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2"/>
+</g>
 </g>
 <g font-size="15" font-style="italic" font-weight="700" fill="#2f6e55" text-anchor="middle">
 <text x="325" y="98">Good things</text><text x="325" y="118">await!</text>
