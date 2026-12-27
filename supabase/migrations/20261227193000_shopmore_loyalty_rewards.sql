@@ -24,7 +24,7 @@ create index if not exists shopmore_loyalty_ledger_user_created_idx
 
 create table if not exists public.shopmore_loyalty_redemptions (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references public.profiles(id) on delete restrict,
+  user_id uuid references public.profiles(id) on delete set null,
   product_id text not null references public.products(id) on delete restrict,
   product_title text not null,
   product_image_url text not null default '',
@@ -420,6 +420,38 @@ begin
 end;
 $$;
 
+
+-- Keep reward fulfilment history while anonymising delivery details if a customer
+-- requests account deletion. Balance and points ledger still cascade with the profile.
+create or replace function public.shopmore_loyalty_anonymize_redemptions_on_profile_delete()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $
+begin
+  update public.shopmore_loyalty_redemptions
+  set user_id = null,
+      delivery_address = jsonb_build_object(
+        'recipient_name', 'Deleted customer',
+        'phone', '',
+        'address', '[deleted]',
+        'city', '[deleted]',
+        'state', '[deleted]'
+      ),
+      updated_at = now()
+  where user_id = old.id;
+  return old;
+end;
+$;
+
+drop trigger if exists shopmore_loyalty_redemption_privacy_on_profile_delete on public.profiles;
+create trigger shopmore_loyalty_redemption_privacy_on_profile_delete
+before delete on public.profiles
+for each row execute function public.shopmore_loyalty_anonymize_redemptions_on_profile_delete();
+
+revoke all on function public.shopmore_loyalty_anonymize_redemptions_on_profile_delete() from public, anon, authenticated;
+
 -- Customers cannot read or mutate reward balances directly. All access is session-checked
 -- by the API and all writes are performed through the service-role-only functions above.
 alter table public.shopmore_loyalty_accounts enable row level security;
@@ -436,7 +468,6 @@ revoke all on function public.shopmore_award_loyalty_points(uuid, text, text, bi
 revoke all on function public.shopmore_daily_checkin(uuid) from public, anon, authenticated;
 revoke all on function public.redeem_shopmore_points_product(uuid, text, uuid, uuid) from public, anon, authenticated;
 revoke all on function public.update_shopmore_redemption_status(uuid, text, text) from public, anon, authenticated;
-grant execute on function public.shopmore_award_loyalty_points(uuid, text, text, bigint, text) to service_role;
 grant execute on function public.shopmore_daily_checkin(uuid) to service_role;
 grant execute on function public.redeem_shopmore_points_product(uuid, text, uuid, uuid) to service_role;
 grant execute on function public.update_shopmore_redemption_status(uuid, text, text) to service_role;
