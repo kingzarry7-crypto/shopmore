@@ -188,8 +188,11 @@ begin
     'Points earned for an approved product review'
   );
 
-  v_has_photos := jsonb_typeof(coalesce(new.photos, '[]'::jsonb)) = 'array'
-    and jsonb_array_length(coalesce(new.photos, '[]'::jsonb)) > 0;
+  v_has_photos := case
+    when jsonb_typeof(coalesce(new.photos, '[]'::jsonb)) = 'array'
+      then jsonb_array_length(coalesce(new.photos, '[]'::jsonb)) > 0
+    else false
+  end;
   if v_has_photos then
     perform public.shopmore_award_loyalty_points(
       new.user_id, 'review_photos', new.id::text, 200,
