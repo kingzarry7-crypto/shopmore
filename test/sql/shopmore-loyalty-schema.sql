@@ -30,7 +30,7 @@ create table public.product_reviews(
  user_id uuid not null references public.profiles(id),
  product_id text not null references public.products(id),
  status text not null default 'pending',
- photos jsonb not null default '[]'::jsonb
+ photos text[] not null default '{}'
 );
 create table public.customer_addresses(
  id uuid primary key default gen_random_uuid(),
