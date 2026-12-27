@@ -22,7 +22,7 @@ async function loadWallet(userId) {
     supa('/rest/v1/shopmore_loyalty_accounts?user_id=eq.' + encodeURIComponent(userId) + '&select=available_points,lifetime_points,vip_unlocked_at&limit=1', {}, true),
     supa('/rest/v1/shopmore_loyalty_ledger?user_id=eq.' + encodeURIComponent(userId) + '&select=id,activity_type,points_delta,description,created_at&order=created_at.desc&limit=100', {}, true),
     supa('/rest/v1/shopmore_loyalty_redemptions?user_id=eq.' + encodeURIComponent(userId) + '&select=id,product_id,product_title,product_image_url,points_cost,status,delivery_address,tracking_code,created_at,updated_at,shipped_at,delivered_at,cancelled_at&order=created_at.desc&limit=50', {}, true),
-    supa('/rest/v1/products?active=eq.true&stock=gt.0&select=id,title,category,price,image_url,stock&order=updated_at.desc&limit=80', {}, true)
+    supa('/rest/v1/products?active=eq.true&stock=gt.0&select=id,slug,title,category,price,image_url,stock&order=updated_at.desc&limit=80', {}, true)
   ]);
 
   if (!accountResponse.ok || !ledgerResponse.ok || !redemptionResponse.ok || !productResponse.ok) {
@@ -56,6 +56,7 @@ async function loadWallet(userId) {
       .filter(item => !productsWithOptions.has(String(item.id)))
       .map(item => ({
         id: item.id,
+        slug: item.slug,
         title: item.title,
         category: item.category,
         price: Number(item.price) || 0,
