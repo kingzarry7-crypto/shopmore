@@ -24,7 +24,7 @@ test('loyalty points are awarded only for verified delivery and approved reviews
   const sql = read('supabase/migrations/20261227193000_shopmore_loyalty_rewards.sql');
   assert.match(sql, /new\.status\s*=\s*'delivered'/i);
   assert.match(sql, /new\.payment_status\s*=\s*'paid'/i);
-  assert.match(sql, /new\.status\s*=\s*'approved'/i);
+  assert.match(sql, /new\.status\s*<>\s*'approved'/i);
   assert.match(sql, /shopmore_award_loyalty_points/i);
   assert.match(sql, /shopmore_loyalty_purchase_award/i);
   assert.match(sql, /shopmore_loyalty_review_award/i);
@@ -49,7 +49,7 @@ test('customers can reach the ShopMore loyalty page and use working actions', ()
   assert.match(html, /shopmore-loyalty\.css/);
   assert.match(html, /shopmore-loyalty\.js/);
   assert.match(client, /data-shopmore-checkin/);
-  assert.match(client, /data-shopmore-redeem/);
+  assert.match(client, /data-shopmore-redeem/);\n  assert.match(client, /button\.dataset\.requestId = button\.dataset\.requestId \|\| window\.crypto\.randomUUID\(\)/);
   assert.match(css, /\.shopmore-loyalty/);
 });
 
