@@ -3,7 +3,7 @@ create extension if not exists pgcrypto;
 create schema auth;
 create table auth.users(id uuid primary key);
 create table public.profiles(
- id uuid primary key,
+ id uuid primary key references auth.users(id) on delete cascade,
  created_at timestamptz not null default now()
 );
 create table public.products(
