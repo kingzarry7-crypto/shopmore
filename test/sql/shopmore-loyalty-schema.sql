@@ -8,4 +8,5 @@ create table public.product_reviews (id uuid primary key default gen_random_uuid
 -- Existing profiles allow the migration test to exercise its welcome-points backfill.
 insert into public.profiles(id,role,full_name) values
   ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','admin','Existing Admin'),
+  ('dddddddd-dddd-4ddd-8ddd-dddddddddddd','seller','Existing Seller'),
   ('ffffffff-ffff-4fff-8fff-ffffffffffff','customer','Existing Customer');
