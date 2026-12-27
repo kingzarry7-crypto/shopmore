@@ -44,7 +44,29 @@ module.exports = async function handler(req, res) {
         try { message = JSON.parse(detail).message || message; } catch {}
         return json(res, 409, { error: message });
       }
-      return json(res, 200, { redemption: await response.json() });
+      const redemption = await response.json();
+      const statusLabels = {
+        processing: 'is being prepared',
+        shipped: 'has been shipped',
+        delivered: 'has been delivered',
+        cancelled: 'was cancelled and your points have been returned'
+      };
+      const messageBody = 'Your Points Mall reward "' + String(redemption.product_title || 'reward').slice(0, 120) +
+        '" ' + (statusLabels[status] || 'has been updated') +
+        (status === 'shipped' && trackingCode ? '. Tracking code: ' + trackingCode : '.') +
+        ' View your ShopMore rewards to follow its progress.';
+      const notice = await supa('/rest/v1/messages', {
+        method: 'POST',
+        headers: { Prefer: 'return=minimal' },
+        body: JSON.stringify({
+          user_id: redemption.user_id,
+          title: 'Points Mall reward update',
+          body: messageBody,
+          category: 'order'
+        })
+      }, true);
+      if (!notice.ok) console.warn('ShopMore reward status message could not be saved:', (await notice.text()).slice(0, 160));
+      return json(res, 200, { redemption });
     }
 
     return json(res, 405, { error: 'Method not allowed' });
