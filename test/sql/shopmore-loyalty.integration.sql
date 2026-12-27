@@ -48,6 +48,14 @@ begin
   end if;
 
   insert into public.orders(user_id,status,payment_status,subtotal,total)
+  values (v_user,'pending','paid',0,0) returning id into v_order;
+  update public.orders set status='delivered' where id=v_order;
+  select * into v_account from public.shopmore_loyalty_accounts where user_id=v_user;
+  if v_account.available_points <> 510 then
+    raise exception 'A zero-value order must not earn points';
+  end if;
+
+  insert into public.orders(user_id,status,payment_status,subtotal,total)
   values (v_user,'pending','failed',10000,10000) returning id into v_order;
   update public.orders set status='delivered' where id=v_order;
   select * into v_account from public.shopmore_loyalty_accounts where user_id=v_user;
