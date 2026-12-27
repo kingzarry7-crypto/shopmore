@@ -424,7 +424,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = pg_catalog, public
-as $
+as $$
 begin
   if exists (
     select 1
@@ -448,7 +448,7 @@ begin
   where user_id = old.id;
   return old;
 end;
-$;
+$$;
 
 drop trigger if exists shopmore_loyalty_redemption_privacy_on_profile_delete on public.profiles;
 create trigger shopmore_loyalty_redemption_privacy_on_profile_delete
