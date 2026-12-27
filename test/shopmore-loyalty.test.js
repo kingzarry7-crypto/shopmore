@@ -18,6 +18,9 @@ test('ShopMore exposes authenticated loyalty APIs for customers and redemptions'
   assert.match(customer, /redeem_shopmore_points_product/);
   assert.match(fulfilment, /requireAdmin/);
   assert.match(fulfilment, /update_shopmore_redemption_status/);
+  const accountDeletion = read('api/account.js');
+  assert.match(accountDeletion, /shopmore_loyalty_redemptions/);
+  assert.match(accountDeletion, /pending,processing,shipped/);
 });
 
 test('loyalty points are awarded only for verified delivery and approved reviews', () => {
@@ -38,6 +41,9 @@ test('Points Mall redemptions lock stock and balance and are safe to retry', () 
   assert.match(sql, /redeem_shopmore_points_product/i);
   assert.match(sql, /update_shopmore_redemption_status/i);
   assert.match(sql, /status\s*=\s*'cancelled'/i);
+  assert.match(sql, /on delete set null/i);
+  assert.match(sql, /shopmore_loyalty_anonymize_redemptions_on_profile_delete/i);
+  assert.match(sql, /OPEN_LOYALTY_REDEMPTIONS/);
 });
 
 test('customers can reach the ShopMore loyalty page and use working actions', () => {
