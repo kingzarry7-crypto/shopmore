@@ -37,6 +37,10 @@ begin
   insert into public.product_reviews(user_id,product_id,status,photos)
   values (v_user,v_product,'pending','["https://example.invalid/review.jpg"]')
   returning id into v_review;
+  select * into v_account from public.shopmore_loyalty_accounts where user_id=v_user;
+  if v_account.available_points <> 110 then
+    raise exception 'A pending review must not earn points';
+  end if;
   update public.product_reviews set status='approved' where id=v_review;
   select * into v_account from public.shopmore_loyalty_accounts where user_id=v_user;
   if v_account.available_points <> 510 then
@@ -44,9 +48,19 @@ begin
   end if;
 
   insert into public.orders(user_id,status,payment_status,subtotal,total)
+  values (v_user,'pending','failed',10000,10000) returning id into v_order;
+  update public.orders set status='delivered' where id=v_order;
+  select * into v_account from public.shopmore_loyalty_accounts where user_id=v_user;
+  if v_account.available_points <> 510 then
+    raise exception 'An unpaid delivered order must not earn points';
+  end if;
+
+  insert into public.orders(user_id,status,payment_status,subtotal,total)
   values (v_user,'pending','paid',10000,10000) returning id into v_order;
   update public.orders set status='paid' where id=v_order;
   update public.orders set status='delivered' where id=v_order;
+  -- Repeated updates after delivery must never award the same order twice.
+  update public.orders set payment_status='paid' where id=v_order;
   select * into v_account from public.shopmore_loyalty_accounts where user_id=v_user;
   if v_account.available_points <> 910 then
     raise exception 'Delivered paid order must award 4%% of subtotal (got %)',v_account.available_points;
@@ -84,6 +98,7 @@ begin
     raise exception 'Redemption must debit points once and reserve one unit of stock';
   end if;
 
+  v_redemption := public.update_shopmore_redemption_status((v_redemption->>'id')::uuid,'cancelled',null);
   v_redemption := public.update_shopmore_redemption_status((v_redemption->>'id')::uuid,'cancelled',null);
   select * into v_account from public.shopmore_loyalty_accounts where user_id=v_user;
   select stock into v_stock from public.products where id=v_product;
