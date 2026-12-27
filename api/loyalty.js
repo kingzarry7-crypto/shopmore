@@ -1,5 +1,6 @@
 'use strict';
 const { json, requireUser, supa } = require('./_supabase');
+const { rewriteProductImages } = require('./products');
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -54,16 +55,19 @@ async function loadWallet(userId) {
     redemptions: Array.isArray(redemptions) ? redemptions : [],
     products: (Array.isArray(products) ? products : [])
       .filter(item => !productsWithOptions.has(String(item.id)))
-      .map(item => ({
-        id: item.id,
-        slug: item.slug,
-        title: item.title,
-        category: item.category,
-        price: Number(item.price) || 0,
-        points_cost: Math.max(1, Math.ceil(Number(item.price) || 0)),
-        image_url: item.image_url || '',
-        stock: Number(item.stock) || 0
-      }))
+      .map(item => {
+        const safeProduct = rewriteProductImages(item);
+        return {
+          id: safeProduct.id,
+          slug: safeProduct.slug,
+          title: safeProduct.title,
+          category: safeProduct.category,
+          price: Number(safeProduct.price) || 0,
+          points_cost: Math.max(1, Math.ceil(Number(safeProduct.price) || 0)),
+          image_url: safeProduct.image_url || '',
+          stock: Number(safeProduct.stock) || 0
+        };
+      })
   };
 }
 
