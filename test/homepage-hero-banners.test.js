@@ -71,7 +71,7 @@ test('hero manager preserves the admin session and intercepts form submission be
 });
 
 test('legacy homepage heroes are restored to the admin manager without overwriting existing banners', () => {
-  const sql = read('supabase/migrations/20261203130000_restore_legacy_homepage_heroes.sql');
+  const sql = read('supabase/migrations/20261203121013_restore_legacy_homepage_heroes.sql');
   assert.equal((sql.match(/https:\/\/images\.unsplash\.com\/photo-/g) || []).length, 6);
   assert.ok(sql.includes('where not exists'));
   assert.ok(sql.includes('existing.title = legacy.title and existing.image_url = legacy.image_url'));

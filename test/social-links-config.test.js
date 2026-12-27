@@ -22,7 +22,7 @@ test('LinkedIn profile URL is editable in admin and included in public settings'
   const admin = fs.readFileSync('admin-store-settings.js', 'utf8');
   const settings = fs.readFileSync('api/_store-settings.js', 'utf8');
   const handler = fs.readFileSync('api/admin/store-settings.js', 'utf8');
-  const migration = fs.readFileSync('supabase/migrations/20261205120000_linkedin_social_profile_setting.sql', 'utf8');
+  const migration = fs.readFileSync('supabase/migrations/20261205140022_20261205120000_linkedin_social_profile_setting.sql', 'utf8');
   const newSocialMigration = fs.readFileSync('supabase/migrations/20261225090000_social_facebook_youtube_settings.sql', 'utf8');
   const html = fs.readFileSync('index.html', 'utf8');
   assert.ok(admin.includes("['social_linkedin_url', 'LinkedIn profile URL', 'url']"));
