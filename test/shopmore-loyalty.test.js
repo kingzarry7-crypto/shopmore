@@ -70,6 +70,9 @@ test('customer screens, backend routes, fulfilment and build assets are connecte
  assert.ok(server.includes("'/api/admin/point-redemptions': './api/admin/point-redemptions.js'"));
  assert.ok(index.includes('href="#/account/points"'));assert.ok(index.includes('4%'));assert.ok(index.includes('data-loyalty-checkin'));assert.ok(index.includes('data-loyalty-redeem'));
  assert.ok(index.includes('"points-mall"'));assert.ok(index.includes('assets/loyalty.css'));
+ const accountRenderer=index.slice(index.indexOf('function renderAccountSectionPage(section)'),index.indexOf('function openSettingsPanel'));
+ assert.match(accountRenderer,/points:\[\"shopmore-points\",\"Points & VIP\"\]/);
+ assert.match(accountRenderer,/\"points-mall\":\[\"shopmore-points-mall\",\"Points Mall\"\]/);
  assert.ok(admin.includes('data-tab="point-redemptions"'));assert.ok(admin.includes('loadPointRedemptions'));
  assert.ok(migration.includes('shopmore_daily_checkin'));assert.ok(migration.includes('shopmore_redeem_product'));
  assert.ok(migration.includes('shopmore_update_point_redemption'));assert.ok(migration.includes('shopmore_points_mall_catalog'));assert.ok(migration.includes('shopmore_vip_memberships'));
