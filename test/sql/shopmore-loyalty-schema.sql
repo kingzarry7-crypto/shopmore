@@ -19,7 +19,7 @@ create table public.products(
 );
 create table public.orders(
  id uuid primary key default gen_random_uuid(),
- user_id uuid references public.profiles(id),
+ user_id uuid references public.profiles(id) on delete set null,
  status text not null default 'pending',
  payment_status text not null default 'pending',
  subtotal numeric(12,2) not null default 0,
@@ -27,14 +27,14 @@ create table public.orders(
 );
 create table public.product_reviews(
  id uuid primary key default gen_random_uuid(),
- user_id uuid not null references public.profiles(id),
+ user_id uuid not null references auth.users(id) on delete cascade,
  product_id text not null references public.products(id),
  status text not null default 'pending',
  photos text[] not null default '{}'
 );
 create table public.customer_addresses(
  id uuid primary key default gen_random_uuid(),
- user_id uuid not null references public.profiles(id),
+ user_id uuid not null references public.profiles(id) on delete cascade,
  label text not null default 'Home',
  recipient_name text not null,
  phone text not null,
