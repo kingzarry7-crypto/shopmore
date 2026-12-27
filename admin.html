@@ -1696,6 +1696,7 @@ async function loadLoyaltyRedemptions(){
  const refresh=$('#loyalty-redemption-refresh');
  if(!root)return;
  if(refresh)refresh.onclick=()=>loadLoyaltyRedemptions();
+ if(filter)filter.onchange=()=>loadLoyaltyRedemptions();
  if(root)root.textContent='Loading reward orders…';
  try{
   const status=filter?String(filter.value||''):'';
