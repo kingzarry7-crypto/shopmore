@@ -1,0 +1,76 @@
+.shopmore-loyalty-page{max-width:1040px;padding-top:24px;padding-bottom:48px;color:#171717}
+.shopmore-loyalty-page .sm-loyalty-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+.sm-loyalty-heading>div>span,.sm-loyalty-section-heading>div>span{font-size:10px;letter-spacing:.16em;font-weight:900;color:#ad873b}
+.sm-loyalty-heading h1{margin:5px 0 3px;font-size:clamp(26px,5vw,34px);letter-spacing:-.04em}
+.sm-loyalty-heading p{margin:0;color:#777;font-size:14px}
+.sm-loyalty-back{font-size:13px;font-weight:800;color:#9b783c;background:#f8f3e7;border-radius:999px;padding:10px 14px;white-space:nowrap}
+.sm-loyalty-hero{position:relative;overflow:hidden;border-radius:22px;padding:22px 24px 24px;background:radial-gradient(circle at 90% 12%,rgba(226,185,91,.26),transparent 35%),linear-gradient(125deg,#1a1a1d,#080809);color:#fff;box-shadow:0 16px 40px rgba(0,0,0,.13)}
+.sm-loyalty-hero:after{content:"";position:absolute;right:-44px;bottom:-82px;width:210px;height:210px;border:1px solid rgba(212,175,106,.2);border-radius:50%;box-shadow:0 0 0 18px rgba(212,175,106,.035),0 0 0 38px rgba(212,175,106,.025)}
+.sm-loyalty-hero-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:30px;position:relative;z-index:1}
+.sm-loyalty-wordmark{font-size:19px;font-weight:950;letter-spacing:-.06em}.sm-loyalty-wordmark em{font-style:normal;color:#e0b85c}.sm-loyalty-wordmark b{color:#e9c879}
+.sm-loyalty-vip-pill{font-size:10px;letter-spacing:.12em;font-weight:900;color:#f0d58f;border:1px solid rgba(224,184,92,.35);padding:8px 10px;border-radius:999px;background:rgba(224,184,92,.09)}
+.sm-loyalty-balance-label{font-size:12px;color:#c7c2b8;position:relative;z-index:1}
+.sm-loyalty-balance{font-size:clamp(38px,9vw,54px);line-height:1.08;font-weight:900;letter-spacing:-.06em;color:#f0d58f;position:relative;z-index:1}
+.sm-loyalty-lifetime{font-size:12px;color:#aaa;margin-top:6px;position:relative;z-index:1}
+.sm-loyalty-vip-progress{margin-top:26px;position:relative;z-index:1}
+.sm-loyalty-vip-progress>div:first-child{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:10px}
+.sm-loyalty-vip-progress strong{font-size:14px}.sm-loyalty-vip-progress span{color:#d1c8b8;font-size:11px;text-align:right}
+.sm-loyalty-progress-track{height:7px;border-radius:20px;background:#39383a;overflow:hidden}
+.sm-loyalty-progress-track span{display:block;height:100%;background:linear-gradient(90deg,#b78938,#f6df9b);border-radius:20px;transition:width .35s ease}
+.sm-loyalty-benefits,.sm-loyalty-mall,.sm-loyalty-history{margin-top:22px}
+.sm-loyalty-section-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:13px}
+.sm-loyalty-section-heading h2{margin:0;font-size:20px;letter-spacing:-.03em}.sm-loyalty-section-heading p{margin:4px 0 0;color:#777;font-size:13px}.sm-loyalty-section-heading>span,.sm-loyalty-section-heading>b{font-size:11px;color:#9a773d;font-weight:800}
+.sm-loyalty-benefit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sm-loyalty-benefit-grid article{display:grid;gap:6px;padding:16px 14px;border:1px solid #eee8db;border-radius:14px;background:#fff;min-width:0}
+.sm-loyalty-benefit-grid i{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#f8f0dc;color:#ad873b;font-size:20px;font-style:normal}
+.sm-loyalty-benefit-grid strong{font-size:14px}.sm-loyalty-benefit-grid span{font-size:12px;line-height:1.5;color:#777}
+.sm-loyalty-checkin{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px 18px;margin-top:18px;border:1px solid #e8ddc5;border-radius:16px;background:linear-gradient(110deg,#fffdf7,#f8f3e7)}
+.sm-loyalty-checkin>div{display:grid;gap:4px}.sm-loyalty-checkin>div>span{font-size:9px;letter-spacing:.14em;color:#a47d37;font-weight:900}.sm-loyalty-checkin strong{font-size:15px}.sm-loyalty-checkin small{color:#777;font-size:11px}
+.shopmore-loyalty-page .btn.primary{background:#b88e45;border:1px solid #b88e45;color:#fff;border-radius:11px;padding:11px 15px;font-weight:850}
+.shopmore-loyalty-page .btn.primary:disabled{opacity:.45;cursor:not-allowed}
+.sm-loyalty-address-select{display:grid;gap:7px;margin-bottom:14px;max-width:600px}
+.sm-loyalty-address-select label{font-size:12px;font-weight:800;color:#5d5545}
+.sm-loyalty-address-select select{width:100%;min-width:0;border:1px solid #e5dfd2;border-radius:10px;background:#fff;padding:11px 12px;color:#252525}
+.sm-loyalty-address-select>a,.sm-loyalty-address-note a{color:#a47d37;font-weight:800}
+.sm-loyalty-address-note{font-size:12px;color:#777;margin:0 0 12px}
+.sm-loyalty-product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.sm-loyalty-product-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;background:#fff;border:1px solid #eee;border-radius:15px;box-shadow:0 3px 14px rgba(0,0,0,.035)}
+.sm-loyalty-product-image{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;background:#fff;padding:13px;overflow:hidden}
+.sm-loyalty-product-image img{width:100%;height:100%;object-fit:contain}
+.sm-loyalty-product-image>span{color:#aaa;font-size:12px}
+.sm-loyalty-product-info{display:grid;gap:7px;padding:12px;flex:1}
+.sm-loyalty-product-info>small{font-size:10px;color:#999;text-transform:uppercase;letter-spacing:.08em;font-weight:800}
+.sm-loyalty-product-info>strong{font-size:13px;line-height:1.4;min-height:36px}
+.sm-loyalty-product-points{font-size:17px;color:#a27a39;font-weight:900}
+.sm-loyalty-product-info .btn{width:100%;font-size:12px;margin-top:3px}
+.sm-loyalty-empty{padding:24px 16px;text-align:center;background:#fff;border:1px dashed #e7e1d5;color:#888;border-radius:13px;font-size:13px}
+.sm-loyalty-empty-wide{grid-column:1/-1}
+.sm-loyalty-history-list,.sm-loyalty-redemptions-list{display:grid;background:#fff;border:1px solid #eee;border-radius:15px;padding:0 15px}
+.sm-loyalty-history-row{display:flex;align-items:center;gap:11px;padding:13px 0;border-bottom:1px solid #f0eee9;min-width:0}
+.sm-loyalty-history-row:last-child,.sm-loyalty-redemption-row:last-child{border-bottom:0}
+.sm-loyalty-history-icon{width:33px;height:33px;flex:0 0 33px;border-radius:50%;display:grid;place-items:center;background:#f8f0dc;color:#a7803e;font-size:17px}
+.sm-loyalty-history-copy,.sm-loyalty-redemption-copy{display:grid;gap:4px;flex:1;min-width:0}
+.sm-loyalty-history-copy strong,.sm-loyalty-redemption-copy strong{font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+.sm-loyalty-history-copy small,.sm-loyalty-redemption-copy small{font-size:10px;color:#999;line-height:1.4}
+.sm-loyalty-history-row>b{font-size:13px;white-space:nowrap}.sm-loyalty-history-row .is-positive{color:#23864b}.sm-loyalty-history-row .is-negative{color:#b45d50}
+.sm-loyalty-redemption-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #f0eee9;min-width:0}
+.sm-loyalty-redemption-row>img,.sm-loyalty-redemption-placeholder{width:58px;height:58px;flex:0 0 58px;object-fit:contain;background:#fafafa;border-radius:10px;padding:4px}
+.sm-loyalty-redemption-placeholder{display:grid;place-items:center;color:#b88e45}
+.sm-loyalty-status{font-size:10px;padding:5px 8px;border-radius:999px;background:#f4f1ea;color:#8e6e35;white-space:nowrap}
+.sm-loyalty-status-delivered{background:#e8f6ed;color:#23864b}.sm-loyalty-status-cancelled{background:#fae9e7;color:#b45d50}.sm-loyalty-status-shipped{background:#e9f1fb;color:#3f76ac}
+.sm-loyalty-footnote{font-size:11px;color:#999;text-align:center;margin:19px 0 0;line-height:1.5}
+.sm-loyalty-live-status{position:sticky;bottom:12px;z-index:5;margin-top:10px;font-size:12px;font-weight:800;color:#237747;text-align:center}
+.sm-loyalty-live-status:empty{display:none}.sm-loyalty-live-status.is-error{color:#b34b43}
+@media(max-width:720px){.shopmore-loyalty-page{padding-top:14px}.sm-loyalty-benefit-grid{grid-template-columns:1fr}.sm-loyalty-benefit-grid article{grid-template-columns:38px 1fr;align-items:center;gap:3px 10px;padding:12px}.sm-loyalty-benefit-grid i{grid-row:span 2}.sm-loyalty-benefit-grid span{font-size:11px}.sm-loyalty-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.sm-loyalty-product-info{padding:10px}.sm-loyalty-product-info>strong{font-size:12px;min-height:48px}.sm-loyalty-product-points{font-size:15px}.sm-loyalty-product-info .btn{font-size:11px;padding:10px 7px}.sm-loyalty-redemption-row{flex-wrap:wrap}.sm-loyalty-redemption-row .sm-loyalty-status{margin-left:auto}}
+@media(max-width:390px){.sm-loyalty-hero{padding:18px}.sm-loyalty-hero-top{margin-bottom:22px}.sm-loyalty-vip-progress>div:first-child{align-items:flex-start;flex-direction:column;gap:4px}.sm-loyalty-vip-progress span{text-align:left}.sm-loyalty-checkin{align-items:flex-start;flex-direction:column}.sm-loyalty-checkin .btn{width:100%}.sm-loyalty-product-image{padding:8px}.sm-loyalty-product-info>strong{min-height:58px}}
+@media(prefers-reduced-motion:reduce){.sm-loyalty-progress-track span{transition:none}}
+
+.sm-loyalty-earning{margin-top:22px}
+.sm-loyalty-earning-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.sm-loyalty-earning-list article{display:flex;align-items:center;gap:10px;min-width:0;padding:13px 14px;border:1px solid #eee8db;border-radius:13px;background:#fff}
+.sm-loyalty-earning-list article>span{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:#f8f0dc;color:#a7803e;font-size:17px}
+.sm-loyalty-earning-list article>div{display:grid;gap:4px;min-width:0;flex:1}
+.sm-loyalty-earning-list article strong{font-size:12px}
+.sm-loyalty-earning-list article small{font-size:10px;color:#777;line-height:1.4}
+.sm-loyalty-earning-list article>b{font-size:12px;color:#9f7a3f;white-space:nowrap}
+@media(max-width:720px){.sm-loyalty-earning-list{grid-template-columns:1fr}}

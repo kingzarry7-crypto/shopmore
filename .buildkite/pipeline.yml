@@ -19,6 +19,7 @@ steps:
       node --check assets/promotion-popup.js
       node --check admin-store-settings.js
       node --check support-chat.js
+      node --check assets/shopmore-loyalty.js
       npm test
       node --test test/account-mobile-layout.test.js test/responsive-layout.test.js
     agents:
@@ -43,6 +44,7 @@ steps:
       docker exec "shopmore-pg-${BUILDKITE_BUILD_ID}" createdb -U postgres promotions_test
       docker exec "shopmore-pg-${BUILDKITE_BUILD_ID}" createdb -U postgres account_deletion_test
       docker exec "shopmore-pg-${BUILDKITE_BUILD_ID}" createdb -U postgres supplier_publishing_test
+      docker exec "shopmore-pg-${BUILDKITE_BUILD_ID}" createdb -U postgres loyalty_test
 
       docker exec "shopmore-pg-${BUILDKITE_BUILD_ID}" psql -U postgres -d promotions_test -v ON_ERROR_STOP=1 -c "create role anon; create role authenticated; create role service_role;"
       docker exec -i "shopmore-pg-${BUILDKITE_BUILD_ID}" psql -U postgres -d promotions_test -v ON_ERROR_STOP=1 < test/sql/promotions-schema.sql
@@ -59,6 +61,10 @@ steps:
       docker exec -i "shopmore-pg-${BUILDKITE_BUILD_ID}" psql -U postgres -d supplier_publishing_test -v ON_ERROR_STOP=1 < supabase/migrations/20261206141321_supplier_catalogue_wholesale_pricing.sql
       docker exec -i "shopmore-pg-${BUILDKITE_BUILD_ID}" psql -U postgres -d supplier_publishing_test -v ON_ERROR_STOP=1 < supabase/migrations/20261208120000_supplier_retail_storefront_publishing.sql
       docker exec -i "shopmore-pg-${BUILDKITE_BUILD_ID}" psql -U postgres -d supplier_publishing_test -v ON_ERROR_STOP=1 < test/sql/supplier-publishing.integration.sql
+
+      docker exec -i "shopmore-pg-${BUILDKITE_BUILD_ID}" psql -U postgres -d loyalty_test -v ON_ERROR_STOP=1 < test/sql/shopmore-loyalty-schema.sql
+      docker exec -i "shopmore-pg-${BUILDKITE_BUILD_ID}" psql -U postgres -d loyalty_test -v ON_ERROR_STOP=1 < supabase/migrations/20261227193000_shopmore_loyalty_rewards.sql
+      docker exec -i "shopmore-pg-${BUILDKITE_BUILD_ID}" psql -U postgres -d loyalty_test -v ON_ERROR_STOP=1 < test/sql/shopmore-loyalty.integration.sql
     depends_on:
       - "validate"
     agents:

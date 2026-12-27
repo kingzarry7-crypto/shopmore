@@ -60,6 +60,25 @@ module.exports = async function handler(req, res) {
     if (!b2bOrders.ok) throw new Error('Could not verify B2B supplier order records. Please contact ShopMore support before deleting this account.');
     if ((await b2bOrders.json()).length) return json(res, 409, { error: 'This account has B2B supplier order records. Please contact ShopMore support to protect the order, payment and commission history before account deletion.' });
 
+    const loyaltyRedemptions = await supa(
+      '/rest/v1/shopmore_loyalty_redemptions?user_id=eq.' + encodeURIComponent(userId) +
+      '&status=in.(pending,processing,shipped)&select=id,status&limit=1',
+      {},
+      true
+    );
+    if (!loyaltyRedemptions.ok) {
+      const detail = await loyaltyRedemptions.text().catch(() => '');
+      let code = '';
+      try { code = JSON.parse(detail).code || ''; } catch {}
+      const migrationNotInstalled = code === 'PGRST205' ||
+        /(?:relation .*shopmore_loyalty_redemptions.*does not exist|Could not find the table .*shopmore_loyalty_redemptions)/i.test(detail);
+      if (!migrationNotInstalled) {
+        throw new Error('Could not verify your Points Mall rewards. Please try again.');
+      }
+    } else if ((await loyaltyRedemptions.json()).length) {
+      return json(res, 409, { error: 'Your account cannot be deleted while a Points Mall reward is being prepared or delivered. Please wait until it is delivered or contact ShopMore support.' });
+    }
+
     // Fully enumerate customer-owned storage before the irreversible database transaction.
     // Pagination and recursive traversal prevent orphaning objects beyond the first page or in nested folders.
     const storageCleanup = [];
@@ -95,6 +114,7 @@ module.exports = async function handler(req, res) {
       if (detail.includes('ADMIN_ACCOUNT_REQUIRES_SUPPORT')) return json(res, 409, { error: 'Administrator accounts cannot be deleted from the customer dashboard. Please contact ShopMore support.' });
       if (detail.includes('SELLER_ACCOUNT_REQUIRES_SUPPORT')) return json(res, 409, { error: 'Please contact ShopMore support to close your seller account and protect its listings and commission history.' });
       if (detail.includes('B2B_ORDERS_REQUIRE_SUPPORT')) return json(res, 409, { error: 'This account has B2B supplier order records. Please contact ShopMore support to protect the order, payment and commission history before account deletion.' });
+      if (detail.includes('OPEN_LOYALTY_REDEMPTIONS')) return json(res, 409, { error: 'Your account cannot be deleted while a Points Mall reward is being prepared or delivered. Please wait until it is delivered or contact ShopMore support.' });
       throw new Error('Could not safely delete your account. ' + (detail || 'Please contact ShopMore support.'));
     }
     const cleanupFailures = [];
