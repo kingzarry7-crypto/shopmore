@@ -5,6 +5,12 @@ declare
  v_admin uuid:='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';v_address uuid:='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
  v_stock integer;v_total numeric(12,2);v_vip_discount numeric(12,2);
 begin
+ if not exists(select 1 from public.shopmore_points_ledger where user_id='ffffffff-ffff-4fff-8fff-ffffffffffff' and source_key='signup:welcome' and points_delta=100) then
+   raise exception 'Existing customers should receive the one-time 100-point backfill';
+ end if;
+ if exists(select 1 from public.shopmore_points_ledger where user_id='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee' and source_key='signup:welcome') then
+   raise exception 'Existing admin accounts must not receive customer welcome points';
+ end if;
  select coalesce(sum(points_delta),0)::integer into v_balance from public.shopmore_points_ledger where user_id='11111111-1111-4111-8111-111111111111';
  if v_balance<>100 then raise exception 'Signup points expected 100, got %',v_balance;end if;
  v_result:=public.shopmore_daily_checkin('11111111-1111-4111-8111-111111111111');
@@ -31,6 +37,9 @@ begin
  update public.orders set payment_status='refunded',status='refunded' where id=v_order_two;
  if not exists(select 1 from public.shopmore_vip_memberships where user_id='11111111-1111-4111-8111-111111111111') then raise exception 'VIP membership must persist after refund';end if;
  insert into public.profiles(id,role,full_name) values(v_admin,'admin','ShopMore Admin');
+ if exists(select 1 from public.shopmore_points_ledger where user_id=v_admin and source_key='signup:welcome') then
+   raise exception 'New admin profiles must not receive customer welcome points';
+ end if;
  insert into public.customer_addresses(id,user_id,recipient_name,phone,address,city,state,is_default) values(v_address,'11111111-1111-4111-8111-111111111111','Loyalty Customer','08000000000','1 Test Street','Lagos','Lagos',true);
  v_result:=public.shopmore_redeem_product('11111111-1111-4111-8111-111111111111','reward-test-product',v_address);v_redemption:=(v_result->>'id')::uuid;
  select stock into v_stock from public.products where id='reward-test-product';

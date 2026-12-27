@@ -5,3 +5,7 @@ create table public.product_variants (id uuid primary key default gen_random_uui
 create table public.customer_addresses (id uuid primary key default gen_random_uuid(),user_id uuid not null references public.profiles(id) on delete cascade,label text not null default 'Home',recipient_name text not null,phone text not null,address text not null,city text not null,state text not null,is_default boolean not null default false,created_at timestamptz not null default now());
 create table public.orders (id uuid primary key default gen_random_uuid(),user_id uuid references public.profiles(id) on delete cascade,status text not null default 'pending',payment_status text not null default 'pending',subtotal numeric(12,2) not null default 0,shipping numeric(12,2) not null default 0,total numeric(12,2) not null default 0);
 create table public.product_reviews (id uuid primary key default gen_random_uuid(),product_id text not null references public.products(id),user_id uuid not null references public.profiles(id),status text not null default 'pending',verified_purchase boolean not null default false,photos text[] not null default '{}');
+-- Existing profiles allow the migration test to exercise its welcome-points backfill.
+insert into public.profiles(id,role,full_name) values
+  ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','admin','Existing Admin'),
+  ('ffffffff-ffff-4fff-8fff-ffffffffffff','customer','Existing Customer');
