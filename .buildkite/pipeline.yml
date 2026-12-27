@@ -59,6 +59,12 @@ steps:
       docker exec -i "shopmore-pg-${BUILDKITE_BUILD_ID}" psql -U postgres -d supplier_publishing_test -v ON_ERROR_STOP=1 < supabase/migrations/20261206141321_supplier_catalogue_wholesale_pricing.sql
       docker exec -i "shopmore-pg-${BUILDKITE_BUILD_ID}" psql -U postgres -d supplier_publishing_test -v ON_ERROR_STOP=1 < supabase/migrations/20261208120000_supplier_retail_storefront_publishing.sql
       docker exec -i "shopmore-pg-${BUILDKITE_BUILD_ID}" psql -U postgres -d supplier_publishing_test -v ON_ERROR_STOP=1 < test/sql/supplier-publishing.integration.sql
+
+      docker exec "shopmore-pg-${BUILDKITE_BUILD_ID}" createdb -U postgres loyalty_test
+      docker exec -i "shopmore-pg-${BUILDKITE_BUILD_ID}" psql -U postgres -d loyalty_test -v ON_ERROR_STOP=1 < test/sql/shopmore-loyalty-schema.sql
+      docker exec -i "shopmore-pg-${BUILDKITE_BUILD_ID}" psql -U postgres -d loyalty_test -v ON_ERROR_STOP=1 < supabase/migrations/20261227090000_shopmore_points_vip_membership.sql
+      docker exec -i "shopmore-pg-${BUILDKITE_BUILD_ID}" psql -U postgres -d loyalty_test -v ON_ERROR_STOP=1 < test/sql/shopmore-loyalty.integration.sql
+
     depends_on:
       - "validate"
     agents:

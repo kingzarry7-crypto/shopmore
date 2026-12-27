@@ -52,6 +52,10 @@ module.exports = async function handler(req, res) {
     const openOrders = await active.json();
     if (openOrders.length) return json(res, 409, { error: 'Your account cannot be deleted while an order is pending, processing or being delivered. Please contact ShopMore support after the order is completed or cancelled.' });
 
+    const openRedemptions = await supa('/rest/v1/shopmore_point_redemptions?user_id=eq.' + encodeURIComponent(userId) + '&status=in.(pending,processing,shipped)&select=id&limit=1', {}, true);
+    if (!openRedemptions.ok) throw new Error('Could not verify your reward deliveries. Please contact ShopMore support before deleting this account.');
+    if ((await openRedemptions.json()).length) return json(res, 409, { error: 'Your account cannot be deleted while a Points Mall reward is awaiting processing or delivery. Please contact ShopMore support after it is completed.' });
+
     const seller = await supa('/rest/v1/seller_accounts?user_id=eq.' + encodeURIComponent(userId) + '&select=user_id&limit=1', {}, true);
     if (!seller.ok) throw new Error('Could not verify seller account data. Please try again.');
     if ((await seller.json()).length) return json(res, 409, { error: 'This account has an active seller profile or seller records. Please contact ShopMore support to close the seller account and protect its listings and commission history.' });

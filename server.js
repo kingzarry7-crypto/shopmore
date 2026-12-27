@@ -24,6 +24,8 @@ const API_ROUTES = {
   '/api/profile': './api/profile.js',
   '/api/account': './api/account.js',
   '/api/referrals': './api/referrals.js',
+  '/api/loyalty': './api/loyalty.js',
+  '/api/admin/point-redemptions': './api/admin/point-redemptions.js',
   '/api/preferences': './api/preferences.js',
   '/api/security/login-alert': './api/security/login-alert.js',
   '/api/addresses': './api/addresses.js',
