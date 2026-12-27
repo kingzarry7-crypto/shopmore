@@ -64,3 +64,13 @@
 @media(max-width:720px){.shopmore-loyalty-page{padding-top:14px}.sm-loyalty-benefit-grid{grid-template-columns:1fr}.sm-loyalty-benefit-grid article{grid-template-columns:38px 1fr;align-items:center;gap:3px 10px;padding:12px}.sm-loyalty-benefit-grid i{grid-row:span 2}.sm-loyalty-benefit-grid span{font-size:11px}.sm-loyalty-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.sm-loyalty-product-info{padding:10px}.sm-loyalty-product-info>strong{font-size:12px;min-height:48px}.sm-loyalty-product-points{font-size:15px}.sm-loyalty-product-info .btn{font-size:11px;padding:10px 7px}.sm-loyalty-redemption-row{flex-wrap:wrap}.sm-loyalty-redemption-row .sm-loyalty-status{margin-left:auto}}
 @media(max-width:390px){.sm-loyalty-hero{padding:18px}.sm-loyalty-hero-top{margin-bottom:22px}.sm-loyalty-vip-progress>div:first-child{align-items:flex-start;flex-direction:column;gap:4px}.sm-loyalty-vip-progress span{text-align:left}.sm-loyalty-checkin{align-items:flex-start;flex-direction:column}.sm-loyalty-checkin .btn{width:100%}.sm-loyalty-product-image{padding:8px}.sm-loyalty-product-info>strong{min-height:58px}}
 @media(prefers-reduced-motion:reduce){.sm-loyalty-progress-track span{transition:none}}
+
+.sm-loyalty-earning{margin-top:22px}
+.sm-loyalty-earning-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.sm-loyalty-earning-list article{display:flex;align-items:center;gap:10px;min-width:0;padding:13px 14px;border:1px solid #eee8db;border-radius:13px;background:#fff}
+.sm-loyalty-earning-list article>span{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:#f8f0dc;color:#a7803e;font-size:17px}
+.sm-loyalty-earning-list article>div{display:grid;gap:4px;min-width:0;flex:1}
+.sm-loyalty-earning-list article strong{font-size:12px}
+.sm-loyalty-earning-list article small{font-size:10px;color:#777;line-height:1.4}
+.sm-loyalty-earning-list article>b{font-size:12px;color:#9f7a3f;white-space:nowrap}
+@media(max-width:720px){.sm-loyalty-earning-list{grid-template-columns:1fr}}
