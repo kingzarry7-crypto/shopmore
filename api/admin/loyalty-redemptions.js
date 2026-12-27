@@ -29,6 +29,16 @@ module.exports = async function handler(req, res) {
       if (status === 'shipped' && !trackingCode) {
         return json(res, 400, { error: 'Enter the tracking code before marking this reward as shipped' });
       }
+      const beforeResponse = await supa(
+        '/rest/v1/shopmore_loyalty_redemptions?id=eq.' + encodeURIComponent(id) + '&select=id,user_id,status,product_title',
+        {},
+        true
+      );
+      if (!beforeResponse.ok) throw new Error('Could not verify the reward order before updating it');
+      const beforeRows = await beforeResponse.json();
+      if (!beforeRows.length) return json(res, 404, { error: 'Reward order not found' });
+      const before = beforeRows[0];
+
       const response = await supa('/rest/v1/rpc/update_shopmore_redemption_status', {
         method: 'POST',
         headers: { Prefer: 'return=representation' },
@@ -45,6 +55,7 @@ module.exports = async function handler(req, res) {
         return json(res, 409, { error: message });
       }
       const redemption = await response.json();
+      if (before.status !== status && before.user_id) {
       const statusLabels = {
         processing: 'is being prepared',
         shipped: 'has been shipped',
@@ -66,6 +77,7 @@ module.exports = async function handler(req, res) {
         })
       }, true);
       if (!notice.ok) console.warn('ShopMore reward status message could not be saved:', (await notice.text()).slice(0, 160));
+      }
       return json(res, 200, { redemption });
     }
 
