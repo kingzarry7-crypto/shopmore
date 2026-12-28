@@ -30,6 +30,8 @@ test('variant schema includes the original-price field requested by the storefro
   const migration = read('supabase/migrations/20261204100000_product_variant_old_price.sql');
   const source = read('api/products.js');
   assert.match(migration, /add column if not exists old_price numeric\(12,2\) not null default 0/i);
+  assert.match(migration, /end \$\$;/i);
+  assert.doesNotMatch(migration, /end; \$;/i);
   assert.match(source, /product_variants\?select=id,product_id,sku,attributes,price,stock,old_price/i);
 });
 

@@ -290,3 +290,89 @@ GitHub file history was also inspected for each of these nine files. It confirms
 **Do not rename these files yet.** Before any rename, compare each current SQL file against the exact historical blob at the commit that introduced it (and any later migration edits) and confirm the matching production migration source/version. Then update migration filenames only in a controlled branch and verify that a clean local migration run orders all versions uniquely. Do not alter the production ledger or replay these already-recorded changes.
 
 This mapping resolves the timestamp ambiguity, not the source-equivalence question. No migration file was renamed or deleted and no production database change was made during this audit.
+
+
+## Fresh read-only verification — 2026-12-29
+
+The live ShopMore Supabase project was queried again after the 2026-12-28 social-profile migration.
+
+- Live production migration ledger: **103** records.
+- Repository migration files on `main`: **98** SQL files.
+- Exact filename-to-ledger-name matches: **6**.
+- One-to-one suffix-name matches: **84** (includes the 6 exact matches).
+- Production ledger records without a one-to-one local suffix match: **19**.
+- Local migration files without a one-to-one production suffix match: **14**.
+- Duplicate local timestamp-prefix groups: **4** (the same four groups listed above).
+
+This is a metadata comparison, not proof that matched SQL is identical. The live database already contains the current core marketplace, seller/B2B, loyalty/VIP, product variant, review and store-settings structures. The Facebook and YouTube store-profile columns were not present during the earlier focused schema check; verify their current state against the latest migration before relying on those settings.
+
+The root-level admin settings script has been removed on the cleanup branch; the canonical browser asset is `assets/admin-store-settings.js`.
+
+### Safety
+
+This verification was read-only. No production migration was applied, no migration history was rewritten, and no production data or schema was changed.
+
+
+## Fresh focused verification — 2026-12-29 (continued)
+
+Read-only checks against the live production database confirmed:
+
+- `store_settings.social_facebook_url`, `store_settings.social_youtube_url`, and `store_settings.social_linkedin_url` all exist, are non-null text columns, and default to an empty string. The earlier statement that Facebook and YouTube columns were absent is superseded by this latest check and the production ledger entry `restore_store_social_profile_columns`.
+- `profiles.preferences` exists as non-null JSONB, but its live default still contains only `country`, `currency`, `language`, and `orderUpdates`. A current count found **6 profiles** missing at least one of the seven keys in `202612010002_customer_preference_defaults.sql`. No profile was updated.
+- `product_variants.old_price` exists as non-null numeric with default 0. Production currently has one of the two local candidate constraints (`product_variants_old_price_nonnegative` or `product_variants_old_price_check`); the check returned a count of **1** across those two names. No production constraint was changed.
+
+### Local old-price migration repair on the cleanup branch
+
+The local file `20261204100000_product_variant_old_price.sql` contained a malformed PL/pgSQL terminator (`end; $;`). It has been corrected to `end $$;` on the cleanup branch, and `test/product-variant-inventory.test.js` now asserts the correct delimiter and rejects the malformed form.
+
+This is a source-file repair only. It has not been applied to production. The two local old-price migrations remain a duplicate historical implementation that must be tested in a clean database before deciding whether to consolidate them.
+
+### Current next actions
+
+1. Resolve the six-profile preference-key gap with an explicit data migration plan and test the defaults against existing customer preference values; do not backfill production profiles as part of this cleanup pass.
+2. Compare the two local old-price migration effects and constraints in a disposable PostgreSQL database before consolidating either file.
+3. Run ShopMore's Buildkite pipeline and PostgreSQL integration suite. Current GitHub commit statuses show only pending Vercel checks; no Buildkite result is visible.
+4. Keep PR #769 unmerged until those validations pass.
+
+
+## Buildkite validation status — 2026-12-29 (latest cleanup check)
+
+The latest PR #769 Buildkite attempt did not reach checkout or execute any pipeline command. The agent attempted to fetch `refs/heads/769/merge` and then `769/merge`; both refs were unavailable. GitHub pull-request merge refs use the `refs/pull/769/merge` namespace, while the PR source branch is `chore/shopmore-reliability-cleanup`.
+
+This is a Buildkite GitHub pull-request checkout/ref configuration issue, not a ShopMore test failure. Do not change application code or the Buildkite pipeline commands to work around a failure that occurs before the pipeline starts. Do not merge the PR to bypass it.
+
+The cleanup branch is currently 21 commits ahead of `main` and 0 commits behind it. The latest inspected combined status on the previously recorded commit SHA contained a pending Vercel check and legacy CircleCI/Vercel statuses; it did not provide a Buildkite validation result. CircleCI is not an approved ShopMore validation path.
+
+**Validation remains incomplete:** the Node test suite, Cloudflare build, and PostgreSQL integration tests have not been confirmed as passing for the current PR head. Keep PR #769 open and unmerged until Buildkite can check out the PR and those validations complete.
+
+No production database, customer data, payment data, or deployment was changed as part of this checkout investigation.
+
+
+## Old-price migration source history — 2026-12-29 (continued)
+
+GitHub file history was inspected for both local old-price migrations:
+
+- `202612040001_product_variant_old_price.sql` was introduced in commit `18a42dac197c2d134ae9931411ff9fbdc261f8dc` on 2026-12-04. The commit message describes preserving supplier original prices and supporting variant discounts.
+- `20261204100000_product_variant_old_price.sql` was introduced in commit `f13ad7c17c6da5069a24c84de8a716d96a4c3cb8` on 2026-12-04. Its commit history describes adding the missing original-price column and persisting variant original price through supplier/CJ import work.
+
+The files are separate historical additions, not byte-identical copies. Both use `ADD COLUMN IF NOT EXISTS`, but their conditional constraints differ:
+- The earlier migration's `product_variants_old_price_check` requires `old_price >= 0` and, when nonzero, `old_price > price`.
+- The later migration's `product_variants_old_price_nonnegative` requires only `old_price >= 0`.
+
+The production audit observed exactly one of these candidate constraints, but the exact live constraint definition must be queried before deciding which migration represents production's intended rule. The current storefront/import code consumes `old_price`; the earlier constraint's stricter discount rule may reject data accepted by the later rule. Neither local migration should be removed or replayed based solely on the shared column name.
+
+**Next safe verification:** compare the exact historical file blobs at the introduction commits and inspect the live production constraint definition plus existing variant rows for violations of each candidate rule. Keep this read-only until the intended rule is confirmed. A disposable PostgreSQL test should then execute both migration files in their actual chronological order against representative product/variant fixtures before any local migration consolidation. No production schema or data was changed during this history review.
+
+
+### Exact live old-price constraint and data check — 2026-12-29
+
+A second read-only production query retrieved the actual constraint definition and checked current variant rows:
+
+- The only matching production constraint is `product_variants_old_price_nonnegative`: `CHECK (old_price >= 0)`.
+- No `product_variants_old_price_check` constraint is present.
+- Current `product_variants` row count: **2,395**.
+- Rows with negative `old_price`: **0**.
+- Rows with nonzero `old_price` that would violate the stricter rule (`old_price <= price`): **0**.
+- Rows with `old_price > 0`: **0**.
+
+This confirms the live database currently has the later migration's nonnegative-only constraint and no existing rows that violate the stricter candidate rule. It does **not** prove the stricter rule is the desired business rule for future imports, nor that adding it is safe for future supplier pricing. No production constraint or row was modified.

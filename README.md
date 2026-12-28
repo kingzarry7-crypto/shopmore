@@ -22,7 +22,7 @@ Shop More is a production-oriented ecommerce store for Nigeria. It contains the 
 
 ### Supabase
 
-Create a Supabase project and run `supabase/schema.sql` in the SQL editor.
+Create a Supabase project. **Important:** `supabase/schema.sql` is only the historical core bootstrap; it is not a complete fresh-install schema for the current marketplace. The repository migration history is still being reconciled, so do not use this file alone as a production-ready new-project installer or replay unmatched historical migrations against production. Existing production installations should retain their verified migration ledger.
 
 Then enable:
 
@@ -87,7 +87,7 @@ The public frontend is built into `dist/`; the build deliberately copies `index.
 4. Deploy with `npm run deploy:cloudflare`, then attach the desired public hostname to the Worker in Cloudflare.
 5. Set customer-facing `SITE_URL` to `https://shopmore.best`. Configure the Flutterwave webhook URL as `https://shopmore.best/api/flutterwave/webhook` in the Flutterwave dashboard. Never use a `workers.dev` or Railway-generated hostname in customer-facing links or callbacks.
 
-The Worker returns 503 for API calls until `API_ORIGIN` is configured. It also runs protected payment-expiry cleanup every five minutes; this scheduled task fails closed if the same strong `CRON_SECRET` is not set in both Railway and Cloudflare. The Worker also requires the same private `ADMIN_PATH` value configured on Railway. Do not switch production traffic or DNS until the branch tests, Cloudflare build, Supabase migration, and Flutterwave payment verification have all been verified.
+The production-domain `shopmore-storefront` Worker runs protected payment-expiry cleanup every five minutes (the separate `shopmore` Worker does not schedule the same cron); this scheduled task fails closed if the same strong `CRON_SECRET` is not set in both Railway and Cloudflare. The Worker also requires the same private `ADMIN_PATH` value configured on Railway. Do not switch production traffic or DNS until the branch tests, Cloudflare build, Supabase migration, and Flutterwave payment verification have all been verified.
 
 ## Run locally
 

@@ -6,7 +6,7 @@ const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
 test('owner dashboard exposes store settings without changing the existing private admin route', () => {
   const admin = read('admin.html');
-  const script = read('admin-store-settings.js');
+  const script = read('assets/admin-store-settings.js');
   assert.match(admin, /admin-store-settings\.js/);
   assert.ok(script.includes("button.dataset.tab = 'settings'"));
   assert.match(script, /\/api\/admin\/store-settings/);
@@ -34,7 +34,7 @@ test('store settings migration denies browser roles and grants service-role acce
 test('store settings no longer expose manual OPay or PalmPay receiving accounts', () => {
   const storefront = read('index.html');
   const settingsApi = read('api/_store-settings.js');
-  const adminSettings = read('admin-store-settings.js');
+  const adminSettings = read('assets/admin-store-settings.js');
   assert.doesNotMatch(storefront, /opay_account_number|palmpay_account_number|OPay transfer|PalmPay transfer/);
   assert.doesNotMatch(settingsApi, /opay_account_name|opay_account_number|palmpay_account_name|palmpay_account_number/);
   assert.doesNotMatch(adminSettings, /opay_account_name|opay_account_number|palmpay_account_name|palmpay_account_number/);

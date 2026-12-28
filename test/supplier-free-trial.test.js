@@ -12,6 +12,7 @@ const subscription = read('api/supplier/subscription.js');
 const listings = read('api/supplier/listings.js');
 const orders = read('api/supplier/orders.js');
 const workerConfig = read('wrangler.jsonc');
+const storefrontWorkerConfig = read('wrangler.storefront.jsonc');
 
 test('first manual supplier approval starts a one-time seven-day trial', () => {
   assert.match(migration, /trial_started_at is null/);
@@ -29,7 +30,8 @@ test('scheduled expiry locks supplier access and unpublishes previously active p
   assert.match(migration, /seller_status='pending'/);
   assert.match(migration, /update public\.products set active=false/);
   assert.match(migration, /supplier_trial_product_visibility/);
-  assert.match(workerConfig, /"crons"\s*:\s*\[\s*"\*\/5 \* \* \* \*"\s*\]/);
+  assert.doesNotMatch(workerConfig, /"crons"\s*:/);
+  assert.match(storefrontWorkerConfig, /"crons"\s*:\s*\[\s*"\*\/5 \* \* \* \*"\s*\]/);
   assert.match(cron, /expire_supplier_trials/);
   assert.match(cron, /Your ShopMore free trial has ended/);
   assert.match(cron, /Update your subscription to restore access/);
