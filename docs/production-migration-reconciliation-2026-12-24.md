@@ -290,3 +290,24 @@ GitHub file history was also inspected for each of these nine files. It confirms
 **Do not rename these files yet.** Before any rename, compare each current SQL file against the exact historical blob at the commit that introduced it (and any later migration edits) and confirm the matching production migration source/version. Then update migration filenames only in a controlled branch and verify that a clean local migration run orders all versions uniquely. Do not alter the production ledger or replay these already-recorded changes.
 
 This mapping resolves the timestamp ambiguity, not the source-equivalence question. No migration file was renamed or deleted and no production database change was made during this audit.
+
+
+## Fresh read-only verification — 2026-12-29
+
+The live ShopMore Supabase project was queried again after the 2026-12-28 social-profile migration.
+
+- Live production migration ledger: **103** records.
+- Repository migration files on `main`: **98** SQL files.
+- Exact filename-to-ledger-name matches: **6**.
+- One-to-one suffix-name matches: **84** (includes the 6 exact matches).
+- Production ledger records without a one-to-one local suffix match: **19**.
+- Local migration files without a one-to-one production suffix match: **14**.
+- Duplicate local timestamp-prefix groups: **4** (the same four groups listed above).
+
+This is a metadata comparison, not proof that matched SQL is identical. The live database already contains the current core marketplace, seller/B2B, loyalty/VIP, product variant, review and store-settings structures. The Facebook and YouTube store-profile columns were not present during the earlier focused schema check; verify their current state against the latest migration before relying on those settings.
+
+The root-level admin settings script has been removed on the cleanup branch; the canonical browser asset is `assets/admin-store-settings.js`.
+
+### Safety
+
+This verification was read-only. No production migration was applied, no migration history was rewritten, and no production data or schema was changed.
