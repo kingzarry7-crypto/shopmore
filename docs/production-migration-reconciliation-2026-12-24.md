@@ -362,3 +362,17 @@ The files are separate historical additions, not byte-identical copies. Both use
 The production audit observed exactly one of these candidate constraints, but the exact live constraint definition must be queried before deciding which migration represents production's intended rule. The current storefront/import code consumes `old_price`; the earlier constraint's stricter discount rule may reject data accepted by the later rule. Neither local migration should be removed or replayed based solely on the shared column name.
 
 **Next safe verification:** compare the exact historical file blobs at the introduction commits and inspect the live production constraint definition plus existing variant rows for violations of each candidate rule. Keep this read-only until the intended rule is confirmed. A disposable PostgreSQL test should then execute both migration files in their actual chronological order against representative product/variant fixtures before any local migration consolidation. No production schema or data was changed during this history review.
+
+
+### Exact live old-price constraint and data check — 2026-12-29
+
+A second read-only production query retrieved the actual constraint definition and checked current variant rows:
+
+- The only matching production constraint is `product_variants_old_price_nonnegative`: `CHECK (old_price >= 0)`.
+- No `product_variants_old_price_check` constraint is present.
+- Current `product_variants` row count: **2,395**.
+- Rows with negative `old_price`: **0**.
+- Rows with nonzero `old_price` that would violate the stricter rule (`old_price <= price`): **0**.
+- Rows with `old_price > 0`: **0**.
+
+This confirms the live database currently has the later migration's nonnegative-only constraint and no existing rows that violate the stricter candidate rule. It does **not** prove the stricter rule is the desired business rule for future imports, nor that adding it is safe for future supplier pricing. No production constraint or row was modified.
