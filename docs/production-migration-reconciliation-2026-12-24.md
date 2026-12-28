@@ -311,3 +311,25 @@ The root-level admin settings script has been removed on the cleanup branch; the
 ### Safety
 
 This verification was read-only. No production migration was applied, no migration history was rewritten, and no production data or schema was changed.
+
+
+## Fresh focused verification — 2026-12-29 (continued)
+
+Read-only checks against the live production database confirmed:
+
+- `store_settings.social_facebook_url`, `store_settings.social_youtube_url`, and `store_settings.social_linkedin_url` all exist, are non-null text columns, and default to an empty string. The earlier statement that Facebook and YouTube columns were absent is superseded by this latest check and the production ledger entry `restore_store_social_profile_columns`.
+- `profiles.preferences` exists as non-null JSONB, but its live default still contains only `country`, `currency`, `language`, and `orderUpdates`. A current count found **6 profiles** missing at least one of the seven keys in `202612010002_customer_preference_defaults.sql`. No profile was updated.
+- `product_variants.old_price` exists as non-null numeric with default 0. Production currently has one of the two local candidate constraints (`product_variants_old_price_nonnegative` or `product_variants_old_price_check`); the check returned a count of **1** across those two names. No production constraint was changed.
+
+### Local old-price migration repair on the cleanup branch
+
+The local file `20261204100000_product_variant_old_price.sql` contained a malformed PL/pgSQL terminator (`end; $;`). It has been corrected to `end $$;` on the cleanup branch, and `test/product-variant-inventory.test.js` now asserts the correct delimiter and rejects the malformed form.
+
+This is a source-file repair only. It has not been applied to production. The two local old-price migrations remain a duplicate historical implementation that must be tested in a clean database before deciding whether to consolidate them.
+
+### Current next actions
+
+1. Resolve the six-profile preference-key gap with an explicit data migration plan and test the defaults against existing customer preference values; do not backfill production profiles as part of this cleanup pass.
+2. Compare the two local old-price migration effects and constraints in a disposable PostgreSQL database before consolidating either file.
+3. Run ShopMore's Buildkite pipeline and PostgreSQL integration suite. Current GitHub commit statuses show only pending Vercel checks; no Buildkite result is visible.
+4. Keep PR #769 unmerged until those validations pass.
