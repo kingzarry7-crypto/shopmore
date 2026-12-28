@@ -5,8 +5,8 @@ const path = require('node:path');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
 test('admin can configure and disable the minimum order requirement', () => {
-  const admin = read('admin-store-settings.js');
-  const loadedAdminAsset = read('assets/admin-store-settings.js');
+  const admin = read('assets/admin-store-settings.js');
+  const loadedAdminAsset = read('assets/assets/admin-store-settings.js');
   const adminPage = read('admin.html');
   assert.match(adminPage, /admin-store-settings\.js\?v=20261213-settings-timeout1/);
   assert.match(loadedAdminAsset, /Minimum checkout amount/);
