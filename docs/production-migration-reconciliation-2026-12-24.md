@@ -346,3 +346,19 @@ The cleanup branch is currently 21 commits ahead of `main` and 0 commits behind 
 **Validation remains incomplete:** the Node test suite, Cloudflare build, and PostgreSQL integration tests have not been confirmed as passing for the current PR head. Keep PR #769 open and unmerged until Buildkite can check out the PR and those validations complete.
 
 No production database, customer data, payment data, or deployment was changed as part of this checkout investigation.
+
+
+## Old-price migration source history — 2026-12-29 (continued)
+
+GitHub file history was inspected for both local old-price migrations:
+
+- `202612040001_product_variant_old_price.sql` was introduced in commit `18a42dac197c2d134ae9931411ff9fbdc261f8dc` on 2026-12-04. The commit message describes preserving supplier original prices and supporting variant discounts.
+- `20261204100000_product_variant_old_price.sql` was introduced in commit `f13ad7c17c6da5069a24c84de8a716d96a4c3cb8` on 2026-12-04. Its commit history describes adding the missing original-price column and persisting variant original price through supplier/CJ import work.
+
+The files are separate historical additions, not byte-identical copies. Both use `ADD COLUMN IF NOT EXISTS`, but their conditional constraints differ:
+- The earlier migration's `product_variants_old_price_check` requires `old_price >= 0` and, when nonzero, `old_price > price`.
+- The later migration's `product_variants_old_price_nonnegative` requires only `old_price >= 0`.
+
+The production audit observed exactly one of these candidate constraints, but the exact live constraint definition must be queried before deciding which migration represents production's intended rule. The current storefront/import code consumes `old_price`; the earlier constraint's stricter discount rule may reject data accepted by the later rule. Neither local migration should be removed or replayed based solely on the shared column name.
+
+**Next safe verification:** compare the exact historical file blobs at the introduction commits and inspect the live production constraint definition plus existing variant rows for violations of each candidate rule. Keep this read-only until the intended rule is confirmed. A disposable PostgreSQL test should then execute both migration files in their actual chronological order against representative product/variant fixtures before any local migration consolidation. No production schema or data was changed during this history review.
