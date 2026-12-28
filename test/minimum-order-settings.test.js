@@ -6,15 +6,14 @@ const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
 test('admin can configure and disable the minimum order requirement', () => {
   const admin = read('assets/admin-store-settings.js');
-  const loadedAdminAsset = read('assets/assets/admin-store-settings.js');
   const adminPage = read('admin.html');
   assert.match(adminPage, /admin-store-settings\.js\?v=20261213-settings-timeout1/);
-  assert.match(loadedAdminAsset, /Minimum checkout amount/);
-  assert.match(loadedAdminAsset, /tabs\.insertBefore\(button, tabs\.children\[1\] \|\| null\)/);
-  assert.match(loadedAdminAsset, /store-setting-minimum_order_amount/);
-  assert.match(loadedAdminAsset, /store-setting-minimum_order_enabled/);
-  assert.match(loadedAdminAsset, /data\.minimum_order_enabled = form\.querySelector/);
-  assert.match(loadedAdminAsset, /data\.minimum_order_amount = Number/);
+  assert.match(admin, /Minimum checkout amount/);
+  assert.match(admin, /tabs\.insertBefore\(button, tabs\.children\[1\] \|\| null\)/);
+  assert.match(admin, /store-setting-minimum_order_amount/);
+  assert.match(admin, /store-setting-minimum_order_enabled/);
+  assert.match(admin, /data\.minimum_order_enabled = form\.querySelector/);
+  assert.match(admin, /data\.minimum_order_amount = Number/);
   const api = read('api/admin/store-settings.js');
   const settings = read('api/_store-settings.js');
   assert.match(admin, /minimum_order_amount/);
