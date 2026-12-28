@@ -333,3 +333,16 @@ This is a source-file repair only. It has not been applied to production. The tw
 2. Compare the two local old-price migration effects and constraints in a disposable PostgreSQL database before consolidating either file.
 3. Run ShopMore's Buildkite pipeline and PostgreSQL integration suite. Current GitHub commit statuses show only pending Vercel checks; no Buildkite result is visible.
 4. Keep PR #769 unmerged until those validations pass.
+
+
+## Buildkite validation status — 2026-12-29 (latest cleanup check)
+
+The latest PR #769 Buildkite attempt did not reach checkout or execute any pipeline command. The agent attempted to fetch `refs/heads/769/merge` and then `769/merge`; both refs were unavailable. GitHub pull-request merge refs use the `refs/pull/769/merge` namespace, while the PR source branch is `chore/shopmore-reliability-cleanup`.
+
+This is a Buildkite GitHub pull-request checkout/ref configuration issue, not a ShopMore test failure. Do not change application code or the Buildkite pipeline commands to work around a failure that occurs before the pipeline starts. Do not merge the PR to bypass it.
+
+The cleanup branch is currently 21 commits ahead of `main` and 0 commits behind it. The latest inspected combined status on the previously recorded commit SHA contained a pending Vercel check and legacy CircleCI/Vercel statuses; it did not provide a Buildkite validation result. CircleCI is not an approved ShopMore validation path.
+
+**Validation remains incomplete:** the Node test suite, Cloudflare build, and PostgreSQL integration tests have not been confirmed as passing for the current PR head. Keep PR #769 open and unmerged until Buildkite can check out the PR and those validations complete.
+
+No production database, customer data, payment data, or deployment was changed as part of this checkout investigation.
