@@ -35,7 +35,7 @@ test('My Orders opens the dedicated working tracker instead of duplicating track
 });
 
 test('delivery settings accept city-specific NGN fees and checkout uses the selected destination', () => {
-  const settingsUi = read('admin-store-settings.js');
+  const settingsUi = read('assets/admin-store-settings.js');
   const settingsApi = read('api/admin/store-settings.js');
   const helper = read('api/_store-settings.js');
   const orders = read('api/orders.js');
