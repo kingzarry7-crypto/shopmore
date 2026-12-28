@@ -114,3 +114,10 @@ test('CJ live variant refresh calculates old price only from a genuine original 
   assert.equal(originalSupplierPrice({ variantSellPrice: 8 }), 0);
   assert.equal(original > current, true);
 });
+
+test('Railway API router exposes the live CJ variant refresh endpoint', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const server = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
+  assert.match(server, /['"]\/api\/admin\/cjdropshipping\/sync-variants['"]\s*:\s*['"]\.\/api\/admin\/cjdropshipping\/sync-variants\.js['"]/);
+});
