@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const storefront = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
-const adminSettings = fs.readFileSync(path.join(__dirname, '../admin-store-settings.js'), 'utf8');
+const adminSettings = fs.readFileSync(path.join(__dirname, '../assets/admin-store-settings.js'), 'utf8');
 
 test('promotional popup preserves the complete uploaded image instead of cropping it', () => {
   assert.match(storefront, /\.sm-promo-image-wrap\{[^}]*max-height:42dvh/);
