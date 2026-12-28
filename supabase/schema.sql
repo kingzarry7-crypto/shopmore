@@ -76,7 +76,7 @@ create or replace function public.enforce_flutterwave_only_customer_orders()
 returns trigger
 language plpgsql
 set search_path = pg_catalog, public
-as $
+as $$
 begin
   if new.payment_method is distinct from 'flutterwave'
      or new.payment_provider is distinct from 'flutterwave' then
@@ -92,7 +92,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists enforce_flutterwave_only_customer_orders on public.orders;
 create trigger enforce_flutterwave_only_customer_orders
@@ -156,13 +156,13 @@ end; $$;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users for each row execute function public.handle_new_user();
 
-create or replace function public.is_admin() returns boolean language sql stable security definer set search_path=public as $
+create or replace function public.is_admin() returns boolean language sql stable security definer set search_path=public as $$
   select exists(select 1 from public.admin_allowlist where user_id=auth.uid());
 
 revoke all on function public.is_admin() from public, anon;
 grant execute on function public.is_admin() to authenticated;
 grant execute on function public.is_admin() to service_role;
-$;
+$$;
 
 alter table public.profiles enable row level security;
 alter table public.products enable row level security;
