@@ -8,6 +8,38 @@ steps:
       node --version
       node -e "const [major,minor]=process.versions.node.split('.').map(Number); if (major < 22 || (major === 22 && minor < 12)) { console.error('Node.js 22.12.0 or newer is required.'); process.exit(1); }"
       if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      # Capture the full dependency audit without failing validation; publish a concise
+      # advisory summary and retain the JSON as a Buildkite artifact for safe triage.
+      audit_json="$tmpdir/npm-audit.json"
+      audit_exit=0
+      npm audit --json > "$audit_json" || audit_exit=$?
+      node - "$audit_json" "$audit_exit" <<'NODE'
+      const fs = require('node:fs');
+      const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+      const exitCode = Number(process.argv[3]);
+      const vulnerabilities = report.vulnerabilities || {};
+      const entries = Object.entries(vulnerabilities);
+      console.log('\\n=== ShopMore dependency audit details ===');
+      console.log(JSON.stringify(report.metadata?.vulnerabilities || {}, null, 2));
+      for (const [name, item] of entries) {
+        console.log('\\n' + name + ': ' + item.severity);
+        console.log('  direct: ' + item.isDirect);
+        console.log('  range: ' + (item.range || 'not specified'));
+        console.log('  fixAvailable: ' + JSON.stringify(item.fixAvailable ?? null));
+        for (const advisory of item.via || []) {
+          if (typeof advisory === 'string') console.log('  dependency: ' + advisory);
+          else console.log('  advisory: ' + JSON.stringify({
+            title: advisory.title, url: advisory.url, range: advisory.range,
+            cwe: advisory.cwe, cvss: advisory.cvss?.score
+          }));
+        }
+        for (const node of item.nodes || []) console.log('  installed at: ' + node);
+      }
+      if (exitCode && !entries.length) {
+        console.log('npm audit exited ' + exitCode + '; inspect the retained JSON artifact.');
+      }
+      NODE
+      buildkite-agent artifact upload "$audit_json"
       npm run check
       find api -name '*.js' -print0 | xargs -0 -n1 node --check
       tmpdir="$(mktemp -d)"
