@@ -24,11 +24,11 @@ test('Buy Now creates a single-item cart with the selected variant and opens che
   assert.ok(html.includes('async function checkout()'));
 });
 
-test('homepage quick add shows the option sheet first and routes its Add to Cart action to product details', () => {
+test('homepage option sheet requires explicit selection before adding without navigating away', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   assert.match(html, /function productHasSelectableOptions\(product\)[\s\S]*?variantAttributeGroups\(product\)\.length[\s\S]*?product\.options[\s\S]*?product\.colors/);
   assert.match(html, /function handleHomepageQuickAdd\(id,source\)[\s\S]*?if\(productHasSelectableOptions\(product\)\)[\s\S]*?openHomepageCartSheet\(id,source\)[\s\S]*?return;[\s\S]*?add\(id,1,source\)/);
-  assert.match(html, /if\(addButton\)addButton\.onclick=function\(\)\{if\(productHasSelectableOptions\(p\)\)\{closeHomepageCartSheet\(\);window\.location\.href='\/product\/'/);
+  assert.match(html, /if\(addButton\)addButton\.onclick=function\(\)\{var c=picked\[id\]\|\|\{qty:1\},selectionError=validateProductSelection\(p,c\);if\(selectionError\)\{toast\(selectionError\)/);\n  assert.doesNotMatch(html, /if\(addButton\)addButton\.onclick=function\(\)\{if\(productHasSelectableOptions\(p\)\)\{closeHomepageCartSheet\(\);window\.location\.href/);\n  assert.match(html, /function openHomepageCartSheet\(id,source\)[\s\S]*?picked\[id\]=\{qty:1,attributes:\{\},size:"",color:""\}/);
   assert.match(html, /handleHomepageQuickAdd\(button\.dataset\.add,button\)/);
   assert.match(html, /handleHomepageQuickAdd\(b\.dataset\.add,b\)/);
 });
