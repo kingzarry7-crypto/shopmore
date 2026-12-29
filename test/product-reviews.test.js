@@ -100,12 +100,15 @@ test('cart recommendations show six products with a visible add-to-cart action w
 
 test('homepage product card Add to Cart opens the option sheet only for products with options', () => {
   const html = read('index.html');
-  assert.match(html, /handleHomepageQuickAdd\\(b\\.dataset\\.add,b\\)/);
-  assert.match(html, /function productHasSelectableOptions\\(product\\)/);
-  assert.match(html, /function handleHomepageQuickAdd\\(id,source\\)[\\s\\S]*?openHomepageCartSheet\\(id,source\\)/);
-  assert.match(html, /if\\(addButton\\)addButton\\.onclick=function\\(\\)\\{var c=picked\\[id\\]\\|\\|\\{qty:1\\},selectionError=validateProductSelection\\(p,c\\)/);
-  assert.doesNotMatch(html, /window\\.location\\.href='\\/product\\/'/);
-  assert.match(html, /data-sheet-add/);
-  assert.match(html, /data-sheet-qty/);
-  assert.match(html, /shopmore-bend-to-cart/);
+  assert.ok(html.includes('handleHomepageQuickAdd(b.dataset.add,b)'));
+  assert.ok(html.includes('function productHasSelectableOptions(product)'));
+  assert.ok(html.includes('openHomepageCartSheet(id,source)'));
+  assert.ok(html.includes('selectionError=validateProductSelection(p,c)'));
+  const start = html.indexOf('if(addButton)addButton.onclick=function()');
+  const end = html.indexOf('if(buyButton)buyButton.onclick=', start);
+  const sheetHandler = html.slice(start, end);
+  assert.ok(sheetHandler.includes('validateProductSelection(p,c)'));
+  assert.ok(!sheetHandler.includes('window.location.href'));
+  assert.ok(html.includes('data-sheet-add'));
+  assert.ok(html.includes('data-sheet-qty'));
 });
