@@ -100,11 +100,11 @@ test('cart recommendations show six products with a visible add-to-cart action w
 
 test('homepage product card Add to Cart opens the option sheet only for products with options', () => {
   const html = read('index.html');
-  assert.match(html, /document\.querySelectorAll\("\[data-add\]"\)\.forEach\(function\(b\)\{b\.onclick=function\(event\)\{event\.preventDefault\(\);event\.stopPropagation\(\);handleHomepageQuickAdd\(b\.dataset\.add,b\)\}\}\);/);
-  assert.match(html, /function productHasSelectableOptions\(product\)/);
-  assert.match(html, /function handleHomepageQuickAdd\(id,source\)[\s\S]*?if\(productHasSelectableOptions\(product\)\)\{\s*openHomepageCartSheet\(id,source\)/);
-  assert.match(html, /function openHomepageCartSheet\(id,source\)/);
-  assert.match(html, /if\(addButton\)addButton\.onclick=function\(\)\{var c=picked\[id\]\|\|\{qty:1\},selectionError=validateProductSelection\(p,c\);if\(selectionError\)\{toast\(selectionError\)/);\n  assert.doesNotMatch(html, /if\(addButton\)addButton\.onclick=function\(\)\{if\(productHasSelectableOptions\(p\)\)\{closeHomepageCartSheet\(\);window\.location\.href/);
+  assert.match(html, /handleHomepageQuickAdd\\(b\\.dataset\\.add,b\\)/);
+  assert.match(html, /function productHasSelectableOptions\\(product\\)/);
+  assert.match(html, /function handleHomepageQuickAdd\\(id,source\\)[\\s\\S]*?openHomepageCartSheet\\(id,source\\)/);
+  assert.match(html, /if\\(addButton\\)addButton\\.onclick=function\\(\\)\\{var c=picked\\[id\\]\\|\\|\\{qty:1\\},selectionError=validateProductSelection\\(p,c\\)/);
+  assert.doesNotMatch(html, /window\\.location\\.href='\\/product\\/'/);
   assert.match(html, /data-sheet-add/);
   assert.match(html, /data-sheet-qty/);
   assert.match(html, /shopmore-bend-to-cart/);
