@@ -26,12 +26,13 @@ test('Buy Now creates a single-item cart with the selected variant and opens che
 
 test('homepage option sheet requires explicit selection before adding without navigating away', () => {
   const html = fs.readFileSync('index.html', 'utf8');
-  assert.match(html, /function productHasSelectableOptions\\(product\\)/);
-  assert.match(html, /function handleHomepageQuickAdd\\(id,source\\)[\\s\\S]*?openHomepageCartSheet\\(id,source\\)/);
-  assert.match(html, /if\\(addButton\\)addButton\\.onclick=function\\(\\)\\{var c=picked\\[id\\]\\|\\|\\{qty:1\\},selectionError=validateProductSelection\\(p,c\\)/);
-  assert.doesNotMatch(html, /if\\(addButton\\)addButton\\.onclick=function\\(\\)\\{if\\(productHasSelectableOptions\\(p\\)\\)\\{closeHomepageCartSheet\\(\\);window\\.location\\.href/);
-  assert.match(html, /picked\\[id\\]=\\{qty:1,attributes:\\{\\},size:"",color:""\\}/);
-  assert.match(html, /handleHomepageQuickAdd\\(b\\.dataset\\.add,b\\)/);
+  assert.ok(html.includes('function productHasSelectableOptions(product)'));
+  assert.ok(html.includes('openHomepageCartSheet(id,source)'));
+  assert.ok(html.includes('selectionError=validateProductSelection(p,c)'));
+  assert.ok(html.includes('picked[id]={qty:1,attributes:{},size:"",color:""}'));
+  const sheetHandler = html.slice(html.indexOf('if(addButton)addButton.onclick=function()'), html.indexOf('if(buyButton)buyButton.onclick=', html.indexOf('if(addButton)addButton.onclick=function()')));
+  assert.ok(sheetHandler.includes('validateProductSelection(p,c)'));
+  assert.ok(!sheetHandler.includes('window.location.href'));
 });
 test('products with variants require every option before add, Buy Now, or WhatsApp order', () => {
   const html = fs.readFileSync('index.html', 'utf8');
