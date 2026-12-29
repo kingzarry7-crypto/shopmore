@@ -11,7 +11,7 @@ test('variant option taps keep the existing product view mounted while refreshin
   // Existing product views still stay mounted on variant taps; only the
   // server-rendered SEO fallback is exempt from being replaced before data arrives.
   assert.match(html, /if\(isAsyncRoute&&\(!productDataReady\|\|showShopSkeleton\)&&!preserveServerProductFallback&&\(route\.route!=="product"\|\|routeChanged\|\|!currentView\|\|!currentView\.querySelector\("\[data-variant-picker\]"\)\)\)/);
-  assert.match(html, /picked\[id\]=Object\.assign\(\{\},picked\[id\]\|\|\{qty:1\},\{variantId:match\.id,attributes:Object\.assign\(\{\},match\.attributes\|\|\{\}\)\}\);toast\([\s\S]*?render\(true\)/);
+  assert.match(html, /picked\[id\]=Object\.assign\(\{\},picked\[id\]\|\|\{qty:1\},\{variantId:match\.id,attributes:Object\.assign\(\{\},current\)\}\);toast\([\s\S]*?render\(true\)/);
 });
 
 test('variant schema keeps prices and stock per exact product combination', () => {
