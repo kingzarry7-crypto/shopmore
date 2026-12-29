@@ -17,6 +17,6 @@ test('Cloudflare production release deploys the public ShopMore custom-domain Wo
     [['shopmore.best', true], ['www.shopmore.best', true]]
   );
   assert.deepEqual(config.triggers.crons, ['*/5 * * * *']);
-  assert.match(packageJson.scripts['deploy:cloudflare'], /wrangler@4\.168\.0 deploy --config wrangler\.jsonc/);
   assert.match(packageJson.scripts['deploy:cloudflare'], /wrangler@4\.168\.0 deploy --config wrangler\.storefront\.jsonc/);
+  assert.doesNotMatch(packageJson.scripts['deploy:cloudflare'], /wrangler\.jsonc/);
 });
