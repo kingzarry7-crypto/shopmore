@@ -113,7 +113,7 @@ test('product colour, size and other variant attributes are tappable and select 
   const controls = html.slice(html.indexOf('function variantAttributeControls'), html.indexOf('function money(n)'));
   assert.doesNotMatch(controls, /shopmore-variant-swatches|shopmore-variant-chips|<button/);
   assert.match(controls, /variantMatchesSelection\(v,candidate\)/);
-  assert.match(html, /complete=groups\.every\(function\(group\)\{return String\(current\[group\.name\]\|\|""\)\.trim\(\)\.length>0\}\)/);
+  assert.match(html, /complete=groups\.every\(function\(group\)\{return String\(current\[group\.name\]\|\|["']{2}\)\.trim\(\)\.length>0\}\)/);
   assert.match(html, /variantId:match\.id/);
   assert.match(html, /attributes:Object\.assign\(\{\},current\)/);
   assert.match(html, /Number\(v\.stock\)>0/);
