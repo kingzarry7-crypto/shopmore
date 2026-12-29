@@ -24,6 +24,14 @@ test('Buy Now creates a single-item cart with the selected variant and opens che
   assert.ok(html.includes('async function checkout()'));
 });
 
+test('homepage quick add opens product details only for products with selectable options', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  assert.match(html, /function productHasSelectableOptions\(product\)[\s\S]*?variantAttributeGroups\(product\)\.length[\s\S]*?product\.options[\s\S]*?product\.colors/);
+  assert.match(html, /function handleHomepageQuickAdd\(id,source\)[\s\S]*?if\(productHasSelectableOptions\(product\)\)[\s\S]*?window\.location\.href='\/product\/'[\s\S]*?return;[\s\S]*?add\(id,1,source\)/);
+  assert.match(html, /handleHomepageQuickAdd\(button\.dataset\.add,button\)/);
+  assert.match(html, /handleHomepageQuickAdd\(b\.dataset\.add,b\)/);
+});
+
 test('products with variants require every option before add, Buy Now, or WhatsApp order', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   assert.ok(html.includes('function validateProductSelection(product,selection)'));
