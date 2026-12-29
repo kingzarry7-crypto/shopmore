@@ -23,3 +23,24 @@ test('Buy Now creates a single-item cart with the selected variant and opens che
   assert.ok(html.includes('navigateToCheckout()'));
   assert.ok(html.includes('async function checkout()'));
 });
+
+test('products with variants require every option before add, Buy Now, or WhatsApp order', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  assert.ok(html.includes('function validateProductSelection(product,selection)'));
+  assert.ok(html.includes('groups.every(function(group){return String(attributes[group.name]||\'\').trim().length>0})'));
+  assert.match(html, /function add\(id,n,source\)[\s\S]*?validateProductSelection\(p,c\)/);
+  assert.match(html, /data-whatsapp-order[\s\S]*?validateProductSelection\(product,selection\)/);
+  assert.match(html, /data-buy-now[\s\S]*?validateProductSelection\(p,selection\)/);
+});
+
+test('variant controls do not preselect the first available size or colour', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  assert.ok(html.includes('var chosen=Object.assign({},selection&&selection.attributes||{});'));
+  assert.ok(html.includes('var c=picked[p.id]||{size:"",color:"",qty:1};'));
+  assert.ok(html.includes('if(!complete){picked[id]=Object.assign({},picked[id]||{qty:1},{variantId:"",attributes:current})'));
+});
+
+test('checkout API rejects a product with variants when no variant id was submitted', () => {
+  const api = fs.readFileSync('api/orders.js', 'utf8');
+  assert.match(api, /if\(!variantId && \(variantsByProduct\.get\(String\(p\.id\)\) \|\| \[\]\)\.length\)\s*\{\s*throw new Error\('Choose an available option for '/);
+});
