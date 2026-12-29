@@ -42,5 +42,5 @@ test('variant controls do not preselect the first available size or colour', () 
 
 test('checkout API rejects a product with variants when no variant id was submitted', () => {
   const api = fs.readFileSync('api/orders.js', 'utf8');
-  assert.match(api, /if\(!variantId && \(variantsByProduct\.get\(String\(p\.id\)\) \|\| \[\]\)\.length\)\s*\{\s*throw new Error\('Choose an available option for '/);
+  assert.match(api, /if\s*\(!variantId\s*&&\s*\(variantsByProduct\.get\(String\(p\.id\)\)\s*\|\|\s*\[\]\)\.length\)\s*\{\s*throw new Error\('Choose an available option for '\s*\+\s*p\.title\)/);
 });
