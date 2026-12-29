@@ -104,7 +104,7 @@ test('homepage product card Add to Cart opens the option sheet only for products
   assert.match(html, /function productHasSelectableOptions\(product\)/);
   assert.match(html, /function handleHomepageQuickAdd\(id,source\)[\s\S]*?if\(productHasSelectableOptions\(product\)\)\{\s*openHomepageCartSheet\(id,source\)/);
   assert.match(html, /function openHomepageCartSheet\(id,source\)/);
-  assert.match(html, /if\(addButton\)addButton\.onclick=function\(\)\{if\(productHasSelectableOptions\(p\)\)\{closeHomepageCartSheet\(\);window\.location\.href='\/product\/'/);
+  assert.match(html, /if\(addButton\)addButton\.onclick=function\(\)\{var c=picked\[id\]\|\|\{qty:1\},selectionError=validateProductSelection\(p,c\);if\(selectionError\)\{toast\(selectionError\)/);\n  assert.doesNotMatch(html, /if\(addButton\)addButton\.onclick=function\(\)\{if\(productHasSelectableOptions\(p\)\)\{closeHomepageCartSheet\(\);window\.location\.href/);
   assert.match(html, /data-sheet-add/);
   assert.match(html, /data-sheet-qty/);
   assert.match(html, /shopmore-bend-to-cart/);
