@@ -98,10 +98,13 @@ test('cart recommendations show six products with a visible add-to-cart action w
   assert.match(html, /#app \.cart-recommendation button\{display:flex[\s\S]*?width:100%[\s\S]*?visibility:visible/);
 });
 
-test('homepage product card Add to Cart opens the bottom option sheet instead of adding immediately', () => {
+test('homepage product card Add to Cart opens the option sheet only for products with options', () => {
   const html = read('index.html');
-  assert.match(html, /document\.querySelectorAll\("\[data-add\]"\)\.forEach\(function\(b\)\{b\.onclick=function\(event\)\{event\.preventDefault\(\);event\.stopPropagation\(\);openHomepageCartSheet\(b\.dataset\.add,b\)\}\}\);/);
+  assert.match(html, /document\.querySelectorAll\("\[data-add\]"\)\.forEach\(function\(b\)\{b\.onclick=function\(event\)\{event\.preventDefault\(\);event\.stopPropagation\(\);handleHomepageQuickAdd\(b\.dataset\.add,b\)\}\}\);/);
+  assert.match(html, /function productHasSelectableOptions\(product\)/);
+  assert.match(html, /function handleHomepageQuickAdd\(id,source\)[\s\S]*?if\(productHasSelectableOptions\(product\)\)\{\s*openHomepageCartSheet\(id,source\)/);
   assert.match(html, /function openHomepageCartSheet\(id,source\)/);
+  assert.match(html, /if\(addButton\)addButton\.onclick=function\(\)\{if\(productHasSelectableOptions\(p\)\)\{closeHomepageCartSheet\(\);window\.location\.href='\/product\/'/);
   assert.match(html, /data-sheet-add/);
   assert.match(html, /data-sheet-qty/);
   assert.match(html, /shopmore-bend-to-cart/);
