@@ -33,7 +33,7 @@ test('support chat WhatsApp action includes its own accessible icon', () => {
   assert.ok(css.includes('color:#111827!important'));
   assert.ok(css.includes('background-color:#fff!important'));
   assert.ok(css.includes('-webkit-text-fill-color:#111827!important'));
-  assert.ok(html.includes('support-chat.css?v=20261225-whatsapp-white-black-v2'));
+  assert.ok(html.includes('support-chat.css?v=20270102-orb-motion1'));
   assert.ok(css.includes('.sm-chat-whatsapp-icon'));
 });
 
