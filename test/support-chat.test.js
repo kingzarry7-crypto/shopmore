@@ -15,7 +15,7 @@ test('ShopMore assistant is branded consistently as Kitty in chat, greetings, ty
  assert.match(api,/You are Kitty, the ShopMore AI shopping assistant/);
  assert.match(api,/Hello! 👋 I'm Kitty, your ShopMore shopping assistant/);
  assert.match(migration,/assistant_name = 'Kitty'/);
- assert.match(migration,/welcome_message = 'Hello! 👋 I''m Kitty, your ShopMore shopping assistant/);
+ assert.match(migration,/then 'Hello! 👋 I''m Kitty, your ShopMore shopping assistant/);
 });
 
 test('support database is private and only the trusted server role has table access',()=>{
