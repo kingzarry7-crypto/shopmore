@@ -8,14 +8,14 @@ test('ShopMore assistant is branded consistently as Kitty in chat, greetings, ty
  const widget=fs.readFileSync(path.join(root,'support-chat.js'),'utf8');
  const api=fs.readFileSync(path.join(root,'api/support/chat.js'),'utf8');
  const migration=fs.readFileSync(path.join(root,'supabase/migrations/202701020001_name_shopmore_assistant_kitty.sql'),'utf8');
- assert.match(widget,/<strong>Kitty<\\/strong>/);
+ assert.ok(widget.includes('<strong>Kitty</strong>'));
  assert.match(widget,/aria-label="Open Kitty AI shopping assistant"/);
  assert.ok(widget.includes("Hi, I'm Kitty 😊 Welcome to ShopMore."));
  assert.match(widget,/Kitty is typing/);
  assert.match(api,/You are Kitty, the ShopMore AI shopping assistant/);
  assert.match(api,/Hello! 👋 I'm Kitty, your ShopMore shopping assistant/);
- assert.match(migration,/assistant_name='Kitty'/);
- assert.match(migration,/welcome_message='Hello! 👋 I'm Kitty, your ShopMore shopping assistant/);
+ assert.match(migration,/assistant_name = 'Kitty'/);
+ assert.match(migration,/welcome_message = 'Hello! 👋 I''m Kitty, your ShopMore shopping assistant/);
 });
 
 test('support database is private and only the trusted server role has table access',()=>{
