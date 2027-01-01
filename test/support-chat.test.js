@@ -349,6 +349,11 @@ test('assistant photo uploads show an in-composer preview and handle read/upload
  assert.match(widget,/reader\.onerror=/);
  assert.match(widget,/Image upload failed/);
  assert.match(widget,/clearImagePreview\(\)/);
+ assert.match(widget,/pendingImageFile=file/);
+ assert.match(widget,/Ready to send · add a message if you like/);
+ assert.match(widget,/if\(!value&&!pendingImageFile\)return/);
+ assert.match(widget,/send\(value,\{attachments:\[j\.attachment\]\}\)/);
+ assert.doesNotMatch(widget,/send\('I attached an image:/);
  assert.match(css,/\.sm-chat-upload-preview>img/);
  assert.match(css,/\.sm-chat-upload-status/);
 });
