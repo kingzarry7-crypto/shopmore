@@ -276,8 +276,8 @@ fileInput.addEventListener('change',()=>{
  const file=fileInput.files?.[0];if(!file)return;
  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){addMessage('Please choose a JPG, PNG or WEBP image.','assistant');fileInput.value='';return}
  if(file.size>3*1024*1024){addMessage('Please choose an image smaller than 3 MB.','assistant');fileInput.value='';return}
- pendingImageFile=file;
  showImagePreview(file);
+ pendingImageFile=file;
 });
 async function openAssistant(){panel.classList.add('is-open');launch.hidden=true;input.focus();if(!state.id){try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');state.id=saved.id||'';state.guestToken=saved.guestToken||'';await start(false)}catch(e){addMessage(e.message,'assistant')}}beginPolling()}
 launch.addEventListener('click',openAssistant);
