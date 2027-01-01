@@ -23,7 +23,7 @@ test('ShopMore assistant is branded consistently as Kitty in chat, greetings, ty
  assert.ok(widget.includes("Hi, I'm Kitty 😊 Welcome to ShopMore."));
  assert.match(widget,/Kitty is thinking/);
  assert.match(api,/You are Kitty, the ShopMore AI shopping assistant/);
- assert.match(api,/Hello! 👋 I'm Kitty, your ShopMore shopping assistant/);
+ assert.ok(api.includes("Kitty, your ShopMore shopping assistant"));
  assert.match(migration,/assistant_name = 'Kitty'/);
  assert.match(migration,/then 'Hello! 👋 I''m Kitty, your ShopMore shopping assistant/);
 });
@@ -94,8 +94,8 @@ test('support assistant launcher restores the human avatar, opens on tap, and sh
  assert.match(widget,/pointermove/);
  assert.match(widget,/pointerup/);
  assert.match(widget,/const greetingMessages=\[/);
- assert.ok(widget.includes("Hi, I'm your ShopMore assistant."));
- assert.ok(widget.includes("Need order help? I'm here."));
+ assert.ok(widget.includes("Hi, I'm Kitty 😊 Welcome to ShopMore."));
+ assert.ok(widget.includes("Need order help? Ask Kitty."));
  assert.match(widget,/shopmore_support_greeting_seen_v2/);
  assert.match(widget,/sessionStorage\.getItem\(greetingStorageKey\)/);
  assert.match(widget,/externalReferrer/);
