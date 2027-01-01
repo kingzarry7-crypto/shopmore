@@ -360,7 +360,7 @@ test('ShopMore assistant uses the animated blue glass orb with reactive eyes, mo
  assert.match(avatar,/<title[^>]*>ShopMore animated intelligent orb assistant<\/title>/);
  for(const id of ['orb','eyes','eyeL','eyeR','mouth','orbit','left-ear','right-ear'])assert.match(avatar,new RegExp('id="'+id+'"'));
  assert.match(avatar,/attributeName="transform"[\s\S]*?repeatCount="indefinite"/);
- assert.match(avatar,/attributeName="d"[\\s\\S]*?repeatCount="indefinite"/);
+ assert.match(avatar,/attributeName="d"[\s\S]*?repeatCount="indefinite"/);
  assert.match(widget,/shopmore-assistant-avatar\.svg\?v=20270102-orb-motion1/);
  assert.match(css,/@keyframes sm-orb-float/);
  assert.match(css,/@keyframes sm-orb-aura/);
