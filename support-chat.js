@@ -180,7 +180,7 @@ function addMessage(text,who,at,attachments,id){
  const stamp=document.createElement('time');stamp.textContent=time(at);el.appendChild(stamp);feed.appendChild(el);feed.scrollTop=feed.scrollHeight;return el;
 }
 function options(items){const wrap=document.createElement('div');wrap.className='sm-chat-options';items.forEach(label=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',()=>choose(label));wrap.appendChild(b)});feed.appendChild(wrap);feed.scrollTop=feed.scrollHeight}
-function typing(on){let el=feed.querySelector('.sm-chat-typing');if(on&&!el){el=document.createElement('div');el.className='sm-chat-typing';el.innerHTML='Kitty is typing <span>•</span><span>•</span><span>•</span>';feed.appendChild(el)}if(!on&&el)el.remove();feed.scrollTop=feed.scrollHeight}
+function typing(on){let el=feed.querySelector('.sm-chat-typing');if(on&&!el){el=document.createElement('div');el.className='sm-chat-typing';el.innerHTML='Kitty is thinking <span>•</span><span>•</span><span>•</span>';feed.appendChild(el);const stages=['Kitty is thinking','Kitty is working through your request','Kitty is preparing your answer'];let stage=0;el._kittyTimer=setInterval(()=>{if(!el.isConnected){clearInterval(el._kittyTimer);return}stage=(stage+1)%stages.length;el.firstChild.nodeValue=stages[stage]+' ';},1800)}if(!on&&el){if(el._kittyTimer)clearInterval(el._kittyTimer);el.remove()}feed.scrollTop=feed.scrollHeight}
 async function token(){try{if(window.sb&&window.sb.auth){const x=await window.sb.auth.getSession();return x.data.session?.access_token||''}}catch(e){}return ''}
 async function request(action,data){
  async function perform(requestAction,requestData,useCurrentConversation){
