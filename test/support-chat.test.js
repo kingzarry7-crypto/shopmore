@@ -48,7 +48,7 @@ test('ShopMore assistant avatar is shipped, cache-busted, and has a visible fall
  const build=fs.readFileSync(path.join(root,'scripts/build-cloudflare.js'),'utf8');
  assert.ok(fs.existsSync(path.join(root,'shopmore-assistant-avatar.svg')),'assistant avatar image must exist');
  assert.match(build,/shopmore-assistant-avatar\.jpg/);
- assert.match(widget,/shopmore-assistant-avatar\.svg\?v=20261109-human1/);
+ assert.match(widget,/shopmore-assistant-avatar\.svg\?v=20270102-orb-motion1/);
  assert.match(widget,/sm-chat-avatar-missing/);
  assert.match(widget,/addEventListener\('load'/);
  assert.match(widget,/sm-chat-avatar-loaded/);
@@ -81,8 +81,8 @@ test('support assistant launcher restores the human avatar, opens on tap, and sh
  assert.match(css,/#shopmore-support-launch \.sm-chat-launch-avatar\{display:block!important/);
  assert.match(css,/sm-chat-launch-fallback\{display:none!important/);
  assert.match(css,/sm-chat-greeting/);
- assert.match(html,/support-chat\.js\?v=20261224-image-preview1/);
- assert.match(html,/support-chat\.css\?v=20261225-whatsapp-white-black-v2/);
+ assert.match(html,/support-chat\.js\?v=20270102-orb-motion1/);
+ assert.match(html,/support-chat\.css\?v=20270102-orb-motion1/);
 });
 
 test('assistant profile avatar toggles the dashboard closed and supports Escape',()=>{
@@ -335,7 +335,7 @@ test('Android assistant greeting keeps a readable horizontal bubble beside the l
  assert.match(fix,/writing-mode:horizontal-tb!important/);
  assert.match(fix,/white-space:normal!important/);
  assert.match(fix,/width:210px!important/);
- assert.match(html,/support-chat\.css\?v=20261225-whatsapp-white-black-v2/);
+ assert.match(html,/support-chat\.css\?v=20270102-orb-motion1/);
 });
 
 
