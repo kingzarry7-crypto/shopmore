@@ -10,7 +10,7 @@ const output = process.env.CLOUDFLARE_OUTPUT_DIR
 async function build() {
   fs.rmSync(output, { recursive: true, force: true });
   fs.mkdirSync(output, { recursive: true });
-  for (const file of ['index.html', 'storefront-settings.js', 'support-chat.js', 'support-chat.css', 'shopmore-assistant-avatar.jpg', 'shopmore-assistant-avatar.svg', 'manifest.webmanifest', 'service-worker.js', 'robots.txt', 'privacy.html', 'terms.html', 'shipping.html', 'supplier-application.html', 'seller-dashboard.html', 'supplier-listings.html', 'supplier-orders.html', 'seller-messages.html', 'seller-settings.html', 'wholesale.html']) fs.copyFileSync(path.join(root, file), path.join(output, file));
+  for (const file of ['index.html', 'storefront-settings.js', 'support-chat.js', 'support-chat.css', 'shopmore-assistant-avatar.svg', 'manifest.webmanifest', 'service-worker.js', 'robots.txt', 'privacy.html', 'terms.html', 'shipping.html', 'supplier-application.html', 'seller-dashboard.html', 'supplier-listings.html', 'supplier-orders.html', 'seller-messages.html', 'seller-settings.html', 'wholesale.html']) fs.copyFileSync(path.join(root, file), path.join(output, file));
   fs.cpSync(path.join(root, 'assets'), path.join(output, 'assets'), { recursive: true });
   const logo = path.join(root, 'assets', 'shopmore-owner-logo.png');
   for (const size of [192, 512]) await sharp(logo).resize(size, size, { fit: 'contain' }).png().toFile(path.join(output, 'assets', 'shop-more-icon-' + size + '.png'));
@@ -19,7 +19,7 @@ async function build() {
     if (!fs.existsSync(path.join(output, required))) throw new Error('Required public storefront asset missing from Cloudflare output: ' + required);
   }
   for (const forbidden of ['admin.html', '.env', '.env.example', 'server.js']) if (fs.existsSync(path.join(output, forbidden))) throw new Error('Private file leaked into Cloudflare output: ' + forbidden);
-  for (const required of ['shopmore-assistant-avatar.jpg', 'shopmore-assistant-avatar.svg', 'manifest.webmanifest', 'service-worker.js', 'assets/shopmore-owner-logo.png', 'assets/shop-more-icon-192.png', 'assets/shop-more-icon-512.png']) if (!fs.existsSync(path.join(output, required))) throw new Error('Required PWA install asset missing: ' + required);
+  for (const required of ['shopmore-assistant-avatar.svg', 'manifest.webmanifest', 'service-worker.js', 'assets/shopmore-owner-logo.png', 'assets/shop-more-icon-192.png', 'assets/shop-more-icon-512.png']) if (!fs.existsSync(path.join(output, required))) throw new Error('Required PWA install asset missing: ' + required);
   console.log('Cloudflare storefront built from the verified owner-supplied ShopMore emblem.');
 }
 build().catch(error => { console.error(error); process.exitCode = 1; });
