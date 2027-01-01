@@ -42,7 +42,7 @@ Module._load = function (request, parent, isMain) {
           return{ok:true,async json(){return profileRows}};
         }
         if(path.includes('/rest/v1/discount_codes?')){
-          return{ok:true,async json(){return[{id:'55555555-5555-4555-8555-555555555555',active:true,ends_at:'2027-01-01T00:00:00Z'}]}};
+          return{ok:true,async json(){return[{id:'55555555-5555-4555-8555-555555555555',active:true,ends_at:'2099-01-01T00:00:00Z'}]}};
         }
         if(path.includes('/rest/v1/discount_redemptions?')){
           return{ok:true,async json(){return[]}};
