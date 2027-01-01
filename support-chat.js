@@ -40,9 +40,9 @@ if(showGreeting){
 }
 const panel=root.querySelector('#shopmore-support-panel'),launch=root.querySelector('#shopmore-support-launch'),feed=root.querySelector('#sm-chat-messages'),input=root.querySelector('#sm-chat-input'),sendButton=root.querySelector('#sm-chat-send'),form=root.querySelector('#sm-chat-form'),fileInput=root.querySelector('#sm-chat-file');
 const uploadPreview=root.querySelector('#sm-chat-upload-preview');
-let selectedImagePreviewUrl='';
-function clearImagePreview(){if(selectedImagePreviewUrl){URL.revokeObjectURL(selectedImagePreviewUrl);selectedImagePreviewUrl=''}uploadPreview.replaceChildren();uploadPreview.hidden=true;}
-function showImagePreview(file){clearImagePreview();selectedImagePreviewUrl=URL.createObjectURL(file);const image=document.createElement('img');image.src=selectedImagePreviewUrl;image.alt='Selected image preview';const details=document.createElement('div');details.className='sm-chat-upload-details';const name=document.createElement('strong');name.textContent=file.name;const status=document.createElement('small');status.className='sm-chat-upload-status';status.textContent='Uploading image…';details.append(name,status);uploadPreview.append(image,details);uploadPreview.hidden=false;return status;}
+let selectedImagePreviewUrl='',pendingImageFile=null;
+function clearImagePreview(){if(selectedImagePreviewUrl){URL.revokeObjectURL(selectedImagePreviewUrl);selectedImagePreviewUrl=''}pendingImageFile=null;uploadPreview.replaceChildren();uploadPreview.hidden=true;}
+function showImagePreview(file){clearImagePreview();selectedImagePreviewUrl=URL.createObjectURL(file);const image=document.createElement('img');image.src=selectedImagePreviewUrl;image.alt='Selected image preview';const details=document.createElement('div');details.className='sm-chat-upload-details';const name=document.createElement('strong');name.textContent=file.name;const status=document.createElement('small');status.className='sm-chat-upload-status';status.textContent='Ready to send · add a message if you like';details.append(name,status);uploadPreview.append(image,details);uploadPreview.hidden=false;return status;}
 let dragState=null,dragMoved=false,suppressLaunchClick=false,dragHoldTimer=null;
 const viewport=()=>{const vv=window.visualViewport;return{left:vv?vv.offsetLeft:0,top:vv?vv.offsetTop:0,width:vv?vv.width:window.innerWidth,height:vv?vv.height:window.innerHeight}};
 function syncAssistantViewport(){
@@ -235,18 +235,16 @@ async function choose(label){
 }
 function humanForm(){state.humanMode=true;const box=document.createElement('form');box.className='sm-chat-form';box.innerHTML='<input name="name" required maxlength="120" placeholder="Your name"><input name="orderNumber" maxlength="120" placeholder="Order number (if related to an order)"><textarea name="issue" required rows="3" placeholder="Tell us what happened"></textarea><button type="submit">Send to human support</button>';box.addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(box),name=String(f.get('name')||''),orderNumber=String(f.get('orderNumber')||''),issue=String(f.get('issue')||'');box.remove();typing(true);try{const result=await request('escalate',{name,orderNumber,message:'Customer name: '+name+'\\nOrder: '+(orderNumber||'Not provided')+'\\nIssue: '+issue});typing(false);await pollHistory();addMessage(result.message||'Your request has been sent to our support team.','assistant');if(result.queueUpdatePending)addMessage('Your request was saved, but the support queue could not be refreshed automatically. Please contact support again if no one responds shortly.','assistant')}catch(err){typing(false);addMessage(err.message,'assistant')}});feed.appendChild(box);feed.scrollTop=feed.scrollHeight}
 async function orderForm(issueLabel){state.pendingOrder=true;const accessToken=await token(),guest=!accessToken;const box=document.createElement('form');box.className='sm-chat-form';box.innerHTML='<input name="orderNumber" required maxlength="120" placeholder="Order number or tracking code"><input name="phone" inputmode="tel" maxlength="40" placeholder="Checkout phone number" '+(guest?'required':'')+'><textarea name="issue" rows="2" placeholder="Add details about the issue (optional for tracking)"></textarea><button type="submit">Continue securely</button>';box.addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(box);box.remove();state.pendingOrder=false;state.orderNumber=String(f.get('orderNumber')||'');state.phone=String(f.get('phone')||'');const details=String(f.get('issue')||'').trim();await send((issueLabel||'Order support')+(details?' — '+details:''),{orderNumber:state.orderNumber,phone:state.phone})});feed.appendChild(box);feed.scrollTop=feed.scrollHeight}
-async function submitMessage(){let value=input.value.trim();if(!value)return;if(state.pendingOrder){input.value='';await send(value);state.pendingOrder=false;input.placeholder='Type your message…';return}await send(value)}
-form.addEventListener('submit',e=>{e.preventDefault();submitMessage()});
-root.querySelector('#sm-chat-photo').addEventListener('click',()=>fileInput.click());
-input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submitMessage()}});
-fileInput.addEventListener('change',async()=>{
- const file=fileInput.files?.[0];if(!file)return;
- if(!['image/jpeg','image/png','image/webp'].includes(file.type)){addMessage('Please choose a JPG, PNG or WEBP image.','assistant');fileInput.value='';return}
- if(file.size>3*1024*1024){addMessage('Please choose an image smaller than 3 MB.','assistant');fileInput.value='';return}
- const previewStatus=showImagePreview(file);
- if(!state.id){try{await start(false)}catch(e){typing(false);clearImagePreview();fileInput.value='';addMessage(e.message,'assistant');return}}
+async function submitMessage(){
+ let value=input.value.trim();
+ if(state.pendingOrder){if(!value)return;input.value='';await send(value);state.pendingOrder=false;input.placeholder='Type your message…';return}
+ if(!value&&!pendingImageFile)return;
+ if(!pendingImageFile){await send(value);return}
+ const file=pendingImageFile,previewStatus=uploadPreview.querySelector('.sm-chat-upload-status');
+ if(previewStatus)previewStatus.textContent='Uploading image…';
+ if(!state.id){try{await start(false)}catch(e){typing(false);addMessage(e.message,'assistant');return}}
  const reader=new FileReader();
- reader.onerror=function(){typing(false);clearImagePreview();fileInput.value='';addMessage('ShopMore could not read that image. Please choose it again.','assistant')};
+ reader.onerror=function(){typing(false);if(previewStatus)previewStatus.textContent='Could not read image. Please choose it again.';addMessage('ShopMore could not read that image. Please choose it again.','assistant')};
  reader.onload=async()=>{
   typing(true);
   try{
@@ -262,15 +260,24 @@ fileInput.addEventListener('change',async()=>{
     j=await r.json().catch(()=>({}));
    }
    if(!r.ok)throw new Error(j.error||'Image upload failed. Please try again.');
-   previewStatus.textContent='Image uploaded · sending to ShopMore…';
    typing(false);
-   const sent=await send('I attached an image: '+file.name,{attachments:[j.attachment]});
+   const sent=await send(value,{attachments:[j.attachment]});
    if(sent)clearImagePreview();
-   else{previewStatus.textContent='Could not send. Please choose the image again.';clearImagePreview()}
-  }catch(e){typing(false);clearImagePreview();addMessage(e.message||'Image upload failed. Please try again.','assistant')}
+   else if(previewStatus)previewStatus.textContent='Could not send. Please try again.';
+  }catch(e){typing(false);if(previewStatus)previewStatus.textContent='Upload failed. Please try again.';addMessage(e.message||'Image upload failed. Please try again.','assistant')}
   finally{fileInput.value=''}
  };
  reader.readAsDataURL(file);
+}
+form.addEventListener('submit',e=>{e.preventDefault();submitMessage()});
+root.querySelector('#sm-chat-photo').addEventListener('click',()=>fileInput.click());
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submitMessage()}});
+fileInput.addEventListener('change',()=>{
+ const file=fileInput.files?.[0];if(!file)return;
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)){addMessage('Please choose a JPG, PNG or WEBP image.','assistant');fileInput.value='';return}
+ if(file.size>3*1024*1024){addMessage('Please choose an image smaller than 3 MB.','assistant');fileInput.value='';return}
+ pendingImageFile=file;
+ showImagePreview(file);
 });
 async function openAssistant(){panel.classList.add('is-open');launch.hidden=true;input.focus();if(!state.id){try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');state.id=saved.id||'';state.guestToken=saved.guestToken||'';await start(false)}catch(e){addMessage(e.message,'assistant')}}beginPolling()}
 launch.addEventListener('click',openAssistant);
