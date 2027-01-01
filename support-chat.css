@@ -690,3 +690,26 @@
 #shopmore-support-root .sm-chat-tools button#sm-chat-whatsapp .sm-chat-whatsapp-icon svg{fill:none!important;stroke:none!important;}
 #shopmore-support-root .sm-chat-tools button#sm-chat-whatsapp .sm-chat-whatsapp-icon svg path:first-child{fill:#25D366!important;}
 #shopmore-support-root .sm-chat-tools button#sm-chat-whatsapp .sm-chat-whatsapp-icon svg path:last-child{fill:#fff!important;}
+
+/* Animated ShopMore intelligent orb: subtle motion, polished light and accessible motion controls. */
+#shopmore-support-launch{
+  animation:sm-orb-float 4.8s ease-in-out infinite,sm-orb-aura 3.4s ease-in-out infinite;
+  transform-origin:50% 55%;
+}
+#shopmore-support-launch .sm-chat-launch-avatar{
+  object-fit:cover!important;
+  animation:sm-orb-head-turn 8s ease-in-out infinite;
+}
+.sm-chat-avatar img{
+  display:block!important;
+  object-fit:cover!important;
+  animation:sm-orb-head-turn 8s ease-in-out infinite;
+}
+.sm-chat-avatar-loaded .sm-chat-avatar-fallback,
+#shopmore-support-launch.sm-chat-avatar-loaded .sm-chat-launch-fallback{display:none!important}
+@keyframes sm-orb-float{0%,100%{translate:0 0}50%{translate:0 -4px}}
+@keyframes sm-orb-aura{0%,100%{box-shadow:0 5px 18px rgba(16,24,40,.2),0 0 0 0 rgba(29,190,235,.12)}50%{box-shadow:0 8px 24px rgba(16,24,40,.24),0 0 0 7px rgba(29,190,235,.08)}}
+@keyframes sm-orb-head-turn{0%,14%,100%{transform:rotate(0deg)}22%{transform:rotate(-3deg)}34%{transform:rotate(3deg)}48%{transform:rotate(0deg)}66%{transform:rotate(2deg)}78%{transform:rotate(-2deg)}}
+@media(prefers-reduced-motion:reduce){
+ #shopmore-support-launch,#shopmore-support-launch .sm-chat-launch-avatar,.sm-chat-avatar img{animation:none!important;translate:none!important}
+}
