@@ -4,6 +4,16 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 
+test('Kitty activity indicator cycles through thinking, working and preparing states until the reply arrives',()=>{
+ const widget=fs.readFileSync(path.join(root,'support-chat.js'),'utf8');
+ assert.match(widget,/Kitty is thinking/);
+ assert.match(widget,/Kitty is working through your request/);
+ assert.match(widget,/Kitty is preparing your answer/);
+ assert.match(widget,/setInterval\(/);
+ assert.match(widget,/clearInterval\(/);
+ assert.match(widget,/typing\(false\)/);
+});
+
 test('ShopMore assistant is branded consistently as Kitty in chat, greetings, typing and AI responses',()=>{
  const widget=fs.readFileSync(path.join(root,'support-chat.js'),'utf8');
  const api=fs.readFileSync(path.join(root,'api/support/chat.js'),'utf8');
