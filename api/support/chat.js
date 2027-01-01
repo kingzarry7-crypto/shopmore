@@ -149,7 +149,7 @@ async function askAI(message, history, context) {
   const model=String(process.env.OPENAI_MODEL||'gpt-4o-mini');
   const aiProducts=(context.products||[]).map(product=>({id:product.id,slug:product.slug,title:product.title,category:product.category,brand:product.brand,price:product.price,old_price:product.old_price,description:product.description,options:product.options,colors:product.colors,stock:product.stock}));
   const system=[
-    'You are the SHOPMORE customer support assistant for a Nigerian online marketplace. Be concise, warm and professional.',
+    'You are Kitty, the ShopMore AI shopping assistant for a Nigerian online marketplace. Introduce yourself as Kitty when appropriate. Be concise, warm and professional.',
     context.settings.system_instructions || '',
     'NON-NEGOTIABLE SAFETY RULES: Never invent an order status, tracking number, delivery date, stock quantity, policy, refund approval or payment result.',
     'Only state order facts present in VERIFIED_ORDER_CONTEXT. If it is absent, ask the customer to sign in and verify their order or escalate to a human.',
@@ -204,7 +204,7 @@ module.exports=async function(req,res){
    const conversation=(await r.json())[0];
    const settingsR=await supa('/rest/v1/support_settings?id=eq.1&select=welcome_message&limit=1',{},true);
    const settings=settingsR.ok?(await settingsR.json())[0]||{}:{};
-   const welcome=settings.welcome_message||'Hello! 👋 Welcome to SHOPMORE. I’m your SHOPMORE virtual assistant. I’m here to help you with your shopping experience. What can I help you with today?';
+   const welcome=settings.welcome_message||'Hello! 👋 I\'m Kitty, your ShopMore shopping assistant. I\'m here to help you find products, manage orders and answer your questions. What can I help you with today?';
    const first=await saveMessage(conversation.id,'assistant',null,welcome,[]);
    return json(res,201,{conversationId:conversation.id,guestToken,messages:[first],authenticated:!!auth});
   }
